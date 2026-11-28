@@ -22,12 +22,18 @@ export function relativeTime(iso: string, locale: string): string {
   return format.format(seconds, 'second')
 }
 
+/**
+ * The Notion connection. On the Words page it syncs and adds tables; in Settings (`manage`) it
+ * also unlinks a table or disconnects the workspace, so those can't be clicked by accident.
+ */
 export function NotionPanel({
   onAddSource,
   onMessage,
+  manage = false,
 }: {
-  onAddSource: () => void
+  onAddSource?: () => void
   onMessage: (text: string, tone?: 'ok' | 'error') => void
+  manage?: boolean
 }) {
   const { t, i18n } = useTranslation()
   const { notion, sources, words, rules, syncing, sync, load, refreshNotion, removeSource } = useLibrary()
@@ -142,14 +148,18 @@ export function NotionPanel({
               {syncing ? t('notion.syncing') : t('notion.sync')}
             </button>
           )}
-          <button type="button" className="btn btn-secondary" onClick={onAddSource}>
-            <Plus className="size-4" />
-            {t('notion.addSource')}
-          </button>
-          <button type="button" className="btn btn-ghost" onClick={disconnect} title={t('notion.disconnect')}>
-            <Unplug className="size-4" />
-            <span className="sr-only sm:not-sr-only">{t('notion.disconnect')}</span>
-          </button>
+          {onAddSource && (
+            <button type="button" className="btn btn-secondary" onClick={onAddSource}>
+              <Plus className="size-4" />
+              {t('notion.addSource')}
+            </button>
+          )}
+          {manage && (
+            <button type="button" className="btn btn-ghost text-danger" onClick={disconnect} title={t('notion.disconnect')}>
+              <Unplug className="size-4" />
+              <span className="sr-only sm:not-sr-only">{t('notion.disconnect')}</span>
+            </button>
+          )}
         </div>
       </div>
 
@@ -175,6 +185,7 @@ export function NotionPanel({
                   </p>
                 )}
               </div>
+              {manage && (
               <button
                 type="button"
                 onClick={() => unlink(source)}
@@ -184,6 +195,7 @@ export function NotionPanel({
               >
                 <X className="size-4" />
               </button>
+              )}
             </li>
           ))}
         </ul>

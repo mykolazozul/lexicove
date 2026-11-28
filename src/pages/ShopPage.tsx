@@ -13,7 +13,8 @@ import { useProfile, type Slot } from '../stores/profile'
 import { useSettings, type Theme } from '../stores/settings'
 import { toast } from '../stores/toast'
 
-const KINDS: ItemKind[] = ['avatar', 'frame', 'banner', 'theme', 'title', 'name_color', 'card_back', 'sound', 'boost']
+// Avatars left the shop (supabase/migrations/20261128100000_shop_refresh.sql).
+const KINDS: ItemKind[] = ['frame', 'banner', 'theme', 'title', 'name_color', 'card_back', 'sound', 'boost']
 type Filter = 'all' | 'owned' | ItemKind
 
 const SLOT_OF: Partial<Record<ItemKind, keyof Equipped>> = {

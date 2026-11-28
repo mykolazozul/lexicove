@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { AnimatePresence, motion } from 'motion/react'
 import { Eye, Lightbulb, Loader2, Mic, RotateCcw } from '../icons'
 import { cx } from '../../lib/cx'
-import { listen, SpeechError } from '../../lib/speech'
+import { listen, SpeechError, type ListenPhase } from '../../lib/speech'
 import { formatInterval, previewDue, Rating, type Grade, type ProgressRow } from '../../lib/srs'
 import { checkTyped, gradeFor, normalize, similarity, type Builder, type StudyWord } from '../../lib/study'
 import { Badge } from '../ui'
@@ -249,12 +249,19 @@ export function TypeQuestion({
 
 // ---------- sentence builder ----------
 
+/**
+ * Put the words of an example sentence back in order. The prompt names the English word the
+ * sentence is about and its translation (not a translation of the sentence, which the table
+ * usually doesn't have).
+ */
 export function BuilderQuestion({
   builder,
+  word,
   translation,
   onResult,
 }: {
   builder: Builder
+  word: string
   translation: string
   onResult: (result: QuestionResult) => void
 }) {
@@ -274,7 +281,8 @@ export function BuilderQuestion({
   return (
     <div className="flex flex-col gap-8">
       <Prompt label={t('learn.prompts.builder')}>
-        <span className="text-2xl sm:text-3xl">{translation}</span>
+        <span lang="en" className="text-2xl sm:text-3xl">{word}</span>
+        {translation && translation !== word && <span className="mt-1 block text-base font-normal text-muted">{translation}</span>}
       </Prompt>
       <div
         className={cx(
@@ -343,13 +351,16 @@ export function SpeakQuestion({
   const { t } = useTranslation()
   const [state, setState] = useState<'idle' | 'listening' | 'done' | 'no-speech' | 'not-allowed' | 'error'>('idle')
   const [heard, setHeard] = useState<{ text: string; score: number } | null>(null)
+  // The desktop app's own recogniser: downloading its model once, then listening, then thinking.
+  const [phase, setPhase] = useState<ListenPhase | null>(null)
   const stop = useRef<() => void>(() => {})
 
   useEffect(() => () => stop.current(), [])
 
   async function record() {
     setState('listening')
-    const session = listen()
+    setPhase(null)
+    const session = listen(8000, setPhase)
     stop.current = session.stop
     try {
       const guesses = await session.result
@@ -391,7 +402,12 @@ export function SpeakQuestion({
         </button>
         <p className="text-sm text-muted">
           {state === 'idle' && t('learn.speak.tap')}
-          {state === 'listening' && t('learn.speak.listening')}
+          {state === 'listening' &&
+            (phase?.phase === 'loading'
+              ? t('learn.speak.loadingModel', { percent: phase.percent })
+              : phase?.phase === 'thinking'
+                ? t('learn.speak.thinking')
+                : t('learn.speak.listening'))}
           {state === 'no-speech' && t('learn.speak.noSpeech')}
           {state === 'not-allowed' && t('learn.speak.notAllowed')}
           {state === 'error' && t('learn.speak.error')}

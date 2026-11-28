@@ -84,3 +84,22 @@ export function setHotkey(key: string): Promise<unknown> {
 export async function userBusy(): Promise<boolean> {
   return isTauri ? Boolean(await invoke('user_busy')) : false
 }
+
+/** Starts a check and waits (a few seconds at most) for its answer; null outside the desktop app. */
+export function checkForUpdateNow(waitMs = 3500): Promise<UpdateStatus | null> {
+  if (!isTauri) return Promise.resolve(null)
+  return new Promise((resolve) => {
+    let last: UpdateStatus | null = null
+    const finish = () => {
+      stop()
+      clearTimeout(timer)
+      resolve(last)
+    }
+    const stop = onUpdate((status) => {
+      last = status
+      if (status.state !== 'checking' && status.state !== 'idle') finish()
+    })
+    const timer = setTimeout(finish, waitMs)
+    void checkForUpdate().catch(finish)
+  })
+}

@@ -122,7 +122,7 @@ export function AppShell() {
       <div className="grain" aria-hidden="true" />
       <Sidebar />
       <TopBar />
-      <main className="mx-auto w-full max-w-6xl px-4 pt-4 pb-32 sm:px-6 lg:px-10 lg:pt-2 lg:pb-12">
+      <main className="w-full px-4 pt-4 pb-32 sm:px-6 lg:px-10 lg:pt-2 lg:pb-12">
         <motion.div
           key={pathname}
           initial={{ opacity: 0, y: 6 }}
@@ -236,8 +236,8 @@ function TopBar() {
   const key = currentKey(pathname)
 
   return (
-    <header className="pt-safe sticky top-0 z-20 border-b border-line bg-bg/70 backdrop-blur-xl lg:border-none lg:bg-transparent lg:backdrop-blur-none">
-      <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 lg:h-20 lg:px-10">
+    <header className="pt-safe sticky top-0 z-20 border-b border-line/60 bg-bg/60 backdrop-blur-2xl backdrop-saturate-150">
+      <div className="flex h-16 w-full items-center justify-between gap-3 px-4 sm:px-6 lg:h-20 lg:px-10">
         <Link to="/" className="lg:hidden">
           <Logo compact />
         </Link>

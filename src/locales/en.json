@@ -356,6 +356,7 @@
       "lives_one": "{{count}} life",
       "lives_other": "{{count}} lives",
       "missed": "Missed",
+      "noneMissed": "Nothing missed yet. Keep it up!",
       "placeholder": "Type the English word…"
     },
     "crossword": {
@@ -645,7 +646,7 @@
       "typing": "Type it in English",
       "dictation": "Listen and type",
       "cloze": "Fill in the missing word",
-      "builder": "Build the sentence",
+      "builder": "Build a sentence with this word",
       "listening": "Which word did you hear?",
       "speaking": "Say it out loud",
       "sorting": "Which category does it belong to?",
@@ -654,6 +655,8 @@
     "speak": {
       "tap": "Tap and say the word",
       "listening": "Listening…",
+      "loadingModel": "Getting the speech model ready (only the first time): {{percent}}%",
+      "thinking": "Listening back…",
       "noSpeech": "Didn't catch that — try again",
       "notAllowed": "No microphone access. Allow it in your browser settings.",
       "error": "Speech recognition failed",
@@ -1139,6 +1142,16 @@
       "unknown": "Something went wrong. Please try again."
     }
   },
+  "startup": {
+    "notion": "Checking Notion…",
+    "notionOk": "Notion is connected",
+    "notionLost": "Notion lost access to your tables. Reconnect it in Settings.",
+    "notionOffline": "Could not reach Notion right now",
+    "update": "Checking for app updates…",
+    "updateOk": "The app is up to date",
+    "updateFound": "Version {{version}} is on its way",
+    "updateOffline": "Could not check for updates"
+  },
   "errors": {
     "generic": "Something went wrong. Please try again."
   },
@@ -1198,6 +1211,14 @@
       "banner_stars": "Starry sky",
       "banner_matrix": "Matrix",
       "banner_lava": "Lava",
+      "banner_words": "Word drift",
+      "banner_topo": "Contour map",
+      "banner_paper": "Paper hills",
+      "banner_halftone": "Halftone pop",
+      "banner_synthwave": "Synthwave",
+      "banner_blueprint": "Blueprint",
+      "banner_northern": "Northern lights",
+      "banner_galaxy": "Galaxy",
       "theme_sakura": "Sakura theme",
       "theme_terminal": "Terminal theme",
       "theme_neon": "Neon theme",
@@ -1487,6 +1508,7 @@
     "chat": {
       "rooms": "Rooms",
       "direct": "Direct",
+        "backToGeneral": "Back to the common chat",
       "dmHint": "Direct message: only the two of you can see it",
       "slowMode": "Slow mode",
       "secondsShort": "s",

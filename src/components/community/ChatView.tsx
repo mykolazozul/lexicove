@@ -3,7 +3,7 @@ import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { AnimatePresence, motion } from 'motion/react'
 import { create } from 'zustand'
-import { ArrowDown, CornerUpLeft, Flag, ImagePlus, Lock, MessageCircle, Send, ShieldAlert, SmilePlus, Timer, Trash2, X } from '../icons'
+import { ArrowDown, ArrowLeft, CornerUpLeft, Flag, ImagePlus, Lock, MessageCircle, Send, ShieldAlert, SmilePlus, Timer, Trash2, X } from '../icons'
 import { Modal } from '../Modal'
 import { Card, Checkbox, RadioCards } from '../ui'
 import { errorText, PersonAvatar, PersonName, reasonText, UserCardModal, UserLine } from './People'
@@ -134,22 +134,25 @@ export function ChatView({ initialRoom }: { initialRoom?: string | null }) {
   const partner = dmPartner(room, me)
   const partnerCard = partner ? (friends.find((f) => f.user.id === partner)?.user ?? cards.get(partner)) : undefined
   const currentRoom = rooms.find((r) => r.id === room)
-  const dmFriends = friends.filter((f) => f.status === 'friend')
 
   if (status && !status.rules_accepted) return <RulesGate onAccepted={refreshStatus} />
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[15rem_1fr]">
-      <RoomList
-        rooms={rooms}
-        friends={dmFriends}
-        room={room}
-        me={me}
-        onSelect={setRoom}
-      />
+    // One shared chat for everyone; private messages open from a friend's card and come back here.
+    <div className="flex flex-col gap-4">
 
       <Card padding="p-0" className="flex h-[calc(100dvh-17rem)] min-h-[24rem] flex-col overflow-hidden lg:h-[calc(100dvh-12rem)]">
         <header className="flex items-center gap-3 border-b border-line px-4 py-3">
+          {partnerCard && (
+            <button
+              type="button"
+              onClick={() => setRoom('general')}
+              aria-label={t('community.chat.backToGeneral')}
+              className="grid size-8 shrink-0 place-items-center rounded-full text-muted transition-colors hover:bg-surface hover:text-fg"
+            >
+              <ArrowLeft className="size-4" />
+            </button>
+          )}
           {partnerCard ? (
             <UserLine user={partnerCard} size={32} onClick={() => setUserCard(partnerCard.id)} subtitle={t('community.chat.dmHint')} />
           ) : (
@@ -204,64 +207,6 @@ export function ChatView({ initialRoom }: { initialRoom?: string | null }) {
       <UserCardModal userId={userCard} onClose={() => setUserCard(null)} onMessage={openDm} />
       <ReportModal message={reporting} onClose={() => setReporting(null)} />
     </div>
-  )
-}
-
-function RoomList({
-  rooms,
-  friends,
-  room,
-  me,
-  onSelect,
-}: {
-  rooms: ChatRoom[]
-  friends: FriendEntry[]
-  room: string
-  me: string
-  onSelect: (room: string) => void
-}) {
-  const { t } = useTranslation()
-  return (
-    <nav aria-label={t('community.chat.rooms')} className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 lg:mx-0 lg:flex-col lg:gap-1 lg:overflow-visible lg:px-0">
-      {rooms.map((item) => (
-        <button
-          key={item.id}
-          type="button"
-          onClick={() => onSelect(item.id)}
-          aria-current={room === item.id}
-          className={cx(
-            'flex shrink-0 items-center gap-2 rounded-control border px-3 py-2 text-sm font-medium transition-colors lg:border-transparent',
-            room === item.id ? 'border-accent bg-accent/12 text-fg lg:border-accent/40' : 'border-line text-muted hover:bg-surface hover:text-fg',
-          )}
-        >
-          <span aria-hidden="true">{item.icon}</span>
-          <span className="truncate">{t(`community.rooms.${item.id}.title`, { defaultValue: item.id })}</span>
-          {item.closed && <Lock className="ml-auto size-3.5 text-subtle" />}
-        </button>
-      ))}
-      {friends.length > 0 && (
-        <>
-          <h4 className="hidden px-3 pt-4 pb-1 text-xs font-semibold tracking-wide text-subtle uppercase lg:block">{t('community.chat.direct')}</h4>
-          {friends.map((friend) => {
-            const id = dmRoom(me, friend.user.id)
-            return (
-              <button
-                key={friend.id}
-                type="button"
-                onClick={() => onSelect(id)}
-                aria-current={room === id}
-                className={cx(
-                  'flex shrink-0 items-center gap-2 rounded-control border px-2 py-1.5 transition-colors lg:border-transparent',
-                  room === id ? 'border-accent bg-accent/12 lg:border-accent/40' : 'border-line hover:bg-surface',
-                )}
-              >
-                <UserLine user={friend.user} size={26} online={friend.online} />
-              </button>
-            )
-          })}
-        </>
-      )}
-    </nav>
   )
 }
 

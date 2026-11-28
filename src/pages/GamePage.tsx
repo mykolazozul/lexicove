@@ -84,7 +84,7 @@ function GameShell({ meta }: { meta: GameMeta }) {
   const enough = words !== null && words.length >= meta.needs
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-5">
+    <div className="flex w-full flex-col gap-5">
       <div className="flex items-center gap-3">
         <Link to="/games" className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-fg">
           <ArrowLeft className="size-4" />

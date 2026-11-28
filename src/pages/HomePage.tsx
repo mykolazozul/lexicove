@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { ArrowRight, Coins, Flame, Lock, Sparkles, Target, Trophy } from '../components/icons'
@@ -8,6 +9,7 @@ import { WordOfDayCard } from '../components/home/WordOfDay'
 import { Card, IconChip, ProgressRing, Reveal, type ChipTone } from '../components/ui'
 import { cx } from '../lib/cx'
 import { useViewer } from '../lib/viewer'
+import { useLibrary } from '../stores/library'
 import { useStudy } from '../stores/study'
 
 function greetingKey(hour: number) {
@@ -31,6 +33,14 @@ export function HomePage() {
   const viewer = useViewer()
   const dailyGoal = viewer.dailyGoal
   const summary = useStudy((s) => s.summary)
+  // The Notion invitation is only for people who haven't linked a table yet.
+  const notionLinked = useLibrary((s) => s.sources.some((source) => source.kind === 'words'))
+  const libraryLoaded = useLibrary((s) => s.loaded)
+  const loadLibrary = useLibrary((s) => s.load)
+  useEffect(() => {
+    if (!viewer.isGuest && !libraryLoaded) void loadLibrary().catch(() => {})
+  }, [viewer.isGuest, libraryLoaded, loadLibrary])
+  const showNotion = viewer.isGuest || (libraryLoaded && !notionLinked)
   const learnedToday = summary?.today ?? 0
   const accuracy =
     summary && summary.accuracy_30d.total > 0
@@ -100,12 +110,13 @@ export function HomePage() {
       </Reveal>
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        <Reveal delay={0.17} className="md:col-span-2 lg:col-span-1">
+        <Reveal delay={0.17} className={cx('md:col-span-2', showNotion ? 'lg:col-span-1' : 'lg:col-span-2')}>
           <WordOfDayCard />
         </Reveal>
         <Reveal delay={0.18}>
           <GamesCard />
         </Reveal>
+        {showNotion && (
         <Reveal delay={0.19}>
           <Card className="flex h-full flex-col">
             <div className="flex items-start justify-between gap-3">
@@ -121,6 +132,7 @@ export function HomePage() {
             </Link>
           </Card>
         </Reveal>
+        )}
       </div>
 
       <div className="grid gap-4 lg:grid-cols-3">

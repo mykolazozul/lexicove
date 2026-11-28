@@ -7,6 +7,7 @@ import { siGithub } from 'simple-icons'
 import { DisplayNameCard, UsernameCard } from '../components/community/FriendsView'
 import { confirmDialog } from '../components/Confirm'
 import { PasswordCard } from '../components/PasswordCard'
+import { NotionPanel } from '../components/words/NotionPanel'
 import { ThemePreview } from '../components/cosmetics'
 import { Card, Reveal, SectionTitle, Segmented, Switch } from '../components/ui'
 import { canVibrate, useOwnedThemes } from '../lib/cosmetics'
@@ -30,6 +31,7 @@ import { clockTime } from '../lib/time'
 import { useViewer } from '../lib/viewer'
 import { useAuth } from '../stores/auth'
 import { useEconomy } from '../stores/economy'
+import { useLibrary } from '../stores/library'
 import { useProfile, type PushTopic } from '../stores/profile'
 import { toast } from '../stores/toast'
 import { DAILY_GOALS, DARK_THEMES, LIGHT_THEMES, SHOP_THEMES, useSettings, type ThemeChoice } from '../stores/settings'
@@ -56,41 +58,40 @@ export function SettingsPage() {
   }
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-8">
-      <Reveal>
+    <div className="mx-auto flex max-w-5xl flex-col gap-8">
+      <Reveal delay={0.1}>
         <section>
-          <SectionTitle>{t('settings.appearance')}</SectionTitle>
-          {THEME_GROUPS.map((group) => (
-            <div key={group.key} className="mb-5">
-              <h3 className="mb-2.5 text-sm font-semibold text-muted">{t(`settings.themeGroups.${group.key}`)}</h3>
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                {group.themes.map((choice) => (
-                  <ThemeCard
-                    key={choice}
-                    choice={choice}
-                    active={theme === choice}
-                    onSelect={() => setTheme(choice)}
-                  />
-                ))}
-              </div>
+          <SectionTitle>{t('settings.account')}</SectionTitle>
+          {!viewer.isGuest && (
+            <div className="mb-3 flex flex-col gap-3">
+              <DisplayNameCard />
+              <UsernameCard />
+              {viewer.email && <PasswordCard />}
             </div>
-          ))}
-          <div className="mb-5">
-            <h3 className="mb-2.5 text-sm font-semibold text-muted">{t('settings.themeGroups.shop')}</h3>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-              {SHOP_THEMES.map((choice) => (
-                <ThemeCard
-                  key={choice}
-                  choice={choice}
-                  active={theme === choice}
-                  locked={!owned.has(choice)}
-                  price={items.find((item) => item.id === `theme_${choice}`)?.price}
-                  onSelect={() => (owned.has(choice) ? setTheme(choice) : navigate('/shop'))}
-                />
-              ))}
-            </div>
-          </div>
-          <p className="text-sm text-muted">{t('settings.themeHint')}</p>
+          )}
+          <Card className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-muted">
+              {viewer.isGuest ? t('settings.guestMode') : t('settings.signedInAs', { name: viewer.email ?? viewer.name })}
+            </p>
+            {viewer.isGuest ? (
+              <button type="button" className="btn btn-primary" onClick={() => navigate('/welcome')}>
+                <LogIn className="size-4" />
+                {t('common.signIn')}
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={async () => {
+                  await signOut()
+                  navigate('/welcome')
+                }}
+              >
+                <LogOut className="size-4" />
+                {t('common.signOut')}
+              </button>
+            )}
+          </Card>
         </section>
       </Reveal>
 
@@ -133,7 +134,42 @@ export function SettingsPage() {
         </section>
       </Reveal>
 
-      {isTauri ? <DesktopSettings signedIn={!viewer.isGuest} /> : <DesktopDownload />}
+      <Reveal>
+        <section>
+          <SectionTitle>{t('settings.appearance')}</SectionTitle>
+          {THEME_GROUPS.map((group) => (
+            <div key={group.key} className="mb-5">
+              <h3 className="mb-2.5 text-sm font-semibold text-muted">{t(`settings.themeGroups.${group.key}`)}</h3>
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                {group.themes.map((choice) => (
+                  <ThemeCard
+                    key={choice}
+                    choice={choice}
+                    active={theme === choice}
+                    onSelect={() => setTheme(choice)}
+                  />
+                ))}
+              </div>
+            </div>
+          ))}
+          <div className="mb-5">
+            <h3 className="mb-2.5 text-sm font-semibold text-muted">{t('settings.themeGroups.shop')}</h3>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+              {SHOP_THEMES.map((choice) => (
+                <ThemeCard
+                  key={choice}
+                  choice={choice}
+                  active={theme === choice}
+                  locked={!owned.has(choice)}
+                  price={items.find((item) => item.id === `theme_${choice}`)?.price}
+                  onSelect={() => (owned.has(choice) ? setTheme(choice) : navigate('/shop'))}
+                />
+              ))}
+            </div>
+          </div>
+          <p className="text-sm text-muted">{t('settings.themeHint')}</p>
+        </section>
+      </Reveal>
 
       <Reveal delay={0.05}>
         <section>
@@ -159,41 +195,9 @@ export function SettingsPage() {
         </section>
       </Reveal>
 
-      <Reveal delay={0.1}>
-        <section>
-          <SectionTitle>{t('settings.account')}</SectionTitle>
-          {!viewer.isGuest && (
-            <div className="mb-3 flex flex-col gap-3">
-              <DisplayNameCard />
-              <UsernameCard />
-              {viewer.email && <PasswordCard />}
-            </div>
-          )}
-          <Card className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-muted">
-              {viewer.isGuest ? t('settings.guestMode') : t('settings.signedInAs', { name: viewer.email ?? viewer.name })}
-            </p>
-            {viewer.isGuest ? (
-              <button type="button" className="btn btn-primary" onClick={() => navigate('/welcome')}>
-                <LogIn className="size-4" />
-                {t('common.signIn')}
-              </button>
-            ) : (
-              <button
-                type="button"
-                className="btn btn-secondary"
-                onClick={async () => {
-                  await signOut()
-                  navigate('/welcome')
-                }}
-              >
-                <LogOut className="size-4" />
-                {t('common.signOut')}
-              </button>
-            )}
-          </Card>
-        </section>
-      </Reveal>
+      {!viewer.isGuest && <NotionSettings />}
+
+      {isTauri ? <DesktopSettings signedIn={!viewer.isGuest} /> : <DesktopDownload />}
 
       <Reveal delay={0.12}>
         <section>
@@ -300,6 +304,23 @@ function ReminderSetting() {
         </>
       )}
     </>
+  )
+}
+
+/** The Notion workspace and its tables; unlinking and disconnecting live only here. */
+function NotionSettings() {
+  const loaded = useLibrary((s) => s.loaded)
+  const load = useLibrary((s) => s.load)
+  useEffect(() => {
+    if (!loaded) void load().catch(() => {})
+  }, [loaded, load])
+  return (
+    <Reveal delay={0.08}>
+      <section>
+        <SectionTitle>Notion</SectionTitle>
+        <NotionPanel manage onMessage={(text, tone) => toast(text, tone === 'error' ? 'error' : 'ok')} />
+      </section>
+    </Reveal>
   )
 }
 
@@ -570,12 +591,12 @@ function ThemeCard({
       )}
     >
       {choice === 'auto' ? (
-        <div className="grid h-24 grid-cols-2">
+        <div className="grid h-28 grid-cols-2">
           <ThemePreview theme="daylight" />
           <ThemePreview theme="midnight" />
         </div>
       ) : (
-        <ThemePreview theme={choice} className="h-24" />
+        <ThemePreview theme={choice} className="h-28" />
       )}
       {locked && (
         <span className="absolute top-2 right-2 inline-flex items-center gap-1 rounded-full bg-bg/80 px-2 py-1 text-xs font-semibold backdrop-blur">

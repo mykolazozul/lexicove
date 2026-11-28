@@ -117,7 +117,7 @@ describe('modes', () => {
     const plain = modesFor(word('alone', { examples: '' }), { speech: false, recognition: false, categories: 1 })
     expect(plain).toEqual(['cards', 'choice', 'typing'])
     const rich = modesFor(WEAR, { speech: true, recognition: true, categories: 5 })
-    expect(rich).toEqual(['cards', 'choice', 'typing', 'cloze', 'builder', 'listening', 'dictation', 'speaking', 'sorting'])
+    expect(rich).toEqual(['cards', 'choice', 'typing', 'cloze', 'builder', 'listening', 'dictation', 'speaking'])
   })
 })
 

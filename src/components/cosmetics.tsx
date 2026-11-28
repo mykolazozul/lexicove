@@ -87,14 +87,47 @@ export function TitleBadge({ title }: { title?: ShopItem }) {
 }
 
 /** A tiny mock screen drawn with the given theme's own colours. */
+/**
+ * A small picture of the app in a theme: sidebar, top bar with stats, a lesson card with its ring
+ * and button, and two tiles. Everything takes the theme's own colours.
+ */
 export function ThemePreview({ theme, className }: { theme: Theme; className?: string }) {
   return (
-    <div data-theme={theme} className={cx('relative isolate overflow-hidden bg-bg p-3', className)}>
-      <div className="aurora absolute" />
-      <div className="glass flex h-full flex-col gap-1.5 rounded-[var(--radius-md)] p-2">
-        <div className="h-1.5 w-1/2 rounded-full bg-fg/80" />
-        <div className="h-1.5 w-3/4 rounded-full bg-muted/50" />
-        <div className="bg-gradient-accent mt-auto h-3.5 w-2/5 rounded-full" />
+    <div data-theme={theme} className={cx('relative isolate flex overflow-hidden bg-bg text-fg', className)} aria-hidden="true">
+      <div className="flex w-[22%] shrink-0 flex-col gap-1.5 border-r border-line bg-surface p-1.5">
+        <div className="size-3 rounded-[4px] bg-accent" />
+        <div className="mt-1 h-1.5 w-full rounded-full bg-accent/40" />
+        <div className="h-1.5 w-4/5 rounded-full bg-muted/40" />
+        <div className="h-1.5 w-3/5 rounded-full bg-muted/40" />
+        <div className="h-1.5 w-4/5 rounded-full bg-muted/40" />
+      </div>
+      <div className="flex min-w-0 flex-1 flex-col gap-1.5 p-1.5">
+        <div className="flex items-center gap-1">
+          <div className="h-1.5 w-1/3 rounded-full bg-fg/80" />
+          <div className="ml-auto flex h-2.5 w-5 items-center gap-0.5 rounded-full border border-line bg-surface px-0.5">
+            <div className="size-1.5 rounded-full bg-fire" />
+            <div className="h-0.5 flex-1 rounded-full bg-muted/60" />
+          </div>
+          <div className="flex h-2.5 w-5 items-center gap-0.5 rounded-full border border-line bg-surface px-0.5">
+            <div className="size-1.5 rounded-full bg-coin" />
+            <div className="h-0.5 flex-1 rounded-full bg-muted/60" />
+          </div>
+          <div className="size-2.5 rounded-full bg-accent" />
+        </div>
+        <div className="glass flex flex-1 items-center gap-1.5 rounded-[calc(var(--radius-md)*0.6)] p-1.5">
+          <div className="grid size-7 shrink-0 place-items-center rounded-full" style={{ background: 'conic-gradient(var(--accent) 0 65%, color-mix(in oklab, var(--line) 80%, transparent) 0)' }}>
+            <div className="size-5 rounded-full bg-elevated" />
+          </div>
+          <div className="flex min-w-0 flex-1 flex-col gap-1">
+            <div className="h-1.5 w-3/4 rounded-full bg-fg/80" />
+            <div className="h-1 w-full rounded-full bg-muted/50" />
+            <div className="mt-0.5 h-2.5 w-1/2 rounded-full bg-accent" />
+          </div>
+        </div>
+        <div className="grid grid-cols-2 gap-1.5">
+          <div className="glass h-4 rounded-[calc(var(--radius-md)*0.5)] p-1"><div className="h-1 w-2/3 rounded-full bg-success" /></div>
+          <div className="glass h-4 rounded-[calc(var(--radius-md)*0.5)] p-1"><div className="h-1 w-1/2 rounded-full bg-xp" /></div>
+        </div>
       </div>
     </div>
   )

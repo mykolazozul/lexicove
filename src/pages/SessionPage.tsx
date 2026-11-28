@@ -9,6 +9,7 @@ import { SpeakButtons } from '../components/learn/parts'
 import { Confetti } from '../components/Confetti'
 import { Card, ProgressBar } from '../components/ui'
 import { cx } from '../lib/cx'
+import { isTauri } from '../lib/platform'
 import { canRecognize, canSpeak } from '../lib/speech'
 import { Rating, type Grade } from '../lib/srs'
 import {
@@ -155,6 +156,14 @@ export function SessionPage() {
   const navigate = useNavigate()
   const viewer = useViewer()
   const { loaded, load, words, rules } = useLibrary()
+
+  // Leaving the lesson frees the desktop app's speech model right away (src/lib/offlineSpeech.ts).
+  useEffect(
+    () => () => {
+      if (isTauri) void import('../lib/offlineSpeech').then((speech) => speech.releaseOfflineSpeech())
+    },
+    [],
+  )
   const { progress, progressLoaded, loadProgress, answer } = useStudy()
 
   const [steps, setSteps] = useState<Step[] | null>(null)
@@ -277,7 +286,7 @@ export function SessionPage() {
   }
 
   return (
-    <div className="mx-auto flex max-w-2xl flex-col gap-5">
+    <div className="mx-auto flex max-w-4xl flex-col gap-5">
       <div className="flex items-center gap-3">
         <button
           type="button"
@@ -388,7 +397,7 @@ function StepView({
         />
       )
     case 'builder':
-      return <BuilderQuestion builder={step.builder} translation={step.word.translation || step.word.word} onResult={onResult} />
+      return <BuilderQuestion builder={step.builder} word={step.word.word} translation={step.word.translation} onResult={onResult} />
     case 'listening':
       return (
         <ChoiceQuestion
@@ -529,7 +538,7 @@ function Summary({
   const rest = seconds % 60
 
   return (
-    <div className="mx-auto flex max-w-2xl flex-col gap-5">
+    <div className="mx-auto flex max-w-4xl flex-col gap-5">
       {rewards && (rewards.level || rewards.achievements.length > 0) && <Confetti />}
       <Card glow padding="p-6 sm:p-10" className="flex flex-col items-center gap-4 text-center">
         <Trophy className="size-12 text-coin" strokeWidth={1.6} />

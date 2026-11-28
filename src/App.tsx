@@ -1,4 +1,9 @@
-import { lazy, Suspense, useEffect, type ComponentType, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, useState, type ComponentType, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
+import { AlertTriangle, Check, Loader2 } from './components/icons'
+import { checkForUpdateNow } from './lib/desktop'
+import { isTauri } from './lib/platform'
+import { useLibrary } from './stores/library'
 import { createBrowserRouter, Navigate, RouterProvider } from 'react-router'
 import { motion } from 'motion/react'
 import { AppShell } from './components/AppShell'
@@ -120,7 +125,60 @@ function RequireViewer({ children }: { children: ReactNode }) {
 
   if (!ready) return <Splash />
   if (!session && !localGuest) return <Navigate to="/welcome" replace />
-  return children
+  return <StartupChecks signedIn={Boolean(session)}>{children}</StartupChecks>
+}
+
+let startupChecked = false
+
+/**
+ * While the logo plays on opening, checks the Notion connection (signed in) and, in the desktop
+ * app, looks for an app update. Once per launch, and never longer than a few seconds.
+ */
+function StartupChecks({ signedIn, children }: { signedIn: boolean; children: ReactNode }) {
+  const { t } = useTranslation()
+  const [done, setDone] = useState(startupChecked)
+  const [lines, setLines] = useState<Array<{ key: string; label: string; state: 'busy' | 'ok' | 'warn' }>>([])
+
+  useEffect(() => {
+    if (startupChecked) return
+    startupChecked = true
+    const set = (key: string, label: string, state: 'busy' | 'ok' | 'warn') =>
+      setLines((list) => [...list.filter((line) => line.key !== key), { key, label, state }])
+    const checks: Array<Promise<unknown>> = [new Promise((resolve) => setTimeout(resolve, 700))]
+    if (signedIn) {
+      set('notion', t('startup.notion'), 'busy')
+      checks.push(
+        (async () => {
+          const library = useLibrary.getState()
+          if (!library.loaded) await library.load()
+          else await library.refreshNotion()
+          const { notion, sources } = useLibrary.getState()
+          const lost = sources.length > 0 && notion !== null && notion.configured && !notion.connected
+          set('notion', lost ? t('startup.notionLost') : t('startup.notionOk'), lost ? 'warn' : 'ok')
+          if (lost) toast(t('startup.notionLost'), 'error')
+        })().catch(() => set('notion', t('startup.notionOffline'), 'warn')),
+      )
+    }
+    if (isTauri) {
+      set('update', t('startup.update'), 'busy')
+      checks.push(
+        checkForUpdateNow()
+          .then((status) =>
+            status?.state === 'downloading' || status?.state === 'ready'
+              ? set('update', t('startup.updateFound', { version: status.version }), 'ok')
+              : status?.state === 'error'
+                ? set('update', t('startup.updateOffline'), 'warn')
+                : set('update', t('startup.updateOk'), 'ok'),
+          )
+          .catch(() => set('update', t('startup.updateOffline'), 'warn')),
+      )
+    }
+    const timeout = new Promise((resolve) => setTimeout(resolve, 4000))
+    void Promise.race([Promise.all(checks), timeout]).then(() => setTimeout(() => setDone(true), 250))
+  }, [signedIn, t])
+
+  if (done) return children
+  return <Splash lines={lines} />
 }
 
 function Lazy({ children }: { children: ReactNode }) {
@@ -137,15 +195,31 @@ function Lazy({ children }: { children: ReactNode }) {
   )
 }
 
-function Splash() {
+function Splash({ lines = [] }: { lines?: Array<{ key: string; label: string; state: 'busy' | 'ok' | 'warn' }> }) {
   return (
     <div className="grid min-h-dvh place-items-center">
-      <motion.div
-        animate={{ scale: [1, 1.06, 1], opacity: [0.85, 1, 0.85] }}
-        transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}
-      >
-        <LogoMark className="size-16" />
-      </motion.div>
+      <div className="flex flex-col items-center gap-6">
+        <motion.div
+          animate={{ scale: [1, 1.06, 1], opacity: [0.85, 1, 0.85] }}
+          transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}
+        >
+          <LogoMark className="size-16" />
+        </motion.div>
+        <ul className="flex min-h-12 flex-col items-center gap-1.5 text-sm text-muted" aria-live="polite">
+          {lines.map((line) => (
+            <li key={line.key} className="flex items-center gap-2">
+              {line.state === 'busy' ? (
+                <Loader2 className="size-4 animate-spin text-accent" />
+              ) : line.state === 'ok' ? (
+                <Check className="size-4 text-success" />
+              ) : (
+                <AlertTriangle className="size-4 text-coin" />
+              )}
+              {line.label}
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
   )
 }

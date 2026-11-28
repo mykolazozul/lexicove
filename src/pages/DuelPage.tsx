@@ -79,7 +79,7 @@ export function DuelPage() {
   }
 
   return (
-    <div className="mx-auto flex max-w-2xl flex-col gap-5">
+    <div className="mx-auto flex max-w-4xl flex-col gap-5">
       <Link to={BACK} className="inline-flex items-center gap-1.5 self-start text-sm text-muted hover:text-fg">
         <ArrowLeft className="size-4" />
         {t('duels.back')}

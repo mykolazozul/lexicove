@@ -7,7 +7,6 @@ import {
   Mic,
   PenLine,
   Puzzle,
-  Shapes,
   Sparkles,
   TextCursorInput,
   type LucideIcon,
@@ -26,7 +25,6 @@ export const MODES: Array<{ mode: Mode; icon: LucideIcon; tone: ChipTone }> = [
   { mode: 'listening', icon: Headphones, tone: 'fire' },
   { mode: 'dictation', icon: PenLine, tone: 'accent-2' },
   { mode: 'speaking', icon: Mic, tone: 'success' },
-  { mode: 'sorting', icon: Shapes, tone: 'xp' },
   { mode: 'rules', icon: BookMarked, tone: 'coin' },
 ]
 

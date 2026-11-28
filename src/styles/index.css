@@ -523,7 +523,11 @@
     --radius-md: 16px;
   }
 
-  [data-style="apple"] :is(.glass, .input, .rounded-card, .rounded-control) {
+  /* The hairline ring and the spotlight are drawn on pseudo elements: they need the same corners,
+     or their round corners stick out of the squircle card. */
+  [data-style="apple"] :is(.glass, .input, .rounded-card, .rounded-control),
+  [data-style="apple"] :is(.glass, .rounded-card, .ring-gradient, .spotlight)::before,
+  [data-style="apple"] :is(.glass, .rounded-card, .ring-gradient, .spotlight)::after {
     corner-shape: squircle;
   }
 }
@@ -1091,6 +1095,116 @@
   }
   to {
     opacity: 1;
+  }
+}
+
+/* ---------- Banners with an idea of their own (shop_items kind "banner") ---------- */
+
+/* English words drifting across, in the accent colour. */
+.banner-words {
+  background:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='420' height='140' font-family='Manrope,Segoe UI,sans-serif' font-weight='700'><g fill='white'><text x='8' y='30' font-size='22' opacity='.55'>hello</text><text x='120' y='58' font-size='15' opacity='.35'>serendipity</text><text x='250' y='26' font-size='28' opacity='.6'>cove</text><text x='330' y='70' font-size='13' opacity='.4'>wander</text><text x='30' y='92' font-size='17' opacity='.4'>breeze</text><text x='150' y='118' font-size='26' opacity='.55'>learn</text><text x='290' y='122' font-size='16' opacity='.35'>look forward</text><text x='60' y='132' font-size='12' opacity='.3'>word</text></g></svg>") 0 0 / 420px 140px,
+    linear-gradient(120deg, color-mix(in oklab, var(--accent) 85%, black), color-mix(in oklab, var(--accent-2) 70%, black));
+  animation: banner-slide 40s linear infinite;
+}
+
+/* A topographic map: rings of contour lines around two peaks. */
+.banner-topo {
+  background:
+    repeating-radial-gradient(ellipse 70% 90% at 22% 70%, transparent 0 10px, rgb(94 234 212 / 0.45) 10px 11.5px),
+    repeating-radial-gradient(ellipse 60% 80% at 82% 20%, transparent 0 12px, rgb(94 234 212 / 0.3) 12px 13.5px),
+    linear-gradient(160deg, #0b2a2e, #06161a);
+}
+
+/* Paper cut: layered hills in front of a pale sun. */
+.banner-paper {
+  background:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 120' preserveAspectRatio='none'><path d='M0 70 C60 40 120 80 200 55 S330 30 400 60 V120 H0Z' fill='%23f6a5b8'/><path d='M0 88 C80 60 150 100 230 78 S340 70 400 85 V120 H0Z' fill='%23e86a8e'/><path d='M0 104 C90 85 170 118 260 98 S360 95 400 104 V120 H0Z' fill='%23b8325f'/></svg>") bottom / 100% 100% no-repeat,
+    radial-gradient(circle at 74% 34%, #fff3d6 0 9%, transparent 9.5%),
+    linear-gradient(180deg, #ffd9c2, #ffc0cb);
+}
+
+/* Halftone: a dot screen that grows out of one corner. */
+.banner-halftone {
+  background:
+    radial-gradient(circle, #ffe14d 32%, transparent 34%) 0 0 / 14px 14px,
+    linear-gradient(120deg, #ff3d7f, #7b2ff7);
+  -webkit-mask: radial-gradient(130% 160% at 100% 0%, #000 30%, rgb(0 0 0 / 0.55) 70%);
+  mask: radial-gradient(130% 160% at 100% 0%, #000 30%, rgb(0 0 0 / 0.55) 70%);
+  background-blend-mode: overlay, normal;
+}
+
+/* Synthwave: a striped sun sinking behind a neon grid. */
+.banner-synthwave {
+  background:
+    linear-gradient(transparent 62%, #1a0633 62%),
+    repeating-linear-gradient(90deg, transparent 0 34px, rgb(236 72 153 / 0.7) 34px 35.5px) bottom / 100% 38% no-repeat,
+    repeating-linear-gradient(180deg, rgb(236 72 153 / 0.7) 0 1.5px, transparent 1.5px 12px) bottom / 100% 38% no-repeat,
+    repeating-linear-gradient(180deg, transparent 0 7px, #2d0b4e 7px 10px) 50% 52% / 34% 12% no-repeat,
+    radial-gradient(circle at 50% 62%, #ffd166 0 17%, #f72585 30%, transparent 30.5%),
+    linear-gradient(180deg, #2d0b4e, #5a189a 62%);
+}
+
+/* Blueprint: a drafting grid with letters drawn in outline. */
+.banner-blueprint {
+  background:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='120' font-family='Georgia,serif' font-size='64' fill='none' stroke='white' stroke-opacity='.55' stroke-width='1.4'><text x='14' y='86'>Aa</text><text x='160' y='70' font-size='40'>Bb</text><circle cx='250' cy='40' r='22' stroke-dasharray='4 4'/><path d='M110 100 H290' stroke-dasharray='2 6'/></svg>") 0 0 / 300px 120px,
+    linear-gradient(rgb(255 255 255 / 0.12) 1px, transparent 1px) 0 0 / 20px 20px,
+    linear-gradient(90deg, rgb(255 255 255 / 0.12) 1px, transparent 1px) 0 0 / 20px 20px,
+    linear-gradient(rgb(255 255 255 / 0.22) 1px, transparent 1px) 0 0 / 100px 100px,
+    linear-gradient(90deg, rgb(255 255 255 / 0.22) 1px, transparent 1px) 0 0 / 100px 100px,
+    #12408f;
+}
+
+/* Northern lights: soft green and violet ribbons that sway over a dark sky. */
+.banner-northern {
+  background:
+    radial-gradient(1px 1px at 12% 20%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 64% 14%, #fff, transparent),
+    radial-gradient(1px 1px at 88% 36%, #fff, transparent),
+    linear-gradient(100deg, transparent 20%, rgb(52 211 153 / 0.75) 32%, transparent 44%),
+    linear-gradient(80deg, transparent 45%, rgb(167 139 250 / 0.7) 56%, transparent 66%),
+    linear-gradient(105deg, transparent 62%, rgb(45 212 191 / 0.55) 72%, transparent 82%),
+    linear-gradient(180deg, #050b1f, #0b1d2e);
+  background-size: auto, auto, auto, 220% 100%, 240% 100%, 200% 100%, auto;
+  animation: banner-sway 14s ease-in-out infinite alternate;
+}
+
+/* A galaxy turning slowly among twinkling stars. */
+/* The banner is always placed (relative or absolute) where it is used, so ::before can sit in it. */
+.banner-galaxy {
+  overflow: hidden;
+  background:
+    radial-gradient(1.5px 1.5px at 8% 30%, #fff, transparent),
+    radial-gradient(1px 1px at 22% 80%, #fff, transparent),
+    radial-gradient(2px 2px at 40% 15%, #fff, transparent),
+    radial-gradient(1px 1px at 92% 70%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 80% 12%, #fff, transparent),
+    #05030f;
+}
+.banner-galaxy::before {
+  content: "";
+  position: absolute;
+  inset: -60% 20%;
+  background: conic-gradient(from 0deg, transparent, rgb(244 114 182 / 0.55), transparent 25%, rgb(129 140 248 / 0.6), transparent 50%, rgb(244 114 182 / 0.45), transparent 75%, rgb(129 140 248 / 0.5), transparent);
+  -webkit-mask: radial-gradient(closest-side, #000, transparent);
+  mask: radial-gradient(closest-side, #000, transparent);
+  animation: banner-spin 40s linear infinite;
+}
+
+@keyframes banner-slide {
+  to {
+    background-position: 420px 0, 0 0;
+  }
+}
+@keyframes banner-sway {
+  to {
+    background-position: 0 0, 0 0, 0 0, 100% 0, 0 0, 100% 0, 0 0;
+  }
+}
+@keyframes banner-spin {
+  to {
+    transform: rotate(360deg);
   }
 }
 @keyframes name-shift {

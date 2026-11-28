@@ -16,7 +16,8 @@ export type StudyWord = {
 export type WordMode = 'cards' | 'choice' | 'typing' | 'cloze' | 'builder' | 'listening' | 'dictation' | 'speaking' | 'sorting'
 export type Mode = WordMode | 'rules' | 'mix'
 
-export const WORD_MODES: WordMode[] = ['cards', 'choice', 'typing', 'cloze', 'builder', 'listening', 'dictation', 'speaking', 'sorting']
+// 'sorting' (which category is it in?) is no longer offered: it tested the table, not the word.
+export const WORD_MODES: WordMode[] = ['cards', 'choice', 'typing', 'cloze', 'builder', 'listening', 'dictation', 'speaking']
 
 // ---------- answer checking ----------
 
@@ -213,7 +214,6 @@ export function modesFor(word: StudyWord, abilities: Abilities): WordMode[] {
   if (makeBuilder(word)) modes.push('builder')
   if (abilities.speech) modes.push('listening', 'dictation')
   if (abilities.recognition) modes.push('speaking')
-  if (word.category && abilities.categories >= 3) modes.push('sorting')
   return modes
 }
 

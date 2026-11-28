@@ -162,7 +162,7 @@ export function Crossword({ words, onFinish }: GameProps) {
 
       <Card padding="p-2.5 sm:p-6" className="flex flex-col gap-5 lg:flex-row">
         {/* On a phone a wide puzzle scrolls sideways instead of shrinking past a finger tip. */}
-        <div className="mx-auto w-full max-w-md shrink-0 overflow-x-auto">
+        <div className="mx-auto w-full max-w-md shrink-0 overflow-x-auto lg:max-w-2xl">
           <div className="grid gap-0.5" style={{ gridTemplateColumns: `repeat(${puzzle.width}, max(1.625rem, calc((100% - ${(puzzle.width - 1) * 2}px) / ${puzzle.width})))` }}>
             {Array.from({ length: puzzle.height * puzzle.width }, (_, i) => {
               const cell = key(Math.floor(i / puzzle.width), i % puzzle.width)

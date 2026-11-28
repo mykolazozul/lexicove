@@ -135,7 +135,7 @@ export function WordSearch({ words, onFinish }: GameProps) {
       </GameBar>
       <Card padding="p-2.5 sm:p-6" className="flex flex-col gap-5 lg:flex-row">
         <div
-          className="mx-auto grid w-full max-w-md shrink-0 touch-none gap-px select-none sm:gap-0.5"
+          className="mx-auto grid w-full max-w-md shrink-0 touch-none lg:max-w-xl gap-px select-none sm:gap-0.5"
           style={{ gridTemplateColumns: `repeat(${puzzle.size}, minmax(0, 1fr))` }}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}

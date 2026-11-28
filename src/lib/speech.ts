@@ -2,7 +2,8 @@ import { isTauri } from './platform'
 
 // Text-to-speech and speech recognition from the browser itself: free, no server involved.
 // Voice quality depends on the device. Recognition exists in Chrome, Edge and Safari; it is
-// missing in Firefox and in the desktop app's WebView, where speaking modes are hidden.
+// missing in Firefox (speaking modes are hidden there). The desktop app's WebView has none
+// either, so it recognises speech on the computer itself (src/lib/offlineSpeech.ts).
 
 export const canSpeak = typeof window !== 'undefined' && 'speechSynthesis' in window
 
@@ -56,7 +57,12 @@ const Recognizer: RecognitionCtor | undefined =
         .SpeechRecognition ??
       (window as unknown as { webkitSpeechRecognition?: RecognitionCtor }).webkitSpeechRecognition)
 
-export const canRecognize = Boolean(Recognizer) && !isTauri
+export const canRecognize = isTauri
+  ? typeof navigator !== 'undefined' && typeof navigator.mediaDevices?.getUserMedia === 'function' && typeof MediaRecorder !== 'undefined'
+  : Boolean(Recognizer)
+
+/** What the desktop app's own recogniser is busy with, for the screen to say. */
+export type ListenPhase = { phase: 'loading'; percent: number } | { phase: 'listening' } | { phase: 'thinking' }
 
 export class SpeechError extends Error {
   constructor(public code: 'not-allowed' | 'no-speech' | 'unsupported' | 'other') {
@@ -65,7 +71,18 @@ export class SpeechError extends Error {
 }
 
 /** Listens once and resolves with what was heard (several guesses, best first). */
-export function listen(timeoutMs = 8000): { result: Promise<string[]>; stop: () => void } {
+export function listen(timeoutMs = 8000, onPhase: (phase: ListenPhase) => void = () => {}): { result: Promise<string[]>; stop: () => void } {
+  if (isTauri) {
+    let stop = () => {}
+    const result = import('./offlineSpeech').then((offline) => {
+      const session = offline.listenOffline(timeoutMs, onPhase)
+      stop = session.stop
+      return session.result.catch((error: unknown) => {
+        throw new SpeechError(error instanceof offline.OfflineSpeechError ? error.code : 'other')
+      })
+    })
+    return { result, stop: () => stop() }
+  }
   if (!Recognizer) return { result: Promise.reject(new SpeechError('unsupported')), stop: () => {} }
   const recognition = new Recognizer()
   recognition.lang = 'en-US'
