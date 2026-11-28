@@ -254,9 +254,9 @@
   },
   "games": {
     "title": "Games",
-    "subtitle": "Nine word games for speed, logic and memory. Best scores stay on this device.",
+    "subtitle": "Twelve word games for speed, listening, logic and memory. Pin your favourites; best scores stay on this device.",
     "cardTitle": "Word games",
-    "cardText": "Pairs, Wordle, a crossword, word rain and five more, on your own words or the starter decks.",
+    "cardText": "Memory, Wordle, a crossword, word rain and more, on your own words or the starter decks.",
     "cardCta": "Play",
     "source": "Words for the games",
     "mine_one": "Mine ({{count}})",
@@ -264,6 +264,8 @@
     "deck": "Starter decks",
     "level": "Level",
     "noBest": "Not played yet",
+    "pin": "Pin to the menu",
+    "unpin": "Unpin",
     "usesDeck": "Uses the decks",
     "all": "All games",
     "best": "Best: {{score}}",
@@ -303,6 +305,21 @@
         "short": "Type the word before it lands.",
         "rules": "Translations fall from the top. Type the English word to catch one. Three misses and it’s over, and the rain keeps speeding up."
       },
+      "memory": {
+        "name": "Memory",
+        "short": "Turn the cards, find each word and its translation.",
+        "rules": "Twelve cards lie face down: six words and their translations. Turn two at a time; a matching pair stays open. Find them all as fast as you can."
+      },
+      "listen": {
+        "name": "Listen and pick",
+        "short": "Hear the word, pick what it means.",
+        "rules": "The word is only spoken, never shown. Pick its translation; press space to hear it again. One minute, as many as you can."
+      },
+      "context": {
+        "name": "Context",
+        "short": "Fill the gap in a real sentence.",
+        "rules": "A sentence from the examples has a gap. Pick the word that fits it. One minute, as many as you can. Needs words with example sentences."
+      },
       "balloons": {
         "name": "Balloons",
         "short": "Keep the parcel in the air: guess the word letter by letter.",
@@ -338,6 +355,17 @@
       "true": "True",
       "false": "False",
       "actually": "Actually: {{translation}}"
+    },
+    "memory": {
+      "moves_one": "{{count}} move",
+      "moves_other": "{{count}} moves",
+      "found": "{{found}} of {{total}} pairs",
+      "hidden": "Hidden card"
+    },
+    "listen": {
+      "hint": "Listen and pick the meaning",
+      "again": "Hear it again",
+      "noVoice": "This device has no English voice for speaking words aloud."
     },
     "balloons": {
       "solved_one": "{{count}} parcel delivered",
@@ -394,6 +422,30 @@
   },
   "settings": {
     "appearance": "Appearance",
+    "ui": {
+      "title": "Interface",
+      "sample": "Go",
+      "classic": {
+        "name": "Classic",
+        "text": "Soft and rounded"
+      },
+      "compact": {
+        "name": "Compact",
+        "text": "More on the screen"
+      },
+      "large": {
+        "name": "Large",
+        "text": "Bigger text and buttons"
+      },
+      "playful": {
+        "name": "Playful",
+        "text": "Chunky, buttons press down"
+      },
+      "minimal": {
+        "name": "Minimal",
+        "text": "No boxes, just space"
+      }
+    },
     "appleStyle": "Apple style",
     "appleStyleHint": "The SF system font, continuous corners, capsule buttons and frosted glass. Turn it off to bring back the Lexicove look.",
     "themeGroups": {
@@ -409,9 +461,12 @@
       "ember": "Ember",
       "dusk": "Dusk",
       "graphite": "Graphite",
+      "plum": "Plum",
+      "nord": "Nord",
       "daylight": "Daylight",
       "arcade": "Arcade",
       "mono": "Mono",
+      "sand": "Sand",
       "sakura": "Sakura",
       "terminal": "Terminal",
       "neon": "Neon",
@@ -425,9 +480,12 @@
       "ember": "Warm coals",
       "dusk": "Sunset glow",
       "graphite": "Dark minimal",
+      "plum": "Violet dusk",
+      "nord": "Cool and calm",
       "daylight": "Light and calm",
       "arcade": "Bright and playful",
       "mono": "Minimal",
+      "sand": "Warm paper",
       "sakura": "Soft pink",
       "terminal": "Green code",
       "neon": "Cyberpunk",

@@ -48,6 +48,7 @@ export { GraduationCapIcon as GraduationCap } from '@phosphor-icons/react/dist/c
 export { HeadphonesIcon as Headphones } from '@phosphor-icons/react/dist/csr/Headphones'
 export { HeartIcon as Heart } from '@phosphor-icons/react/dist/csr/Heart'
 export { ShareNetworkIcon as Share } from '@phosphor-icons/react/dist/csr/ShareNetwork'
+export { PushPinIcon as Pin } from '@phosphor-icons/react/dist/csr/PushPin'
 export { CardsIcon as Cards } from '@phosphor-icons/react/dist/csr/Cards'
 export { ClockCounterClockwiseIcon as History } from '@phosphor-icons/react/dist/csr/ClockCounterClockwise'
 export { HouseIcon as House } from '@phosphor-icons/react/dist/csr/House'

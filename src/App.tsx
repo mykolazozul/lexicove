@@ -226,7 +226,12 @@ function Splash({ lines = [] }: { lines?: Array<{ key: string; label: string; st
 
 function useThemeAndLanguage() {
   const theme = useSettings((s) => s.theme)
+  const uiStyle = useSettings((s) => s.uiStyle)
   const locale = useSettings((s) => s.locale)
+
+  useEffect(() => {
+    document.documentElement.dataset.ui = uiStyle
+  }, [uiStyle])
 
   // The Apple-style layer is always on (also set before the first paint by public/theme-init.js).
   useEffect(() => {

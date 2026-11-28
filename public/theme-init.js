@@ -3,9 +3,11 @@
 ;(function () {
   var root = document.documentElement
   var theme = 'midnight'
+  var ui = 'classic'
   try {
     var saved = JSON.parse(localStorage.getItem('lexicove-settings') || '{}').state || {}
     theme = saved.theme || theme
+    ui = saved.uiStyle || ui
     if (saved.locale) root.lang = saved.locale
   } catch (e) {}
   // The Apple-style layer is always on.
@@ -14,4 +16,5 @@
     theme = window.matchMedia('(prefers-color-scheme: light)').matches ? 'daylight' : 'midnight'
   }
   root.dataset.theme = theme
+  root.dataset.ui = ui
 })()

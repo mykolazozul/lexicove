@@ -2,8 +2,12 @@ import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { detectLocale, type Locale } from '../lib/locale'
 
-export const DARK_THEMES = ['midnight', 'ocean', 'forest', 'ember', 'dusk', 'graphite'] as const
-export const LIGHT_THEMES = ['daylight', 'arcade', 'mono'] as const
+export const DARK_THEMES = ['midnight', 'ocean', 'forest', 'ember', 'dusk', 'graphite', 'plum', 'nord'] as const
+export const LIGHT_THEMES = ['daylight', 'arcade', 'mono', 'sand'] as const
+
+/** How the interface is drawn, on top of the theme's colours (src/styles/index.css, data-ui). */
+export const UI_STYLES = ['classic', 'compact', 'large', 'playful', 'minimal'] as const
+export type UiStyle = (typeof UI_STYLES)[number]
 /** Sold in the shop; the item id is `theme_<name>`. */
 export const SHOP_THEMES = ['sakura', 'terminal', 'neon', 'cosmos'] as const
 export const THEMES = [...DARK_THEMES, ...LIGHT_THEMES, ...SHOP_THEMES, 'auto'] as const
@@ -21,6 +25,7 @@ export type TimeFormat = 'auto' | '24' | '12'
 
 type SettingsState = {
   theme: ThemeChoice
+  uiStyle: UiStyle
   /** Apple-style interface layer (system font, continuous corners, capsule buttons). On by default. */
   appleStyle: boolean
   /** Send anonymous usage statistics (see src/lib/analytics.ts and the privacy policy). */
@@ -43,6 +48,7 @@ type SettingsState = {
   /** Desktop app: the key of the add-a-word hotkey, with Ctrl+Shift. */
   hotkey: string
   setTheme: (theme: ThemeChoice) => void
+  setUiStyle: (uiStyle: UiStyle) => void
   setAppleStyle: (appleStyle: boolean) => void
   setAnalytics: (analytics: boolean) => void
   setSounds: (sounds: boolean) => void
@@ -61,6 +67,7 @@ export const useSettings = create<SettingsState>()(
   persist(
     (set) => ({
       theme: 'midnight',
+      uiStyle: 'classic',
       appleStyle: true,
       analytics: true,
       sounds: true,
@@ -73,6 +80,7 @@ export const useSettings = create<SettingsState>()(
       quiet: false,
       hotkey: 'E',
       setTheme: (theme) => set({ theme }),
+      setUiStyle: (uiStyle) => set({ uiStyle }),
       setAppleStyle: (appleStyle) => set({ appleStyle }),
       setAnalytics: (analytics) => set({ analytics }),
       setSounds: (sounds) => set({ sounds }),
@@ -87,8 +95,9 @@ export const useSettings = create<SettingsState>()(
     }),
     {
       name: 'lexicove-settings',
-      partialize: ({ theme, appleStyle, analytics, sounds, vibration, timeFormat, locale, dailyGoal, onboarded, cardEvery, quiet, hotkey }) => ({
+      partialize: ({ theme, uiStyle, appleStyle, analytics, sounds, vibration, timeFormat, locale, dailyGoal, onboarded, cardEvery, quiet, hotkey }) => ({
         theme,
+        uiStyle,
         appleStyle,
         analytics,
         sounds,

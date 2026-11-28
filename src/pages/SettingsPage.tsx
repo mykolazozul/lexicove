@@ -34,7 +34,7 @@ import { useEconomy } from '../stores/economy'
 import { useLibrary } from '../stores/library'
 import { useProfile, type PushTopic } from '../stores/profile'
 import { toast } from '../stores/toast'
-import { DAILY_GOALS, DARK_THEMES, LIGHT_THEMES, SHOP_THEMES, useSettings, type ThemeChoice } from '../stores/settings'
+import { DAILY_GOALS, DARK_THEMES, LIGHT_THEMES, SHOP_THEMES, UI_STYLES, useSettings, type ThemeChoice, type UiStyle } from '../stores/settings'
 
 const THEME_GROUPS: Array<{ key: 'dark' | 'light'; themes: readonly ThemeChoice[] }> = [
   { key: 'dark', themes: DARK_THEMES },
@@ -46,7 +46,7 @@ export function SettingsPage() {
   const navigate = useNavigate()
   const viewer = useViewer()
   const signOut = useAuth((s) => s.signOut)
-  const { theme, setTheme, analytics, setAnalytics, sounds, setSounds, vibration, setVibration, locale, setLocale, setDailyGoal, timeFormat, setTimeFormat } =
+  const { theme, setTheme, uiStyle, setUiStyle, analytics, setAnalytics, sounds, setSounds, vibration, setVibration, locale, setLocale, setDailyGoal, timeFormat, setTimeFormat } =
     useSettings()
   const saveDailyGoal = useProfile((s) => s.setDailyGoal)
   const owned = useOwnedThemes()
@@ -137,6 +137,14 @@ export function SettingsPage() {
       <Reveal>
         <section>
           <SectionTitle>{t('settings.appearance')}</SectionTitle>
+          <div className="mb-7">
+            <h3 className="mb-2.5 text-sm font-semibold text-muted">{t('settings.ui.title')}</h3>
+            <div role="radiogroup" aria-label={t('settings.ui.title')} className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+              {UI_STYLES.map((style) => (
+                <UiStyleCard key={style} style={style} active={uiStyle === style} onSelect={() => setUiStyle(style)} />
+              ))}
+            </div>
+          </div>
           {THEME_GROUPS.map((group) => (
             <div key={group.key} className="mb-5">
               <h3 className="mb-2.5 text-sm font-semibold text-muted">{t(`settings.themeGroups.${group.key}`)}</h3>
@@ -562,6 +570,39 @@ function PushTopicSetting({ topic, icon: Icon, title, hint }: { topic: PushTopic
       </div>
       <Switch checked={on} onChange={(next) => void setPushTopic(topic, next)} label={title} />
     </div>
+  )
+}
+
+/** One interface style, drawn as a small card and button in that style. */
+function UiStyleCard({ style, active, onSelect }: { style: UiStyle; active: boolean; onSelect: () => void }) {
+  const { t } = useTranslation()
+  const size = style === 'compact' ? 'text-xs' : style === 'large' ? 'text-base' : 'text-sm'
+  return (
+    <button
+      type="button"
+      role="radio"
+      aria-checked={active}
+      onClick={onSelect}
+      className={cx(
+        'flex flex-col overflow-hidden rounded-card border-2 text-left transition-transform hover:-translate-y-0.5',
+        active ? 'border-accent' : 'border-line',
+      )}
+    >
+      <div data-ui={style} className="pointer-events-none flex h-28 flex-col justify-center gap-2 bg-bg p-3" aria-hidden="true">
+        <div className="glass rounded-card p-2.5">
+          <div className={cx('font-display font-semibold', size)}>Aa</div>
+          <div className="mt-1 h-1.5 w-3/4 rounded-full bg-muted/40" />
+        </div>
+        <span className={cx('btn btn-primary h-7 self-start px-3', size)}>{t('settings.ui.sample')}</span>
+      </div>
+      <div className="flex items-center gap-2 border-t border-line px-3 py-2.5">
+        <div className="min-w-0 flex-1">
+          <div className="text-sm font-semibold">{t(`settings.ui.${style}.name`)}</div>
+          <div className="text-xs text-muted">{t(`settings.ui.${style}.text`)}</div>
+        </div>
+        {active && <Check className="size-4 shrink-0 text-accent" />}
+      </div>
+    </button>
   )
 }
 

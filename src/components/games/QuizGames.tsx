@@ -9,7 +9,7 @@ import type { GameWord } from '../../lib/games'
 import type { GameProps } from '../../pages/GamePage'
 
 /** Seconds since the game started, ticking. */
-function useStopwatch() {
+export function useStopwatch() {
   const started = useRef(Date.now())
   const [seconds, setSeconds] = useState(0)
   useEffect(() => {
@@ -20,7 +20,7 @@ function useStopwatch() {
 }
 
 /** Seconds left of a fixed time; calls onDone once when it runs out. */
-function useCountdown(total: number, onDone: () => void) {
+export function useCountdown(total: number, onDone: () => void) {
   const ends = useRef(Date.now() + total * 1000)
   const [left, setLeft] = useState(total)
   const done = useRef(onDone)
@@ -40,7 +40,7 @@ function useCountdown(total: number, onDone: () => void) {
 }
 
 /** Words with different translations, so no two answers look the same. */
-function distinctByTranslation(words: readonly GameWord[], count: number): GameWord[] {
+export function distinctByTranslation(words: readonly GameWord[], count: number): GameWord[] {
   const seen = new Set<string>()
   const picked: GameWord[] = []
   for (const word of shuffle(words)) {
@@ -288,7 +288,7 @@ export function TrueOrFalse({ words, onFinish }: GameProps) {
 
 // ---------- Shared bits ----------
 
-function TimerBar({ left, total, score }: { left: number; total: number; score: number }) {
+export function TimerBar({ left, total, score }: { left: number; total: number; score: number }) {
   const { t } = useTranslation()
   return (
     <div className="flex items-center gap-3">

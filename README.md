@@ -46,7 +46,7 @@
   with coin stakes, one-click rematches, invites that pop up anywhere in the app, and a free
   weekly single-elimination tournament with prizes.
 
-- **Phase 6, games:** nine word games on your own words or the starter decks (guests too): match the pairs, speed round, word rain, balloons (guess the word letter by letter), Wordle, crossword, word search, anagrams and true or false, with best scores on the device.
+- **Phase 6, games:** twelve word games (pin favourites to the menu) on your own words or the starter decks (guests too): match the pairs, speed round, word rain, balloons (guess the word letter by letter), Wordle, crossword, word search, anagrams, true or false, memory, listen and pick, and context (fill the gap in a sentence), with best scores on the device.
 
 - **Phase 7, desktop app:** a frame around the live site that updates itself from GitHub
   Releases, word cards over other windows, a hotkey that saves the highlighted word, a tray icon

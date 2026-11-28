@@ -11,6 +11,7 @@ import { cx } from '../lib/cx'
 import i18n from '../lib/i18n'
 import { onUpdate, setHotkey, showCard, userBusy } from '../lib/desktop'
 import { isTauri } from '../lib/platform'
+import { GAMES, useGames, type GameMeta } from '../lib/games'
 import { importFresh } from '../lib/reload'
 import { useViewer } from '../lib/viewer'
 import { useAuth } from '../stores/auth'
@@ -163,10 +164,11 @@ function Sidebar() {
         <Logo />
       </Link>
 
-      <nav aria-label={t('nav.main')} className="flex flex-1 flex-col gap-1">
+      <nav aria-label={t('nav.main')} className="flex flex-1 flex-col gap-1 overflow-y-auto">
         {NAV.map((item) => (
           <SidebarLink key={item.key} to={item.to} icon={item.icon} label={t(`nav.${item.key}`)} />
         ))}
+        <PinnedGames />
       </nav>
 
       <div className="flex flex-col gap-1">
@@ -194,6 +196,36 @@ function Sidebar() {
         </Link>
       </div>
     </aside>
+  )
+}
+
+/** Games pinned on the Games page, listed under Profile. */
+function PinnedGames() {
+  const { t } = useTranslation()
+  const pinned = useGames((s) => s.pinned)
+  const games = pinned.map((id) => GAMES.find((game) => game.id === id)).filter((game): game is GameMeta => Boolean(game))
+  if (games.length === 0) return null
+  return (
+    <div className="mt-4 flex flex-col gap-0.5">
+      <h2 className="px-3 pb-1 text-xs font-semibold tracking-wide text-subtle uppercase">{t('nav.games')}</h2>
+      {games.map((game) => (
+        <NavLink
+          key={game.id}
+          to={`/games/${game.id}`}
+          className={({ isActive }) =>
+            cx(
+              'flex items-center gap-3 rounded-control px-3 py-2 text-sm font-medium transition-colors',
+              isActive ? 'bg-surface-hover text-fg' : 'text-muted hover:bg-surface hover:text-fg',
+            )
+          }
+        >
+          <span className="grid size-5 place-items-center text-base" aria-hidden="true">
+            {game.emoji}
+          </span>
+          <span className="truncate">{t(`games.items.${game.id}.name`)}</span>
+        </NavLink>
+      ))}
+    </div>
   )
 }
 

@@ -4,10 +4,10 @@
 
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import { shuffle, type StudyWord } from './study'
+import { makeCloze, shuffle, type StudyWord } from './study'
 import { supabase } from './supabase'
 
-export type GameId = 'pairs' | 'speed' | 'rain' | 'balloons' | 'wordle' | 'crossword' | 'search' | 'anagrams' | 'truefalse'
+export type GameId = 'pairs' | 'speed' | 'rain' | 'balloons' | 'wordle' | 'crossword' | 'search' | 'anagrams' | 'truefalse' | 'memory' | 'listen' | 'context'
 
 export type GameMeta = {
   id: GameId
@@ -18,6 +18,10 @@ export type GameMeta = {
   needs: number
   /** Only single words of plain letters, in this length range. */
   letters?: [number, number]
+  /** Only words with an example sentence that contains them. */
+  examples?: boolean
+  /** Needs the device's voice (text to speech). */
+  voice?: boolean
 }
 
 export const GAMES: GameMeta[] = [
@@ -30,6 +34,9 @@ export const GAMES: GameMeta[] = [
   { id: 'search', emoji: '🔎', better: 'lower', needs: 6, letters: [3, 9] },
   { id: 'anagrams', emoji: '🔤', better: 'higher', needs: 5, letters: [3, 10] },
   { id: 'truefalse', emoji: '✅', better: 'higher', needs: 4 },
+  { id: 'memory', emoji: '🃏', better: 'lower', needs: 6 },
+  { id: 'listen', emoji: '🎧', better: 'higher', needs: 4, voice: true },
+  { id: 'context', emoji: '📝', better: 'higher', needs: 4, examples: true },
 ]
 
 export function gameMeta(id: string): GameMeta | undefined {
@@ -57,6 +64,7 @@ export function letterWords(words: readonly GameWord[], [min, max]: [number, num
 /** The words a game can use from a pool. */
 export function playable(game: GameMeta, words: readonly GameWord[]): GameWord[] {
   const withTranslation = words.filter((word) => word.word.trim() && word.translation.trim())
+  if (game.examples) return withTranslation.filter((word) => makeCloze(word) !== null)
   return game.letters ? letterWords(withTranslation, game.letters) : withTranslation
 }
 
@@ -93,6 +101,9 @@ type GamesState = {
   source: 'mine' | 'deck'
   level: DeckLevel
   best: Partial<Record<GameId, number>>
+  /** Games pinned to the top of the Games page and under Profile in the side menu, in order. */
+  pinned: GameId[]
+  togglePin: (game: GameId) => void
   setSource: (source: 'mine' | 'deck') => void
   setLevel: (level: DeckLevel) => void
   /** Saves a score; true when it beats the best so far. */
@@ -105,6 +116,11 @@ export const useGames = create<GamesState>()(
       source: 'mine',
       level: 'mix',
       best: {},
+      pinned: [],
+      togglePin: (game) => {
+        const pinned = get().pinned
+        set({ pinned: pinned.includes(game) ? pinned.filter((id) => id !== game) : [...pinned, game] })
+      },
       setSource: (source) => set({ source }),
       setLevel: (level) => set({ level }),
       record: (game, score) => {

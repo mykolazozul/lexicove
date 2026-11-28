@@ -1286,3 +1286,161 @@
 :is([data-theme="daylight"], [data-theme="arcade"], [data-theme="mono"]) .rarity-legendary {
   --rarity: #b45309;
 }
+
+/* ---------- More free themes ---------- */
+
+[data-theme="plum"] {
+  color-scheme: dark;
+  --bg: #181818;
+  --elevated: #232023;
+  --surface: rgb(236 220 255 / 0.045);
+  --surface-hover: rgb(236 220 255 / 0.08);
+  --line: rgb(236 220 255 / 0.1);
+  --fg: #f4ecff;
+  --muted: #a99cbc;
+  --subtle: #6e6383;
+  --accent: #c084fc;
+  --accent-2: #f0abfc;
+  --on-accent: #1e0b2e;
+  --coin: #fcd34d;
+  --fire: #fb923c;
+  --xp: #d8b4fe;
+  --success: #4ade80;
+  --danger: #fb7185;
+  --radius-lg: 22px;
+  --radius-md: 14px;
+  --glass-blur: 18px;
+  --shadow-card: inset 0 1px 0 0 rgb(236 220 255 / 0.04), 0 24px 48px -28px rgb(0 0 0 / 0.7);
+  --shadow-accent: 0 10px 30px -10px rgb(192 132 252 / 0.5);
+  --press-y: 1px;
+  --press-shadow: var(--shadow-accent);
+  --aurora-1: transparent;
+  --aurora-2: transparent;
+  --aurora-3: transparent;
+}
+
+[data-theme="nord"] {
+  color-scheme: dark;
+  --bg: #1F1F1F;
+  --elevated: #272727;
+  --surface: rgb(216 232 255 / 0.045);
+  --surface-hover: rgb(216 232 255 / 0.08);
+  --line: rgb(216 232 255 / 0.1);
+  --fg: #e8eef7;
+  --muted: #9aa8bb;
+  --subtle: #607085;
+  --accent: #88c0d0;
+  --accent-2: #a3be8c;
+  --on-accent: #10202a;
+  --coin: #ebcb8b;
+  --fire: #d08770;
+  --xp: #b48ead;
+  --success: #a3be8c;
+  --danger: #bf616a;
+  --radius-lg: 18px;
+  --radius-md: 12px;
+  --glass-blur: 14px;
+  --shadow-card: inset 0 1px 0 0 rgb(216 232 255 / 0.04), 0 20px 40px -28px rgb(0 0 0 / 0.7);
+  --shadow-accent: 0 10px 26px -12px rgb(136 192 208 / 0.45);
+  --press-y: 1px;
+  --press-shadow: var(--shadow-accent);
+  --aurora-1: transparent;
+  --aurora-2: transparent;
+  --aurora-3: transparent;
+}
+
+[data-theme="sand"] {
+  color-scheme: light;
+  --bg: #f6f0e6;
+  --elevated: #fffdf8;
+  --surface: #fffaf1;
+  --surface-hover: #fff6e8;
+  --line: #e7dcc9;
+  --fg: #2b2418;
+  --muted: #6e6352;
+  --subtle: #7c705d;
+  --accent: #b45309;
+  --accent-2: #0f766e;
+  --on-accent: #ffffff;
+  --coin: #9a6200;
+  --fire: #c2410c;
+  --xp: #7c3aed;
+  --success: #15803d;
+  --danger: #b91c1c;
+  --radius-lg: 20px;
+  --radius-md: 12px;
+  --glass-blur: 0px;
+  --shadow-card: 0 1px 2px rgb(43 36 24 / 0.05), 0 10px 28px -18px rgb(43 36 24 / 0.25);
+  --shadow-accent: 0 8px 20px -10px rgb(180 83 9 / 0.45);
+  --press-y: 1px;
+  --press-shadow: var(--shadow-accent);
+  --aurora-1: transparent;
+  --aurora-2: transparent;
+  --aurora-3: transparent;
+}
+
+/* ---------- Interface styles (Settings → Appearance → Interface) ----------
+   Set as data-ui on <html>, and on a preview card to draw that card in the style. They come last,
+   so they win over the Apple layer they are built on. */
+
+/* Compact: everything a notch smaller, for small screens or lots of words at once. */
+html[data-ui="compact"] {
+  font-size: 15px;
+}
+:is([data-ui="compact"], [data-ui="compact"] [data-theme]) {
+  --radius-lg: 18px;
+  --radius-md: 11px;
+}
+
+/* Large: bigger text and buttons, easier to read and tap. */
+html[data-ui="large"] {
+  font-size: 18px;
+}
+
+/* Playful: round, chunky, buttons that press down like keys. */
+:is([data-ui="playful"], [data-ui="playful"] [data-theme]) {
+  --radius-lg: 34px;
+  --radius-md: 20px;
+}
+[data-ui="playful"] .glass {
+  border-width: 2px;
+  box-shadow: 0 4px 0 0 var(--line);
+}
+[data-ui="playful"] .btn {
+  font-weight: 800;
+}
+[data-ui="playful"] .btn-primary {
+  box-shadow: 0 4px 0 0 color-mix(in oklab, var(--accent) 55%, black);
+}
+[data-ui="playful"] .btn-primary:not(:disabled):active {
+  transform: translateY(4px);
+  box-shadow: 0 0 0 0 transparent;
+}
+[data-ui="playful"] .btn-secondary {
+  border-width: 2px;
+  box-shadow: 0 3px 0 0 var(--line);
+}
+
+/* Minimal: no boxes around cards, just space and thin lines. */
+:is([data-ui="minimal"], [data-ui="minimal"] [data-theme]) {
+  --radius-lg: 14px;
+  --radius-md: 10px;
+}
+[data-ui="minimal"] .glass {
+  background-color: transparent;
+  border-color: transparent;
+  box-shadow: inset 0 -1px 0 0 var(--line);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+[data-ui="minimal"] .ring-gradient::before {
+  display: none;
+}
+[data-ui="minimal"] .btn-primary {
+  box-shadow: none;
+}
+@supports (corner-shape: squircle) {
+  [data-ui="minimal"] :is(.glass, .input, .rounded-card, .rounded-control) {
+    corner-shape: round;
+  }
+}

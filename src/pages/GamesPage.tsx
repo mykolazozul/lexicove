@@ -1,9 +1,10 @@
 import { useEffect } from 'react'
 import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { Trophy } from '../components/icons'
+import { Pin, Trophy } from '../components/icons'
 import { Card, Reveal, Segmented, Select } from '../components/ui'
 import { DECK_LEVELS, formatScore, GAMES, playable, useGames, type GameMeta } from '../lib/games'
+import { cx } from '../lib/cx'
 import { useViewer } from '../lib/viewer'
 import { useLibrary } from '../stores/library'
 
@@ -12,7 +13,9 @@ export function GamesPage() {
   const { t } = useTranslation()
   const viewer = useViewer()
   const { loaded, load, words } = useLibrary()
-  const { source, setSource, level, setLevel, best } = useGames()
+  const { source, setSource, level, setLevel, best, pinned, togglePin } = useGames()
+  // Pinned games first, in the order they were pinned.
+  const ordered = [...pinned.map((id) => GAMES.find((game) => game.id === id)).filter((game): game is GameMeta => Boolean(game)), ...GAMES.filter((game) => !pinned.includes(game.id))]
 
   useEffect(() => {
     if (!viewer.isGuest && !loaded) void load()
@@ -52,10 +55,16 @@ export function GamesPage() {
         </Card>
       </Reveal>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {GAMES.map((game, index) => (
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+        {ordered.map((game, index) => (
           <Reveal key={game.id} delay={0.03 * index}>
-            <GameCard game={game} best={best[game.id]} tooFew={!usesDeck && loaded && playable(game, words).length < game.needs} />
+            <GameCard
+              game={game}
+              best={best[game.id]}
+              pinned={pinned.includes(game.id)}
+              onPin={() => togglePin(game.id)}
+              tooFew={!usesDeck && loaded && playable(game, words).length < game.needs}
+            />
           </Reveal>
         ))}
       </div>
@@ -63,12 +72,38 @@ export function GamesPage() {
   )
 }
 
-function GameCard({ game, best, tooFew }: { game: GameMeta; best: number | undefined; tooFew: boolean }) {
+function GameCard({
+  game,
+  best,
+  tooFew,
+  pinned,
+  onPin,
+}: {
+  game: GameMeta
+  best: number | undefined
+  tooFew: boolean
+  pinned: boolean
+  onPin: () => void
+}) {
   const { t } = useTranslation()
   return (
+    <div className="relative h-full">
+    <button
+      type="button"
+      onClick={onPin}
+      aria-pressed={pinned}
+      aria-label={pinned ? t('games.unpin') : t('games.pin')}
+      title={pinned ? t('games.unpin') : t('games.pin')}
+      className={cx(
+        'absolute top-3 right-3 z-10 grid size-9 place-items-center rounded-full transition-colors',
+        pinned ? 'bg-accent/15 text-accent' : 'text-subtle hover:bg-surface hover:text-fg',
+      )}
+    >
+      <Pin className="size-4" weight={pinned ? 'fill' : 'regular'} />
+    </button>
     <Link to={`/games/${game.id}`} className="block h-full">
       <Card className="flex h-full flex-col gap-3 transition-transform hover:-translate-y-0.5">
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 pr-10">
           <span className="bg-gradient-accent grid size-12 shrink-0 place-items-center rounded-control text-2xl shadow-[var(--shadow-accent)]" aria-hidden="true">
             {game.emoji}
           </span>
@@ -88,5 +123,6 @@ function GameCard({ game, best, tooFew }: { game: GameMeta; best: number | undef
         </div>
       </Card>
     </Link>
+    </div>
   )
 }

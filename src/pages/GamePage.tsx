@@ -22,6 +22,9 @@ const GAME_COMPONENTS: Record<GameId, ComponentType<GameProps>> = {
   rain: lazy(importFresh(() => import('../components/games/WordRain').then((m) => ({ default: m.WordRain })))),
   crossword: lazy(importFresh(() => import('../components/games/Crossword').then((m) => ({ default: m.Crossword })))),
   search: lazy(importFresh(() => import('../components/games/WordSearch').then((m) => ({ default: m.WordSearch })))),
+  memory: lazy(importFresh(() => import('../components/games/NewGames').then((m) => ({ default: m.MemoryGame })))),
+  listen: lazy(importFresh(() => import('../components/games/NewGames').then((m) => ({ default: m.ListenGame })))),
+  context: lazy(importFresh(() => import('../components/games/NewGames').then((m) => ({ default: m.ContextGame })))),
 }
 
 export function GamePage() {
