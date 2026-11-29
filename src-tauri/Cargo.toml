@@ -1,6 +1,6 @@
 [package]
 name = "lexicove"
-version = "0.4.1"
+version = "0.4.2"
 description = "Lexicove desktop app"
 authors = ["Lexicove contributors"]
 license = "MIT"
