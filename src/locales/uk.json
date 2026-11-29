@@ -14,6 +14,11 @@
     "settings": "Налаштування",
     "admin": "Адмінпанель"
   },
+  "window": {
+    "minimize": "Згорнути",
+    "maximize": "Розгорнути",
+    "restore": "Відновити"
+  },
   "common": {
     "guest": "Гість",
     "level": "Рівень {{level}}",

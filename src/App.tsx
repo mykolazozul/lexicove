@@ -8,6 +8,7 @@ import { createBrowserRouter, Navigate, RouterProvider } from 'react-router'
 import { motion } from 'motion/react'
 import { AppShell } from './components/AppShell'
 import { ConfirmHost } from './components/Confirm'
+import { TitleBar } from './components/TitleBar'
 import { LogoMark } from './components/Logo'
 import { syncAccountLocale } from './lib/accountLocale'
 import { pageOf, track } from './lib/analytics'
@@ -113,6 +114,7 @@ export function App() {
     <>
       <RouterProvider router={router} />
       <ConfirmHost />
+      <TitleBar />
     </>
   )
 }

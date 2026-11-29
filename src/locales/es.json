@@ -14,6 +14,11 @@
     "settings": "Ajustes",
     "admin": "Admin"
   },
+  "window": {
+    "minimize": "Minimizar",
+    "maximize": "Maximizar",
+    "restore": "Restaurar"
+  },
   "common": {
     "guest": "Invitado",
     "level": "Nivel {{level}}",

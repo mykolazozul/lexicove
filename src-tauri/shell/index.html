@@ -7,6 +7,15 @@
     <link rel="stylesheet" href="shell.css" />
   </head>
   <body>
+    <!-- The window has no system frame: its own bar to move, minimize, maximize and close it. -->
+    <div class="titlebar" data-tauri-drag-region>
+      <span data-tauri-drag-region>Lexicove</span>
+      <div class="controls">
+        <button type="button" data-window="minimize" aria-label="Minimize"><svg viewBox="0 0 11 11"><path d="M1 5.5h9" /></svg></button>
+        <button type="button" data-window="toggle_maximize" aria-label="Maximize"><svg viewBox="0 0 11 11"><rect x="1" y="1" width="9" height="9" rx="2" /></svg></button>
+        <button type="button" data-window="close" aria-label="Close" class="close"><svg viewBox="0 0 11 11"><path d="M1.5 1.5l8 8M9.5 1.5l-8 8" /></svg></button>
+      </div>
+    </div>
     <!-- The desktop app's first screen: it checks the connection, then opens the live site. -->
     <main>
       <img src="logo.svg" alt="" width="56" height="56" />

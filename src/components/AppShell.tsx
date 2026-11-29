@@ -118,6 +118,8 @@ export function AppShell() {
 
   useEffect(() => {
     window.scrollTo({ top: 0 })
+    // Desktop app without a system frame: the body is what scrolls (TitleBar.tsx).
+    document.body.scrollTo({ top: 0 })
   }, [pathname])
 
   return (
@@ -162,7 +164,7 @@ function Sidebar() {
   const equipped = useEquipped()
 
   return (
-    <aside className="fixed inset-y-0 left-0 z-30 hidden w-68 flex-col border-r border-line bg-bg/55 px-4 py-6 backdrop-blur-2xl lg:flex">
+    <aside className="fixed top-(--titlebar) bottom-0 left-0 z-30 hidden w-68 flex-col border-r border-line bg-bg/55 px-4 py-6 backdrop-blur-2xl lg:flex">
       <Link to="/" className="mb-8 px-3">
         <Logo />
       </Link>

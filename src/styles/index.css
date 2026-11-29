@@ -1444,3 +1444,32 @@ html[data-ui="large"] {
     corner-shape: round;
   }
 }
+
+/* ---------- Desktop app window frame (src/components/TitleBar.tsx) ---------- */
+
+/* The window has no system frame: the page scrolls under Lexicove's own title bar, so the
+   scrollbar starts below it, and full-height layouts leave room for it. */
+:root {
+  --titlebar: 0px;
+}
+html[data-frame='custom'] {
+  --titlebar: 36px;
+}
+html[data-frame] {
+  overflow: hidden;
+  height: 100%;
+}
+html[data-frame] body {
+  position: fixed;
+  inset: var(--titlebar) 0 0 0;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: none;
+}
+html[data-frame] .min-h-dvh {
+  min-height: calc(100dvh - var(--titlebar));
+}
+html[data-frame] .h-dvh {
+  height: calc(100dvh - var(--titlebar));
+}

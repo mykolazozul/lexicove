@@ -47,6 +47,13 @@
     }
   }
 
+  // The title bar's buttons (the window has no system frame).
+  for (const button of document.querySelectorAll('[data-window]')) {
+    button.addEventListener('click', () => {
+      window.__TAURI_INTERNALS__?.invoke('plugin:window|' + button.dataset.window, { label: 'main' })
+    })
+  }
+
   document.getElementById('retry').addEventListener('click', () => void open())
   window.addEventListener('online', () => {
     if (!offline.hidden) void open()
