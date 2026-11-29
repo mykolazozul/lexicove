@@ -19,6 +19,7 @@ fn main() {
         "set_hotkey",
         "user_busy",
         "card_ready",
+        "take_open_link",
     ])))
     .expect("failed to run tauri-build");
 }

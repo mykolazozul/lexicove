@@ -21,6 +21,7 @@
     "allow-update-install",
     "allow-set-hotkey",
     "allow-user-busy",
-    "allow-card-ready"
+    "allow-card-ready",
+    "allow-take-open-link"
   ]
 }

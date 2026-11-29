@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Check, Loader2, Monitor } from '../components/icons'
 import { LogoMark } from '../components/Logo'
 import { handoff, isProvider, isState } from '../lib/desktopSignIn'
+import { supabase } from '../lib/supabase'
 
 /**
  * Opened by the desktop app in the user's own browser (src/lib/desktopSignIn.ts): "start" sends
@@ -26,6 +27,7 @@ function Frame({ children }: { children: ReactNode }) {
 function Start() {
   const { t } = useTranslation()
   const [failed, setFailed] = useState(false)
+  const [opened, setOpened] = useState(false)
   const started = useRef(false)
 
   useEffect(() => {
@@ -34,6 +36,18 @@ function Start() {
     const params = new URLSearchParams(window.location.search)
     const provider = params.get('provider')
     const state = params.get('state')
+    if (provider === 'browser' && isState(state)) {
+      // "Open in the app" from the website: the account signed in here, as a one-time code.
+      void (async () => {
+        const { data } = (await supabase?.auth.getSession()) ?? { data: { session: null } }
+        if (!supabase || !data.session) return setFailed(true)
+        const { data: code, error } = await supabase.functions.invoke<{ token_hash?: string }>('desktop-handoff')
+        if (error || !code?.token_hash) return setFailed(true)
+        window.location.href = `lexicove://signin#${new URLSearchParams({ state, token_hash: code.token_hash }).toString()}`
+        setOpened(true)
+      })()
+      return
+    }
     const client = handoff()
     if (!client || !isProvider(provider) || !isState(state)) {
       setFailed(true)
@@ -49,6 +63,12 @@ function Start() {
         <>
           <h1 className="text-xl font-semibold">{t('desktopSignIn.failedTitle')}</h1>
           <p className="text-sm text-muted">{t('desktopSignIn.failedText')}</p>
+        </>
+      ) : opened ? (
+        <>
+          <Check className="size-8 text-success" />
+          <h1 className="text-xl font-semibold">{t('desktopSignIn.doneTitle')}</h1>
+          <p className="text-sm text-muted">{t('desktopSignIn.closeTab')}</p>
         </>
       ) : (
         <>

@@ -24,6 +24,7 @@ import { useSettings } from '../stores/settings'
 import { toast } from '../stores/toast'
 import { DisplayName, UserAvatar, VerifiedBadge } from './cosmetics'
 import { Logo } from './Logo'
+import { AppBanner } from './AppBanner'
 import { Onboarding } from './Onboarding'
 import { Toaster } from './Toaster'
 import { ProgressBar } from './ui'
@@ -129,6 +130,7 @@ export function AppShell() {
       <Sidebar />
       <TopBar />
       <main className="w-full px-4 pt-4 pb-32 sm:px-6 lg:px-10 lg:pt-2 lg:pb-12">
+        <AppBanner />
         <motion.div
           key={pathname}
           initial={{ opacity: 0, y: 6 }}

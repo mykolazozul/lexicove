@@ -37,6 +37,9 @@ const APP_URL: &str = "https://lexicove.vercel.app";
 static CARD_GENERATION: AtomicU64 = AtomicU64::new(0);
 static CARD_SHOWN: AtomicU64 = AtomicU64::new(0);
 
+/// A lexicove://open link the app was started with, kept until the page asks (take_open_link).
+static OPEN_LINK: Mutex<Option<String>> = Mutex::new(None);
+
 const CARD_WIDTH: f64 = 380.0;
 const CARD_HEIGHT: f64 = 300.0;
 const CARD_MARGIN: f64 = 24.0;
@@ -249,13 +252,31 @@ fn show_main(app: &AppHandle) {
 
 /// `lexicove://signin#…`: the website finished a sign-in in the user's browser (Google and the
 /// like refuse embedded browsers). The main window checks the one-time state it started with
-/// and takes the session (src/lib/desktopSignIn.ts); anything else is ignored.
+/// and takes the session (src/lib/desktopSignIn.ts).
+/// `lexicove://open?path=…`: "open in the app" on the website; the main window goes to that
+/// page and signs in first if it must. Anything else is ignored.
 fn open_link(app: &AppHandle, url: &Url) {
-    if url.scheme() != "lexicove" || url.host_str() != Some("signin") {
+    if url.scheme() != "lexicove" {
         return;
     }
+    let event = match url.host_str() {
+        Some("signin") => "lexicove-signin",
+        Some("open") => "lexicove-open",
+        _ => return,
+    };
+    #[cfg(debug_assertions)]
+    eprintln!("[link] {event}");
     show_main(app);
-    let _ = app.emit_to("main", "lexicove-signin", url.as_str());
+    let _ = app.emit_to("main", event, url.as_str());
+}
+
+/// The lexicove://open link the app was started with, once (see open_link).
+#[tauri::command]
+fn take_open_link() -> Option<String> {
+    let link = OPEN_LINK.lock().ok().and_then(|mut link| link.take());
+    #[cfg(debug_assertions)]
+    eprintln!("[link] taken at start: {link:?}");
+    link
 }
 
 /// Percent-encodes text for a query string.
@@ -334,7 +355,8 @@ pub fn run() {
             update_install,
             set_hotkey,
             user_busy,
-            card_ready
+            card_ready,
+            take_open_link
         ])
         .setup(move |app| {
             let handle = app.handle().clone();
@@ -358,9 +380,21 @@ pub fn run() {
                 eprintln!("hotkey: {error}");
             }
 
-            // The installer registers lexicove:// for release builds; development registers it here.
+            // The installer registers lexicove:// for release builds. A development build takes the
+            // links over only when asked (LEXICOVE_DEV_LINKS=1), so trying it out doesn't leave the
+            // installed app's sign-in links pointing at the build folder.
             #[cfg(all(debug_assertions, any(windows, target_os = "linux")))]
-            let _ = app.deep_link().register_all();
+            if std::env::var("LEXICOVE_DEV_LINKS").is_ok() {
+                let _ = app.deep_link().register_all();
+            }
+            // Started by a lexicove://open link: the page isn't there yet to hear it, so keep it.
+            if let Ok(Some(urls)) = app.deep_link().get_current() {
+                if let Some(url) = urls.iter().find(|url| url.scheme() == "lexicove" && url.host_str() == Some("open")) {
+                    if let Ok(mut link) = OPEN_LINK.lock() {
+                        *link = Some(url.to_string());
+                    }
+                }
+            }
             let links = handle.clone();
             app.deep_link().on_open_url(move |event| {
                 for url in event.urls() {

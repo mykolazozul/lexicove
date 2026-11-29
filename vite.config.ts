@@ -63,6 +63,8 @@ export default defineConfig({
         start_url: '/',
         scope: '/',
         categories: ['education', 'games'],
+        // Lets the website see that it is installed already (src/lib/install.ts).
+        related_applications: [{ platform: 'webapp', url: 'https://lexicove.vercel.app/manifest.webmanifest' }],
       },
       workbox: {
         // Fonts stay out of the install download: with the Apple style (the default) they aren't

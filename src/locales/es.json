@@ -553,6 +553,7 @@
         "text": "Tarjetas de palabras sobre otras ventanas, un atajo que guarda la palabra resaltada y arranque con el sistema. Se actualiza sola.",
         "windows": "Descargar para Windows",
         "other": "macOS y Linux",
+        "open": "Abrir en la app",
         "smartscreen": "Al abrirla por primera vez, Windows puede avisar de un editor desconocido: elige Más información y luego Ejecutar de todas formas."
       },
       "cards": "Tarjetas de palabras",
@@ -1266,13 +1267,36 @@
     "save": "Guardar la palabra",
     "added": "«{{word}}» ya está en tus palabras."
   },
+  "appBanner": {
+    "desktop": {
+      "title": "Lexicove para tu ordenador",
+      "text": "Abre esta página en la app y la sesión se inicia sola. Tiene tarjetas de palabras sobre tus ventanas y un atajo para añadir palabras.",
+      "textGuest": "Tarjetas de palabras sobre tus ventanas, un atajo para añadir palabras y práctica de pronunciación fuera del navegador. Gratis.",
+      "opening": "Abriendo la app… Si no pasa nada, aún no está en este ordenador: descárgala.",
+      "open": "Abrir en la app",
+      "download": "Descargar"
+    },
+    "phone": {
+      "title": "Lexicove en tu móvil",
+      "text": "Instala Lexicove como una app: un icono en tu pantalla de inicio, a pantalla completa, sin la barra del navegador.",
+      "textIos": "Añade Lexicove a tu pantalla de inicio: se abre como una app, a pantalla completa.",
+      "install": "Instalar",
+      "how": "Cómo añadirla",
+      "step1": "Toca «Compartir»",
+      "step2": "Elige «Añadir a pantalla de inicio»",
+      "step3": "Toca «Añadir»",
+      "installedTitle": "Lexicove ya está en tu móvil",
+      "installedText": "Ábrelo con su icono en la pantalla de inicio: allí ya tienes la sesión iniciada."
+    }
+  },
   "desktopSignIn": {
     "redirecting": "Te llevamos a iniciar sesión…",
     "failedTitle": "No se pudo iniciar sesión",
     "failedText": "Cierra esta pestaña e inténtalo de nuevo desde la app de Lexicove.",
     "doneTitle": "Sesión iniciada",
     "doneText": "Vuelve a la app de Lexicove. Si no se abrió, pulsa el botón. Ya puedes cerrar esta pestaña.",
-    "open": "Abrir Lexicove"
+    "open": "Abrir Lexicove",
+    "closeTab": "Vuelve a la app de Lexicove: está iniciando tu sesión. Puedes cerrar esta pestaña."
   },
   "decks": {
     "title": "Barajas de la comunidad",

@@ -29,6 +29,7 @@ import { APP_VERSION, isTauri, REPO_URL } from '../lib/platform'
 import { isSubscribed, pushSupport, PushError, subscribe, unsubscribe } from '../lib/push'
 import { clockTime } from '../lib/time'
 import { QUIET_HOURS, parseQuietHours, type QuietHours } from '../lib/quietHours'
+import { openInDesktopApp } from '../lib/desktopSignIn'
 import { useViewer } from '../lib/viewer'
 import { useAuth } from '../stores/auth'
 import { useEconomy } from '../stores/economy'
@@ -206,7 +207,7 @@ export function SettingsPage() {
 
       {!viewer.isGuest && <NotionSettings />}
 
-      {isTauri ? <DesktopSettings signedIn={!viewer.isGuest} /> : <DesktopDownload />}
+      {isTauri ? <DesktopSettings signedIn={!viewer.isGuest} /> : <DesktopDownload signedIn={!viewer.isGuest} />}
 
       <Reveal delay={0.12}>
         <section>
@@ -545,7 +546,7 @@ function DesktopUpdate() {
 }
 
 /** On the website: the desktop app to download. One link always gets the newest installer. */
-function DesktopDownload() {
+function DesktopDownload({ signedIn }: { signedIn: boolean }) {
   const { t } = useTranslation()
   return (
     <Reveal delay={0.04}>
@@ -560,7 +561,13 @@ function DesktopDownload() {
             </div>
           </div>
           <div className="flex flex-wrap gap-2">
-            <a href={DESKTOP_DOWNLOAD_URL} className="btn btn-primary" rel="noreferrer">
+            {signedIn && (
+              <button type="button" className="btn btn-primary" onClick={() => openInDesktopApp('/settings')}>
+                <Monitor className="size-4" />
+                {t('settings.desktop.download.open')}
+              </button>
+            )}
+            <a href={DESKTOP_DOWNLOAD_URL} className={cx('btn', signedIn ? 'btn-secondary' : 'btn-primary')} rel="noreferrer">
               <Download className="size-4" />
               {t('settings.desktop.download.windows')}
             </a>

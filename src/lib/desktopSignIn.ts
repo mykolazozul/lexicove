@@ -13,12 +13,22 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import type { OAuthProvider } from '../stores/auth'
 import { OAUTH_PROVIDERS } from '../stores/auth'
 import { isTauri } from './platform'
+import { safePath } from './safePath'
 import { supabase } from './supabase'
+
+// "Open in the app" from the website works the same way, with one more step at the start:
+//
+// 0. The website opens lexicove://open?path=…; the app comes forward (src-tauri/src/lib.rs).
+//    Signed in already, it goes to that page. If not, it starts at step 1 with "browser" instead
+//    of a provider: the page in the browser asks the desktop-handoff function for a one-time
+//    sign-in code for the account signed in there, and hands that code (not the website's own
+//    session) to the app, which signs in with it. The state again makes sure the app only takes
+//    a sign-in it asked for itself.
 
 const PENDING_KEY = 'lexicove-desktop-signin'
 const PENDING_FOR_MS = 10 * 60_000
 
-type Pending = { state: string; at: number }
+type Pending = { state: string; at: number; next?: string }
 
 function randomState(): string {
   const bytes = crypto.getRandomValues(new Uint8Array(24))
@@ -33,10 +43,13 @@ export function isState(value: string | null): value is string {
   return value !== null && /^[0-9a-f]{48}$/.test(value)
 }
 
-/** In the desktop app: opens the sign-in in the user's browser. */
-export function startDesktopSignIn(provider: OAuthProvider): void {
+/**
+ * In the desktop app: opens the sign-in in the user's browser, with a provider, or with
+ * "browser" to take the account already signed in on the website there.
+ */
+export function startDesktopSignIn(provider: OAuthProvider | 'browser', next?: string): void {
   const state = randomState()
-  const pending: Pending = { state, at: Date.now() }
+  const pending: Pending = { state, at: Date.now(), next: safePath(next) ?? undefined }
   localStorage.setItem(PENDING_KEY, JSON.stringify(pending))
   const url = new URL('/desktop/signin', window.location.origin)
   url.searchParams.set('provider', provider)
@@ -60,24 +73,69 @@ function takePending(): Pending | null {
   }
 }
 
-/** In the desktop app: takes the session from a lexicove://signin link. False if it isn't ours. */
-export async function completeDesktopSignIn(link: string): Promise<boolean> {
-  if (!supabase) return false
+/**
+ * In the desktop app: signs in with a lexicove://signin link (a session, or a one-time code from
+ * the website). Returns the page to go to, or null if the link isn't one the app asked for.
+ */
+export async function completeDesktopSignIn(link: string): Promise<{ next: string } | null> {
+  if (!supabase) return null
   let params: URLSearchParams
   try {
     const url = new URL(link)
-    if (url.protocol !== 'lexicove:' || url.host !== 'signin') return false
+    if (url.protocol !== 'lexicove:' || url.host !== 'signin') return null
     params = new URLSearchParams(url.hash.slice(1))
   } catch {
-    return false
+    return null
   }
   const pending = takePending()
-  const state = params.get('state')
+  if (!pending || params.get('state') !== pending.state) return null
+  const next = pending.next ?? '/'
+  const token_hash = params.get('token_hash')
+  if (token_hash) {
+    const { error } = await supabase.auth.verifyOtp({ token_hash, type: 'email' })
+    return error ? null : { next }
+  }
   const access_token = params.get('access_token')
   const refresh_token = params.get('refresh_token')
-  if (!pending || state !== pending.state || !access_token || !refresh_token) return false
+  if (!access_token || !refresh_token) return null
   const { error } = await supabase.auth.setSession({ access_token, refresh_token })
-  return !error
+  return error ? null : { next }
+}
+
+/** On the website: asks the installed desktop app to open this page (and sign in if it must). */
+export function openInDesktopApp(path: string): void {
+  window.location.href = `lexicove://open?path=${encodeURIComponent(safePath(path) ?? '/')}`
+}
+
+/**
+ * In the desktop app: "open in the app" links from the website, both those that come while the
+ * app runs and the one it was started with. Calls back with the page to open.
+ */
+export function onDesktopOpenLink(callback: (path: string) => void): () => void {
+  if (!isTauri) return () => {}
+  const handle = (link: string | null) => {
+    if (!link) return
+    try {
+      const url = new URL(link)
+      if (url.protocol === 'lexicove:' && url.host === 'open') callback(safePath(url.searchParams.get('path')) ?? '/')
+    } catch {
+      // Not a link of ours.
+    }
+  }
+  let stop: (() => void) | null = null
+  let stopped = false
+  void (async () => {
+    const [{ listen }, { invoke }] = await Promise.all([import('@tauri-apps/api/event'), import('@tauri-apps/api/core')])
+    const unlisten = await listen<string>('lexicove-open', (event) => handle(event.payload))
+    if (stopped) return unlisten()
+    stop = unlisten
+    // Older versions of the app don't have this command; they just open normally.
+    handle(((await invoke('take_open_link').catch(() => null)) as string | null) ?? null)
+  })()
+  return () => {
+    stopped = true
+    stop?.()
+  }
 }
 
 /** Listens for sign-in links in the desktop app; returns the unsubscribe function. */

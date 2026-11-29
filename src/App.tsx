@@ -13,7 +13,7 @@ import { LogoMark } from './components/Logo'
 import { syncAccountLocale } from './lib/accountLocale'
 import { pageOf, track } from './lib/analytics'
 import i18n from './lib/i18n'
-import { completeDesktopSignIn, onDesktopSignInLink } from './lib/desktopSignIn'
+import { completeDesktopSignIn, onDesktopOpenLink, onDesktopSignInLink, startDesktopSignIn } from './lib/desktopSignIn'
 import { importFresh } from './lib/reload'
 import { ErrorPage } from './pages/ErrorPage'
 import { HomePage } from './pages/HomePage'
@@ -94,9 +94,26 @@ export function App() {
   useEffect(
     () =>
       onDesktopSignInLink((link) => {
-        void completeDesktopSignIn(link).then((ok) => {
-          if (!ok) toast(i18n.t('desktopSignIn.failedTitle'), 'error')
+        void completeDesktopSignIn(link).then((done) => {
+          if (!done) toast(i18n.t('desktopSignIn.failedTitle'), 'error')
+          else void router.navigate(done.next)
         })
+      }),
+    [],
+  )
+  // Desktop app: "open in the app" from the website goes to that page, signing in first if needed.
+  useEffect(
+    () =>
+      onDesktopOpenLink((path) => {
+        void (async () => {
+          if (!useAuth.getState().ready) {
+            await new Promise<void>((resolve) => {
+              const stop = useAuth.subscribe((state) => state.ready && (stop(), resolve()))
+            })
+          }
+          if (useAuth.getState().session) void router.navigate(path)
+          else startDesktopSignIn('browser', path)
+        })()
       }),
     [],
   )

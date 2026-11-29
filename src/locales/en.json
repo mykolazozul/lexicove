@@ -541,6 +541,7 @@
         "text": "Word cards over other windows, a hotkey that saves the highlighted word, start with the system. It updates itself.",
         "windows": "Download for Windows",
         "other": "macOS and Linux",
+        "open": "Open in the app",
         "smartscreen": "On the first start Windows may warn about an unknown publisher: choose More info, then Run anyway."
       },
       "cards": "Word cards",
@@ -1104,13 +1105,36 @@
     "save": "Save the word",
     "added": "“{{word}}” is in your words."
   },
+  "appBanner": {
+    "desktop": {
+      "title": "Lexicove for your computer",
+      "text": "Open this page in the app and you are signed in by itself. It has word cards above your windows and a hotkey to add a word.",
+      "textGuest": "Word cards above your windows, a hotkey to add a word and pronunciation practice outside the browser. Free.",
+      "opening": "Opening the app… If nothing happens, it isn’t on this computer yet: download it.",
+      "open": "Open in the app",
+      "download": "Download"
+    },
+    "phone": {
+      "title": "Lexicove on your phone",
+      "text": "Install Lexicove as an app: an icon on your home screen, full screen, no browser bar.",
+      "textIos": "Add Lexicove to your home screen: it opens like an app, full screen.",
+      "install": "Install",
+      "how": "How to add it",
+      "step1": "Tap “Share”",
+      "step2": "Choose “Add to Home Screen”",
+      "step3": "Tap “Add”",
+      "installedTitle": "Lexicove is on your phone already",
+      "installedText": "Open it with its icon on the home screen: you are signed in there."
+    }
+  },
   "desktopSignIn": {
     "redirecting": "Taking you to sign in…",
     "failedTitle": "Could not sign in",
     "failedText": "Close this tab and try again from the Lexicove app.",
     "doneTitle": "Signed in",
     "doneText": "Go back to the Lexicove app. If it didn’t open, press the button. You can close this tab.",
-    "open": "Open Lexicove"
+    "open": "Open Lexicove",
+    "closeTab": "Go back to the Lexicove app: it is signing you in. You can close this tab."
   },
   "decks": {
     "title": "Community decks",
