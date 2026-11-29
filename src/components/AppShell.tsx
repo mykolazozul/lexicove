@@ -10,6 +10,7 @@ import { useShopThemeGuard } from '../lib/cosmetics'
 import { cx } from '../lib/cx'
 import i18n from '../lib/i18n'
 import { onUpdate, setHotkey, showCard, userBusy } from '../lib/desktop'
+import { inQuietHours } from '../lib/quietHours'
 import { isTauri } from '../lib/platform'
 import { GAMES, useGames, type GameMeta } from '../lib/games'
 import { importFresh } from '../lib/reload'
@@ -86,16 +87,18 @@ export function AppShell() {
   // Desktop app: a word card pops up above other windows every so often.
   const cardEvery = useSettings((s) => s.cardEvery)
   const quiet = useSettings((s) => s.quiet)
+  const quietHours = useSettings((s) => s.quietHours)
   useEffect(() => {
     if (!isTauri || !userId || quiet || cardEvery <= 0) return
     const timer = setInterval(() => {
+      if (inQuietHours(quietHours)) return
       // Not over a full-screen game, video or presentation; the next round will try again.
       void userBusy()
         .then((busy) => (busy ? undefined : showCard('/desktop/card')))
         .catch(() => {})
     }, cardEvery * 60_000)
     return () => clearInterval(timer)
-  }, [userId, quiet, cardEvery])
+  }, [userId, quiet, quietHours, cardEvery])
 
   // Desktop app: the user's own hotkey key (Ctrl+Shift+E until they pick another).
   const hotkey = useSettings((s) => s.hotkey)

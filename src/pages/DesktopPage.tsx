@@ -89,6 +89,8 @@ function WordCard() {
   const [round, setRound] = useState(0)
   const [revealed, setRevealed] = useState(false)
   const [done, setDone] = useState(false)
+  // Words passed over on this card, so the next one is another word.
+  const [skipped, setSkipped] = useState<string[]>([])
   const shown = useRef(Date.now())
 
   useEffect(() => {
@@ -97,9 +99,13 @@ function WordCard() {
   }, [loaded, load, progressLoaded, loadProgress])
 
   const item: QueueItem | undefined = useMemo(
-    () => (loaded && progressLoaded ? buildQueue(words, progress, { size: 1, newLimit: 1, practice: true })[0] : undefined),
+    () => {
+      if (!loaded || !progressLoaded) return undefined
+      const left = words.filter((word) => !skipped.includes(word.id))
+      return buildQueue(left.length ? left : words, progress, { size: 1, newLimit: 1, practice: true })[0]
+    },
     // Not on every progress change (that would swap the word right after an answer), only per round.
-    [loaded, progressLoaded, round, words],
+    [loaded, progressLoaded, round, words, skipped],
   )
 
   if (!loaded || !progressLoaded) {
@@ -187,10 +193,22 @@ function WordCard() {
           </button>
         </div>
       ) : (
-        <button type="button" className="btn btn-primary h-10 text-sm" onClick={() => setRevealed(true)}>
-          <Eye className="size-4" />
-          {t('desktop.reveal')}
-        </button>
+        <div className="grid grid-cols-[auto_1fr] gap-2">
+          <button
+            type="button"
+            className="btn btn-ghost h-10 px-3 text-sm"
+            onClick={() => {
+              setSkipped((ids) => [...ids, item.word.id])
+              shown.current = Date.now()
+            }}
+          >
+            {t('desktop.skip')}
+          </button>
+          <button type="button" className="btn btn-primary h-10 text-sm" onClick={() => setRevealed(true)}>
+            <Eye className="size-4" />
+            {t('desktop.reveal')}
+          </button>
+        </div>
       )}
     </div>
   )

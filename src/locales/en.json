@@ -545,6 +545,9 @@
       "minutes_other": "{{count}} min",
       "quiet": "Quiet mode",
       "quietHint": "No cards for now, for meetings and focus time.",
+      "quietHours": "Quiet hours",
+      "quietHoursHint": "No cards during these hours, even with the app open.",
+      "quietHoursOff": "Off",
       "autostart": "Start with the system",
       "autostartHint": "Lexicove opens quietly in the tray when you turn on the computer.",
       "hotkey": "Add the highlighted word",
@@ -1092,6 +1095,7 @@
     "saved": "Saved to your progress.",
     "another": "One more",
     "later": "Later",
+    "skip": "Skip",
     "save": "Save the word",
     "added": "“{{word}}” is in your words."
   },

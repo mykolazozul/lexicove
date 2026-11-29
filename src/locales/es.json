@@ -83,7 +83,7 @@
       "animals": "Animales",
       "travel": "Viajes",
       "work": "Trabajo",
-      "phrasal": "Phrasal verbs",
+      "phrasal": "Verbos frasales",
       "feelings": "Sentimientos"
     }
   },
@@ -121,9 +121,9 @@
     "achievements": "Logros",
     "roles": {
       "owner": "Propietario",
-      "admin": "Admin",
+      "admin": "Administrador",
       "moderator": "Moderador",
-      "tester": "Tester"
+      "tester": "Probador"
     }
   },
   "duels": {
@@ -557,6 +557,9 @@
       "minutes_other": "{{count}} min",
       "quiet": "Modo silencioso",
       "quietHint": "Sin tarjetas por ahora, para reuniones y concentración.",
+      "quietHours": "Horas de silencio",
+      "quietHoursHint": "Sin tarjetas en estas horas, aunque la app esté abierta.",
+      "quietHoursOff": "No",
       "autostart": "Iniciar con el sistema",
       "autostartHint": "Lexicove se abre en silencio en la bandeja al encender el ordenador.",
       "hotkey": "Añadir la palabra resaltada",
@@ -953,7 +956,7 @@
     }
   },
   "admin": {
-    "title": "Admin",
+    "title": "Administración",
     "noAccess": "Sin acceso",
     "noAccessText": "Solo el propietario y los administradores pueden abrir el panel de administración.",
     "tabs": {
@@ -1075,9 +1078,9 @@
     },
     "roles": {
       "user": "Usuario",
-      "tester": "Tester",
+      "tester": "Probador",
       "moderator": "Moderador",
-      "admin": "Admin",
+      "admin": "Administrador",
       "owner": "Propietario"
     },
     "recentSignups": "Usuarios más nuevos",
@@ -1254,6 +1257,7 @@
     "saved": "Guardado en tu progreso.",
     "another": "Otra más",
     "later": "Más tarde",
+    "skip": "Saltar",
     "save": "Guardar la palabra",
     "added": "«{{word}}» ya está en tus palabras."
   },
@@ -1415,7 +1419,7 @@
       "avatar_octopus": "Pulpo",
       "avatar_lion": "León",
       "avatar_robot": "Robot",
-      "avatar_alien": "Alien",
+      "avatar_alien": "Alienígena",
       "avatar_unicorn": "Unicornio",
       "avatar_dragon": "Dragón",
       "avatar_crown": "Corona",
@@ -1724,7 +1728,7 @@
         "text": "Solo inglés, temas más difíciles"
       },
       "phrasal": {
-        "title": "Phrasal verbs",
+        "title": "Verbos frasales",
         "text": "Get up, give in, look forward to…"
       },
       "it": {

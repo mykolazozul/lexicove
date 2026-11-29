@@ -1,0 +1,63 @@
+name: Desktop word card
+
+# Builds the desktop app, opens a word card and checks that it shows and draws (not a blank
+# box): scripts/check-card.ps1. Runs when the desktop code changes, before every desktop
+# release (release-desktop.yml) and by hand.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src-tauri/**'
+      - 'src/pages/DesktopPage.tsx'
+      - 'src/lib/desktop.ts'
+      - 'scripts/check-card.ps1'
+      - '.github/workflows/desktop-card.yml'
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  card:
+    name: Word card shows and draws
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: './src-tauri -> target'
+
+      - run: npm ci
+
+      # A debug build loads its pages from the dev server (devUrl in tauri.conf.json).
+      - name: Dev server
+        shell: pwsh
+        run: |
+          Start-Process -FilePath npm.cmd -ArgumentList 'run', 'dev' -WindowStyle Hidden
+          for ($i = 0; $i -lt 60; $i++) {
+            try { Invoke-WebRequest http://localhost:5173/ -UseBasicParsing -TimeoutSec 2 | Out-Null; exit 0 } catch { Start-Sleep 2 }
+          }
+          throw 'The dev server did not start.'
+
+      - run: cargo build --manifest-path src-tauri/Cargo.toml
+
+      - name: Check the card
+        shell: pwsh
+        run: ./scripts/check-card.ps1 -Screenshot card-check.png
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: card-check
+          path: card-check.png
+          if-no-files-found: ignore

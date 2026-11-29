@@ -12,8 +12,13 @@ permissions:
   contents: write
 
 jobs:
+  # The word card must show and draw before anything is built (desktop-card.yml).
+  card-check:
+    uses: ./.github/workflows/desktop-card.yml
+
   # One draft release first, so the three builds don't race to create it.
   create-release:
+    needs: card-check
     runs-on: ubuntu-latest
     outputs:
       id: ${{ steps.release.outputs.id }}

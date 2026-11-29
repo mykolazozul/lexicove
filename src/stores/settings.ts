@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { detectLocale, type Locale } from '../lib/locale'
+import type { QuietHours } from '../lib/quietHours'
 
 export const DARK_THEMES = ['midnight', 'ocean', 'forest', 'ember', 'dusk', 'graphite', 'plum', 'nord'] as const
 export const LIGHT_THEMES = ['daylight', 'arcade', 'mono', 'sand'] as const
@@ -45,6 +46,8 @@ type SettingsState = {
   cardEvery: number
   /** Desktop app: no cards for now. */
   quiet: boolean
+  /** Desktop app: hours of the day without cards (src/lib/quietHours.ts). */
+  quietHours: QuietHours
   /** Desktop app: the key of the add-a-word hotkey, with Ctrl+Shift. */
   hotkey: string
   setTheme: (theme: ThemeChoice) => void
@@ -59,6 +62,7 @@ type SettingsState = {
   setOnboarded: (onboarded: boolean) => void
   setCardEvery: (minutes: number) => void
   setQuiet: (quiet: boolean) => void
+  setQuietHours: (quietHours: QuietHours) => void
   setHotkey: (hotkey: string) => void
 }
 
@@ -78,6 +82,7 @@ export const useSettings = create<SettingsState>()(
       onboarded: false,
       cardEvery: 30,
       quiet: false,
+      quietHours: 'off',
       hotkey: 'E',
       setTheme: (theme) => set({ theme }),
       setUiStyle: (uiStyle) => set({ uiStyle }),
@@ -91,11 +96,12 @@ export const useSettings = create<SettingsState>()(
       setOnboarded: (onboarded) => set({ onboarded }),
       setCardEvery: (cardEvery) => set({ cardEvery }),
       setQuiet: (quiet) => set({ quiet }),
+      setQuietHours: (quietHours) => set({ quietHours }),
       setHotkey: (hotkey) => set({ hotkey }),
     }),
     {
       name: 'lexicove-settings',
-      partialize: ({ theme, uiStyle, appleStyle, analytics, sounds, vibration, timeFormat, locale, dailyGoal, onboarded, cardEvery, quiet, hotkey }) => ({
+      partialize: ({ theme, uiStyle, appleStyle, analytics, sounds, vibration, timeFormat, locale, dailyGoal, onboarded, cardEvery, quiet, quietHours, hotkey }) => ({
         theme,
         uiStyle,
         appleStyle,
@@ -108,6 +114,7 @@ export const useSettings = create<SettingsState>()(
         onboarded,
         cardEvery,
         quiet,
+        quietHours,
         hotkey,
       }),
     },

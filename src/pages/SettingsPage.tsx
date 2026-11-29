@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { BellRing, Check, ChevronRight, Coins, Download, ExternalLink, Keyboard, Lock, LogIn, LogOut, Monitor, Moon, Power, RefreshCw, Shield, Sparkles, Swords, Vibrate, Volume2, type LucideIcon } from '../components/icons'
+import { BellRing, Check, ChevronRight, Clock, Coins, Download, ExternalLink, Keyboard, Lock, LogIn, LogOut, Monitor, Moon, Power, RefreshCw, Shield, Sparkles, Swords, Vibrate, Volume2, type LucideIcon } from '../components/icons'
 import { isAdmin } from '../lib/admin'
 import { siGithub } from 'simple-icons'
 import { DisplayNameCard, UsernameCard } from '../components/community/FriendsView'
@@ -28,6 +28,7 @@ import {
 import { APP_VERSION, isTauri, REPO_URL } from '../lib/platform'
 import { isSubscribed, pushSupport, PushError, subscribe, unsubscribe } from '../lib/push'
 import { clockTime } from '../lib/time'
+import { QUIET_HOURS, parseQuietHours, type QuietHours } from '../lib/quietHours'
 import { useViewer } from '../lib/viewer'
 import { useAuth } from '../stores/auth'
 import { useEconomy } from '../stores/economy'
@@ -337,7 +338,7 @@ const CARD_INTERVALS = [0, 15, 30, 60] as const
 /** Only in the desktop app (src-tauri): its version and update, word cards, start with the system, the hotkey. */
 function DesktopSettings({ signedIn }: { signedIn: boolean }) {
   const { t } = useTranslation()
-  const { cardEvery, setCardEvery, quiet, setQuiet } = useSettings()
+  const { cardEvery, setCardEvery, quiet, setQuiet, quietHours, setQuietHours } = useSettings()
   const [autostart, setAutostart] = useState<boolean | null>(null)
 
   useEffect(() => {
@@ -388,6 +389,24 @@ function DesktopSettings({ signedIn }: { signedIn: boolean }) {
                   <p className="mt-0.5 text-sm text-muted">{t('settings.desktop.quietHint')}</p>
                 </div>
                 <Switch checked={quiet} onChange={setQuiet} label={t('settings.desktop.quiet')} />
+              </div>
+              <div className="flex flex-col gap-3 border-t border-line pt-5 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex min-w-0 items-start gap-4">
+                  <Clock className="mt-0.5 size-5 shrink-0 text-muted" />
+                  <div className="min-w-0">
+                    <div className="font-semibold">{t('settings.desktop.quietHours')}</div>
+                    <p className="mt-0.5 text-sm text-muted">{t('settings.desktop.quietHoursHint')}</p>
+                  </div>
+                </div>
+                <Segmented
+                  label={t('settings.desktop.quietHours')}
+                  value={quietHours}
+                  onChange={(value) => setQuietHours(value as QuietHours)}
+                  options={QUIET_HOURS.map((value) => {
+                    const span = parseQuietHours(value)
+                    return { value, label: span ? `${span.from}–${span.to}` : t('settings.desktop.quietHoursOff') }
+                  })}
+                />
               </div>
             </>
           )}
