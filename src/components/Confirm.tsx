@@ -12,6 +12,9 @@ type Request = {
 
 const useConfirm = create<{ request: Request | null }>()(() => ({ request: null }))
 
+/** Whether a question is open (focus mode hides its YouTube panel under it). */
+export const useConfirmOpen = () => useConfirm((s) => s.request !== null)
+
 /** Asks a yes/no question in the app's own dialog, in place of window.confirm. */
 export function confirmDialog(options: Omit<Request, 'resolve'>): Promise<boolean> {
   return new Promise((resolve) => {

@@ -7,6 +7,7 @@
 // Start-up: a tiny local page (src-tauri/shell) checks the connection and goes to the site, or
 // shows "no connection" with a retry button. See docs/desktop.md.
 
+mod focus;
 mod updates;
 
 use std::{
@@ -243,7 +244,8 @@ fn user_busy() -> bool {
 }
 
 fn show_main(app: &AppHandle) {
-    if let Some(window) = app.get_webview_window("main") {
+    // get_window: in focus mode the main window also holds the YouTube webviews.
+    if let Some(window) = app.get_window("main") {
         let _ = window.unminimize();
         let _ = window.show();
         let _ = window.set_focus();
@@ -337,9 +339,14 @@ pub fn run() {
         ))
         .plugin(
             tauri_plugin_global_shortcut::Builder::new()
-                // The only shortcut is the add-a-word one (set_hotkey keeps it to one).
-                .with_handler(|app, _shortcut, event| {
-                    if event.state() == ShortcutState::Released {
+                // Two shortcuts: the focus mode key (on press, src/focus.rs) and the add-a-word
+                // one (on release, when its modifiers let go; set_hotkey keeps it to one).
+                .with_handler(|app, shortcut, event| {
+                    if focus::is_focus_key(app, shortcut) {
+                        if event.state() == ShortcutState::Pressed {
+                            focus::on_focus_key(app);
+                        }
+                    } else if event.state() == ShortcutState::Released {
                         add_highlighted(app.clone());
                     }
                 })
@@ -347,6 +354,7 @@ pub fn run() {
         )
         .manage(updates::Updates::default())
         .manage(Hotkey(Mutex::new("E".into())))
+        .manage(focus::FocusKey(Mutex::new(String::new())))
         .invoke_handler(tauri::generate_handler![
             show_card,
             hide_card,
@@ -356,7 +364,14 @@ pub fn run() {
             set_hotkey,
             user_busy,
             card_ready,
-            take_open_link
+            take_open_link,
+            focus::set_focus_key,
+            focus::youtube_place,
+            focus::youtube_hide,
+            focus::youtube_close,
+            focus::youtube_go,
+            focus::youtube_control,
+            focus::youtube_moment
         ])
         .setup(move |app| {
             let handle = app.handle().clone();
@@ -432,6 +447,30 @@ pub fn run() {
                     }
                 })
                 .build(app)?;
+
+            // Development only: LEXICOVE_TEST_FOCUS=1 opens focus mode as a guest with the two
+            // YouTube panels, to check them without clicking through the app.
+            #[cfg(debug_assertions)]
+            if std::env::var("LEXICOVE_TEST_FOCUS").is_ok() {
+                let tester = handle.clone();
+                thread::spawn(move || {
+                    thread::sleep(Duration::from_secs(8));
+                    if let Some(main) = tester.get_webview("main") {
+                        let _ = main.eval(
+                            "localStorage.setItem('lexicove-local-guest','1'); \
+                             localStorage.setItem('lexicove-focus', JSON.stringify({ version: 2, state: { look: { toolbar: 'show', fullscreen: false } } })); \
+                             location.href = '/focus'",
+                        );
+                    }
+                    thread::sleep(Duration::from_secs(6));
+                    if let Some(main) = tester.get_webview("main") {
+                        let _ = main.eval(
+                            "import('/src/stores/focus.ts').then(({ useFocus }) => { \
+                             const s = useFocus.getState(); s.usePreset('video'); s.togglePanel('music') })",
+                        );
+                    }
+                });
+            }
 
             // Development only: LEXICOVE_TEST_CARD=1 opens a word card a few seconds after start.
             #[cfg(debug_assertions)]

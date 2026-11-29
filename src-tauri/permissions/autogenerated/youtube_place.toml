@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-youtube-place"
+description = "Enables the youtube_place command without any pre-configured scope."
+commands.allow = ["youtube_place"]
+
+[[permission]]
+identifier = "deny-youtube-place"
+description = "Denies the youtube_place command without any pre-configured scope."
+commands.deny = ["youtube_place"]

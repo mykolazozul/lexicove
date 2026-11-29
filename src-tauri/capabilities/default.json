@@ -21,6 +21,13 @@
     "allow-set-hotkey",
     "allow-user-busy",
     "allow-card-ready",
-    "allow-take-open-link"
+    "allow-take-open-link",
+    "allow-set-focus-key",
+    "allow-youtube-place",
+    "allow-youtube-hide",
+    "allow-youtube-close",
+    "allow-youtube-go",
+    "allow-youtube-control",
+    "allow-youtube-moment"
   ]
 }

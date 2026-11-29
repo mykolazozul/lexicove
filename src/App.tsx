@@ -15,11 +15,13 @@ import { pageOf, track } from './lib/analytics'
 import i18n from './lib/i18n'
 import { completeDesktopSignIn, onDesktopOpenLink, onDesktopSignInLink, startDesktopSignIn } from './lib/desktopSignIn'
 import { importFresh } from './lib/reload'
+import { onFocusKey, setFocusKey } from './lib/desktop'
 import { ErrorPage } from './pages/ErrorPage'
 import { HomePage } from './pages/HomePage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { WelcomePage } from './pages/WelcomePage'
 import { useAuth } from './stores/auth'
+import { useFocus } from './stores/focus'
 import { resolveTheme, useSettings } from './stores/settings'
 import { toast } from './stores/toast'
 
@@ -38,12 +40,14 @@ const CommunityPage = page(() => import('./pages/CommunityPage'), 'CommunityPage
 const DecksPage = page(() => import('./pages/DecksPage'), 'DecksPage')
 const DuelPage = page(() => import('./pages/DuelPage'), 'DuelPage')
 const GamesPage = page(() => import('./pages/GamesPage'), 'GamesPage')
-const GamePage = page(() => import('./pages/GamePage'), 'GamePage')
+// The module also exports GameShell (focus mode), so its props are given here.
+const GamePage = page<'GamePage', object>(() => import('./pages/GamePage'), 'GamePage')
 const WordsPage = page(() => import('./pages/WordsPage'), 'WordsPage')
 const NotionCallbackPage = page(() => import('./pages/NotionCallbackPage'), 'NotionCallbackPage')
 const LegalPage = page(() => import('./pages/LegalPage'), 'LegalPage')
 const DesktopPage = page(() => import('./pages/DesktopPage'), 'DesktopPage')
 const DesktopSignInPage = page(() => import('./pages/DesktopSignInPage'), 'DesktopSignInPage')
+const FocusPage = page(() => import('./pages/FocusPage'), 'FocusPage')
 
 const router = createBrowserRouter([
   { path: '/welcome', element: <WelcomePage />, errorElement: <ErrorPage /> },
@@ -56,6 +60,18 @@ const router = createBrowserRouter([
   // Opened in the user's browser by the desktop app to sign in with Google and the like.
   { path: '/desktop/signin', element: <Lazy><DesktopSignInPage step="start" /></Lazy>, errorElement: <ErrorPage /> },
   { path: '/desktop/signin/done', element: <Lazy><DesktopSignInPage step="done" /></Lazy>, errorElement: <ErrorPage /> },
+  // Focus mode: a full screen of its own, without the app's menus.
+  {
+    path: '/focus',
+    errorElement: <ErrorPage />,
+    element: (
+      <RequireViewer>
+        <Lazy>
+          <FocusPage />
+        </Lazy>
+      </RequireViewer>
+    ),
+  },
   {
     path: '/',
     errorElement: <ErrorPage />,
@@ -118,6 +134,7 @@ export function App() {
     [],
   )
   useThemeAndLanguage()
+  useFocusKey()
 
   // Usage statistics start once we know whether someone is signed in.
   useEffect(() => {
@@ -275,4 +292,32 @@ function useThemeAndLanguage() {
     document.documentElement.lang = locale
     void i18n.changeLanguage(locale)
   }, [locale])
+}
+
+/** The function key (F8 unless changed) opens focus mode and closes it again, from anywhere. */
+function useFocusKey() {
+  const key = useFocus((s) => s.key)
+  // The desktop app hears it even while another program is in front (src-tauri/src/focus.rs).
+  useEffect(() => {
+    if (isTauri) void setFocusKey(key).catch(() => {})
+  }, [key])
+  useEffect(() => {
+    const toggle = () => {
+      const { pathname, search, state } = router.state.location
+      if (pathname === '/focus') void router.navigate((state as { from?: string } | null)?.from ?? '/')
+      else if (!pathname.startsWith('/desktop/') && pathname !== '/welcome') void router.navigate('/focus', { state: { from: pathname + search } })
+    }
+    const onKey = (event: KeyboardEvent) => {
+      const focusKey = useFocus.getState().key
+      if (!focusKey || event.key !== focusKey || event.repeat) return
+      event.preventDefault()
+      toggle()
+    }
+    window.addEventListener('keydown', onKey)
+    const stop = onFocusKey(toggle)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      stop()
+    }
+  }, [])
 }

@@ -1473,3 +1473,27 @@ html[data-frame] .min-h-dvh {
 html[data-frame] .h-dvh {
   height: calc(100dvh - var(--titlebar));
 }
+
+/* ---------- Focus mode (src/pages/FocusPage.tsx) ---------- */
+
+/* Soft light that drifts slowly over the picture backgrounds. */
+.focus-drift {
+  animation: focus-drift 26s ease-in-out infinite alternate;
+}
+.focus-drift-slow {
+  animation-duration: 38s;
+  animation-direction: alternate-reverse;
+}
+@keyframes focus-drift {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(8vmax, 6vmax, 0) scale(1.12);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .focus-drift {
+    animation: none;
+  }
+}

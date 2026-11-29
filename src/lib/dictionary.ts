@@ -1,0 +1,64 @@
+// Hints for a new word in focus mode, from two free services without keys, and only when the
+// user presses the button (the word is sent to them; see the privacy policy):
+// - dictionaryapi.dev: pronunciation, a short meaning and an example (English words);
+// - MyMemory (api.mymemory.translated.net): a translation.
+
+export type WordHint = { pronunciation: string; explanation: string; example: string }
+
+type Entry = {
+  phonetic?: string
+  phonetics?: Array<{ text?: string }>
+  meanings?: Array<{ partOfSpeech?: string; definitions?: Array<{ definition?: string; example?: string }> }>
+}
+
+export async function lookUp(word: string): Promise<WordHint | null> {
+  const term = word.trim().toLowerCase()
+  if (!term || term.length > 60) return null
+  const response = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(term)}`)
+  if (!response.ok) return null
+  const entries = (await response.json()) as Entry[]
+  const entry = entries[0]
+  if (!entry) return null
+  const pronunciation = entry.phonetic ?? entry.phonetics?.find((p) => p.text)?.text ?? ''
+  const meaning = entry.meanings?.[0]
+  const definition = meaning?.definitions?.[0]
+  const example = entries.flatMap((e) => e.meanings ?? []).flatMap((m) => m.definitions ?? []).find((d) => d.example)?.example ?? ''
+  const explanation = definition?.definition ? `${meaning?.partOfSpeech ? `(${meaning.partOfSpeech}) ` : ''}${definition.definition}` : ''
+  return { pronunciation, explanation: explanation.slice(0, 500), example: example.slice(0, 500) }
+}
+
+/** English to the user's language (Ukrainian or Spanish). */
+export async function translate(word: string, to: 'uk' | 'es'): Promise<string | null> {
+  const term = word.trim()
+  if (!term || term.length > 200) return null
+  const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(term)}&langpair=en|${to}`
+  const response = await fetch(url)
+  if (!response.ok) return null
+  const data = (await response.json()) as { responseData?: { translatedText?: string }; responseStatus?: number }
+  const text = data.responseData?.translatedText?.trim()
+  // The service answers in capitals or with a warning when it is over its free limit.
+  if (!text || data.responseStatus !== 200 || /MYMEMORY WARNING/i.test(text)) return null
+  return text.slice(0, 300)
+}
+
+/** Words that look like this one: the same, or one contains the other, in either column. */
+export function similar<T extends { word: string; translation: string }>(items: readonly T[], query: string, limit = 6): T[] {
+  const q = normalize(query)
+  if (q.length < 2) return []
+  const scored: Array<{ item: T; score: number }> = []
+  for (const item of items) {
+    const word = normalize(item.word)
+    const translation = normalize(item.translation)
+    let score = 0
+    if (word === q) score = 100
+    else if (word.startsWith(q)) score = 60
+    else if (word.includes(q) || (q.length >= 4 && q.includes(word) && word.length >= 3)) score = 40
+    else if (translation.includes(q)) score = 20
+    if (score) scored.push({ item, score })
+  }
+  return scored.sort((a, b) => b.score - a.score || a.item.word.length - b.item.word.length).slice(0, limit).map((s) => s.item)
+}
+
+export function normalize(text: string): string {
+  return text.toLowerCase().replace(/[’']/g, "'").replace(/\s+/g, ' ').trim()
+}

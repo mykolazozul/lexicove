@@ -63,7 +63,8 @@ function useGameWords(meta: GameMeta): { words: GameWord[] | null; fromDeck: boo
   return { words: deck, fromDeck: true }
 }
 
-function GameShell({ meta }: { meta: GameMeta }) {
+/** One game from its rules to the score. In focus mode it sits inside a panel (embedded). */
+export function GameShell({ meta, embedded = false }: { meta: GameMeta; embedded?: boolean }) {
   const { t } = useTranslation()
   const { words, fromDeck } = useGameWords(meta)
   const best = useGames((s) => s.best[meta.id])
@@ -88,7 +89,7 @@ function GameShell({ meta }: { meta: GameMeta }) {
 
   return (
     <div className="flex w-full flex-col gap-5">
-      <div className="flex items-center gap-3">
+      {!embedded && <div className="flex items-center gap-3">
         <Link to="/games" className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-fg">
           <ArrowLeft className="size-4" />
           {t('games.all')}
@@ -96,7 +97,7 @@ function GameShell({ meta }: { meta: GameMeta }) {
         <span className="ml-auto text-sm font-semibold">
           {meta.emoji} {t(`games.items.${meta.id}.name`)}
         </span>
-      </div>
+      </div>}
 
       {phase === 'intro' && (
         <Card glow className="flex flex-col items-center gap-4 py-10 text-center">
@@ -154,9 +155,11 @@ function GameShell({ meta }: { meta: GameMeta }) {
               <RotateCcw className="size-4" />
               {t('games.again')}
             </button>
-            <Link to="/games" className="btn btn-secondary">
-              {t('games.all')}
-            </Link>
+            {!embedded && (
+              <Link to="/games" className="btn btn-secondary">
+                {t('games.all')}
+              </Link>
+            )}
           </div>
         </Card>
       )}

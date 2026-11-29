@@ -20,6 +20,13 @@ fn main() {
         "user_busy",
         "card_ready",
         "take_open_link",
+        "set_focus_key",
+        "youtube_place",
+        "youtube_hide",
+        "youtube_close",
+        "youtube_go",
+        "youtube_control",
+        "youtube_moment",
     ])))
     .expect("failed to run tauri-build");
 }

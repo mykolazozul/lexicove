@@ -108,3 +108,67 @@ export function checkForUpdateNow(waitMs = 3500): Promise<UpdateStatus | null> {
 export function cardReady(): Promise<unknown> {
   return isTauri ? invoke('card_ready') : Promise.resolve()
 }
+
+// ---------- Focus mode (src-tauri/src/focus.rs) ----------
+
+/** The function key that opens focus mode from anywhere ("F8"), or "" for none. */
+export function setFocusKey(key: string): Promise<unknown> {
+  return isTauri ? invoke('set_focus_key', { key }) : Promise.resolve()
+}
+
+/** Calls back whenever the focus key is pressed; returns the unsubscribe function. */
+export function onFocusKey(callback: () => void): () => void {
+  if (!isTauri) return () => {}
+  let stop: (() => void) | null = null
+  let stopped = false
+  void import('@tauri-apps/api/event').then(({ listen }) =>
+    listen('lexicove-focus', () => callback()).then((unlisten) => {
+      if (stopped) unlisten()
+      else stop = unlisten
+    }),
+  )
+  return () => {
+    stopped = true
+    stop?.()
+  }
+}
+
+export async function setFullscreen(on: boolean): Promise<void> {
+  if (!isTauri) return
+  const { getCurrentWindow } = await import('@tauri-apps/api/window')
+  await getCurrentWindow().setFullscreen(on)
+}
+
+/** The two YouTube panels of focus mode: lessons and music. */
+export type VideoPanel = 'youtube' | 'music'
+
+/** A YouTube panel's place in the window, in CSS pixels. */
+export function youtubePlace(id: VideoPanel, box: { x: number; y: number; width: number; height: number }): Promise<unknown> {
+  return isTauri ? invoke('youtube_place', { id, ...box }) : Promise.resolve()
+}
+
+export function youtubeHide(id: VideoPanel): Promise<unknown> {
+  return isTauri ? invoke('youtube_hide', { id }) : Promise.resolve()
+}
+
+/** Closes one panel's page, or all of them. */
+export function youtubeClose(id?: VideoPanel): Promise<unknown> {
+  return isTauri ? invoke('youtube_close', { id: id ?? null }) : Promise.resolve()
+}
+
+/** A YouTube link, or "back" / "home". */
+export function youtubeGo(id: VideoPanel, to: string): Promise<unknown> {
+  return isTauri ? invoke('youtube_go', { id, to }) : Promise.resolve()
+}
+
+export type VideoAction = 'toggle' | 'seek' | 'speed' | 'volume' | 'mute' | 'next' | 'previous'
+
+/** The player buttons: play or pause, skip by seconds, speed, volume 0–1, mute, next or previous. */
+export function youtubeControl(id: VideoPanel, action: VideoAction, value?: number): Promise<unknown> {
+  return isTauri ? invoke('youtube_control', { id, action, value: value ?? null }) : Promise.resolve()
+}
+
+/** The video being watched in the lessons panel with its moment (…&t=95s), or null when none plays. */
+export async function youtubeMoment(): Promise<string | null> {
+  return isTauri ? ((await invoke('youtube_moment')) as string | null) : null
+}

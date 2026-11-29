@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { BellRing, Check, ChevronRight, Clock, Coins, Download, ExternalLink, Keyboard, Lock, LogIn, LogOut, Monitor, Moon, Power, RefreshCw, Shield, Sparkles, Swords, Vibrate, Volume2, type LucideIcon } from '../components/icons'
+import { BellRing, Check, ChevronRight, Clock, Coins, Download, ExternalLink, Keyboard, Lock, LogIn, LogOut, Monitor, Moon, Power, RefreshCw, Shield, Sparkles, Swords, Target, Vibrate, Volume2, type LucideIcon } from '../components/icons'
 import { isAdmin } from '../lib/admin'
 import { siGithub } from 'simple-icons'
 import { DisplayNameCard, UsernameCard } from '../components/community/FriendsView'
@@ -30,6 +30,7 @@ import { isSubscribed, pushSupport, PushError, subscribe, unsubscribe } from '..
 import { clockTime } from '../lib/time'
 import { QUIET_HOURS, parseQuietHours, type QuietHours } from '../lib/quietHours'
 import { openInDesktopApp } from '../lib/desktopSignIn'
+import { FocusKeyPicker } from '../components/focus/LookDrawer'
 import { useViewer } from '../lib/viewer'
 import { useAuth } from '../stores/auth'
 import { useEconomy } from '../stores/economy'
@@ -431,6 +432,18 @@ function DesktopSettings({ signedIn }: { signedIn: boolean }) {
               <HotkeyPicker />
             </div>
           )}
+          <div className="flex flex-col gap-3 border-t border-line pt-5">
+            <div className="flex items-start gap-4">
+              <Target className="mt-0.5 size-5 shrink-0 text-muted" />
+              <div className="min-w-0 flex-1">
+                <div className="font-semibold">{t('focus.look.key')}</div>
+                <p className="mt-0.5 text-sm text-muted">{t('focus.look.keyHint')}</p>
+              </div>
+            </div>
+            <div className="pl-9">
+              <FocusKeyPicker />
+            </div>
+          </div>
         </Card>
       </section>
     </Reveal>

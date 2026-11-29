@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-set-focus-key"
+description = "Enables the set_focus_key command without any pre-configured scope."
+commands.allow = ["set_focus_key"]
+
+[[permission]]
+identifier = "deny-set-focus-key"
+description = "Denies the set_focus_key command without any pre-configured scope."
+commands.deny = ["set_focus_key"]

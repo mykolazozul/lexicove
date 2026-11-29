@@ -1070,6 +1070,7 @@
         { "title": "Community and notifications", "body": "Other users can see your name, username, avatar, level, the shop items you wear, your league and streak. Messages in chat rooms are visible to everyone signed in and kept for 180 days. Direct messages are seen only by the two of you; a moderator sees only what was reported. Friends can see when you were last online. You can change your name once every 7 days and your username once every 30; the server checks both for offensive and reserved words.\nIf you turn on reminders, your browser’s push subscription address is stored; it is deleted when you turn reminders off." },
         { "title": "Where", "body": "Data is stored with Supabase (servers in the EU, Frankfurt). The website is served by Vercel. The Notion token is stored encrypted and is only available to a server function, never to the browser." },
         { "title": "Notion", "body": "Lexicove only sees the pages you allowed when connecting. You can disconnect Notion at any time in Settings → Notion, which deletes the token." },
+        { "title": "Dictionaries and YouTube", "body": "In focus mode the “Hint” and “Translate” buttons send the word you typed to the free services dictionaryapi.dev and MyMemory (only the word, nothing about you), and only when you press them. YouTube in the desktop app is YouTube’s own website: signing in and watching go straight between you and Google, and Lexicove doesn’t see them. On the website, videos play from youtube-nocookie.com." },
         { "title": "Your rights", "body": "You can export your words as CSV, disconnect Notion and ask for your account to be deleted with all its data." },
         { "title": "Open source", "body": "All of Lexicove's code is public, so anyone can check exactly what happens to data." }
       ]
@@ -1104,6 +1105,195 @@
     "skip": "Skip",
     "save": "Save the word",
     "added": "“{{word}}” is in your words."
+  },
+  "focus": {
+    "title": "Focus",
+    "layout": "Layout",
+    "arrange": "Arrange panels",
+    "done": "Done",
+    "fullscreen": "Full screen",
+    "exit": "Leave focus",
+    "empty": "No panels. Turn on the ones you need above.",
+    "hide": "Hide panel",
+    "resize": "Resize",
+    "guest": "Your words and rules live here. Sign in to work with them and with Notion.",
+    "signIn": "Sign in",
+    "panels": {
+      "entry": "Word",
+      "table": "Table",
+      "game": "Game",
+      "youtube": "YouTube",
+      "notes": "Notes",
+      "timer": "Timer",
+      "music": "Music",
+      "clock": "Clock",
+      "text": "Text"
+    },
+    "presets": {
+      "center": "Word in the middle",
+      "video": "Video and notes",
+      "table": "Whole table",
+      "play": "Game",
+      "zen": "Zen"
+    },
+    "entry": {
+      "kind": "What to add",
+      "word": "Word",
+      "rule": "Rule",
+      "editing": "Editing",
+      "placeholder": "New word…",
+      "rulePlaceholder": "New rule…",
+      "exists": "Already in your table",
+      "hint": "Hint",
+      "translate": "Translate",
+      "moment": "Video moment",
+      "update": "Save changes",
+      "addAnyway": "Add anyway",
+      "save": "Add",
+      "toNotion": "Goes to Notion",
+      "local": "Kept in Lexicove",
+      "updated": "Changes saved",
+      "added": "“{{word}}” added",
+      "noHint": "Nothing found in the dictionary",
+      "noTranslation": "Couldn’t translate it",
+      "noVideo": "Play a video on YouTube first"
+    },
+    "table": {
+      "kind": "What to show",
+      "words": "Words",
+      "rules": "Rules",
+      "search": "Search the table",
+      "columns": "Columns",
+      "add": "Row",
+      "deleteTitle": "Delete “{{name}}”?",
+      "deleteNotion": "The row goes away here and in Notion (there it moves to the trash).",
+      "deleteText": "The row goes away from Lexicove.",
+      "delete": "Delete",
+      "pending": "Waiting to sync",
+      "nothing": "Nothing found",
+      "empty": "Empty so far. Add the first row.",
+      "more": "Show more ({{count}})",
+      "syncing": "Syncing with Notion…",
+      "syncFailed": "Couldn’t sync",
+      "synced": "In sync with Notion",
+      "syncNow": "Now",
+      "notLinked": "No Notion table linked: everything is kept in Lexicove."
+    },
+    "game": {
+      "pick": "Game"
+    },
+    "youtube": {
+      "back": "Back",
+      "home": "YouTube home",
+      "paste": "Paste a video link",
+      "bad": "That isn’t a YouTube link",
+      "paused": "YouTube hides while something is open over it",
+      "web": "Paste a video link above. In the desktop app this is the full YouTube with your account.",
+      "pasteMusic": "Paste a music link or playlist",
+      "webMusic": "Paste a song or playlist link. Use the buttons below to control it."
+    },
+    "notes": {
+      "placeholder": "Notes: rules, thoughts, anything…",
+      "local": "Kept on this device",
+      "toRule": "To rules",
+      "empty": "Select some text or write a line",
+      "saved": "Added to rules"
+    },
+    "timer": {
+      "work": "Focus",
+      "rest": "Break",
+      "start": "Start",
+      "pause": "Pause",
+      "reset": "Start over",
+      "added": "new entries",
+      "minutes": "minutes of focus",
+      "length": "Focus · break, min",
+      "sound": "Background sound",
+      "noise": {
+        "off": "Silence",
+        "brown": "Hum",
+        "rain": "Rain",
+        "white": "Noise"
+      }
+    },
+    "look": {
+      "title": "Look",
+      "color": "Colour",
+      "hue": "Hue",
+      "backdrop": "Background",
+      "backdrops": {
+        "color": "My colour",
+        "aurora": "Aurora",
+        "night": "Night",
+        "ocean": "Ocean",
+        "forest": "Forest",
+        "sunset": "Sunset",
+        "paper": "Warm",
+        "solid": "Theme"
+      },
+      "panels": "Panels",
+      "opacity": "Opacity",
+      "radius": "Rounding",
+      "gap": "Spacing",
+      "scale": "Text size",
+      "titles": "Panel titles",
+      "fullscreen": "Full screen on entering",
+      "key": "Focus key",
+      "keyHint": "Opens and closes focus mode from any program.",
+      "keyHintWeb": "Opens and closes focus mode on the website.",
+      "keyOff": "Off",
+      "keyTaken": "{{key}} is taken by another program",
+      "reset": "Reset",
+      "page": "Page colour",
+      "pageHue": "Hue",
+      "pageSat": "Saturation",
+      "pageLight": "Brightness (0 is black)",
+      "panelTint": "Panels in the page colour"
+    },
+    "player": {
+      "previous": "Previous",
+      "next": "Next",
+      "back10": "Back 10 seconds",
+      "forward10": "Forward 10 seconds",
+      "speed": "Speed",
+      "mute": "Mute",
+      "volume": "Volume"
+    },
+    "text": {
+      "placeholder": "Your words: a goal, a quote, a reminder…",
+      "edit": "Click to change"
+    },
+    "menu": {
+      "rename": "Rename",
+      "showTitle": "Show title",
+      "hideTitle": "Hide title",
+      "frame": "Bring back frame and background",
+      "bare": "No frame or background",
+      "front": "Bring to front",
+      "hidePanel": "Remove panel",
+      "add": "Add",
+      "bar": "Top bar",
+      "bars": {
+        "show": "Always",
+        "hover": "At the edge",
+        "hide": "Hidden"
+      },
+      "barHidden": "The top bar is hidden. Right-click opens the menu.",
+      "window": "In a window",
+      "reset": "Reset everything",
+      "resetTitle": "Reset focus mode?",
+      "resetText": "Panels, their names and the look go back to the start. Words, notes and your text stay."
+    },
+    "parts": {
+      "kind": "Word/rule",
+      "translation": "Translation",
+      "pronunciation": "Pronunciation",
+      "examples": "Examples",
+      "explanation": "Explanation",
+      "category": "Category",
+      "tools": "Hints",
+      "footer": "Caption"
+    }
   },
   "appBanner": {
     "desktop": {

@@ -1209,6 +1209,10 @@
           "body": "Lexicove solo ve las páginas que permitiste al conectar. Puedes desconectar Notion cuando quieras en Ajustes → Notion, lo que borra el token."
         },
         {
+          "title": "Diccionarios y YouTube",
+          "body": "En el modo enfoque, los botones «Sugerir» y «Traducir» envían la palabra escrita a los servicios gratuitos dictionaryapi.dev y MyMemory (solo la palabra, nada sobre ti), y solo cuando los pulsas. YouTube en la app de escritorio es la propia web de YouTube: el inicio de sesión y lo que ves van directamente entre tú y Google, y Lexicove no lo ve. En la web, los vídeos se reproducen desde youtube-nocookie.com."
+        },
+        {
           "title": "Tus derechos",
           "body": "Puedes exportar tus palabras como CSV, desconectar Notion y pedir que se elimine tu cuenta con todos sus datos."
         },
@@ -1266,6 +1270,195 @@
     "skip": "Saltar",
     "save": "Guardar la palabra",
     "added": "«{{word}}» ya está en tus palabras."
+  },
+  "focus": {
+    "title": "Enfoque",
+    "layout": "Diseño",
+    "arrange": "Colocar paneles",
+    "done": "Listo",
+    "fullscreen": "Pantalla completa",
+    "exit": "Salir del enfoque",
+    "empty": "Ningún panel. Activa arriba los que necesites.",
+    "hide": "Ocultar panel",
+    "resize": "Cambiar tamaño",
+    "guest": "Aquí están tus palabras y reglas. Inicia sesión para trabajar con ellas y con Notion.",
+    "signIn": "Iniciar sesión",
+    "panels": {
+      "entry": "Palabra",
+      "table": "Tabla",
+      "game": "Juego",
+      "youtube": "YouTube",
+      "notes": "Notas",
+      "timer": "Temporizador",
+      "music": "Música",
+      "clock": "Reloj",
+      "text": "Texto"
+    },
+    "presets": {
+      "center": "Palabra en el centro",
+      "video": "Vídeo y notas",
+      "table": "Toda la tabla",
+      "play": "Juego",
+      "zen": "Zen"
+    },
+    "entry": {
+      "kind": "Qué añadir",
+      "word": "Palabra",
+      "rule": "Regla",
+      "editing": "Editando",
+      "placeholder": "Nueva palabra…",
+      "rulePlaceholder": "Nueva regla…",
+      "exists": "Ya está en tu tabla",
+      "hint": "Sugerir",
+      "translate": "Traducir",
+      "moment": "Momento del vídeo",
+      "update": "Guardar cambios",
+      "addAnyway": "Añadir igualmente",
+      "save": "Añadir",
+      "toNotion": "Va a Notion",
+      "local": "Se guarda en Lexicove",
+      "updated": "Cambios guardados",
+      "added": "«{{word}}» añadida",
+      "noHint": "No hay nada en el diccionario",
+      "noTranslation": "No se pudo traducir",
+      "noVideo": "Pon primero un vídeo en YouTube"
+    },
+    "table": {
+      "kind": "Qué mostrar",
+      "words": "Palabras",
+      "rules": "Reglas",
+      "search": "Buscar en la tabla",
+      "columns": "Columnas",
+      "add": "Fila",
+      "deleteTitle": "¿Eliminar «{{name}}»?",
+      "deleteNotion": "La fila desaparece aquí y en Notion (allí va a la papelera).",
+      "deleteText": "La fila desaparece de Lexicove.",
+      "delete": "Eliminar",
+      "pending": "Pendiente de sincronizar",
+      "nothing": "No se encontró nada",
+      "empty": "Vacía por ahora. Añade la primera fila.",
+      "more": "Mostrar más ({{count}})",
+      "syncing": "Sincronizando con Notion…",
+      "syncFailed": "No se pudo sincronizar",
+      "synced": "Sincronizado con Notion",
+      "syncNow": "Ahora",
+      "notLinked": "No hay tabla de Notion vinculada: todo se guarda en Lexicove."
+    },
+    "game": {
+      "pick": "Juego"
+    },
+    "youtube": {
+      "back": "Atrás",
+      "home": "Inicio de YouTube",
+      "paste": "Pega un enlace de vídeo",
+      "bad": "No es un enlace de YouTube",
+      "paused": "YouTube se oculta mientras haya algo abierto encima",
+      "web": "Pega arriba un enlace de vídeo. En la app de escritorio aquí está YouTube completo con tu cuenta.",
+      "pasteMusic": "Pega un enlace de música o una lista",
+      "webMusic": "Pega un enlace de canción o lista. Contrólala con los botones de abajo."
+    },
+    "notes": {
+      "placeholder": "Notas: reglas, ideas, lo que quieras…",
+      "local": "Se guardan en este dispositivo",
+      "toRule": "A reglas",
+      "empty": "Selecciona texto o escribe una línea",
+      "saved": "Añadido a reglas"
+    },
+    "timer": {
+      "work": "Enfoque",
+      "rest": "Descanso",
+      "start": "Empezar",
+      "pause": "Pausa",
+      "reset": "Reiniciar",
+      "added": "entradas nuevas",
+      "minutes": "minutos de enfoque",
+      "length": "Enfoque · descanso, min",
+      "sound": "Sonido de fondo",
+      "noise": {
+        "off": "Silencio",
+        "brown": "Zumbido",
+        "rain": "Lluvia",
+        "white": "Ruido"
+      }
+    },
+    "look": {
+      "title": "Aspecto",
+      "color": "Color",
+      "hue": "Tono",
+      "backdrop": "Fondo",
+      "backdrops": {
+        "color": "Mi color",
+        "aurora": "Aurora",
+        "night": "Noche",
+        "ocean": "Océano",
+        "forest": "Bosque",
+        "sunset": "Atardecer",
+        "paper": "Cálido",
+        "solid": "Tema"
+      },
+      "panels": "Paneles",
+      "opacity": "Opacidad",
+      "radius": "Redondeo",
+      "gap": "Espaciado",
+      "scale": "Tamaño del texto",
+      "titles": "Títulos de los paneles",
+      "fullscreen": "Pantalla completa al entrar",
+      "key": "Tecla de enfoque",
+      "keyHint": "Abre y cierra el modo enfoque desde cualquier programa.",
+      "keyHintWeb": "Abre y cierra el modo enfoque en la web.",
+      "keyOff": "No",
+      "keyTaken": "{{key}} ya la usa otro programa",
+      "reset": "Restablecer",
+      "page": "Color de la página",
+      "pageHue": "Tono",
+      "pageSat": "Saturación",
+      "pageLight": "Brillo (0 es negro)",
+      "panelTint": "Paneles del color de la página"
+    },
+    "player": {
+      "previous": "Anterior",
+      "next": "Siguiente",
+      "back10": "Atrás 10 segundos",
+      "forward10": "Adelante 10 segundos",
+      "speed": "Velocidad",
+      "mute": "Silenciar",
+      "volume": "Volumen"
+    },
+    "text": {
+      "placeholder": "Tu texto: una meta, una cita, un recordatorio…",
+      "edit": "Haz clic para cambiarlo"
+    },
+    "menu": {
+      "rename": "Cambiar nombre",
+      "showTitle": "Mostrar título",
+      "hideTitle": "Ocultar título",
+      "frame": "Recuperar marco y fondo",
+      "bare": "Sin marco ni fondo",
+      "front": "Traer al frente",
+      "hidePanel": "Quitar panel",
+      "add": "Añadir",
+      "bar": "Barra superior",
+      "bars": {
+        "show": "Siempre",
+        "hover": "En el borde",
+        "hide": "Oculta"
+      },
+      "barHidden": "La barra superior está oculta. El clic derecho abre el menú.",
+      "window": "En ventana",
+      "reset": "Restablecer todo",
+      "resetTitle": "¿Restablecer el modo enfoque?",
+      "resetText": "Los paneles, sus nombres y el aspecto vuelven al inicio. Las palabras, notas y tu texto se quedan."
+    },
+    "parts": {
+      "kind": "Palabra/regla",
+      "translation": "Traducción",
+      "pronunciation": "Pronunciación",
+      "examples": "Ejemplos",
+      "explanation": "Explicación",
+      "category": "Categoría",
+      "tools": "Sugerencias",
+      "footer": "Pie"
+    }
   },
   "appBanner": {
     "desktop": {

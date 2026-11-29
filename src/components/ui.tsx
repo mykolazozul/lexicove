@@ -524,3 +524,75 @@ export function Reveal({ children, delay = 0, className }: { children: ReactNode
     </motion.div>
   )
 }
+
+/** A value on a track, dragged or set with the arrow keys (in place of input type="range"). */
+export function Slider({
+  label,
+  value,
+  min,
+  max,
+  step = 1,
+  onChange,
+  format,
+  track,
+}: {
+  label: string
+  value: number
+  min: number
+  max: number
+  step?: number
+  onChange: (value: number) => void
+  format?: (value: number) => string
+  /** A background for the track (the hue picker paints the colour wheel there). */
+  track?: string
+}) {
+  const ref = useRef<HTMLDivElement>(null)
+  const share = (value - min) / (max - min || 1)
+  const snap = (raw: number) => Math.min(max, Math.max(min, Math.round(raw / step) * step))
+
+  function fromPointer(clientX: number) {
+    const box = ref.current?.getBoundingClientRect()
+    if (!box) return
+    onChange(snap(min + ((clientX - box.left) / box.width) * (max - min)))
+  }
+
+  function onKeyDown(event: KeyboardEvent) {
+    const by = event.shiftKey ? step * 10 : step
+    const next = { ArrowLeft: value - by, ArrowDown: value - by, ArrowRight: value + by, ArrowUp: value + by, Home: min, End: max }[event.key]
+    if (next === undefined) return
+    event.preventDefault()
+    onChange(snap(next))
+  }
+
+  return (
+    <div className="flex items-center gap-3">
+      <div
+        ref={ref}
+        role="slider"
+        tabIndex={0}
+        aria-label={label}
+        aria-valuemin={min}
+        aria-valuemax={max}
+        aria-valuenow={value}
+        aria-valuetext={format?.(value)}
+        onKeyDown={onKeyDown}
+        onPointerDown={(event) => {
+          event.currentTarget.setPointerCapture(event.pointerId)
+          fromPointer(event.clientX)
+        }}
+        onPointerMove={(event) => {
+          if (event.currentTarget.hasPointerCapture(event.pointerId)) fromPointer(event.clientX)
+        }}
+        className="relative h-6 flex-1 cursor-pointer touch-none rounded-full outline-none focus-visible:ring-2 focus-visible:ring-accent"
+      >
+        <div className="absolute inset-x-0 top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-line" style={track ? { background: track } : undefined} />
+        {!track && <div className="absolute top-1/2 left-0 h-1.5 -translate-y-1/2 rounded-full bg-accent" style={{ width: `${share * 100}%` }} />}
+        <div
+          className="absolute top-1/2 size-4.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-accent shadow-md"
+          style={{ left: `${share * 100}%` }}
+        />
+      </div>
+      {format && <span className="w-12 shrink-0 text-right text-xs tabular-nums text-muted">{format(value)}</span>}
+    </div>
+  )
+}
