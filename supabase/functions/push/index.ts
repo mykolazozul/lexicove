@@ -19,7 +19,7 @@ const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE
 })
 
 type Config = { public_key: string | null; private_jwk: string | null; cron_token: string | null }
-type Subscription = { id: string; endpoint: string; p256dh: string; auth: string; locale: 'uk' | 'en' }
+type Subscription = { id: string; endpoint: string; p256dh: string; auth: string; locale: 'uk' | 'en' | 'es' }
 type StreakTarget = Subscription & { streak: number }
 type WordTarget = Subscription & { word: string; translation: string }
 type InviteTarget = Subscription & { duel_id: string; name: string; stake: number; level: string; rematch: boolean }
@@ -103,6 +103,14 @@ function daysUk(n: number): string {
 }
 
 function streakMessage(target: StreakTarget): Message {
+  if (target.locale === 'es') {
+    return {
+      title: `🔥 Tu racha de ${target.streak} ${target.streak === 1 ? 'día' : 'días'} está en peligro`,
+      body: 'Unos minutos hoy y la llama sigue encendida.',
+      url: '/learn',
+      tag: 'streak',
+    }
+  }
   return target.locale === 'en'
     ? {
         title: `🔥 Your ${target.streak}-day streak is at risk`,
@@ -120,12 +128,14 @@ function streakMessage(target: StreakTarget): Message {
 
 function wordMessage(target: WordTarget): Message {
   const translation = target.translation.length > 90 ? `${target.translation.slice(0, 89)}…` : target.translation
+  if (target.locale === 'es') return { title: `📖 Palabra del día: ${target.word}`, body: `${translation}. Toca para practicarla.`, url: '/', tag: 'word' }
   return target.locale === 'en'
     ? { title: `📖 Word of the day: ${target.word}`, body: `${translation}. Tap to practise it.`, url: '/', tag: 'word' }
     : { title: `📖 Слово дня: ${target.word}`, body: `${translation}. Натисни, щоб повторити.`, url: '/', tag: 'word' }
 }
 
-const LEVELS: Record<'uk' | 'en', Record<string, string>> = {
+const LEVELS: Record<'uk' | 'en' | 'es', Record<string, string>> = {
+  es: { mix: 'mixto', a1: 'A1', a2: 'A2', b1: 'B1', b2: 'B2' },
   uk: { mix: 'змішаний', a1: 'A1', a2: 'A2', b1: 'B1', b2: 'B2' },
   en: { mix: 'mixed', a1: 'A1', a2: 'A2', b1: 'B1', b2: 'B2' },
 }
@@ -135,6 +145,14 @@ function inviteMessage(target: InviteTarget): Message {
   const level = LEVELS[target.locale][target.level] ?? target.level
   const url = `/duel/${target.duel_id}`
   const tag = `duel-${target.duel_id}`
+  if (target.locale === 'es') {
+    return {
+      title: target.rematch ? `⚔️ ${name} quiere la revancha` : `⚔️ ${name} te reta a un duelo`,
+      body: `Nivel: ${level}${target.stake > 0 ? `, apuesta ${target.stake} monedas` : ''}. El reto dura 2 minutos.`,
+      url,
+      tag,
+    }
+  }
   return target.locale === 'en'
     ? {
         title: target.rematch ? `⚔️ ${name} wants a rematch` : `⚔️ ${name} challenges you to a duel`,

@@ -9,7 +9,14 @@
 
 mod updates;
 
-use std::{sync::Mutex, thread, time::Duration};
+use std::{
+    sync::{
+        atomic::{AtomicU64, Ordering},
+        Mutex,
+    },
+    thread,
+    time::Duration,
+};
 
 use tauri::{
     menu::{Menu, MenuItem},
@@ -25,6 +32,10 @@ use tauri_plugin_window_state::StateFlags;
 
 /// The site the app shows. Debug builds use the Vite dev server instead (`devUrl`).
 const APP_URL: &str = "https://lexicove.vercel.app";
+
+/// Which card window is the newest, and which one has shown itself (see show_card).
+static CARD_GENERATION: AtomicU64 = AtomicU64::new(0);
+static CARD_SHOWN: AtomicU64 = AtomicU64::new(0);
 
 const CARD_WIDTH: f64 = 380.0;
 const CARD_HEIGHT: f64 = 300.0;
@@ -105,6 +116,18 @@ fn show_card(app: AppHandle, path: String) -> Result<(), String> {
         None => (CARD_MARGIN, CARD_MARGIN),
     };
 
+    // The card is built hidden and shown only once its page says it has drawn (card_ready). A
+    // page that never draws (a WebView that didn't paint, no network) closes itself instead of
+    // leaving a black box on top of everything.
+    let generation = CARD_GENERATION.fetch_add(1, Ordering::SeqCst) + 1;
+    let watcher = app.clone();
+    thread::spawn(move || {
+        thread::sleep(Duration::from_secs(15));
+        if CARD_GENERATION.load(Ordering::SeqCst) == generation && CARD_SHOWN.load(Ordering::SeqCst) != generation {
+            hide_card(watcher);
+        }
+    });
+
     guarded(&app, WebviewWindowBuilder::new(&app, "card", url))
         .title("Lexicove")
         .inner_size(CARD_WIDTH, CARD_HEIGHT)
@@ -114,10 +137,28 @@ fn show_card(app: AppHandle, path: String) -> Result<(), String> {
         .always_on_top(true)
         .skip_taskbar(true)
         .background_color(tauri::window::Color(0, 0, 0, 255))
+        .visible(false)
         .focused(true)
+        .on_page_load(|_, payload| {
+            #[cfg(debug_assertions)]
+            eprintln!("[card] page {:?} {}", payload.event(), payload.url());
+            let _ = payload;
+        })
         .build()
         .map(|_| ())
         .map_err(|error| error.to_string())
+}
+
+/// The card's page has drawn: show it now (see show_card).
+#[tauri::command]
+fn card_ready(app: AppHandle) {
+    #[cfg(debug_assertions)]
+    eprintln!("[card] ready");
+    if let Some(card) = app.get_webview_window("card") {
+        CARD_SHOWN.store(CARD_GENERATION.load(Ordering::SeqCst), Ordering::SeqCst);
+        let _ = card.show();
+        let _ = card.set_focus();
+    }
 }
 
 /// Closes the card window (its own close button calls this).
@@ -173,18 +214,24 @@ fn set_hotkey(app: AppHandle, key: String) -> Result<(), String> {
     Ok(())
 }
 
-/// True while a full-screen game, video or presentation is in front: no word cards then.
+/// True while a full-screen game, video or presentation is in front, or nobody is at the
+/// computer: no word cards then.
 #[tauri::command]
 fn user_busy() -> bool {
     #[cfg(windows)]
     {
         use windows_sys::Win32::UI::Shell::{
-            SHQueryUserNotificationState, QUNS_BUSY, QUNS_PRESENTATION_MODE, QUNS_RUNNING_D3D_FULL_SCREEN,
+            SHQueryUserNotificationState, QUNS_BUSY, QUNS_NOT_PRESENT, QUNS_PRESENTATION_MODE, QUNS_QUIET_TIME,
+            QUNS_RUNNING_D3D_FULL_SCREEN,
         };
         let mut state = 0;
         // SAFETY: the function only writes the state into the integer we pass.
         let ok = unsafe { SHQueryUserNotificationState(&mut state) } >= 0;
-        ok && matches!(state, QUNS_BUSY | QUNS_RUNNING_D3D_FULL_SCREEN | QUNS_PRESENTATION_MODE)
+        // Also while the screen is locked or the user is away (not present), and in quiet hours.
+        ok && matches!(
+            state,
+            QUNS_BUSY | QUNS_RUNNING_D3D_FULL_SCREEN | QUNS_PRESENTATION_MODE | QUNS_NOT_PRESENT | QUNS_QUIET_TIME
+        )
     }
     #[cfg(not(windows))]
     {
@@ -286,7 +333,8 @@ pub fn run() {
             update_check,
             update_install,
             set_hotkey,
-            user_busy
+            user_busy,
+            card_ready
         ])
         .setup(move |app| {
             let handle = app.handle().clone();
@@ -350,6 +398,16 @@ pub fn run() {
                     }
                 })
                 .build(app)?;
+
+            // Development only: LEXICOVE_TEST_CARD=1 opens a word card a few seconds after start.
+            #[cfg(debug_assertions)]
+            if std::env::var("LEXICOVE_TEST_CARD").is_ok() {
+                let tester = handle.clone();
+                thread::spawn(move || {
+                    thread::sleep(Duration::from_secs(6));
+                    let _ = show_card(tester, "/desktop/card".into());
+                });
+            }
 
             updates::start(handle);
             Ok(())

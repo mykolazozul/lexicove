@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } 
 import { useLocation } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { Check, Eye, Loader2, Volume2, X } from '../components/icons'
-import { hideCard } from '../lib/desktop'
+import { cardReady, hideCard } from '../lib/desktop'
 import { canSpeak, speak } from '../lib/speech'
 import { Rating } from '../lib/srs'
 import { buildQueue, type QueueItem } from '../lib/study'
@@ -14,10 +14,39 @@ import { useStudy } from '../stores/study'
  * The small window of the desktop app (src-tauri/src/lib.rs): a word card that pops up every
  * so often above other windows, and the quick add for a word highlighted anywhere.
  */
+const IDLE_CLOSE_MS = 3 * 60_000
+
 export function DesktopPage({ mode }: { mode: 'card' | 'add' }) {
   const { t } = useTranslation()
   const ready = useAuth((s) => s.ready)
   const session = useAuth((s) => s.session)
+
+  // The window stays hidden until this page has rendered, then shows. (A hidden window gets
+  // no animation frames, so a short timer tells it, not requestAnimationFrame.)
+  useEffect(() => {
+    const timer = setTimeout(() => void cardReady().catch(() => {}), 60)
+    return () => clearTimeout(timer)
+  }, [])
+
+  // Esc closes the card, and a card left alone goes away by itself after a few minutes.
+  useEffect(() => {
+    let timer = setTimeout(() => void hideCard(), IDLE_CLOSE_MS)
+    const touched = () => {
+      clearTimeout(timer)
+      timer = setTimeout(() => void hideCard(), IDLE_CLOSE_MS)
+    }
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') void hideCard()
+      else touched()
+    }
+    window.addEventListener('keydown', onKey)
+    window.addEventListener('pointerdown', touched)
+    return () => {
+      clearTimeout(timer)
+      window.removeEventListener('keydown', onKey)
+      window.removeEventListener('pointerdown', touched)
+    }
+  }, [])
 
   return (
     <div className="flex h-dvh flex-col bg-bg">

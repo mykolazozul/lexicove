@@ -7,7 +7,7 @@
   The code is typed on the sign-up page itself, so no new tab opens. printf keeps a missing
   app_locale from breaking eq. Tables and inline styles only: that is what email apps render reliably.
 -->
-{{ $en := eq (printf "%v" .Data.app_locale) "en" }}
+{{ $loc := printf "%v" .Data.app_locale }}{{ $en := or (eq $loc "en") (eq $loc "es") }}
 <!doctype html>
 <html lang="{{ if $en }}en{{ else }}uk{{ end }}">
   <head>

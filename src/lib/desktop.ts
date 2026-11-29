@@ -103,3 +103,8 @@ export function checkForUpdateNow(waitMs = 3500): Promise<UpdateStatus | null> {
     void checkForUpdate().catch(finish)
   })
 }
+
+/** The card's page has drawn, so the desktop app may show its window (src-tauri/src/lib.rs). */
+export function cardReady(): Promise<unknown> {
+  return isTauri ? invoke('card_ready') : Promise.resolve()
+}

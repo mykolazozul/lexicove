@@ -1,0 +1,1989 @@
+{
+  "app": {
+    "tagline": "Aprende inglés con tus propias tablas de Notion"
+  },
+  "nav": {
+    "main": "Menú principal",
+    "home": "Inicio",
+    "learn": "Aprender",
+    "words": "Palabras",
+    "games": "Juegos",
+    "shop": "Tienda",
+    "community": "Comunidad",
+    "profile": "Perfil",
+    "settings": "Ajustes",
+    "admin": "Admin"
+  },
+  "common": {
+    "guest": "Invitado",
+    "level": "Nivel {{level}}",
+    "soon": "Pronto",
+    "phase": "Fase {{n}}",
+    "streak": "Racha",
+    "coins": "Monedas",
+    "xp": "XP",
+    "days_one": "{{count}} día",
+    "days_other": "{{count}} días",
+    "signIn": "Iniciar sesión",
+    "signOut": "Cerrar sesión",
+    "backHome": "Volver al inicio",
+    "close": "Cerrar",
+    "cancel": "Cancelar",
+    "confirm": "Confirmar",
+    "areYouSure": "¿Seguro?",
+    "choose": "Elegir",
+    "loading": "Cargando…"
+  },
+  "home": {
+    "friend": "amigo",
+    "greeting": {
+      "morning": "Buenos días, {{name}}",
+      "day": "Buenas tardes, {{name}}",
+      "evening": "Buenas noches, {{name}}",
+      "night": "¿Despierto todavía, {{name}}?"
+    },
+    "subtitle": "¿Unas cuantas palabras nuevas?",
+    "goal": {
+      "title": "Meta diaria",
+      "text": "Da {{goal}} respuestas hoy para mantener viva tu llama. La meta da +20 Monedas.",
+      "progress": "de {{goal}}",
+      "start": "Empezar una lección",
+      "addWords": "Añadir palabras"
+    },
+    "streak": {
+      "title": "Racha",
+      "text": "Estudia cada día y tu llama crecerá."
+    },
+    "stats": {
+      "coins": "Monedas",
+      "level": "Nivel",
+      "learned": "Palabras aprendidas",
+      "accuracy": "Precisión"
+    },
+    "notion": {
+      "title": "Conecta tu Notion",
+      "text": "Elige una tabla con palabras y Lexicove la convierte en lecciones y juegos. Las palabras que añadas aquí también vuelven a Notion.",
+      "cta": "Conectar Notion"
+    },
+    "wordOfDay": {
+      "title": "Palabra del día",
+      "listen": "Escuchar la palabra",
+      "listenExample": "Escuchar el ejemplo",
+      "reveal": "Mostrar la traducción",
+      "practise": "Practicar ahora",
+      "add": "Añadir a mis palabras",
+      "added": "Añadida a tus palabras",
+      "fromDeck": "De las barajas iniciales. Inicia sesión para recibir palabras de tu propia lista."
+    },
+    "islands": {
+      "title": "Islas de Lexicove",
+      "text": "Cada categoría de palabras es una isla. Aprende sus palabras para desbloquearla.",
+      "locked": "Bloqueada",
+      "food": "Comida",
+      "animals": "Animales",
+      "travel": "Viajes",
+      "work": "Trabajo",
+      "phrasal": "Phrasal verbs",
+      "feelings": "Sentimientos"
+    }
+  },
+  "profile": {
+    "guestTitle": "Estás en modo invitado",
+    "guestText": "Crea una cuenta para guardar tu progreso en todos tus dispositivos y desbloquear el chat, los duelos y las ligas.",
+    "createAccount": "Crear cuenta",
+    "levelProgress": "{{current}} / {{needed}} XP para el nivel {{next}}",
+    "memberSince": "Miembro desde {{date}}",
+    "verified": "Cuenta verificada",
+    "customize": "Personalizar",
+    "stats": {
+      "bestStreak": "Mejor racha",
+      "learned": "Palabras aprendidas",
+      "answers": "Respuestas",
+      "accuracy": "Precisión, 30 días"
+    },
+    "activity": {
+      "title": "Actividad, últimos seis meses",
+      "summary": "Respuestas: {{answers}} · días de estudio: {{days}}",
+      "less": "Menos",
+      "more": "Más"
+    },
+    "insights": {
+      "categories": "Precisión por categoría",
+      "forecast": "Repasos esta semana",
+      "forecastHint": "Cuántas palabras tocará repasar cada día. «Hoy» incluye todo lo pendiente.",
+      "today": "Hoy",
+      "hardest": "Palabras más difíciles",
+      "practice": "Practicar",
+      "lapses_one": "olvidada {{count}} vez",
+      "lapses_other": "olvidada {{count}} veces",
+      "empty": "Estudia un poco y aquí verás qué temas se te dan mejor."
+    },
+    "achievements": "Logros",
+    "roles": {
+      "owner": "Propietario",
+      "admin": "Admin",
+      "moderator": "Moderador",
+      "tester": "Tester"
+    }
+  },
+  "duels": {
+    "back": "Volver a los duelos",
+    "you": "Tú",
+    "bot": "Bot Lexi",
+    "rating": "Puntuación {{rating}}",
+    "progress": "✓ {{correct}} de {{answered}}",
+    "getReady": "Prepárate",
+    "question": "Pregunta {{n}} de {{total}}",
+    "direction": {
+      "en_uk": "¿Cómo se dice en ucraniano?",
+      "uk_en": "¿Cómo se dice en inglés?"
+    },
+    "yourScore": "Tu resultado: {{correct}} de {{total}}",
+    "waitingOpponent": "Esperando a que tu rival responda todas las preguntas…",
+    "outcome": {
+      "win": "¡Has ganado!",
+      "loss": "Has perdido",
+      "draw": "Empate"
+    },
+    "outcomeText": {
+      "win": "Más respuestas correctas que tu rival. ¡Sigue así!",
+      "loss": "Esta vez tu rival fue más fuerte. ¿Revancha?",
+      "draw": "Igualadísimos. ¡Pasa!"
+    },
+    "ratingChange": "Puntuación {{change}}",
+    "rematch": "Revancha",
+    "levels": {
+      "mix": "Todos los niveles",
+      "a1": "A1 · Principiante",
+      "a2": "A2 · Elemental",
+      "b1": "B1 · Intermedio",
+      "b2": "B2 · Intermedio alto"
+    },
+    "stake": "Apuesta {{coins}}",
+    "noStake": "Sin apuesta",
+    "noStakeShort": "Ninguna",
+    "waiting": {
+      "title": "Esperando a que {{name}} acepte",
+      "expires": "El reto dura {{seconds}} s más",
+      "cancel": "Cancelar el reto"
+    },
+    "invite": {
+      "title": "{{name}} te reta a un duelo",
+      "rematchTitle": "{{name}} quiere la revancha",
+      "accept": "Aceptar",
+      "decline": "Rechazar"
+    },
+    "closed": {
+      "cancelled": "El reto se canceló",
+      "declined": "El reto fue rechazado",
+      "expired": "Se acabó el tiempo para responder"
+    },
+    "activeNow": "Tienes un duelo en curso",
+    "continue": "Continuar",
+    "incoming": "Retos para ti",
+    "outgoing": "Tus retos",
+    "waitingShort": "Esperando respuesta",
+    "recent": "Duelos recientes",
+    "noRecent": "Aún no hay duelos. ¡Empieza practicando contra el bot!",
+    "kinds": {
+      "ranked": "Clasificatorio",
+      "friendly": "Amistoso",
+      "bot": "Práctica",
+      "tournament": "Torneo"
+    },
+    "outcomeShort": {
+      "win": "Victoria",
+      "loss": "Derrota",
+      "draw": "Empate"
+    },
+    "leaders": "Top por puntuación",
+    "noLeaders": "Aún no hay partidas clasificatorias. ¡Sé el primero!",
+    "rules": "Diez preguntas, quince segundos cada una. Gana quien tenga más respuestas correctas; en caso de empate, el más rápido. Una victoria clasificatoria da 10 monedas (hasta 10 victorias al día). En un duelo amistoso, la apuesta es para el ganador y, si empatáis, vuelve a los dos.",
+    "ratingTitle": "Tu puntuación",
+    "best": "Mejor: {{rating}}",
+    "unranked": "Juega un duelo clasificatorio para entrar en la tabla.",
+    "wins": "Victorias",
+    "losses": "Derrotas",
+    "draws": "Empates",
+    "playTitle": "Jugar",
+    "playText": "Compite en directo: los dos jugadores reciben las mismas diez preguntas.",
+    "findRanked": "Buscar rival",
+    "searching": "Buscando rival… {{seconds}} s",
+    "stopSearch": "Cancelar",
+    "nobodyYet": "Todavía no hay nadie. Mientras tanto puedes jugar contra el bot y pararemos la búsqueda.",
+    "practice": "Practicar con el bot",
+    "practiceText": "Sin puntuación ni apuestas. Elige el nivel de las preguntas.",
+    "level": "Nivel",
+    "play": "Jugar",
+    "challengeTitle": "Reta a un amigo",
+    "challengeText": "Un duelo amistoso, con apuesta de monedas si quieres.",
+    "challenge": "Retar a un duelo",
+    "sendChallenge": "Enviar el reto",
+    "changeFriend": "Otro amigo",
+    "noFriends": "Primero añade amigos en la pestaña Amigos.",
+    "stakeTitle": "Apuesta",
+    "stakeHint": "Tienes {{coins}} monedas. La apuesta se os descuenta a los dos cuando tu amigo acepte.",
+    "tournament": {
+      "title": "Torneo de la semana",
+      "registration": "Inscripción hasta el {{date}} · {{count}} de {{max}} jugadores. Entrada gratuita.",
+      "running": "Ronda {{round}} de {{rounds}}, hasta el {{date}}.",
+      "finished": "El torneo ha terminado. El siguiente abre el lunes.",
+      "join": "Apuntarse",
+      "joined": "Estás dentro. El cuadro se sortea el miércoles.",
+      "joinedToast": "¡Te has apuntado al torneo!",
+      "leave": "Salir",
+      "left": "Has salido del torneo",
+      "bracket": "Cuadro",
+      "out": "Quedaste fuera en la ronda {{round}}. ¡Más suerte la semana que viene!",
+      "yourMatch": "Te espera tu partida de la ronda {{round}}.",
+      "through": "Has pasado. Espera a la siguiente ronda.",
+      "play": "Jugar la partida",
+      "notIn": "No estás en este torneo. La inscripción para el siguiente abre el lunes.",
+      "podium": "Ganadores",
+      "lastPodium": "Ganadores de la semana pasada",
+      "final": "Final",
+      "round": "Ronda {{round}}",
+      "later": "Aún sin decidir",
+      "bye": "Sin rival",
+      "matchTitle": "Partida de torneo",
+      "matchText": "Las mismas diez preguntas que tu rival y 150 segundos en total. Juega antes del {{date}} o la partida será para tu rival.",
+      "opponentPlayed": "Tu rival ya ha jugado su parte.",
+      "start": "Empezar",
+      "waiting": "Tu resultado está guardado. Tu rival tiene hasta el {{date}} para jugar."
+    }
+  },
+  "games": {
+    "title": "Juegos",
+    "subtitle": "Doce juegos de palabras de velocidad, escucha, lógica y memoria. Fija tus favoritos; los récords se guardan en este dispositivo.",
+    "cardTitle": "Juegos de palabras",
+    "cardText": "Memoria, Wordle, un crucigrama, lluvia de palabras y más, con tus palabras o con las barajas iniciales.",
+    "cardCta": "Jugar",
+    "source": "Palabras para los juegos",
+    "mine_one": "Mías ({{count}})",
+    "mine_other": "Mías ({{count}})",
+    "deck": "Barajas iniciales",
+    "level": "Nivel",
+    "noBest": "Aún sin jugar",
+    "pin": "Fijar en el menú",
+    "unpin": "Quitar del menú",
+    "usesDeck": "Usa las barajas",
+    "all": "Todos los juegos",
+    "best": "Récord: {{score}}",
+    "newBest": "¡Nuevo récord!",
+    "start": "Empezar",
+    "again": "Jugar otra vez",
+    "fromMine_one": "Se juega con tus palabras ({{count}})",
+    "fromMine_other": "Se juega con tus palabras ({{count}})",
+    "fromDeck_one": "Palabras de las barajas iniciales ({{count}})",
+    "fromDeck_other": "Palabras de las barajas iniciales ({{count}})",
+    "notEnough": "No hay suficientes palabras para este juego. Añade unas cuantas más o elige las barajas iniciales.",
+    "points_one": "{{count}} punto",
+    "points_other": "{{count}} puntos",
+    "seconds_one": "{{count}} segundo",
+    "seconds_other": "{{count}} segundos",
+    "round": "Ronda {{n}} de {{total}}",
+    "mistakes_one": "{{count}} error",
+    "mistakes_other": "{{count}} errores",
+    "hint": "Pista",
+    "showHint": "Mostrar la traducción",
+    "skip": "Saltar",
+    "enter": "Intro",
+    "erase": "Borrar",
+    "items": {
+      "pairs": {
+        "name": "Empareja",
+        "short": "Une palabras con sus traducciones, rápido.",
+        "rules": "Tres tableros de seis parejas. Toca una palabra y luego su traducción. Cuenta el tiempo y cada fallo suma 3 segundos."
+      },
+      "speed": {
+        "name": "Ronda rápida",
+        "short": "¿Cuántas traducciones en 60 segundos?",
+        "rules": "Elige la traducción correcta entre cuatro. Un minuto en total; las teclas 1–4 también sirven."
+      },
+      "rain": {
+        "name": "Lluvia de palabras",
+        "short": "Escribe la palabra antes de que caiga.",
+        "rules": "Las traducciones caen desde arriba. Escribe la palabra en inglés para atraparla. Con tres fallos se acaba, y la lluvia se acelera."
+      },
+      "memory": {
+        "name": "Memoria",
+        "short": "Da la vuelta a las cartas y encuentra cada palabra con su traducción.",
+        "rules": "Doce cartas boca abajo: seis palabras y sus traducciones. Gira dos a la vez; una pareja que coincide queda abierta. Encuéntralas todas lo antes posible."
+      },
+      "listen": {
+        "name": "Escucha y elige",
+        "short": "Oye la palabra y elige qué significa.",
+        "rules": "La palabra solo suena, nunca se muestra. Elige su traducción; pulsa espacio para oírla otra vez. Un minuto, todas las que puedas."
+      },
+      "context": {
+        "name": "Contexto",
+        "short": "Rellena el hueco de una frase real.",
+        "rules": "A una frase de los ejemplos le falta una palabra. Elige la que encaja. Un minuto, todas las que puedas. Necesita palabras con frases de ejemplo."
+      },
+      "balloons": {
+        "name": "Globos",
+        "short": "Mantén el paquete en el aire: adivina la palabra letra a letra.",
+        "rules": "Un paquete cuelga de seis globos y la traducción es tu pista. Cada letra equivocada suelta un globo. Adivina la palabra y el paquete vuela al siguiente; sigue hasta que un paquete aterriza."
+      },
+      "wordle": {
+        "name": "Wordle",
+        "short": "Cinco letras, seis intentos.",
+        "rules": "Verde: la letra correcta en su sitio. Amarillo: está en la palabra, pero en otro sitio. Adivínala y llega la siguiente; cuenta tu racha."
+      },
+      "crossword": {
+        "name": "Crucigrama",
+        "short": "Las pistas son traducciones; escribe en inglés.",
+        "rules": "Toca una casilla y escribe. Tócala otra vez para cambiar de dirección. Cuenta el tiempo y cada pista suma 15 segundos."
+      },
+      "search": {
+        "name": "Sopa de letras",
+        "short": "Encuentra las palabras escondidas en un cuadro de letras.",
+        "rules": "Las palabras se esconden en horizontal, vertical y diagonal. Toca la primera letra de una palabra y luego la última. Cuenta el tiempo."
+      },
+      "anagrams": {
+        "name": "Anagramas",
+        "short": "Ordena las letras para formar una palabra.",
+        "rules": "Diez palabras, 10 puntos cada una y hasta 5 más por rapidez. Escribe con el teclado o toca las letras."
+      },
+      "truefalse": {
+        "name": "Verdadero o falso",
+        "short": "Un blitz: ¿la traducción es correcta?",
+        "rules": "Durante un minuto, di si cada traducción es correcta. Acertar da +1 y fallar −1. Las teclas ← y → también sirven."
+      }
+    },
+    "truefalse": {
+      "true": "Verdadero",
+      "false": "Falso",
+      "actually": "En realidad: {{translation}}"
+    },
+    "memory": {
+      "moves_one": "{{count}} jugada",
+      "moves_other": "{{count}} jugadas",
+      "found": "{{found}} de {{total}} parejas",
+      "hidden": "Carta oculta"
+    },
+    "listen": {
+      "hint": "Escucha y elige el significado",
+      "again": "Oírla otra vez",
+      "noVoice": "Este dispositivo no tiene una voz en inglés para leer las palabras."
+    },
+    "balloons": {
+      "solved_one": "{{count}} paquete entregado",
+      "solved_other": "{{count}} paquetes entregados",
+      "left_one": "Queda {{count}} globo",
+      "left_other": "Quedan {{count}} globos",
+      "away": "¡Arriba! Siguiente paquete.",
+      "grounded": "El paquete aterrizó. Esta era la palabra."
+    },
+    "wordle": {
+      "streak_one": "Racha: {{count}} palabra",
+      "streak_other": "Racha: {{count}} palabras",
+      "answer": "La palabra era"
+    },
+    "rain": {
+      "lives_one": "{{count}} vida",
+      "lives_other": "{{count}} vidas",
+      "missed": "Perdidas",
+      "noneMissed": "Aún no se te ha escapado ninguna. ¡Sigue así!",
+      "placeholder": "Escribe la palabra en inglés…"
+    },
+    "crossword": {
+      "failed": "No se pudo crear un crucigrama con estas palabras. Inténtalo otra vez o elige otras palabras.",
+      "hint": "Letra",
+      "check": "Comprobar",
+      "across": "Horizontales",
+      "down": "Verticales",
+      "cell": "Una casilla de la palabra {{number}}"
+    },
+    "search": {
+      "found": "{{found}} de {{total}} encontradas",
+      "how": "Traza una línea sobre la palabra con el dedo, o toca su primera letra y luego la última."
+    }
+  },
+  "crash": {
+    "title": "Algo salió mal",
+    "text": "Esta página falló. Recargar suele arreglarlo.",
+    "outdatedTitle": "Hay una versión nueva",
+    "outdatedText": "Lexicove se actualizó mientras esta página estaba abierta. Recarga para obtener la nueva versión.",
+    "reload": "Recargar"
+  },
+  "onboarding": {
+    "step": "Paso {{step}} de {{total}}",
+    "back": "Atrás",
+    "skip": "Saltar",
+    "next": "Siguiente",
+    "start": "¡Vamos!",
+    "slides": {
+      "welcome": {
+        "title": "¡Bienvenido a Lexicove!",
+        "text": "Aquí tus palabras se convierten en lecciones cortas y juegos. Unos minutos al día y se quedan para siempre."
+      },
+      "words": {
+        "title": "De dónde salen las palabras",
+        "text": "Elige una baraja inicial, añade palabras a mano, importa un CSV o conecta una tabla de Notion que se sincroniza en ambos sentidos."
+      },
+      "daily": {
+        "title": "Aprende cada día",
+        "text": "Una meta diaria, una llama de racha, XP y monedas. Las palabras vuelven a repasarse justo cuando empiezas a olvidarlas."
+      },
+      "compete": {
+        "title": "Compite",
+        "text": "Ligas semanales, duelos uno contra uno y torneos. Gasta monedas en la tienda en marcos, banners y temas."
+      }
+    }
+  },
+  "settings": {
+    "appearance": "Apariencia",
+    "ui": {
+      "title": "Interfaz",
+      "sample": "Ir",
+      "classic": {
+        "name": "Clásica",
+        "text": "Suave y redondeada"
+      },
+      "compact": {
+        "name": "Compacta",
+        "text": "Más en pantalla"
+      },
+      "large": {
+        "name": "Grande",
+        "text": "Texto y botones más grandes"
+      },
+      "playful": {
+        "name": "Divertida",
+        "text": "Gruesa, los botones se hunden"
+      },
+      "minimal": {
+        "name": "Mínima",
+        "text": "Sin recuadros, solo espacio"
+      }
+    },
+    "appleStyle": "Estilo Apple",
+    "appleStyleHint": "La fuente del sistema SF, esquinas continuas, botones en cápsula y cristal esmerilado. Desactívalo para volver al aspecto de Lexicove.",
+    "themeGroups": {
+      "dark": "Oscuros",
+      "light": "Claros y automático",
+      "shop": "De la tienda"
+    },
+    "themes": {
+      "auto": "Automático",
+      "midnight": "Medianoche",
+      "ocean": "Océano",
+      "forest": "Bosque",
+      "ember": "Brasa",
+      "dusk": "Ocaso",
+      "graphite": "Grafito",
+      "plum": "Ciruela",
+      "nord": "Nord",
+      "daylight": "Día",
+      "arcade": "Arcade",
+      "mono": "Mono",
+      "sand": "Arena",
+      "sakura": "Sakura",
+      "terminal": "Terminal",
+      "neon": "Neón",
+      "cosmos": "Cosmos"
+    },
+    "themeDescriptions": {
+      "auto": "Sigue a tu sistema",
+      "midnight": "Oscuro premium",
+      "ocean": "Turquesa profundo",
+      "forest": "Calma esmeralda",
+      "ember": "Brasas cálidas",
+      "dusk": "Brillo del atardecer",
+      "graphite": "Minimalismo oscuro",
+      "plum": "Crepúsculo violeta",
+      "nord": "Fresco y tranquilo",
+      "daylight": "Claro y tranquilo",
+      "arcade": "Vivo y divertido",
+      "mono": "Minimalista",
+      "sand": "Papel cálido",
+      "sakura": "Rosa suave",
+      "terminal": "Código verde",
+      "neon": "Ciberpunk",
+      "cosmos": "Espacio profundo"
+    },
+    "themeHint": "Los temas con candado se venden en la tienda por Monedas.",
+    "study": "Aprendizaje",
+    "dailyGoal": "Meta diaria",
+    "dailyGoalHint": "Respuestas al día. Cumplirla da +20 Monedas y +50 XP.",
+    "sounds": "Sonidos",
+    "soundsHint": "Avisos cortos para respuestas, Monedas y niveles nuevos. El conjunto de sonidos se cambia en la tienda.",
+    "vibration": "Vibración",
+    "vibrationHint": "Un pequeño zumbido para las respuestas correctas e incorrectas en lecciones y juegos.",
+    "password": {
+      "title": "Contraseña",
+      "hint": "Se cambia con un código que te enviamos por correo.",
+      "change": "Cambiar contraseña",
+      "send": "Enviar el código",
+      "sendText": "Enviaremos un código a {{email}} para asegurarnos de que eres tú.",
+      "sent": "Enviamos un código a {{email}}. Escríbelo aquí.",
+      "newHint": "Al menos 8 caracteres. Los demás dispositivos tendrán que volver a iniciar sesión."
+    },
+    "timeFormat": {
+      "title": "Formato de hora",
+      "auto": "Como este dispositivo",
+      "h24": "24 horas",
+      "h12": "12 horas (AM/PM)",
+      "example": "Ejemplo: {{time}}"
+    },
+    "desktop": {
+      "title": "App de escritorio",
+      "update": {
+        "title": "Versión {{version}}",
+        "auto": "Las actualizaciones llegan solas. Las lecciones y los juegos siempre son los más nuevos, directamente desde la web.",
+        "checking": "Buscando una versión nueva…",
+        "none": "Esta es la versión más nueva.",
+        "downloading": "Descargando la versión {{version}}: {{percent}} %",
+        "ready": "La versión {{version}} está lista. Reinicia la app para instalarla.",
+        "error": "No se pudieron buscar actualizaciones. Lexicove lo intentará más tarde.",
+        "disabled": "Esta versión no se actualiza sola. Descarga la más nueva desde la web.",
+        "check": "Buscar actualizaciones",
+        "install": "Reiniciar y actualizar",
+        "whatsNew": "Novedades",
+        "toast": "Hay una versión nueva de la app lista. Reiníciala en Ajustes."
+      },
+      "download": {
+        "title": "Lexicove para tu ordenador",
+        "text": "Tarjetas de palabras sobre otras ventanas, un atajo que guarda la palabra resaltada y arranque con el sistema. Se actualiza sola.",
+        "windows": "Descargar para Windows",
+        "other": "macOS y Linux",
+        "smartscreen": "Al abrirla por primera vez, Windows puede avisar de un editor desconocido: elige Más información y luego Ejecutar de todas formas."
+      },
+      "cards": "Tarjetas de palabras",
+      "cardsHint": "Una pequeña tarjeta con una palabra aparece sobre otras ventanas para que repases sobre la marcha.",
+      "off": "No",
+      "minutes_one": "{{count}} min",
+      "minutes_other": "{{count}} min",
+      "quiet": "Modo silencioso",
+      "quietHint": "Sin tarjetas por ahora, para reuniones y concentración.",
+      "autostart": "Iniciar con el sistema",
+      "autostartHint": "Lexicove se abre en silencio en la bandeja al encender el ordenador.",
+      "hotkey": "Añadir la palabra resaltada",
+      "hotkeyHint": "Resalta una palabra en cualquier app y pulsa estas teclas para guardarla.",
+      "hotkeyChange": "Cambiar",
+      "hotkeyPress": "Pulsa una letra o un número",
+      "hotkeySaved": "El atajo ahora es {{keys}}.",
+      "hotkeyTaken": "Otro programa ya usa {{keys}}. Prueba otra tecla."
+    },
+    "reminders": {
+      "word": "Palabra del día",
+      "wordHint": "Cada mañana a las {{time}}, una palabra de tu lista.",
+      "duel": "Retos de duelo",
+      "duelHint": "Al momento cuando un amigo te reta, aunque la app esté cerrada.",
+      "title": "Recordatorios de racha",
+      "hint": "A las {{time}} si aún no has estudiado y tu racha peligra. Como mucho una vez al día.",
+      "install": "En iPhone y iPad, añade Lexicove a la pantalla de inicio (Compartir → Añadir a pantalla de inicio) para recibir recordatorios.",
+      "unsupported": "Este navegador o la app de escritorio no admite recordatorios.",
+      "on": "Recordatorios activados",
+      "denied": "Las notificaciones están bloqueadas en los ajustes del navegador",
+      "failed": "No se pudieron activar los recordatorios. Inténtalo de nuevo.",
+      "askTitle": "¿Activar recordatorios?",
+      "askText": "Lexicove envía una notificación a las {{time}}, solo los días en que tu racha peligra. A continuación el navegador pedirá permiso: elige Permitir.",
+      "allow": "Continuar"
+    },
+    "language": "Idioma",
+    "privacy": "Privacidad",
+    "analytics": "Estadísticas de uso",
+    "analyticsHint": "Nos ayudan a ver qué funciona en Lexicove: qué secciones se abren, en qué dispositivo, en qué idioma y tema. Sin anuncios ni rastreadores externos.",
+    "privacyLink": "Qué se recoge exactamente",
+    "account": "Cuenta",
+    "signedInAs": "Cuenta: {{name}}",
+    "guestMode": "Modo invitado: tu progreso solo se guarda en este dispositivo.",
+    "about": "Acerca de",
+    "version": "Versión {{version}}",
+    "license": "Código abierto con licencia MIT",
+    "source": "Código fuente en GitHub"
+  },
+  "welcome": {
+    "line1": "Tus palabras.",
+    "line2": "Tu Notion.",
+    "line3": "Tu juego.",
+    "subtitle": "Lexicove convierte tus listas de palabras en lecciones con repetición espaciada, juegos y duelos. Gratis y de código abierto.",
+    "cardTitle": "Empecemos",
+    "cardText": "Inicia sesión para guardar tu progreso en todos tus dispositivos.",
+    "continueWith": "Continuar con {{provider}}",
+    "or": "o",
+    "email": "Correo electrónico",
+    "password": "Contraseña",
+    "passwordHint": "Al menos 8 caracteres",
+    "forgot": "¿Olvidaste tu contraseña?",
+    "reset": {
+      "title": "Restablecer la contraseña",
+      "text": "Te enviaremos un código por correo y pondrás una contraseña nueva aquí mismo.",
+      "send": "Enviar el código",
+      "back": "Volver a iniciar sesión",
+      "sent": "Si existe una cuenta para {{email}}, le hemos enviado un código. Escríbelo aquí, no hace falta abrir otra pestaña.",
+      "next": "Continuar",
+      "newTitle": "Contraseña nueva",
+      "newText": "Código aceptado. Elige una contraseña nueva para {{email}}.",
+      "newPassword": "Contraseña nueva",
+      "save": "Guardar contraseña",
+      "keepOld": "Mantener mi contraseña anterior",
+      "done": "Contraseña cambiada. Los demás dispositivos tendrán que volver a iniciar sesión."
+    },
+    "tabSignIn": "Iniciar sesión",
+    "tabSignUp": "Registrarse",
+    "signIn": "Iniciar sesión",
+    "signUp": "Crear cuenta",
+    "guest": "Probar sin cuenta",
+    "guestHint": "El progreso se queda en este dispositivo. El chat y los duelos necesitan una cuenta.",
+    "code": {
+      "sent": "Enviamos un código de confirmación a {{email}}. Escríbelo aquí, no hace falta abrir otra pestaña.",
+      "label": "Código del correo",
+      "hint": "Llega en menos de un minuto. ¿No lo ves? Mira en Spam y Promociones. Si el correo trae un botón en vez de un código, púlsalo y esta página seguirá sola.",
+      "confirm": "Confirmar correo",
+      "otherEmail": "Otro correo",
+      "resend": "Enviar el código otra vez",
+      "resendIn": "Otra vez en {{seconds}} s"
+    },
+    "errors": {
+      "invalid_credentials": "Correo o contraseña incorrectos",
+      "email_not_confirmed": "Tu correo aún no está confirmado. Te enviamos un código nuevo.",
+      "user_already_exists": "Ya existe una cuenta con este correo. Inicia sesión.",
+      "weak_password": "Esa contraseña es demasiado sencilla. Usa al menos 8 caracteres.",
+      "over_email_send_rate_limit": "Demasiados correos en poco tiempo. Espera unos minutos.",
+      "otp_expired": "El código es incorrecto o ha caducado. Revísalo o pide uno nuevo.",
+      "email_address_invalid": "Revisa la dirección de correo",
+      "email_address_not_authorized": "Ahora mismo no podemos enviar correo a esta dirección. Inténtalo un poco más tarde o continúa como invitado.",
+      "email_send_failed": "No pudimos enviar el correo. Inténtalo dentro de un minuto.",
+      "same_password": "La contraseña nueva debe ser distinta de la anterior."
+    },
+    "notConfigured": "El servidor aún no está conectado, así que de momento solo funciona el modo invitado.",
+    "desktopOauth": "Hemos abierto tu navegador. Inicia sesión allí y vuelve: Lexicove se abrirá solo.",
+    "samples": [
+      {
+        "word": "serendipity",
+        "meaning": "una feliz casualidad"
+      },
+      {
+        "word": "look forward to",
+        "meaning": "esperar algo con ilusión"
+      },
+      {
+        "word": "breeze",
+        "meaning": "un viento ligero y suave"
+      }
+    ]
+  },
+  "learn": {
+    "guestTitle": "Aprender necesita una cuenta",
+    "guestText": "Tu progreso y tu calendario de repasos viven en tu cuenta. Inicia sesión para empezar.",
+    "noWords": "Primero añade algunas palabras",
+    "noWordsText": "Elige una baraja inicial, conecta una tabla de Notion, importa un CSV o añade unas cuantas palabras a mano.",
+    "lesson": {
+      "title": "Lección de hoy",
+      "text": "Para repasar: {{due}}, palabras nuevas: {{fresh}}. Los modos se alternan solos.",
+      "start": "Empezar la lección"
+    },
+    "stats": {
+      "due": "Para repasar",
+      "new": "Palabras nuevas",
+      "learned": "Aprendidas",
+      "accuracy": "Precisión, 30 días"
+    },
+    "modesTitle": "Modos",
+    "available_one": "{{count}} palabra",
+    "available_other": "{{count}} palabras",
+    "locked": {
+      "words": "Sin palabras",
+      "examples": "Necesita frases de ejemplo",
+      "speech": "Este navegador no puede leer palabras en voz alta",
+      "microphone": "Este navegador no reconoce el habla: prueba con Chrome, Edge o Safari",
+      "categories": "Necesita al menos 3 categorías",
+      "rules": "Necesita al menos 4 reglas con explicación"
+    },
+    "modes": {
+      "mix": {
+        "title": "Lección de hoy",
+        "text": "Todos los modos mezclados"
+      },
+      "cards": {
+        "title": "Tarjetas",
+        "text": "Recuerda la traducción y valora lo fácil que fue"
+      },
+      "choice": {
+        "title": "Test",
+        "text": "Elige la traducción correcta entre cuatro"
+      },
+      "typing": {
+        "title": "Escríbela",
+        "text": "Ves la traducción y escribes en inglés"
+      },
+      "cloze": {
+        "title": "Rellena el hueco",
+        "text": "Devuelve la palabra a tu propio ejemplo"
+      },
+      "builder": {
+        "title": "Forma la frase",
+        "text": "Ordena las palabras de un ejemplo"
+      },
+      "listening": {
+        "title": "Escucha y elige",
+        "text": "Oye una palabra y elige cuál era"
+      },
+      "dictation": {
+        "title": "Dictado",
+        "text": "Oye una palabra y escríbela"
+      },
+      "speaking": {
+        "title": "Pronunciación",
+        "text": "Di la palabra al micrófono"
+      },
+      "sorting": {
+        "title": "Categorías",
+        "text": "Di a qué categoría pertenece una palabra"
+      },
+      "rules": {
+        "title": "Test de reglas",
+        "text": "Une cada regla con su explicación"
+      }
+    },
+    "newWord": "Palabra nueva",
+    "listen": "Escuchar",
+    "listenSlow": "Más despacio",
+    "show": "Mostrar respuesta",
+    "grades": {
+      "again": "Olvidada",
+      "hard": "Difícil",
+      "good": "Bien",
+      "easy": "Fácil"
+    },
+    "typeHere": "Escribe en inglés…",
+    "hint": "Pista",
+    "check": "Comprobar",
+    "reset": "Reiniciar",
+    "next": "Siguiente",
+    "skip": "Saltar",
+    "record": "Grabar pronunciación",
+    "builderHint": "Toca las palabras de abajo en orden",
+    "prompts": {
+      "chooseTranslation": "Elige la traducción",
+      "chooseWord": "Elige la palabra",
+      "typing": "Escríbela en inglés",
+      "dictation": "Escucha y escribe",
+      "cloze": "Escribe la palabra que falta",
+      "builder": "Forma una frase con esta palabra",
+      "listening": "¿Qué palabra has oído?",
+      "speaking": "Dila en voz alta",
+      "sorting": "¿A qué categoría pertenece?",
+      "rules": "¿Qué explicación corresponde a esta regla?"
+    },
+    "speak": {
+      "tap": "Toca y di la palabra",
+      "listening": "Escuchando…",
+      "loadingModel": "Preparando el modelo de voz (solo la primera vez): {{percent}} %",
+      "thinking": "Reconociendo…",
+      "noSpeech": "No te he oído: inténtalo otra vez",
+      "notAllowed": "Sin acceso al micrófono. Permítelo en los ajustes del navegador.",
+      "error": "No se pudo reconocer la voz",
+      "heard": "He oído: «{{text}}» · coincidencia {{score}} %"
+    },
+    "feedback": {
+      "correct": "¡Correcto!",
+      "close": "¡Casi! Una pequeña errata",
+      "wrong": "No del todo",
+      "answer": "Respuesta correcta: {{answer}}"
+    },
+    "summary": {
+      "title": "Lección terminada",
+      "correct": "{{correct}} de {{total}} correctas",
+      "seconds": "{{n}} s",
+      "again": "Otra ronda",
+      "back": "Volver a Aprender",
+      "levelUp": "¡Nivel {{level}}!",
+      "levelUpBonus": "+50 Monedas por cada nivel nuevo",
+      "achievement": "Logro nuevo"
+    },
+    "nothingToStudy": "Aquí no hay nada que estudiar todavía",
+    "nothingToStudyText": "Las palabras de este modo ya están repasadas. Vuelve más tarde o elige otro modo.",
+    "needRules": "El test necesita al menos 4 reglas con explicación.",
+    "saveError": "No se pudo guardar la respuesta: {{message}}"
+  },
+  "words": {
+    "tabs": {
+      "words": "Palabras",
+      "rules": "Reglas"
+    },
+    "addWord": "Palabra nueva",
+    "addRule": "Regla nueva",
+    "editWord": "Palabra",
+    "editRule": "Regla",
+    "search": "Busca palabras o traducciones",
+    "searchRules": "Busca reglas",
+    "allGroups": "Todas",
+    "nothingFound": "No se encontró nada",
+    "empty": {
+      "title": "Aquí no hay nada todavía",
+      "text": "Añade tu primera palabra a mano, importa un CSV o conecta tu tabla de Notion.",
+      "synced": "La tabla vinculada aún no tiene filas. Añade una palabra aquí y también aparecerá en Notion."
+    },
+    "fields": {
+      "word": "Palabra",
+      "translation": "Traducción",
+      "pronunciation": "Pronunciación",
+      "examples": "Ejemplos",
+      "explanation": "Explicación",
+      "category": "Categoría",
+      "added": "Fecha de alta",
+      "rule": "Regla",
+      "topic": "Tema"
+    },
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "delete": "Eliminar",
+    "confirmDelete": "¿Eliminar «{{name}}»? La página de Notion también irá a la papelera.",
+    "confirmDeleteLocal": "¿Eliminar «{{name}}»?",
+    "pending": "Pendiente de sincronizar con Notion",
+    "local": "Solo en Lexicove",
+    "syncedHint": "Los cambios llegan a Notion justo después de guardar o con la próxima sincronización.",
+    "guestTitle": "Las palabras viven en tu cuenta",
+    "guestText": "Inicia sesión para añadir palabras, importar un CSV y conectar tu Notion.",
+    "decks": {
+      "button": "Barajas",
+      "title": "Barajas iniciales",
+      "text": "Conjuntos preparados de 40 palabras con traducción, pronunciación y ejemplos. Elige tu nivel y empieza una lección.",
+      "levels": {
+        "a1": {
+          "name": "A1 · Principiante",
+          "text": "Comida, animales, casa, la hora y tus primeros phrasal verbs."
+        },
+        "a2": {
+          "name": "A2 · Elemental",
+          "text": "Viajes, trabajo, sentimientos y phrasal verbs cotidianos."
+        },
+        "b1": {
+          "name": "B1 · Intermedio",
+          "text": "Profesiones, carácter, viajes y phrasal verbs útiles."
+        },
+        "b2": {
+          "name": "B2 · Intermedio alto",
+          "text": "Negocios, naturaleza, emociones y phrasal verbs más difíciles."
+        }
+      },
+      "progress": "{{added}} de {{count}} añadidas",
+      "add_one": "Añadir {{count}} palabra",
+      "add_other": "Añadir {{count}} palabras",
+      "allAdded": "Todas añadidas",
+      "toNotion": "Añadirlas también a Notion",
+      "toNotionHint": "Las palabras aparecen en tu tabla tras una sincronización.",
+      "done_one": "Añadida {{count}} palabra. ¡Hora de una lección!",
+      "done_other": "Añadidas {{count}} palabras. ¡Hora de una lección!",
+      "nothingNew": "Ya tienes todas estas palabras.",
+      "emptyTitle": "Empieza con una baraja inicial",
+      "emptyText": "Elige tu nivel y consigue 40 palabras para tu primera lección en un minuto. O añade tus propias palabras o conecta Notion.",
+      "choose": "Elegir una baraja"
+    },
+    "csv": {
+      "import": "Importar CSV",
+      "export": "Exportar CSV",
+      "importTitle": "Importar palabras desde CSV",
+      "pick": "Elige un archivo .csv",
+      "pickHint": "La primera fila lleva los nombres de las columnas, como Word, Translation, Category. Las exportaciones de Excel también sirven.",
+      "detected_one": "Se encontró {{count}} palabra. Columnas:",
+      "detected_other": "Se encontraron {{count}} palabras. Columnas:",
+      "toNotion": "Añadirlas también a Notion",
+      "toNotionHint": "Aparecen en Notion al sincronizar, hasta 200 palabras cada vez.",
+      "run": "Importar",
+      "done_one": "Importada {{count}} palabra",
+      "done_other": "Importadas {{count}} palabras",
+      "noWordColumn": "No se encontró ninguna columna con palabras. La primera fila debe llevar los nombres de las columnas.",
+      "tooBig": "El archivo es demasiado grande: hasta 5 MB."
+    }
+  },
+  "notion": {
+    "notConfigured": "La integración con Notion aún no está configurada en el servidor. Consulta docs/SETUP.md.",
+    "connectTitle": "Conecta tu Notion",
+    "connectText": "Pulsa el botón y permite el acceso a la página que contiene tus tablas. Lexicove encuentra las palabras y las reglas solo y las mantiene sincronizadas en ambos sentidos.",
+    "autoLinked": "¡Listo! Vinculado y sincronizado: {{list}}",
+    "desktopNote": "Conecta Notion en lexicove.vercel.app y la sincronización también funcionará aquí.",
+    "connect": "Conectar Notion",
+    "connectedTo": "Notion: {{name}}",
+    "workspaceFallback": "tu espacio de trabajo",
+    "untitled": "Sin título",
+    "sourcesCount_one": "{{count}} tabla vinculada",
+    "sourcesCount_other": "{{count}} tablas vinculadas",
+    "noSources": "Aún no hay tablas vinculadas",
+    "rows_one": "{{count}} fila",
+    "rows_other": "{{count}} filas",
+    "addSource": "Añadir una tabla",
+    "disconnect": "Desconectar",
+    "confirmDisconnect": "¿Desconectar Notion? Tus palabras se quedan en Lexicove, pero dejan de sincronizarse.",
+    "removeSource": "Desvincular tabla",
+    "confirmRemoveSource": "¿Desvincular «{{name}}»? Sus palabras se quedan en Lexicove como palabras locales.",
+    "sync": "Sincronizar",
+    "syncing": "Sincronizando…",
+    "syncedAgo": "sincronizado {{time}}",
+    "neverSynced": "aún sin sincronizar",
+    "syncDone": "Hecho: {{pulled}} desde Notion, {{created}} nuevas y {{updated}} actualizadas en Notion",
+    "linked_one": "Tabla vinculada: {{count}} fila",
+    "linked_other": "Tabla vinculada: {{count}} filas",
+    "kinds": {
+      "words": "Palabras",
+      "rules": "Reglas"
+    },
+    "picker": {
+      "title": "Tabla de Notion",
+      "loading": "Buscando tablas a las que Lexicove tiene acceso…",
+      "empty": "No se encontraron tablas. Al conectar Notion, selecciona las páginas que contienen tus tablas y vuelve a conectar.",
+      "columns_one": "{{count}} columna",
+      "columns_other": "{{count}} columnas",
+      "alreadyLinked": "ya vinculada",
+      "kind": "Qué hay en esta tabla",
+      "mapping": "Correspondencia de columnas",
+      "none": "— no usar —",
+      "submit": "Vincular y sincronizar"
+    },
+    "callback": {
+      "connecting": "Conectando Notion…",
+      "failed": "No se pudo conectar Notion",
+      "cancelled": "La conexión se canceló o el enlace ha caducado.",
+      "back": "Volver a palabras"
+    },
+    "errors": {
+      "not_configured": "La integración con Notion aún no está configurada en el servidor.",
+      "not_connected": "Primero conecta Notion.",
+      "reconnect_required": "El acceso a Notion ha caducado. Vuelve a conectarlo.",
+      "too_soon": "Se sincronizó hace un momento. Inténtalo dentro de unos segundos.",
+      "notion_busy": "Notion está ocupado ahora mismo. Inténtalo dentro de un minuto.",
+      "bad_state": "El enlace de conexión ha caducado. Inténtalo de nuevo.",
+      "account_required": "Necesitas una cuenta para conectar Notion.",
+      "unauthorized": "Inicia sesión.",
+      "too_many_sources": "Se pueden vincular hasta 10 tablas."
+    }
+  },
+  "admin": {
+    "title": "Admin",
+    "noAccess": "Sin acceso",
+    "noAccessText": "Solo el propietario y los administradores pueden abrir el panel de administración.",
+    "tabs": {
+      "overview": "Resumen",
+      "users": "Usuarios",
+      "notion": "Notion",
+      "system": "Sistema",
+      "audit": "Registro",
+      "economy": "Economía",
+      "moderation": "Moderación"
+    },
+    "economy": {
+      "kpi": {
+        "circulation": "Monedas en circulación",
+        "holders": "en manos de {{n}} personas",
+        "spent": "Gastadas en 30 días",
+        "chests": "Cofres en 30 días",
+        "league": "Jugadores de liga esta semana",
+        "messages": "Mensajes en 7 días",
+        "reports": "Reportes abiertos",
+        "sanctions": "Silencios y bloqueos activos"
+      },
+      "earned": "De dónde salen las Monedas",
+      "earnedHint": "Ganadas en los últimos 30 días",
+      "spentDaily": "Gasto en la tienda",
+      "spentDailyHint": "Monedas al día, 30 días",
+      "topItems": "Objetos más populares",
+      "topItemsHint": "Cuántas personas los tienen",
+      "quests": "Misiones completadas",
+      "questsHint": "Parte de recompensas reclamadas · cuántas se dieron",
+      "leagues": "Ligas",
+      "leaguesHint": "Personas en cada una",
+      "achievements": "Logros",
+      "achievementsHint": "Cuántas personas los desbloquearon",
+      "reasons": {
+        "answers": "Respuestas correctas",
+        "daily_goal": "Meta diaria",
+        "level_up": "Niveles nuevos",
+        "achievements": "Logros",
+        "daily_chest": "Cofre diario",
+        "quests": "Misiones",
+        "league": "Ligas"
+      },
+      "questKinds": {
+        "answers": "Respuestas",
+        "correct": "Respuestas correctas",
+        "goal": "Meta diaria",
+        "goal_days": "Días con meta",
+        "new_words": "Palabras nuevas",
+        "mode_cards": "Tarjetas",
+        "mode_choice": "Test",
+        "mode_typing": "Escríbela"
+      }
+    },
+    "refresh": "Actualizar",
+    "updated": "actualizado {{time}}",
+    "kpi": {
+      "users": "Usuarios",
+      "newThisWeek": "+{{n}} esta semana",
+      "dau": "Activos hoy",
+      "wau": "Activos esta semana",
+      "mau": "Activos este mes",
+      "words": "Palabras guardadas",
+      "rules": "Reglas guardadas",
+      "notion": "Conexiones con Notion",
+      "retention": "Vuelven tras una semana"
+    },
+    "charts": {
+      "signups": "Cuentas nuevas",
+      "active": "Usuarios activos",
+      "last30": "Últimos 30 días, hora de Kiev",
+      "heatmap": "Cuándo se usa Lexicove",
+      "heatmapHint": "Aperturas de la app y vistas de página en 30 días: día de la semana × hora (Kiev)",
+      "less": "Menos",
+      "more": "Más",
+      "funnel": "Embudo",
+      "funnelHint": "Cuántas cuentas llegaron a cada paso",
+      "wordsPerUser": "Palabras por usuario",
+      "wordsPerUserHint": "Cuántas cuentas tienen tantas palabras",
+      "platforms": "Plataformas",
+      "opens_one": "{{count, number}} apertura de la app en 30 días",
+      "opens_other": "{{count, number}} aperturas de la app en 30 días",
+      "locales": "Idioma de la interfaz",
+      "providers": "Cómo inician sesión",
+      "themes": "Temas",
+      "appleStyle": "Estilo Apple",
+      "pages": "Secciones populares",
+      "categories": "Categorías de palabras más populares",
+      "actions": "Acciones en 30 días"
+    },
+    "funnel": {
+      "signed_up": "Se registraron",
+      "has_words": "Añadieron palabras",
+      "notion_connected": "Conectaron Notion",
+      "notion_linked": "Vincularon una tabla"
+    },
+    "platforms": {
+      "web": "Navegador",
+      "pwa": "App instalada",
+      "desktop": "App de escritorio"
+    },
+    "providers": {
+      "email": "Correo",
+      "google": "Google",
+      "github": "GitHub",
+      "discord": "Discord",
+      "notion": "Notion"
+    },
+    "onOff": {
+      "on": "Sí",
+      "off": "No"
+    },
+    "actions": {
+      "word_saved": "Palabra guardada",
+      "words_imported": "Importación CSV",
+      "notion_connected": "Notion conectado",
+      "notion_synced": "Sincronización",
+      "source_linked": "Tabla vinculada"
+    },
+    "roles": {
+      "user": "Usuario",
+      "tester": "Tester",
+      "moderator": "Moderador",
+      "admin": "Admin",
+      "owner": "Propietario"
+    },
+    "recentSignups": "Usuarios más nuevos",
+    "footnote": "Las cuentas de prueba ({{testers}}) no cuentan en las estadísticas. Aperturas de invitados en 7 días: {{guests}}.",
+    "users": {
+      "search": "Buscar por nombre o correo",
+      "person": "Usuario",
+      "role": "Rol",
+      "words": "Palabras",
+      "joined": "Registro",
+      "lastSeen": "Última actividad",
+      "hidden": "excluido de las estadísticas",
+      "none": "No se encontró a nadie",
+      "more": "Mostrar más",
+      "confirmRole": "¿Cambiar el rol de «{{name}}» a «{{role}}»?"
+    },
+    "notion": {
+      "summary": "Tablas: {{n}}, con errores: {{failing}}",
+      "table": "Tabla",
+      "owner": "Propietario",
+      "rows": "Filas",
+      "synced": "Sincronizada",
+      "none": "Nadie ha vinculado una tabla todavía"
+    },
+    "system": {
+      "limits": "Límites del plan gratuito de Supabase",
+      "limitsHint": "Cuando una barra se pone ámbar, toca optimizar o pensar en un plan de pago.",
+      "database": "Base de datos",
+      "mau": "Usuarios activos al mes",
+      "tables": "Tablas por tamaño",
+      "events_one": "{{count, number}} evento de analítica en 30 días; los eventos se guardan 90 días",
+      "events_other": "{{count, number}} eventos de analítica en 30 días; los eventos se guardan 90 días",
+      "links": "Paneles de los servicios",
+      "link": {
+        "supabase": "Supabase",
+        "vercel": "Vercel",
+        "github": "GitHub",
+        "notion": "Integraciones de Notion"
+      }
+    },
+    "audit": {
+      "none": "Aún no hay acciones",
+      "system": "Editor SQL",
+      "actions": {
+        "set_role": "cambia el rol de",
+        "grant_role (sql)": "cambia el rol (SQL) de",
+        "delete_message": "elimina un mensaje de",
+        "dismiss_reports": "descarta reportes sobre",
+        "sanction": "restringe a",
+        "revoke_sanction": "levanta una restricción a",
+        "room_settings": "cambia una sala"
+      }
+    }
+  },
+  "legal": {
+    "updated": "Actualizado el {{date}}",
+    "contact": "Preguntas y solicitudes sobre datos:",
+    "rules": {
+      "title": "Normas de la comunidad",
+      "sections": [
+        {
+          "title": "Por qué hay normas",
+          "body": "Lexicove es un lugar para aprender juntos. Estas normas se aplican al chat, a los mensajes privados, a los nombres de usuario y a los nombres."
+        },
+        {
+          "title": "Respeta a los demás",
+          "body": "Nada de insultos, acoso, amenazas ni discursos de odio de ningún tipo. Equivocarse en inglés está bien: corrige a los demás con amabilidad."
+        },
+        {
+          "title": "Nada de spam ni estafas",
+          "body": "Nada de anuncios, saturación, mensajes repetidos ni enlaces sospechosos. Las cuentas nuevas no pueden publicar enlaces durante su primer día."
+        },
+        {
+          "title": "Contenido seguro",
+          "body": "Nada de contenido para adultos, violento o ilegal. La comunidad es para personas de 13 años en adelante."
+        },
+        {
+          "title": "Privacidad",
+          "body": "No publiques datos personales como teléfonos, direcciones, contraseñas o documentos, ni tuyos ni de nadie."
+        },
+        {
+          "title": "Qué pasa si las incumples",
+          "body": "El filtro automático oculta las palabrotas con asteriscos y silencia durante 15 minutos a quien las usa a menudo. Los moderadores pueden eliminar mensajes, avisar, impedirte escribir durante un tiempo (silencio) o bloquearte en la comunidad. El aprendizaje sigue funcionando en cualquier caso."
+        },
+        {
+          "title": "Reportes",
+          "body": "¿Ves algo que está mal? Pulsa «Reportar» junto al mensaje. Con tres reportes, el mensaje se oculta hasta que un moderador decida."
+        }
+      ]
+    },
+    "privacy": {
+      "title": "Política de privacidad",
+      "sections": [
+        {
+          "title": "Qué guardamos",
+          "body": "El correo y el nombre de tu cuenta, tus ajustes, las palabras y reglas que añades o sincronizas, y tu progreso de aprendizaje: respuestas, rachas, XP, Monedas, compras en la tienda, logros y misiones. Si conectas Notion, una copia de las filas de las tablas que elijas y un token de acceso a Notion cifrado."
+        },
+        {
+          "title": "Estadísticas de uso",
+          "body": "La app registra unos pocos eventos: abrirla, ver una sección (solo su nombre, sin identificadores) y acciones como «palabra guardada» o «Notion sincronizado». Cada evento lleva la plataforma (navegador, app instalada o programa de escritorio), el idioma de la interfaz, el tema y el estilo Apple.\nSi has iniciado sesión, el evento se vincula a tu cuenta. Para los invitados no se guarda ningún identificador. No se usan direcciones IP, cookies de seguimiento ni analíticas externas. Los eventos se borran automáticamente a los 90 días.\nPuedes desactivar las estadísticas cuando quieras en Ajustes → Privacidad."
+        },
+        {
+          "title": "Para qué",
+          "body": "Solo para hacer funcionar y mejorar la app: mostrar tus palabras, sincronizarlas con Notion, guardar tu progreso en todos tus dispositivos y entender qué funciones ayudan. No vendemos datos ni mostramos anuncios."
+        },
+        {
+          "title": "Quién ve los datos",
+          "body": "Solo tú ves tus palabras y reglas. El propietario y los administradores de Lexicove ven en el panel de administración tu correo, tu nombre, cómo inicias sesión, cuándo te registraste, tu última actividad, el número de palabras, los nombres de las tablas de Notion vinculadas y los errores de sincronización, además de estadísticas agregadas. Es necesario para mantener el servicio y ayudar con los problemas. El contenido de tus palabras no aparece en el panel."
+        },
+        {
+          "title": "Comunidad y notificaciones",
+          "body": "Los demás usuarios pueden ver tu nombre, nombre de usuario, avatar, nivel, los objetos de la tienda que llevas, tu liga y tu racha. Los mensajes de las salas de chat los ven todos los usuarios con sesión iniciada y se guardan 180 días. Los mensajes privados solo los veis vosotros dos; un moderador ve solo lo que se reportó. Tus amigos pueden ver cuándo estuviste en línea por última vez. Puedes cambiar tu nombre una vez cada 7 días y tu nombre de usuario una vez cada 30; el servidor comprueba que no contengan palabras ofensivas ni reservadas.\nSi activas los recordatorios, se guarda la dirección de suscripción push de tu navegador; se borra al desactivarlos."
+        },
+        {
+          "title": "Dónde",
+          "body": "Los datos se guardan en Supabase (servidores en la UE, Fráncfort). La web la sirve Vercel. El token de Notion se guarda cifrado y solo está disponible para una función del servidor, nunca para el navegador."
+        },
+        {
+          "title": "Notion",
+          "body": "Lexicove solo ve las páginas que permitiste al conectar. Puedes desconectar Notion cuando quieras en Ajustes → Notion, lo que borra el token."
+        },
+        {
+          "title": "Tus derechos",
+          "body": "Puedes exportar tus palabras como CSV, desconectar Notion y pedir que se elimine tu cuenta con todos sus datos."
+        },
+        {
+          "title": "Código abierto",
+          "body": "Todo el código de Lexicove es público, así que cualquiera puede comprobar qué pasa exactamente con los datos."
+        }
+      ]
+    },
+    "terms": {
+      "title": "Condiciones de uso",
+      "sections": [
+        {
+          "title": "El servicio",
+          "body": "Lexicove es una app gratuita y de código abierto para aprender inglés. Se ofrece tal cual, sin garantía de funcionamiento ininterrumpido."
+        },
+        {
+          "title": "Tu cuenta",
+          "body": "Eres responsable de mantener segura tu cuenta. Una cuenta por persona; la comunidad está abierta desde los 13 años."
+        },
+        {
+          "title": "Tu contenido",
+          "body": "Tus palabras, reglas y demás contenido siguen siendo tuyos. Permites que Lexicove los guarde y procese solo para hacer funcionar la app."
+        },
+        {
+          "title": "Normas de la comunidad",
+          "body": "Nada de acoso, spam, estafas ni contenido ilegal. Los moderadores pueden avisar, restringir temporalmente o bloquear una cuenta."
+        },
+        {
+          "title": "Monedas",
+          "body": "Las Monedas son una recompensa dentro de la app por estudiar. No se pueden comprar, vender, cambiar por dinero ni pasar a otra cuenta. El servidor las suma y las gasta; en caso de abuso (por ejemplo, respuestas automatizadas) se pueden ajustar saldos y compras."
+        },
+        {
+          "title": "Cambios",
+          "body": "Estas condiciones pueden actualizarse; la fecha de arriba indica la versión más reciente."
+        }
+      ]
+    }
+  },
+  "notFound": {
+    "title": "Esta isla no está en el mapa",
+    "text": "No encontramos la página que buscabas."
+  },
+  "desktop": {
+    "cardTitle": "Tarjeta de palabra",
+    "addTitle": "Añadir una palabra",
+    "signIn": "Abre Lexicove e inicia sesión primero.",
+    "noWords": "Todavía no hay palabras que repasar. Añade algunas en Lexicove.",
+    "reveal": "Mostrar la traducción",
+    "forgot": "No la sabía",
+    "knew": "La sabía",
+    "saved": "Guardado en tu progreso.",
+    "another": "Otra más",
+    "later": "Más tarde",
+    "save": "Guardar la palabra",
+    "added": "«{{word}}» ya está en tus palabras."
+  },
+  "desktopSignIn": {
+    "redirecting": "Te llevamos a iniciar sesión…",
+    "failedTitle": "No se pudo iniciar sesión",
+    "failedText": "Cierra esta pestaña e inténtalo de nuevo desde la app de Lexicove.",
+    "doneTitle": "Sesión iniciada",
+    "doneText": "Vuelve a la app de Lexicove. Si no se abrió, pulsa el botón. Ya puedes cerrar esta pestaña.",
+    "open": "Abrir Lexicove"
+  },
+  "decks": {
+    "title": "Barajas de la comunidad",
+    "text": "Listas de palabras que comparten otros estudiantes. Copia una a tus palabras (y a tu Notion) con un toque, o comparte la tuya.",
+    "share": "Compartir una baraja",
+    "shareFirst": "Compartir la primera baraja",
+    "signInToShare": "Inicia sesión para compartir",
+    "signInToCopy": "Inicia sesión para copiar",
+    "fromWords": "Barajas de la comunidad",
+    "search": "Buscar barajas",
+    "level": "Nivel",
+    "more": "Mostrar más",
+    "by": "de {{name}}",
+    "words_one": "{{count}} palabra",
+    "words_other": "{{count}} palabras",
+    "likes_one": "{{count}} me gusta",
+    "likes_other": "{{count}} me gusta",
+    "copies_one": "{{count}} copia",
+    "copies_other": "{{count}} copias",
+    "empty": "Aún no hay barajas. Sé el primero en compartir una.",
+    "emptyMine": "Todavía no has compartido ninguna baraja.",
+    "emptySearch": "Nada coincide con esa búsqueda.",
+    "hiddenShort": "Oculta",
+    "hiddenText": "Un moderador ocultó esta baraja. Solo la veis tú y los moderadores.",
+    "copy_one": "Copiar {{count}} palabra",
+    "copy_other": "Copiar {{count}} palabras",
+    "copyAgain": "Copiar otra vez las palabras nuevas",
+    "copied_one": "{{count}} palabra nueva ya está en tu lista.",
+    "copied_other": "{{count}} palabras nuevas ya están en tu lista.",
+    "copiedNone": "Ya tienes todas las palabras de esta baraja.",
+    "edit": "Editar",
+    "editTitle": "Editar la baraja",
+    "save": "Guardar",
+    "saved": "Baraja guardada.",
+    "delete": "Eliminar",
+    "deleteTitle": "¿Eliminar esta baraja?",
+    "deleteText": "Desaparece para todos. Las palabras que otros ya copiaron se quedan en sus listas.",
+    "deleted": "Baraja eliminada.",
+    "hide": "Ocultar",
+    "show": "Volver a mostrar",
+    "shareTitle": "Compartir una baraja",
+    "publish_one": "Publicar {{count}} palabra",
+    "publish_other": "Publicar {{count}} palabras",
+    "published": "Tu baraja ya está publicada.",
+    "pickShown": "Elegir todas las mostradas",
+    "pickNone": "Quitar selección",
+    "filter": "Filtra tus palabras",
+    "noWords": "Primero añade palabras y luego compártelas como baraja.",
+    "fields": {
+      "title": "Nombre",
+      "titleHint": "Lo básico para viajar",
+      "description": "Descripción",
+      "descriptionHint": "Para qué sirven las palabras y a quién le vienen bien",
+      "words_one": "Palabras · {{count}} elegida",
+      "words_other": "Palabras · {{count}} elegidas"
+    },
+    "problems": {
+      "title": "Ponle a la baraja un nombre de 3 a 60 caracteres.",
+      "description": "La descripción es demasiado larga.",
+      "few": "Elige al menos {{min}} palabras.",
+      "many": "Una baraja admite hasta {{max}} palabras."
+    },
+    "sort": {
+      "label": "Ordenar barajas",
+      "top": "Mejores",
+      "new": "Nuevas",
+      "mine": "Mías"
+    },
+    "levels": {
+      "all": "Todos los niveles",
+      "a1": "A1, principiante",
+      "a2": "A2, elemental",
+      "b1": "B1, intermedio",
+      "b2": "B2, intermedio alto",
+      "c1": "C1, avanzado",
+      "mixed": "Mixto"
+    },
+    "levelsShort": {
+      "a1": "A1",
+      "a2": "A2",
+      "b1": "B1",
+      "b2": "B2",
+      "c1": "C1",
+      "mixed": "Mix"
+    },
+    "errors": {
+      "sign_in_first": "Inicia sesión primero.",
+      "restricted": "No puedes compartir barajas mientras tu cuenta esté limitada.",
+      "bad_text": "Revisa el nombre y la descripción.",
+      "bad_words": "El nombre o la descripción tienen palabras no permitidas.",
+      "bad_level": "Elige un nivel.",
+      "word_count": "Una baraja necesita de 5 a 300 de tus palabras.",
+      "too_many": "Hoy ya has compartido muchas barajas. Inténtalo mañana.",
+      "not_found": "Esta baraja ya no existe.",
+      "not_allowed": "No puedes hacer eso con esta baraja.",
+      "unknown": "Algo salió mal. Inténtalo de nuevo."
+    }
+  },
+  "startup": {
+    "notion": "Comprobando Notion…",
+    "notionOk": "Notion está conectado",
+    "notionLost": "Notion perdió el acceso a tus tablas. Vuelve a conectarlo en Ajustes.",
+    "notionOffline": "Ahora mismo no se pudo contactar con Notion",
+    "update": "Buscando actualizaciones de la app…",
+    "updateOk": "La app está al día",
+    "updateFound": "La versión {{version}} está en camino",
+    "updateOffline": "No se pudieron buscar actualizaciones"
+  },
+  "errors": {
+    "generic": "Algo salió mal. Inténtalo de nuevo."
+  },
+  "shop": {
+    "title": "Tienda",
+    "subtitle": "Gasta las Monedas que ganas en las lecciones en marcos, banners, temas, sonidos y potenciadores. Las Monedas no se compran con dinero.",
+    "balance": "Tu saldo",
+    "earn": [
+      "+1 por respuesta correcta",
+      "+20 por la meta diaria",
+      "+50 por nivel nuevo",
+      "Cofre diario",
+      "Misiones diarias y semanales",
+      "Logros"
+    ],
+    "kinds": {
+      "all": "Todo",
+      "owned": "Lo mío",
+      "avatar": "Avatares",
+      "frame": "Marcos",
+      "banner": "Banners",
+      "theme": "Temas",
+      "title": "Títulos",
+      "name_color": "Color del nombre",
+      "card_back": "Tarjetas",
+      "sound": "Sonidos",
+      "boost": "Potenciadores"
+    },
+    "rarity": {
+      "common": "Común",
+      "rare": "Raro",
+      "epic": "Épico",
+      "legendary": "Legendario"
+    },
+    "items": {
+      "avatar_fox": "Zorro",
+      "avatar_panda": "Panda",
+      "avatar_cat": "Gato",
+      "avatar_penguin": "Pingüino",
+      "avatar_owl": "Búho",
+      "avatar_octopus": "Pulpo",
+      "avatar_lion": "León",
+      "avatar_robot": "Robot",
+      "avatar_alien": "Alien",
+      "avatar_unicorn": "Unicornio",
+      "avatar_dragon": "Dragón",
+      "avatar_crown": "Corona",
+      "frame_gradient": "Degradado",
+      "frame_sakura": "Sakura",
+      "frame_neon": "Neón",
+      "frame_gold": "Oro",
+      "frame_fire": "Llama",
+      "frame_rainbow": "Arcoíris",
+      "banner_sunset": "Atardecer",
+      "banner_aurora": "Aurora",
+      "banner_ocean": "Océano",
+      "banner_stars": "Cielo estrellado",
+      "banner_matrix": "Matrix",
+      "banner_lava": "Lava",
+      "banner_words": "Deriva de palabras",
+      "banner_topo": "Mapa topográfico",
+      "banner_paper": "Colinas de papel",
+      "banner_halftone": "Trama pop",
+      "banner_synthwave": "Synthwave",
+      "banner_blueprint": "Plano",
+      "banner_northern": "Aurora boreal",
+      "banner_galaxy": "Galaxia",
+      "theme_sakura": "Tema Sakura",
+      "theme_terminal": "Tema Terminal",
+      "theme_neon": "Tema Neón",
+      "theme_cosmos": "Tema Cosmos",
+      "title_rookie": "Novato",
+      "title_bookworm": "Ratón de biblioteca",
+      "title_wizard": "Mago de las palabras",
+      "title_night_owl": "Búho nocturno",
+      "title_unstoppable": "Imparable",
+      "title_all_rounder": "Todoterreno",
+      "title_dictionary": "Diccionario andante",
+      "title_legend": "Leyenda",
+      "card_dots": "Puntos",
+      "card_grid": "Cuadrícula",
+      "card_waves": "Olas",
+      "card_confetti": "Confeti",
+      "sound_soft": "Sonidos suaves",
+      "sound_arcade": "Arcade",
+      "sound_xylophone": "Xilófono",
+      "color_violet": "Nombre violeta",
+      "color_cyan": "Nombre cian",
+      "color_gold": "Nombre dorado",
+      "color_gradient": "Nombre arcoíris",
+      "streak_freeze": "Congelar racha",
+      "double_xp": "XP doble"
+    },
+    "describe": {
+      "avatar": "Un avatar animado en lugar de una letra en tu perfil, menús y clasificaciones.",
+      "frame": "Un marco alrededor de tu avatar. Algunos brillan o giran despacio.",
+      "banner": "El fondo de la parte superior de tu perfil.",
+      "theme": "Un aspecto nuevo para toda la app. Se cambia en Ajustes.",
+      "title": "Una etiqueta junto a tu nombre. Los títulos con candado se consiguen con logros.",
+      "name_color": "El color de tu nombre en tu perfil y en los menús.",
+      "card_back": "Un dibujo en la tarjeta de la lección.",
+      "sound": "Otro conjunto de sonidos para respuestas, Monedas y niveles nuevos. Toca para escuchar.",
+      "boost": "Congelar racha guarda tu racha solo si te saltas un día. La XP doble la activas tú: 15 minutos con el doble de XP."
+    },
+    "inStock_one": "Disponibles: {{count}}",
+    "inStock_other": "Disponibles: {{count}}",
+    "signIn": "Inicia sesión para comprar",
+    "claim": "Reclamar",
+    "equip": "Equipar",
+    "equipped": "Equipado",
+    "apply": "Aplicar",
+    "active": "Activo",
+    "useBoost": "Activar XP ×2",
+    "listen": "Escuchar",
+    "tryOn": "Probar: {{name}}",
+    "lockedHint": "Se desbloquea con el logro «{{achievement}}»",
+    "bought": "Comprado: {{name}}",
+    "boughtAndOn": "{{name}} es tuyo y ya está puesto.",
+    "boostStarted": "XP doble activada durante 15 minutos",
+    "boostActive": "XP doble",
+    "freezeUsed": "Un congelador de racha salvó la racha de ayer",
+    "empty": "Aquí no hay nada todavía.",
+    "sampleTranslation": "una feliz casualidad",
+    "errors": {
+      "not_enough_coins": "No tienes suficientes Monedas",
+      "locked": "Primero desbloquea el logro",
+      "already_owned": "Ya lo tienes",
+      "not_owned": "Primero consigue este objeto",
+      "chest_already_opened_today": "Ya abriste el cofre de hoy",
+      "no_boost_left": "No te quedan potenciadores",
+      "quest_not_finished": "Esta misión aún no está terminada",
+      "already_claimed": "Recompensa ya reclamada",
+      "unknown": "No ha funcionado. Inténtalo de nuevo."
+    }
+  },
+  "quests": {
+    "title": "Misiones",
+    "weekly": "Semanales",
+    "resets": "Nuevas en {{time}}",
+    "daysHours": "{{days}} d {{hours}} h",
+    "guest": "Tres misiones nuevas cada día y dos cada semana, todas con Monedas. Necesitas una cuenta.",
+    "claimed_one": "+{{count}} Moneda",
+    "claimed_other": "+{{count}} Monedas",
+    "done": "Hecho",
+    "kinds": {
+      "answers_one": "Da {{count}} respuesta",
+      "answers_other": "Da {{count}} respuestas",
+      "correct_one": "{{count}} respuesta correcta",
+      "correct_other": "{{count}} respuestas correctas",
+      "goal": "Cumple tu meta diaria",
+      "goal_days_one": "Meta diaria {{count}} día",
+      "goal_days_other": "Meta diaria {{count}} días",
+      "new_words_one": "Empieza {{count}} palabra nueva",
+      "new_words_other": "Empieza {{count}} palabras nuevas",
+      "mode_cards": "Tarjetas: {{count}} respuestas",
+      "mode_choice": "Test: {{count}} respuestas",
+      "mode_typing": "Escríbela: {{count}} respuestas"
+    }
+  },
+  "chest": {
+    "title": "Cofre diario",
+    "open": "Abrir",
+    "guest": "Inicia sesión para recibir un regalo cada día.",
+    "comeBack": "El siguiente en {{time}}"
+  },
+  "achievements": {
+    "secret": "Logro secreto",
+    "secretHint": "Sabrás cómo conseguirlo cuando lo tengas.",
+    "items": {
+      "first_answer": {
+        "title": "Primer paso",
+        "text": "Da tu primera respuesta."
+      },
+      "answers_100": {
+        "title": "Centenario",
+        "text": "Da 100 respuestas."
+      },
+      "answers_1000": {
+        "title": "Club de los mil",
+        "text": "Da 1.000 respuestas."
+      },
+      "answers_5000": {
+        "title": "Maratoniano",
+        "text": "Da 5.000 respuestas."
+      },
+      "correct_50": {
+        "title": "En el blanco",
+        "text": "50 respuestas correctas."
+      },
+      "correct_500": {
+        "title": "Francotirador",
+        "text": "500 respuestas correctas."
+      },
+      "correct_2500": {
+        "title": "Maestro de la precisión",
+        "text": "2.500 respuestas correctas."
+      },
+      "learned_10": {
+        "title": "Primeras palabras",
+        "text": "Aprende 10 palabras."
+      },
+      "learned_100": {
+        "title": "Artesano de palabras",
+        "text": "Aprende 100 palabras."
+      },
+      "learned_500": {
+        "title": "Erudito",
+        "text": "Aprende 500 palabras."
+      },
+      "learned_1000": {
+        "title": "Políglota",
+        "text": "Aprende 1.000 palabras."
+      },
+      "streak_3": {
+        "title": "Calentando",
+        "text": "Estudia 3 días seguidos."
+      },
+      "streak_7": {
+        "title": "Una semana",
+        "text": "Estudia 7 días seguidos."
+      },
+      "streak_30": {
+        "title": "Un mes de fuego",
+        "text": "Estudia 30 días seguidos."
+      },
+      "streak_100": {
+        "title": "Cien días",
+        "text": "Estudia 100 días seguidos."
+      },
+      "streak_365": {
+        "title": "Un año entero",
+        "text": "Estudia 365 días seguidos."
+      },
+      "goal_1": {
+        "title": "¡Meta!",
+        "text": "Cumple tu meta diaria."
+      },
+      "goal_10": {
+        "title": "Disciplina",
+        "text": "Cumple tu meta diaria 10 veces."
+      },
+      "goal_50": {
+        "title": "Voluntad de hierro",
+        "text": "Cumple tu meta diaria 50 veces."
+      },
+      "modes_5": {
+        "title": "Explorador",
+        "text": "Prueba 5 modos distintos."
+      },
+      "modes_all": {
+        "title": "Todos los modos",
+        "text": "Prueba los 10 modos."
+      },
+      "words_50": {
+        "title": "Coleccionista",
+        "text": "50 palabras en tu diccionario."
+      },
+      "words_500": {
+        "title": "Bibliotecario",
+        "text": "500 palabras en tu diccionario."
+      },
+      "notion": {
+        "title": "Sincronizado",
+        "text": "Conecta Notion."
+      },
+      "level_5": {
+        "title": "Nivel 5",
+        "text": "Llega al nivel 5."
+      },
+      "level_10": {
+        "title": "Nivel 10",
+        "text": "Llega al nivel 10."
+      },
+      "level_25": {
+        "title": "Nivel 25",
+        "text": "Llega al nivel 25."
+      },
+      "level_50": {
+        "title": "Nivel 50",
+        "text": "Llega al nivel 50."
+      },
+      "night_owl": {
+        "title": "Búho nocturno",
+        "text": "Estudia entre la medianoche y las 5 de la mañana."
+      },
+      "duel_win_1": {
+        "title": "Primera victoria",
+        "text": "Gana tu primer duelo contra un rival real."
+      },
+      "duel_win_10": {
+        "title": "Duelista",
+        "text": "Gana 10 duelos."
+      },
+      "duel_win_50": {
+        "title": "Maestro del duelo",
+        "text": "Gana 50 duelos."
+      },
+      "rating_1200": {
+        "title": "Puntuación 1200",
+        "text": "Llega a 1200 de puntuación en duelos clasificatorios."
+      },
+      "tournament_win": {
+        "title": "Campeón de la semana",
+        "text": "Gana un torneo semanal."
+      },
+      "early_bird": {
+        "title": "Madrugador",
+        "text": "Estudia entre las 5 y las 7 de la mañana."
+      }
+    }
+  },
+  "community": {
+    "guestTitle": "La comunidad necesita una cuenta",
+    "guestText": "El chat, los amigos y las ligas semanales se abren al registrarte. Es gratis.",
+    "tabs": {
+      "chat": "Chat",
+      "duels": "Duelos",
+      "decks": "Barajas",
+      "league": "Liga",
+      "friends": "Amigos",
+      "moderation": "Moderación"
+    },
+    "online": "en línea",
+    "offline": "desconectado",
+    "roleShort": {
+      "moderator": "MOD",
+      "admin": "ADMIN",
+      "owner": "DUEÑO"
+    },
+    "card": {
+      "streak": "Racha",
+      "best": "Mejor: {{count}}",
+      "achievements": "Logros"
+    },
+    "rooms": {
+      "general": {
+        "title": "General",
+        "text": "De todo un poco, en inglés o en ucraniano"
+      },
+      "beginners": {
+        "title": "Principiantes A1–A2",
+        "text": "Primeros pasos: frases y preguntas sencillas"
+      },
+      "intermediate": {
+        "title": "Intermedio B1–B2",
+        "text": "Habla en inglés, equivócate, aprende"
+      },
+      "advanced": {
+        "title": "Avanzado C1–C2",
+        "text": "Solo inglés, temas más difíciles"
+      },
+      "phrasal": {
+        "title": "Phrasal verbs",
+        "text": "Get up, give in, look forward to…"
+      },
+      "it": {
+        "title": "Inglés para IT",
+        "text": "Inglés para trabajar en tecnología"
+      },
+      "travel": {
+        "title": "Viajes",
+        "text": "Viajes, aeropuertos, hoteles"
+      },
+      "help": {
+        "title": "Ayuda",
+        "text": "Preguntas sobre Lexicove y Notion"
+      }
+    },
+    "chat": {
+      "rooms": "Salas",
+      "direct": "Privados",
+      "backToGeneral": "Volver al chat común",
+      "dmHint": "Mensaje privado: solo lo veis vosotros dos",
+      "slowMode": "Modo lento",
+      "secondsShort": "s",
+      "closed": "Cerrada",
+      "closedText": "Los moderadores cerraron esta sala. Puedes leer, pero no escribir.",
+      "today": "Hoy",
+      "yesterday": "Ayer",
+      "earlier": "Mostrar anteriores",
+      "empty": "Hay silencio por aquí. ¡Di la primera palabra!",
+      "newMessages_one": "{{count}} mensaje nuevo",
+      "newMessages_other": "{{count}} mensajes nuevos",
+      "deleted": "Mensaje eliminado",
+      "hidden": "Oculto tras varios reportes, pendiente de un moderador",
+      "reply": "Responder",
+      "react": "Reaccionar",
+      "report": "Reportar",
+      "delete": "Eliminar",
+      "banned": "Tienes prohibido el acceso a la comunidad hasta {{until}}.",
+      "muted": "No puedes escribir hasta {{until}}.",
+      "forever": "nuevo aviso",
+      "warning": "Aviso de un moderador: {{reason}}",
+      "replyingTo": "Respondiendo a {{name}}",
+      "placeholder": "Mensaje…",
+      "send": "Enviar",
+      "noLinksYet": "Podrás publicar enlaces un día después de registrarte.",
+      "hint": "Intro para enviar, Mayús+Intro para una línea nueva",
+      "addPhoto": "Añadir una foto",
+      "removePhoto": "Quitar la foto",
+      "openPhoto": "Abrir la foto",
+      "photo": "Foto"
+    },
+    "rulesGate": {
+      "title": "Antes de entrar al chat",
+      "text": "La comunidad de Lexicove es un lugar para aprender juntos. Unas pocas normas sencillas:",
+      "items": [
+        "Respeta a los demás: nada de insultos, acoso ni discursos de odio.",
+        "Nada de spam, anuncios ni estafas.",
+        "Nada de contenido para adultos ni ilegal.",
+        "No compartas datos personales, ni tuyos ni de nadie.",
+        "Equivocarse en inglés está bien. Corrige a los demás con amabilidad."
+      ],
+      "full": "Todas las normas de la comunidad",
+      "agree": "Tengo al menos 13 años y acepto las normas de la comunidad.",
+      "enter": "Entrar al chat"
+    },
+    "report": {
+      "title": "Reportar un mensaje",
+      "why": "¿Qué pasa?",
+      "reasons": {
+        "spam": "Spam o anuncios",
+        "abuse": "Insultos o acoso",
+        "hate": "Discurso de odio",
+        "sexual": "Contenido para adultos",
+        "other": "Otra cosa"
+      },
+      "note": "Nota para los moderadores (opcional)",
+      "send": "Enviar reporte",
+      "sent": "¡Gracias! Los moderadores lo revisarán."
+    },
+    "mod": {
+      "title": "Moderación",
+      "reportsAgainst_one": "{{count}} reporte",
+      "reportsAgainst_other": "{{count}} reportes",
+      "reason": "Motivo (el usuario lo verá)",
+      "warn": "Avisar",
+      "muteFor": "Silenciar {{time}}",
+      "banFor": "Bloquear {{time}}",
+      "banForever": "Bloquear para siempre",
+      "cannot": "Solo un admin o el propietario pueden moderar a este usuario.",
+      "kinds": {
+        "warning": "Aviso",
+        "mute": "Silencio",
+        "ban": "Bloqueo"
+      },
+      "revoke": "Levantar",
+      "recent": "Mensajes recientes ({{count}})",
+      "done": {
+        "warning": "Aviso enviado",
+        "mute": "Usuario silenciado",
+        "ban": "Usuario bloqueado",
+        "revoked": "Restricción levantada",
+        "dismissed": "Reportes descartados",
+        "deleted": "Mensaje eliminado",
+        "room": "Ajustes de la sala guardados"
+      },
+      "queue": "Reportes ({{count}})",
+      "queueEmpty": "No hay reportes nuevos. Todo en calma 🌿",
+      "reports_one": "{{count}} reporte",
+      "reports_other": "{{count}} reportes",
+      "autoHidden": "Oculto automáticamente",
+      "dismiss": "Mantener",
+      "delete": "Eliminar",
+      "deleteAndMute": "Eliminar y silenciar 1 h",
+      "active": "Restricciones activas ({{count}})",
+      "activeEmpty": "Ahora mismo nadie tiene restricciones.",
+      "until": "hasta {{date}}",
+      "auto": "filtro automático",
+      "autoReason": "Filtro automático: palabrotas frecuentes",
+      "rooms": "Salas",
+      "off": "No",
+      "close": "Cerrar sala"
+    },
+    "durations": {
+      "10": "10 min",
+      "60": "1 hora",
+      "1440": "24 horas",
+      "10080": "7 días"
+    },
+    "errors": {
+      "sign_in_first": "Inicia sesión primero",
+      "rules_not_accepted": "Primero acepta las normas de la comunidad",
+      "banned": "Tienes prohibido el acceso a la comunidad",
+      "muted": "De momento no puedes escribir",
+      "no_such_room": "No existe esa sala",
+      "room_closed": "Esta sala está cerrada",
+      "not_friends": "Los mensajes privados son solo para amigos",
+      "empty": "El mensaje está vacío",
+      "too_long": "Demasiado largo (500 caracteres como máximo)",
+      "bad_reply": "No puedes responder a ese mensaje",
+      "too_fast": "Más despacio 🙂 Espera unos segundos",
+      "slow_mode": "Aquí está activado el modo lento: un mensaje cada {{seconds}} s",
+      "duplicate": "Acabas de enviar eso",
+      "no_links_yet": "Podrás publicar enlaces un día después de registrarte",
+      "no_such_user": "Nadie tiene ese nombre de usuario",
+      "self": "Ese eres tú 🙂",
+      "too_many": "Demasiadas solicitudes de amistad. Espera algunas respuestas.",
+      "no_such_message": "Ese mensaje ya no existe",
+      "own_message": "No puedes reportar tu propio mensaje",
+      "forbidden": "No permitido",
+      "no_such_sanction": "Esa restricción ya se levantó",
+      "bad_duration": "Duración no válida",
+      "offline": "No se puede contactar con el servidor",
+      "images_owner_only": "Solo el propietario puede publicar fotos en el chat",
+      "bad_image": "Ese archivo no sirve: usa una foto de hasta 5 MB",
+      "upload_failed": "No se pudo subir la foto",
+      "too_many_duels": "Demasiados duelos en esta hora. Tómate un pequeño descanso",
+      "already_in_duel": "Ya estás en un duelo",
+      "not_enough_coins": "No tienes suficientes monedas para esa apuesta",
+      "opponent_not_enough_coins": "Tu rival ya no tiene suficientes monedas para esta apuesta",
+      "friends_only": "Solo puedes retar a amigos",
+      "bad_opponent": "No puedes retar a este jugador",
+      "bad_stake": "La apuesta debe ser de 0 a 100 monedas",
+      "bad_level": "Nivel desconocido",
+      "too_many_invites": "Demasiados retos a la vez. Espera una respuesta",
+      "no_such_invite": "Este reto ya no existe",
+      "invite_expired": "Se acabó el tiempo para responder",
+      "no_such_duel": "Duelo no encontrado",
+      "duel_not_active": "Este duelo ya ha terminado",
+      "duel_not_started": "El duelo aún no ha empezado",
+      "duel_time_up": "Se acabó el tiempo",
+      "wrong_question": "Esa pregunta ya ha pasado",
+      "registration_closed": "La inscripción al torneo está cerrada",
+      "tournament_full": "El torneo ya tiene 64 jugadores",
+      "unknown": "Algo salió mal. Inténtalo de nuevo."
+    }
+  },
+  "league": {
+    "tiers": {
+      "bronze": "Bronce",
+      "silver": "Plata",
+      "gold": "Oro",
+      "sapphire": "Zafiro",
+      "ruby": "Rubí",
+      "diamond": "Diamante",
+      "legend": "Leyenda"
+    },
+    "title": "Liga {{tier}}",
+    "subtitle": "Al final de la semana, los {{promote}} primeros suben de liga.",
+    "notJoined": "Da tu primera respuesta esta semana para unirte a un grupo de hasta 30 jugadores.",
+    "endsIn": "La semana termina en {{time}}",
+    "prizes": "Premios: 1.º +{{first}}, 2.º +{{second}}, 3.º +{{third}} Monedas",
+    "views": {
+      "label": "Tabla",
+      "group": "Mi grupo",
+      "friends": "Amigos"
+    },
+    "empty": "Tu grupo aparece tras tu primera respuesta de esta semana.",
+    "noFriends": "Añade amigos para competir con ellos cada semana.",
+    "promoteZone": "Zona de ascenso",
+    "demoteZone": "Zona de descenso",
+    "last": {
+      "title": "La semana pasada: puesto {{rank}} en la liga {{tier}}",
+      "promoted": "¡Subiste a {{tier}}! 🎉",
+      "stayed": "Sigues en {{tier}}",
+      "demoted": "Bajaste a {{tier}}. ¡Recupéralo esta semana!"
+    }
+  },
+  "friends": {
+    "sent": "Solicitud de amistad enviada",
+    "accepted": "¡Ya sois amigos! 🤝",
+    "already": "Ya hay una solicitud",
+    "removed": "Eliminado de amigos",
+    "add": "Añadir amigo",
+    "accept": "Aceptar",
+    "decline": "Rechazar",
+    "cancel": "Cancelar solicitud",
+    "message": "Mensaje",
+    "remove": "Eliminar amigo",
+    "addTitle": "Añadir un amigo",
+    "addText": "Escribe el nombre de usuario de tu amigo, por ejemplo @mykola",
+    "placeholder": "nombre de usuario",
+    "incoming": "Solicitudes de amistad ({{count}})",
+    "list": "Amigos ({{count}})",
+    "outgoing": "Solicitudes enviadas ({{count}})",
+    "empty": "Aún no tienes amigos. Comparte tu nombre de usuario o añade a alguien desde el chat o tu liga.",
+    "waiting": "Esperando respuesta",
+    "seen": "visto {{date}}",
+    "username": {
+      "yours": "Tu nombre de usuario",
+      "copy": "Copiar",
+      "copied": "Nombre de usuario copiado",
+      "edit": "Cambiar",
+      "title": "Elige un nombre de usuario",
+      "text": "Tus amigos te encuentran por él. Toda la comunidad puede verlo.",
+      "save": "Guardar",
+      "saved": "Nombre de usuario guardado",
+      "taken": "Ese nombre de usuario ya está ocupado",
+      "rules": "De 3 a 24 caracteres: letras latinas, números y _"
+    }
+  },
+  "names": {
+    "title": "Nombre",
+    "edit": "Cambiar nombre",
+    "saved": "Nombre guardado",
+    "rules": "De 2 a 32 caracteres, sin palabrotas. Puedes cambiarlo una vez cada 7 días.",
+    "usernameRules": "De 3 a 24 caracteres: letras latinas, números y _. Puedes cambiarlo una vez cada 30 días.",
+    "nextChange": "Podrás cambiarlo de nuevo el {{date}}",
+    "verify": "Añadir la marca de verificación",
+    "unverify": "Quitar la marca de verificación",
+    "verifiedDone": "Cuenta verificada ✓",
+    "unverified": "Marca de verificación quitada",
+    "errors": {
+      "taken": "Ese nombre de usuario ya está ocupado",
+      "name_length": "Un nombre necesita de 2 a 32 caracteres",
+      "name_invalid": "El nombre tiene caracteres no permitidos",
+      "name_bad_word": "Ese nombre no vale: sin palabrotas ni insultos",
+      "name_reserved": "Palabras como admin, moderador o Lexicove están reservadas para el equipo",
+      "name_too_soon": "Podrás cambiar tu nombre de nuevo el {{date}}",
+      "username_too_soon": "Podrás cambiar tu nombre de usuario de nuevo el {{date}}",
+      "unknown": "No se pudo guardar. Inténtalo de nuevo."
+    }
+  }
+}
