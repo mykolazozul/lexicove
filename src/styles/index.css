@@ -1497,3 +1497,17 @@ html[data-frame] .h-dvh {
     animation: none;
   }
 }
+
+/* ---------- Reader (src/components/reader/ReaderView.tsx) ---------- */
+
+/* Words already in the table, underlined without touching the text itself. */
+::highlight(lexicove-known) {
+  text-decoration: underline dotted;
+  text-decoration-color: color-mix(in oklab, var(--accent) 75%, transparent);
+  text-underline-offset: 0.22em;
+  text-decoration-thickness: 2px;
+}
+.reader-text p:hover {
+  background: color-mix(in oklab, var(--accent) 4%, transparent);
+  border-radius: 6px;
+}

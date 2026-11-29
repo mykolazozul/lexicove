@@ -5,8 +5,8 @@ import type { GameId } from '../lib/games'
 // Focus mode (src/pages/FocusPage.tsx): the user's own workspace of panels on a grid, with its
 // own look. Kept on this device.
 
-export type PanelKind = 'entry' | 'table' | 'game' | 'youtube' | 'music' | 'notes' | 'timer' | 'clock' | 'text'
-export const PANEL_KINDS: PanelKind[] = ['entry', 'table', 'game', 'youtube', 'music', 'notes', 'timer', 'clock', 'text']
+export type PanelKind = 'entry' | 'table' | 'book' | 'game' | 'youtube' | 'music' | 'notes' | 'timer' | 'clock' | 'text'
+export const PANEL_KINDS: PanelKind[] = ['entry', 'table', 'book', 'game', 'youtube', 'music', 'notes', 'timer', 'clock', 'text']
 
 /**
  * Place on a grid of GRID_COLS × GRID_ROWS cells covering the screen, and the panel's own
@@ -134,6 +134,9 @@ type FocusState = {
   notes: string
   /** The words of the "text" panel: a goal, a quote, anything. */
   label: string
+  /** The reader document shown in the "book" panel. */
+  book: string
+  setBook: (book: string) => void
   /** Desktop app: the function key that opens focus mode, "" for none. */
   key: string
   /** Pomodoro lengths in minutes. */
@@ -171,6 +174,8 @@ export const useFocus = create<FocusState>()(
       game: 'memory',
       notes: '',
       label: '',
+      book: '',
+      setBook: (book) => set({ book }),
       key: 'F8',
       work: 25,
       rest: 5,

@@ -9,3 +9,7 @@ verify_jwt = false
 [functions.desktop-handoff]
 # Checks the caller's session itself (admin.auth.getUser), like the notion function.
 verify_jwt = false
+
+[functions.lookup]
+# Checks the caller's session itself (admin.auth.getUser), like the notion function.
+verify_jwt = false

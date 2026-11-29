@@ -1,0 +1,213 @@
+import { create } from 'zustand'
+import { persist } from 'zustand/middleware'
+import { supabase } from '../lib/supabase'
+import { download, forgetLocal, hasLocal, keepBook, keepFile, keepImage, localBook, localFile, localImage, removeCloud, shrinkPhoto, upload } from '../lib/reader/files'
+import { readPhotos, type OcrProgress } from '../lib/reader/ocr'
+import { kindOf, parseFile, type Book, type DocKind } from '../lib/reader/parse'
+
+// The reader's books and photographed pages (src/pages/ReaderPage.tsx), for signed-in users.
+// The list lives in reader_docs; the files where the user chose (src/lib/reader/files.ts).
+
+export type Place = 'device' | 'cloud'
+
+export type ReaderDoc = {
+  id: string
+  user_id: string
+  title: string
+  author: string
+  kind: DocKind
+  place: Place
+  file_path: string | null
+  size_bytes: number
+  pages: Array<{ paragraphs: string[]; confidence: number }> | null
+  progress: { chapter?: number; block?: number; share?: number }
+  words_added: number
+  created_at: string
+  opened_at: string
+}
+
+const COLUMNS = 'id, user_id, title, author, kind, place, file_path, size_bytes, pages, progress, words_added, created_at, opened_at'
+
+function db() {
+  if (!supabase) throw new Error('offline')
+  return supabase
+}
+
+async function me(): Promise<string> {
+  const { data } = await db().auth.getUser()
+  if (!data.user || data.user.is_anonymous) throw new Error('signin')
+  return data.user.id
+}
+
+const extOf = (name: string) => name.toLowerCase().match(/\.([a-z0-9]+)$/)?.[1] ?? 'bin'
+
+type ReaderState = {
+  docs: ReaderDoc[]
+  loaded: boolean
+  /** Which documents have their file on this device. */
+  here: Record<string, boolean>
+  load: () => Promise<void>
+  addFile: (file: File, place: Place) => Promise<ReaderDoc>
+  addPhotos: (photos: File[], title: string, place: Place, onProgress?: (p: OcrProgress) => void) => Promise<ReaderDoc>
+  /** The text of a document: from this device, or downloaded from the cloud first. */
+  open: (doc: ReaderDoc) => Promise<Book>
+  photo: (doc: ReaderDoc, page: number) => Promise<Blob | null>
+  saveProgress: (doc: ReaderDoc, progress: ReaderDoc['progress']) => void
+  countWord: (doc: ReaderDoc) => void
+  rename: (doc: ReaderDoc, title: string) => Promise<void>
+  remove: (doc: ReaderDoc) => Promise<void>
+}
+
+const saveTimers = new Map<string, ReturnType<typeof setTimeout>>()
+
+export const useReader = create<ReaderState>()((set, get) => ({
+  docs: [],
+  loaded: false,
+  here: {},
+
+  load: async () => {
+    const { data, error } = await db().from('reader_docs').select(COLUMNS).order('opened_at', { ascending: false })
+    if (error) throw error
+    const docs = (data ?? []) as ReaderDoc[]
+    const here = Object.fromEntries(await Promise.all(docs.map(async (d) => [d.id, await hasLocal(d.id)] as const)))
+    set({ docs, loaded: true, here })
+  },
+
+  addFile: async (file, place) => {
+    const kind = kindOf(file.name)
+    if (!kind) throw new Error('unsupported')
+    if (file.size > 50 * 1024 * 1024) throw new Error('too_big')
+    const user = await me()
+    // Read it first: a file that can't be opened shouldn't be kept at all.
+    const book = await parseFile(file)
+    if (!book.chapters.length) throw new Error('empty')
+    const id = crypto.randomUUID()
+    const path = place === 'cloud' ? `${user}/${id}.${extOf(file.name)}` : null
+    if (path) await upload(path, file)
+    const { data, error } = await db()
+      .from('reader_docs')
+      .insert({ id, title: book.title.slice(0, 300), author: book.author.slice(0, 300), kind, place, file_path: path, size_bytes: file.size })
+      .select(COLUMNS)
+      .single()
+    if (error) {
+      if (path) await removeCloud(user, id).catch(() => {})
+      throw error
+    }
+    await keepFile(id, file)
+    await keepBook(id, book)
+    const doc = data as ReaderDoc
+    set({ docs: [doc, ...get().docs], here: { ...get().here, [id]: true } })
+    return doc
+  },
+
+  addPhotos: async (photos, title, place, onProgress) => {
+    const user = await me()
+    const images = await Promise.all(photos.map((p) => shrinkPhoto(p)))
+    const pages = await readPhotos(images, onProgress)
+    if (!pages.some((p) => p.paragraphs.length)) throw new Error('no_text')
+    const id = crypto.randomUUID()
+    const size = images.reduce((sum, i) => sum + i.size, 0)
+    if (place === 'cloud') {
+      for (const [n, image] of images.entries()) await upload(`${user}/${id}-${n + 1}.jpg`, image)
+    }
+    const { data, error } = await db()
+      .from('reader_docs')
+      .insert({ id, title: title.trim().slice(0, 300) || 'Photos', kind: 'photos', place, file_path: place === 'cloud' ? `${user}/${id}-1.jpg` : null, size_bytes: size, pages })
+      .select(COLUMNS)
+      .single()
+    if (error) {
+      if (place === 'cloud') await removeCloud(user, id).catch(() => {})
+      throw error
+    }
+    await Promise.all(images.map((image, n) => keepImage(id, n + 1, image)))
+    const doc = data as ReaderDoc
+    set({ docs: [doc, ...get().docs], here: { ...get().here, [id]: true } })
+    return doc
+  },
+
+  open: async (doc) => {
+    void db().from('reader_docs').update({ opened_at: new Date().toISOString() }).eq('id', doc.id)
+    if (doc.kind === 'photos') {
+      return {
+        title: doc.title,
+        author: doc.author,
+        chapters: (doc.pages ?? []).map((page, n) => ({ title: `${n + 1}`, blocks: page.paragraphs.map((text) => ({ kind: 'p' as const, text })) })),
+      }
+    }
+    const cached = await localBook(doc.id)
+    if (cached) return cached
+    let file = await localFile(doc.id)
+    if (!file && doc.file_path) {
+      file = await download(doc.file_path)
+      await keepFile(doc.id, file)
+    }
+    if (!file) throw new Error('elsewhere')
+    const name = doc.file_path?.split('/').pop() ?? `${doc.id}.${doc.kind}`
+    const book = await parseFile(new File([file], name))
+    await keepBook(doc.id, book)
+    set({ here: { ...get().here, [doc.id]: true } })
+    return book
+  },
+
+  photo: async (doc, page) => {
+    const local = await localImage(doc.id, page)
+    if (local) return local
+    if (doc.place !== 'cloud') return null
+    const image = await download(`${doc.user_id}/${doc.id}-${page}.jpg`).catch(() => null)
+    if (image) await keepImage(doc.id, page, image)
+    return image
+  },
+
+  saveProgress: (doc, progress) => {
+    set({ docs: get().docs.map((d) => (d.id === doc.id ? { ...d, progress } : d)) })
+    clearTimeout(saveTimers.get(doc.id))
+    saveTimers.set(
+      doc.id,
+      setTimeout(() => void db().from('reader_docs').update({ progress }).eq('id', doc.id), 1500),
+    )
+  },
+
+  countWord: (doc) => {
+    const current = get().docs.find((d) => d.id === doc.id)
+    const words_added = (current?.words_added ?? 0) + 1
+    set({ docs: get().docs.map((d) => (d.id === doc.id ? { ...d, words_added } : d)) })
+    void db().from('reader_docs').update({ words_added }).eq('id', doc.id)
+  },
+
+  rename: async (doc, title) => {
+    const clean = title.trim().slice(0, 300)
+    if (!clean) return
+    const { error } = await db().from('reader_docs').update({ title: clean }).eq('id', doc.id)
+    if (error) throw error
+    set({ docs: get().docs.map((d) => (d.id === doc.id ? { ...d, title: clean } : d)) })
+  },
+
+  remove: async (doc) => {
+    if (doc.place === 'cloud') await removeCloud(doc.user_id, doc.id)
+    const { error } = await db().from('reader_docs').delete().eq('id', doc.id)
+    if (error) throw error
+    await forgetLocal(doc.id)
+    set({ docs: get().docs.filter((d) => d.id !== doc.id) })
+  },
+}))
+
+/** How the reader looks: text size, font, spacing, width and page colours. On this device. */
+export type ReaderTheme = 'night' | 'black' | 'sepia' | 'paper'
+
+type LookState = {
+  size: number
+  serif: boolean
+  leading: number
+  width: number
+  theme: ReaderTheme
+  /** Underline the words already in the table. */
+  marks: boolean
+  set: (look: Partial<Omit<LookState, 'set'>>) => void
+}
+
+export const useReaderLook = create<LookState>()(
+  persist(
+    (set) => ({ size: 19, serif: true, leading: 1.7, width: 680, theme: 'night', marks: true, set: (look) => set(look) }),
+    { name: 'lexicove-reader-look' },
+  ),
+)

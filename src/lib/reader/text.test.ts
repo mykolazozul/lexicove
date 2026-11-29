@@ -1,0 +1,52 @@
+import { describe, expect, it } from 'vitest'
+import { baseForms, cleanOcr, sentenceAt, wordAt } from './text'
+
+const page = 'I keep going so that I may create new encounters. Every day, I come across all kinds of books. Not everything is a winner.'
+
+describe('wordAt', () => {
+  it('finds the word under a position', () => {
+    const at = page.indexOf('encounters') + 3
+    expect(wordAt(page, at)?.word).toBe('encounters')
+  })
+  it('works on the first and last letter and right after the word', () => {
+    expect(wordAt('hone my sensibilities', 0)?.word).toBe('hone')
+    expect(wordAt('hone my sensibilities', 4)?.word).toBe('hone')
+    expect(wordAt('hone my sensibilities', 20)?.word).toBe('sensibilities')
+  })
+  it('keeps apostrophes and inner hyphens, not quotes around', () => {
+    expect(wordAt("I'm always", 1)?.word).toBe("I'm")
+    expect(wordAt('a man-made thing', 4)?.word).toBe('man-made')
+    expect(wordAt("'quoted' word", 3)?.word).toBe('quoted')
+  })
+  it('gives nothing between words or on numbers', () => {
+    expect(wordAt('one, two', 4)).toBeNull()
+    expect(wordAt('page 9 here', 5)).toBeNull()
+  })
+})
+
+describe('sentenceAt', () => {
+  it('cuts the sentence around the word', () => {
+    expect(sentenceAt(page, page.indexOf('books'))).toBe('Every day, I come across all kinds of books.')
+    expect(sentenceAt(page, page.indexOf('keep'))).toBe('I keep going so that I may create new encounters.')
+    expect(sentenceAt(page, page.indexOf('winner'))).toBe('Not everything is a winner.')
+  })
+})
+
+describe('baseForms', () => {
+  it('tries the dictionary form', () => {
+    expect(baseForms('encounters')).toContain('encounter')
+    expect(baseForms('passed')).toContain('pass')
+    expect(baseForms('making')).toContain('make')
+    expect(baseForms('stopped')).toContain('stop')
+    expect(baseForms('stories')).toContain('story')
+    expect(baseForms('went')).toContain('go')
+    expect(baseForms('Encounter')[0]).toBe('encounter')
+  })
+})
+
+describe('cleanOcr', () => {
+  it('joins broken words and lines, and drops the running title', () => {
+    const raw = 'such as a cultural ideas—that are spread be-\ntween people and passed on.\n\nThe world is filled with\ncountless books.\n\nThe Creative Gene 9'
+    expect(cleanOcr(raw)).toEqual(['such as a cultural ideas—that are spread between people and passed on.', 'The world is filled with countless books.'])
+  })
+})

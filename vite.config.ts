@@ -26,6 +26,34 @@ function onnxRuntimeFiles() {
   }
 }
 
+// Reading photos of pages (src/lib/reader/ocr.ts): Tesseract's worker, its engine and the English
+// model, served from our own /ocr instead of a CDN. Loaded only when someone reads a photo.
+const OCR_FILES: Record<string, () => string> = {
+  'worker.min.js': () => join(dirname(require.resolve('tesseract.js')), '..', 'dist', 'worker.min.js'),
+  'tesseract-core-lstm.wasm.js': () => join(dirname(require.resolve('tesseract.js-core')), 'tesseract-core-lstm.wasm.js'),
+  'tesseract-core-simd-lstm.wasm.js': () => join(dirname(require.resolve('tesseract.js-core')), 'tesseract-core-simd-lstm.wasm.js'),
+  'tesseract-core-relaxedsimd-lstm.wasm.js': () => join(dirname(require.resolve('tesseract.js-core')), 'tesseract-core-relaxedsimd-lstm.wasm.js'),
+  'eng.traineddata.gz': () => join(dirname(require.resolve('@tesseract.js-data/eng')), '4.0.0_best_int', 'eng.traineddata.gz'),
+}
+
+function ocrFiles() {
+  return {
+    name: 'lexicove-ocr',
+    generateBundle(this: { emitFile: (file: { type: 'asset'; fileName: string; source: Uint8Array }) => void }) {
+      for (const [name, path] of Object.entries(OCR_FILES)) this.emitFile({ type: 'asset', fileName: `ocr/${name}`, source: readFileSync(path()) })
+    },
+    configureServer(server: { middlewares: { use: (fn: (req: { url?: string }, res: { setHeader: (k: string, v: string) => void; end: (b: Uint8Array) => void }, next: () => void) => void) => void } }) {
+      server.middlewares.use((req, res, next) => {
+        const name = req.url?.match(/^\/ocr\/([\w.-]+)$/)?.[1]
+        const path = name ? OCR_FILES[name] : undefined
+        if (!path) return next()
+        res.setHeader('Content-Type', name!.endsWith('.js') ? 'text/javascript' : 'application/octet-stream')
+        res.end(readFileSync(path()))
+      })
+    },
+  }
+}
+
 // Tauri sets TAURI_ENV_* variables when it runs the dev/build commands.
 // The desktop app ships its files locally, so it doesn't need a service worker.
 const isTauri = Boolean(process.env.TAURI_ENV_PLATFORM)
@@ -46,6 +74,7 @@ export default defineConfig({
   worker: { format: 'es' },
   plugins: [
     onnxRuntimeFiles(),
+    ocrFiles(),
     react(),
     tailwindcss(),
     VitePWA({
@@ -71,7 +100,7 @@ export default defineConfig({
         // even used, and on a slow connection 350 KB of them would compete with the page itself.
         globPatterns: ['**/*.{js,css,html,svg,png,ico,webmanifest}'],
         // The desktop app's offline speech model stays out of the website's offline cache.
-        globIgnores: ['**/transformers.web-*.js', '**/whisperWorker-*.js', 'ort/**'],
+        globIgnores: ['**/transformers.web-*.js', '**/whisperWorker-*.js', 'ort/**', 'ocr/**', '**/pdf.worker*', '**/tesseract*', '**/mammoth*'],
         runtimeCaching: [
           {
             urlPattern: ({ request }) => request.destination === 'font',

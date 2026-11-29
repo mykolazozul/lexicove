@@ -48,6 +48,9 @@ const LegalPage = page(() => import('./pages/LegalPage'), 'LegalPage')
 const DesktopPage = page(() => import('./pages/DesktopPage'), 'DesktopPage')
 const DesktopSignInPage = page(() => import('./pages/DesktopSignInPage'), 'DesktopSignInPage')
 const FocusPage = page(() => import('./pages/FocusPage'), 'FocusPage')
+// The module has two pages (and LookPanel), so their props are given here.
+const ReaderPage = page<'ReaderPage', object>(() => import('./pages/ReaderPage'), 'ReaderPage')
+const ReadPage = page<'ReadPage', object>(() => import('./pages/ReaderPage'), 'ReadPage')
 
 const router = createBrowserRouter([
   { path: '/welcome', element: <WelcomePage />, errorElement: <ErrorPage /> },
@@ -60,6 +63,18 @@ const router = createBrowserRouter([
   // Opened in the user's browser by the desktop app to sign in with Google and the like.
   { path: '/desktop/signin', element: <Lazy><DesktopSignInPage step="start" /></Lazy>, errorElement: <ErrorPage /> },
   { path: '/desktop/signin/done', element: <Lazy><DesktopSignInPage step="done" /></Lazy>, errorElement: <ErrorPage /> },
+  // A book on the whole screen (the shelf, /reader, is inside the app).
+  {
+    path: '/reader/:id',
+    errorElement: <ErrorPage />,
+    element: (
+      <RequireViewer>
+        <Lazy>
+          <ReadPage />
+        </Lazy>
+      </RequireViewer>
+    ),
+  },
   // Focus mode: a full screen of its own, without the app's menus.
   {
     path: '/focus',
@@ -85,6 +100,7 @@ const router = createBrowserRouter([
       { path: 'learn', element: <Lazy><LearnPage /></Lazy> },
       { path: 'learn/:mode', element: <Lazy><SessionPage /></Lazy> },
       { path: 'words', element: <Lazy><WordsPage /></Lazy> },
+      { path: 'reader', element: <Lazy><ReaderPage /></Lazy> },
       { path: 'notion/callback', element: <Lazy><NotionCallbackPage /></Lazy> },
       { path: 'games', element: <Lazy><GamesPage /></Lazy> },
       { path: 'games/:id', element: <Lazy><GamePage /></Lazy> },

@@ -30,15 +30,35 @@ export async function lookUp(word: string): Promise<WordHint | null> {
 /** English to the user's language (Ukrainian or Spanish). */
 export async function translate(word: string, to: 'uk' | 'es'): Promise<string | null> {
   const term = word.trim()
-  if (!term || term.length > 200) return null
+  if (!term || term.length > 500) return null
   const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(term)}&langpair=en|${to}`
   const response = await fetch(url)
   if (!response.ok) return null
-  const data = (await response.json()) as { responseData?: { translatedText?: string }; responseStatus?: number }
+  const data = (await response.json()) as { responseData?: { translatedText?: string }; responseStatus?: number; matches?: MemoryMatch[] }
   const text = data.responseData?.translatedText?.trim()
   // The service answers in capitals or with a warning when it is over its free limit.
   if (!text || data.responseStatus !== 200 || /MYMEMORY WARNING/i.test(text)) return null
-  return text.slice(0, 300)
+  return (bestMatch(term, data.matches ?? []) ?? text).slice(0, 800)
+}
+
+type MemoryMatch = { translation?: string; quality?: number | string; match?: number; 'created-by'?: string }
+
+/**
+ * For a word or a short phrase, the memory's first answer is often a page title ("hone" →
+ * "Хонінгування" from Wikipedia) or a whole sentence that happened to contain it. Prefer a plain
+ * translation: not a title, not capitalised when the word isn't, not much longer than the word.
+ */
+export function bestMatch(term: string, matches: MemoryMatch[]): string | null {
+  if (term.split(/\s+/).length > 4) return null
+  const lower = term === term.toLowerCase()
+  const fits = matches.filter((m) => {
+    const t = m.translation?.trim() ?? ''
+    if (!t || /\d|MYMEMORY/i.test(t) || m['created-by'] === 'Wikipedia') return false
+    if (lower && /^\p{Lu}/u.test(t)) return false
+    return t.length <= term.length * 3 + 20 && (m.match ?? 0) >= 0.5
+  })
+  const score = (m: MemoryMatch) => (m.match ?? 0) * 100 + Number(m.quality ?? 0) / 10
+  return fits.sort((a, b) => score(b) - score(a))[0]?.translation?.trim() ?? null
 }
 
 /** Words that look like this one: the same, or one contains the other, in either column. */

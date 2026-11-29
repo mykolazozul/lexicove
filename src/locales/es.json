@@ -7,6 +7,7 @@
     "home": "Inicio",
     "learn": "Aprender",
     "words": "Palabras",
+    "reader": "Lector",
     "games": "Juegos",
     "shop": "Tienda",
     "community": "Comunidad",
@@ -962,6 +963,18 @@
     }
   },
   "admin": {
+    "storage": {
+      "summary": "Personas: {{people}} · archivos: {{files}} · base de datos: {{database}}",
+      "person": "Persona",
+      "total": "Total",
+      "files": "Archivos",
+      "books": "Libros",
+      "database": "Base de datos",
+      "words": "Palabras",
+      "docs": "Libros y fotos",
+      "none": "Nadie todavía.",
+      "note": "Archivos: libros en la nube e imágenes del chat (Supabase Storage). Base de datos: las filas de la persona en las tablas (palabras, reglas, progreso, mensajes, lector, perfil). No cuentan los libros guardados solo en un dispositivo."
+    },
     "title": "Administración",
     "noAccess": "Sin acceso",
     "noAccessText": "Solo el propietario y los administradores pueden abrir el panel de administración.",
@@ -972,7 +985,8 @@
       "system": "Sistema",
       "audit": "Registro",
       "economy": "Economía",
-      "moderation": "Moderación"
+      "moderation": "Moderación",
+      "storage": "Almacenamiento"
     },
     "economy": {
       "kpi": {
@@ -1209,8 +1223,8 @@
           "body": "Lexicove solo ve las páginas que permitiste al conectar. Puedes desconectar Notion cuando quieras en Ajustes → Notion, lo que borra el token."
         },
         {
-          "title": "Diccionarios y YouTube",
-          "body": "En el modo enfoque, los botones «Sugerir» y «Traducir» envían la palabra escrita a los servicios gratuitos dictionaryapi.dev y MyMemory (solo la palabra, nada sobre ti), y solo cuando los pulsas. YouTube en la app de escritorio es la propia web de YouTube: el inicio de sesión y lo que ves van directamente entre tú y Google, y Lexicove no lo ve. En la web, los vídeos se reproducen desde youtube-nocookie.com."
+          "title": "Diccionarios, IA, YouTube y el lector",
+          "body": "En el modo enfoque y en el lector, los botones «Sugerir» y «Traducir» y tocar una palabra envían esa palabra a los servicios gratuitos dictionaryapi.dev, MyMemory y Tatoeba (solo la palabra o la frase, nada sobre ti). La traducción inteligente del lector envía la palabra y su frase del libro a Google Gemini a través de nuestro servidor; en el plan gratuito Google puede usar esas solicitudes para mejorar sus modelos. Las fotos de páginas se leen en tu propio dispositivo. Los libros se guardan donde elijas: solo en el dispositivo o en un almacenamiento privado de Supabase que solo tú ves. YouTube en la app de escritorio es la propia web de YouTube: el inicio de sesión y lo que ves van directamente entre tú y Google. En la web, los vídeos se reproducen desde youtube-nocookie.com."
         },
         {
           "title": "Tus derechos",
@@ -1286,6 +1300,7 @@
     "panels": {
       "entry": "Palabra",
       "table": "Tabla",
+      "book": "Libro",
       "game": "Juego",
       "youtube": "YouTube",
       "notes": "Notas",
@@ -1458,6 +1473,92 @@
       "category": "Categoría",
       "tools": "Sugerencias",
       "footer": "Pie"
+    }
+  },
+  "reader": {
+    "title": "Lector",
+    "intro": "Lee libros y páginas fotografiadas en inglés. Toca una palabra para ver su traducción en esa misma frase y ejemplos, y añádela a tu tabla con un toque.",
+    "signIn": "El lector guarda libros y palabras en tu cuenta, así que funciona al iniciar sesión.",
+    "addBook": "Añadir libro",
+    "takePhotos": "Fotografiar páginas",
+    "pickPhotos": "Fotos de la galería",
+    "cloud": "En la nube: {{used}} de {{limit}}",
+    "empty": "Aún está vacío. Añade un libro (EPUB, MOBI, AZW3, FB2, PDF, DOCX, TXT) o fotografía páginas.",
+    "emptyFocus": "Todavía no hay libros en la estantería del lector.",
+    "onDevice": "En el dispositivo",
+    "inCloud": "En la nube",
+    "deviceHint": "El archivo se queda solo en este dispositivo y no se envía a ningún sitio. Otros dispositivos ven tu progreso, no el libro.",
+    "cloudHint": "El archivo se guarda en tu almacenamiento privado (hasta 150 MB) y se abre en cualquier dispositivo.",
+    "where": "Dónde guardarlo",
+    "addBookTitle": "Libro nuevo",
+    "addPhotosTitle": "Páginas en fotos: {{count}}",
+    "photosName": "Nombre",
+    "photosPlaceholder": "Por ejemplo, The Creative Gene",
+    "photosTitle": "Fotos del {{date}}",
+    "readPhotos": "Leer el texto",
+    "open": "Abrir",
+    "reading": "Leyendo la página {{page}} de {{pages}}: {{share}} %",
+    "wordsAdded_one": "{{count}} palabra añadida",
+    "wordsAdded_other": "{{count}} palabras añadidas",
+    "elsewhereShort": "Este libro está en otro dispositivo",
+    "elsewhere": "Este libro está guardado en otro dispositivo. Ábrelo allí o vuelve a añadirlo aquí.",
+    "openFailed": "No se pudo abrir este libro.",
+    "notFound": "Ese libro no está en la estantería.",
+    "deleteTitle": "¿Eliminar «{{title}}»?",
+    "deleteCloud": "El libro desaparece de la estantería y de la nube. Las palabras que añadiste se quedan en tu tabla.",
+    "deleteDevice": "El libro desaparece de la estantería y de este dispositivo. Las palabras que añadiste se quedan en tu tabla.",
+    "shelf": "A la estantería",
+    "chapter": "Capítulo",
+    "prev": "Atrás",
+    "next": "Siguiente",
+    "page": "p. {{page}}",
+    "showPhoto": "Foto de la página",
+    "showText": "Texto",
+    "bookWords_one": "{{count}} palabra de este libro",
+    "bookWords_other": "{{count}} palabras de este libro",
+    "noBookWords": "Toca una palabra desconocida del texto y añádela: aparecerá aquí.",
+    "practice": "Practicar en un juego",
+    "size": "Tamaño del texto",
+    "leading": "Interlineado",
+    "width": "Ancho del texto",
+    "serif": "Letra de libro",
+    "marks": "Subrayar palabras de mi tabla",
+    "themes": {
+      "night": "Tema",
+      "black": "Negro",
+      "sepia": "Sepia",
+      "paper": "Papel"
+    },
+    "translating": "Traduciendo…",
+    "meaning": "Significado",
+    "inBook": "En el libro",
+    "translateSentence": "Traducir la frase",
+    "noTranslation": "No se pudo traducir.",
+    "examples": "Ejemplos",
+    "useBase": "Forma de diccionario: {{word}}",
+    "useWritten": "Como en el texto: {{word}}",
+    "inTable": "Ya está en tu tabla:",
+    "add": "Añadir a mi tabla",
+    "addedShort": "Añadida",
+    "added": "«{{word}}» añadida a tu tabla",
+    "addExample": "Añadir esta frase como ejemplo",
+    "exampleThere": "Esta frase ya es un ejemplo",
+    "exampleAdded": "Ejemplo añadido a la palabra",
+    "ai": {
+      "loading": "La IA está leyendo la frase…",
+      "ok": "Traducido para esta frase (Gemini)",
+      "off": "Traducción simple: la inteligente aún no está configurada",
+      "limited": "Traducción simple: la cuota diaria de IA se ha agotado",
+      "failed": "Traducción simple: la IA no respondió ahora"
+    },
+    "errors": {
+      "unsupported": "El lector no abre este formato (o el libro está protegido contra copia).",
+      "too_big": "El archivo supera los 50 MB.",
+      "empty": "No se encontró texto en el archivo. Si es un escaneo, fotografía las páginas.",
+      "quota": "Tu espacio en la nube está lleno (150 MB). Guárdalo en el dispositivo o borra algo de la nube.",
+      "no_text": "No se pudo leer texto en las fotos. Inténtalo más recto y con mejor luz.",
+      "too_many_docs": "La estantería ya tiene 200 libros: borra los que no necesites.",
+      "generic": "No se pudo añadir. Inténtalo de nuevo."
     }
   },
   "appBanner": {

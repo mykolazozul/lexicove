@@ -42,7 +42,7 @@ import { REPO_URL } from '../lib/platform'
 import { useViewer } from '../lib/viewer'
 import type { Role } from '../stores/profile'
 
-type Tab = 'overview' | 'economy' | 'moderation' | 'users' | 'notion' | 'system' | 'audit'
+type Tab = 'overview' | 'economy' | 'moderation' | 'users' | 'storage' | 'notion' | 'system' | 'audit'
 
 const ROLES: Role[] = ['user', 'tester', 'moderator', 'admin', 'owner']
 
@@ -75,7 +75,7 @@ export function AdminPage() {
           label={t('admin.title')}
           value={tab}
           onChange={setTab}
-          options={(['overview', 'economy', 'moderation', 'users', 'notion', 'system', 'audit'] as const).map((value) => ({
+          options={(['overview', 'economy', 'moderation', 'users', 'storage', 'notion', 'system', 'audit'] as const).map((value) => ({
             value,
             label: t(`admin.tabs.${value}`),
           }))}
@@ -85,6 +85,7 @@ export function AdminPage() {
       {tab === 'economy' && <EconomyTab />}
       {tab === 'moderation' && <ModerationView />}
       {tab === 'users' && <UsersTab viewerRole={viewer.role} />}
+      {tab === 'storage' && <StorageTab />}
       {tab === 'notion' && <NotionTab />}
       {tab === 'system' && <SystemTab />}
       {tab === 'audit' && <AuditTab />}
@@ -621,6 +622,73 @@ function NotionTab() {
         </table>
         {data?.length === 0 && <p className="p-6 text-center text-sm text-subtle">{t('admin.notion.none')}</p>}
       </Card>
+    </div>
+  )
+}
+
+// ---------- storage ----------
+
+const bytes = (n: number) => (n >= 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(1)} MB` : n >= 1024 ? `${Math.round(n / 1024)} KB` : `${n} B`)
+
+/** Memory each registered person uses: files (books, chat pictures) and their database rows. */
+function StorageTab() {
+  const { t } = useTranslation()
+  const { data, error, loading, reload, loadedAt } = useLoad(admin.storage)
+  const rows = data ?? []
+  const files = rows.reduce((sum, r) => sum + r.storage_bytes, 0)
+  const database = rows.reduce((sum, r) => sum + r.database_bytes, 0)
+  const top = Math.max(1, ...rows.map((r) => r.storage_bytes + r.database_bytes))
+
+  return (
+    <div className="flex flex-col gap-4">
+      <TabHeader loading={loading} loadedAt={loadedAt} onReload={reload} />
+      {error && <ErrorBox message={error} />}
+      {data && <p className="text-sm text-muted">{t('admin.storage.summary', { people: rows.length, files: bytes(files), database: bytes(database) })}</p>}
+      <Card padding="p-0" className="overflow-x-auto">
+        <table className="w-full min-w-[760px] text-left text-sm">
+          <thead className="text-xs text-subtle">
+            <tr className="border-b border-line">
+              <th className="px-4 py-3 font-medium">{t('admin.storage.person')}</th>
+              <th className="px-4 py-3 font-medium">{t('admin.storage.total')}</th>
+              <th className="px-4 py-3 text-right font-medium">{t('admin.storage.files')}</th>
+              <th className="px-4 py-3 text-right font-medium">{t('admin.storage.books')}</th>
+              <th className="px-4 py-3 text-right font-medium">{t('admin.storage.database')}</th>
+              <th className="px-4 py-3 text-right font-medium">{t('admin.storage.words')}</th>
+              <th className="px-4 py-3 text-right font-medium">{t('admin.storage.docs')}</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-line">
+            {rows.map((row) => {
+              const total = row.storage_bytes + row.database_bytes
+              return (
+                <tr key={row.user_id}>
+                  <td className="px-4 py-3">
+                    <div className="font-medium">{row.name || '—'}</div>
+                    <div className="text-xs text-muted">{row.email ?? '—'}</div>
+                  </td>
+                  <td className="px-4 py-3">
+                    <div className="flex items-center gap-2">
+                      <div className="h-1.5 w-28 overflow-hidden rounded-full bg-line">
+                        <div className="h-full rounded-full bg-accent" style={{ width: `${(total / top) * 100}%` }} />
+                      </div>
+                      <span className="tabular-nums">{bytes(total)}</span>
+                    </div>
+                  </td>
+                  <td className="px-4 py-3 text-right text-muted tabular-nums">
+                    {bytes(row.storage_bytes)} · {formatNumber(row.files)}
+                  </td>
+                  <td className="px-4 py-3 text-right text-muted tabular-nums">{bytes(row.books_bytes)}</td>
+                  <td className="px-4 py-3 text-right text-muted tabular-nums">{bytes(row.database_bytes)}</td>
+                  <td className="px-4 py-3 text-right tabular-nums">{formatNumber(row.words)}</td>
+                  <td className="px-4 py-3 text-right tabular-nums">{formatNumber(row.docs)}</td>
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
+        {data?.length === 0 && <p className="p-6 text-center text-sm text-subtle">{t('admin.storage.none')}</p>}
+      </Card>
+      <p className="text-xs text-subtle">{t('admin.storage.note')}</p>
     </div>
   )
 }

@@ -1,0 +1,464 @@
+import { useEffect, useRef, useState } from 'react'
+import { Link, useNavigate, useParams } from 'react-router'
+import { useTranslation } from 'react-i18next'
+import { AnimatePresence, motion } from 'motion/react'
+import { ArrowLeft, BookText, Check, CloudOff, Download, ImagePlus, Loader2, Monitor, Palette, PenLine, Plus, Trash2, Upload, X } from '../components/icons'
+import { confirmDialog } from '../components/Confirm'
+import { Field, Modal } from '../components/Modal'
+import { ReaderView } from '../components/reader/ReaderView'
+import { Card, Reveal, Segmented, Select, Slider, Switch } from '../components/ui'
+import { cloudUsage } from '../lib/reader/files'
+import { ACCEPT } from '../lib/reader/parse'
+import { useViewer } from '../lib/viewer'
+import { useLibrary } from '../stores/library'
+import { useReader, useReaderLook, type Place, type ReaderDoc, type ReaderTheme } from '../stores/reader'
+import { toast } from '../stores/toast'
+
+const formatSize = (bytes: number) => (bytes >= 1024 * 1024 ? `${(bytes / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`)
+
+/** Signed-in users only: the reader keeps books and words per account. */
+function SignInFirst() {
+  const { t } = useTranslation()
+  return (
+    <Card className="mx-auto flex max-w-md flex-col items-center gap-4 py-10 text-center">
+      <span className="bg-gradient-accent grid size-16 place-items-center rounded-full text-3xl" aria-hidden="true">
+        📖
+      </span>
+      <h1 className="font-display text-2xl font-semibold">{t('reader.title')}</h1>
+      <p className="text-muted">{t('reader.signIn')}</p>
+      <Link to="/welcome" className="btn btn-primary">
+        {t('focus.signIn')}
+      </Link>
+    </Card>
+  )
+}
+
+/**
+ * The reader's shelf: books (EPUB, MOBI/AZW3, FB2, PDF, DOCX, TXT, HTML) and photographed pages,
+ * each kept on this device or in the cloud, as the user chooses.
+ */
+export function ReaderPage() {
+  const { t } = useTranslation()
+  const viewer = useViewer()
+  const navigate = useNavigate()
+  const { docs, loaded, load, here } = useReader()
+  const [usage, setUsage] = useState<{ used: number; limit: number } | null>(null)
+  const [adding, setAdding] = useState<{ files: File[]; photos: boolean } | null>(null)
+  const bookInput = useRef<HTMLInputElement>(null)
+  const cameraInput = useRef<HTMLInputElement>(null)
+  const galleryInput = useRef<HTMLInputElement>(null)
+
+  useEffect(() => {
+    if (viewer.isGuest) return
+    void load().catch(() => toast(t('errors.generic'), 'error'))
+    void cloudUsage().then(setUsage).catch(() => {})
+  }, [viewer.isGuest]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  if (viewer.isGuest) return <SignInFirst />
+
+  const pickFiles = (photos: boolean) => (event: React.ChangeEvent<HTMLInputElement>) => {
+    const files = [...(event.target.files ?? [])]
+    event.target.value = ''
+    if (files.length) setAdding((current) => (photos && current?.photos ? { files: [...current.files, ...files], photos } : { files, photos }))
+  }
+
+  return (
+    <div className="flex w-full flex-col gap-6">
+      <Reveal>
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h1 className="font-display text-3xl font-semibold">{t('reader.title')}</h1>
+            <p className="mt-1 max-w-xl text-muted">{t('reader.intro')}</p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" className="btn btn-primary" onClick={() => bookInput.current?.click()}>
+              <Upload className="size-4" />
+              {t('reader.addBook')}
+            </button>
+            <button type="button" className="btn btn-secondary" onClick={() => cameraInput.current?.click()}>
+              <ImagePlus className="size-4" />
+              {t('reader.takePhotos')}
+            </button>
+            <button type="button" className="btn btn-ghost" onClick={() => galleryInput.current?.click()}>
+              <Plus className="size-4" />
+              {t('reader.pickPhotos')}
+            </button>
+          </div>
+        </div>
+      </Reveal>
+      <input ref={bookInput} type="file" accept={ACCEPT} hidden onChange={pickFiles(false)} />
+      <input ref={cameraInput} type="file" accept="image/*" capture="environment" hidden onChange={pickFiles(true)} />
+      <input ref={galleryInput} type="file" accept="image/*" multiple hidden onChange={pickFiles(true)} />
+
+      {usage && (
+        <Reveal delay={0.03}>
+          <div className="flex items-center gap-3 text-xs text-muted">
+            <span className="shrink-0">{t('reader.cloud', { used: formatSize(usage.used), limit: formatSize(usage.limit) })}</span>
+            <div className="h-1.5 max-w-60 flex-1 overflow-hidden rounded-full bg-line">
+              <div className="h-full rounded-full bg-accent" style={{ width: `${Math.min(100, (usage.used / Math.max(1, usage.limit)) * 100)}%` }} />
+            </div>
+          </div>
+        </Reveal>
+      )}
+
+      {!loaded ? (
+        <div className="grid min-h-40 place-items-center">
+          <Loader2 className="size-7 animate-spin text-accent" />
+        </div>
+      ) : docs.length === 0 ? (
+        <Card className="flex flex-col items-center gap-3 py-12 text-center">
+          <BookText className="size-10 text-accent" />
+          <p className="max-w-md text-muted">{t('reader.empty')}</p>
+        </Card>
+      ) : (
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          {docs.map((doc, i) => (
+            <Reveal key={doc.id} delay={Math.min(i, 8) * 0.03}>
+              <DocCard doc={doc} here={here[doc.id] ?? false} onOpen={() => void navigate(`/reader/${doc.id}`)} />
+            </Reveal>
+          ))}
+        </div>
+      )}
+
+      <AddDialog
+        adding={adding}
+        onMorePhotos={() => cameraInput.current?.click()}
+        onClose={() => setAdding(null)}
+        onDone={(doc) => {
+          setAdding(null)
+          void cloudUsage().then(setUsage).catch(() => {})
+          void navigate(`/reader/${doc.id}`)
+        }}
+      />
+    </div>
+  )
+}
+
+function DocCard({ doc, here, onOpen }: { doc: ReaderDoc; here: boolean; onOpen: () => void }) {
+  const { t } = useTranslation()
+  const { remove, rename } = useReader()
+  const [renaming, setRenaming] = useState(false)
+  const elsewhere = doc.place === 'device' && !here && doc.kind !== 'photos'
+  const share = Math.round((doc.progress.share ?? 0) * 100)
+
+  async function del() {
+    const ok = await confirmDialog({ title: t('reader.deleteTitle', { title: doc.title }), text: t(doc.place === 'cloud' ? 'reader.deleteCloud' : 'reader.deleteDevice'), confirm: t('focus.table.delete'), tone: 'danger' })
+    if (!ok) return
+    await remove(doc).catch(() => toast(t('errors.generic'), 'error'))
+  }
+
+  return (
+    <Card className="group flex h-full flex-col gap-3" padding="p-4">
+      <button type="button" onClick={onOpen} disabled={elsewhere} className="flex flex-1 items-start gap-3 text-left disabled:cursor-not-allowed">
+        <span className="grid size-12 shrink-0 place-items-center rounded-control bg-accent/15 text-2xl" aria-hidden="true">
+          {doc.kind === 'photos' ? '📷' : doc.kind === 'pdf' ? '📄' : '📘'}
+        </span>
+        <span className="min-w-0 flex-1">
+          {renaming ? null : <span className="line-clamp-2 font-semibold">{doc.title}</span>}
+          {doc.author && <span className="mt-0.5 block truncate text-sm text-muted">{doc.author}</span>}
+          <span className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-subtle">
+            <span className="inline-flex items-center gap-1">
+              {doc.place === 'cloud' ? <Download className="size-3.5" /> : <Monitor className="size-3.5" />}
+              {t(doc.place === 'cloud' ? 'reader.inCloud' : 'reader.onDevice')}
+            </span>
+            <span>{doc.kind.toUpperCase()}</span>
+            <span>{formatSize(doc.size_bytes)}</span>
+            {doc.words_added > 0 && <span>{t('reader.wordsAdded', { count: doc.words_added })}</span>}
+          </span>
+        </span>
+      </button>
+      {renaming && (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault()
+            const value = new FormData(e.currentTarget).get('title')?.toString() ?? ''
+            void rename(doc, value).finally(() => setRenaming(false))
+          }}
+        >
+          <input name="title" defaultValue={doc.title} autoFocus maxLength={300} className="input h-9 w-full text-sm" onBlur={(e) => e.currentTarget.form?.requestSubmit()} />
+        </form>
+      )}
+      {elsewhere && (
+        <p className="flex items-center gap-1.5 text-xs text-muted">
+          <CloudOff className="size-3.5" />
+          {t('reader.elsewhereShort')}
+        </p>
+      )}
+      <div className="flex items-center gap-2">
+        <div className="h-1 flex-1 overflow-hidden rounded-full bg-line">
+          <div className="h-full rounded-full bg-accent" style={{ width: `${share}%` }} />
+        </div>
+        <span className="w-9 text-right text-[11px] text-subtle tabular-nums">{share}%</span>
+        <button type="button" onClick={() => setRenaming(true)} aria-label={t('focus.menu.rename')} className="rounded-md p-1 text-subtle hover:bg-surface hover:text-fg">
+          <PenLine className="size-4" />
+        </button>
+        <button type="button" onClick={() => void del()} aria-label={t('focus.table.delete')} className="rounded-md p-1 text-subtle hover:bg-surface hover:text-danger">
+          <Trash2 className="size-4" />
+        </button>
+      </div>
+    </Card>
+  )
+}
+
+/** Where to keep what was picked, and for photos a title; then read it in. */
+function AddDialog({ adding, onMorePhotos, onClose, onDone }: { adding: { files: File[]; photos: boolean } | null; onMorePhotos: () => void; onClose: () => void; onDone: (doc: ReaderDoc) => void }) {
+  const { t } = useTranslation()
+  const { addFile, addPhotos } = useReader()
+  const [place, setPlace] = useState<Place>('device')
+  const [title, setTitle] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [progress, setProgress] = useState<string | null>(null)
+  const [thumbs, setThumbs] = useState<string[]>([])
+
+  useEffect(() => {
+    if (!adding?.photos) return setThumbs([])
+    const urls = adding.files.map((f) => URL.createObjectURL(f))
+    setThumbs(urls)
+    return () => urls.forEach((u) => URL.revokeObjectURL(u))
+  }, [adding])
+
+  useEffect(() => {
+    if (!adding) {
+      setBusy(false)
+      setProgress(null)
+      setTitle('')
+    }
+  }, [adding])
+
+  async function go() {
+    if (!adding) return
+    setBusy(true)
+    try {
+      const doc = adding.photos
+        ? await addPhotos(adding.files, title || t('reader.photosTitle', { date: new Date().toLocaleDateString() }), place, (p) =>
+            setProgress(t('reader.reading', { page: p.page, pages: p.pages, share: Math.round(p.share * 100) })),
+          )
+        : await addFile(adding.files[0]!, place)
+      onDone(doc)
+    } catch (error) {
+      const code = error instanceof Error ? error.message : ''
+      toast(t(`reader.errors.${['unsupported', 'too_big', 'empty', 'quota', 'no_text', 'too_many_docs'].find((c) => code.includes(c)) ?? 'generic'}`), 'error')
+      setBusy(false)
+      setProgress(null)
+    }
+  }
+
+  return (
+    <Modal
+      open={adding !== null}
+      onClose={() => !busy && onClose()}
+      title={adding?.photos ? t('reader.addPhotosTitle', { count: adding.files.length }) : t('reader.addBookTitle')}
+      footer={
+        <div className="flex w-full items-center justify-end gap-2">
+          <button type="button" className="btn btn-ghost" onClick={onClose} disabled={busy}>
+            {t('common.cancel')}
+          </button>
+          <button type="button" className="btn btn-primary" onClick={() => void go()} disabled={busy}>
+            {busy ? <Loader2 className="size-4 animate-spin" /> : <Check className="size-4" />}
+            {adding?.photos ? t('reader.readPhotos') : t('reader.open')}
+          </button>
+        </div>
+      }
+    >
+      <div className="flex flex-col gap-4">
+        {adding && !adding.photos && (
+          <p className="truncate rounded-control bg-surface px-3 py-2 text-sm">
+            📘 {adding.files[0]?.name} · {formatSize(adding.files[0]?.size ?? 0)}
+          </p>
+        )}
+        {adding?.photos && (
+          <>
+            <div className="flex gap-2 overflow-x-auto pb-1">
+              {thumbs.map((url) => (
+                <img key={url} src={url} alt="" className="h-28 w-20 shrink-0 rounded-lg border border-line object-cover" />
+              ))}
+              <button type="button" onClick={onMorePhotos} disabled={busy} className="grid h-28 w-20 shrink-0 place-items-center rounded-lg border border-dashed border-line text-muted hover:text-fg">
+                <Plus className="size-5" />
+              </button>
+            </div>
+            <Field label={t('reader.photosName')}>
+              <input className="input h-10 w-full" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={300} placeholder={t('reader.photosPlaceholder')} />
+            </Field>
+          </>
+        )}
+        <div>
+          <span className="mb-1.5 block text-sm font-medium">{t('reader.where')}</span>
+          <Segmented
+            label={t('reader.where')}
+            value={place}
+            onChange={setPlace}
+            options={[
+              { value: 'device', label: t('reader.onDevice') },
+              { value: 'cloud', label: t('reader.inCloud') },
+            ]}
+          />
+          <p className="mt-1.5 text-xs text-subtle">{t(place === 'cloud' ? 'reader.cloudHint' : 'reader.deviceHint')}</p>
+        </div>
+        {progress && (
+          <p className="flex items-center gap-2 text-sm text-muted">
+            <Loader2 className="size-4 animate-spin text-accent" />
+            {progress}
+          </p>
+        )}
+      </div>
+    </Modal>
+  )
+}
+
+/** One book on the whole screen: a bar on top (chapters, look, the words from it) and the text. */
+export function ReadPage() {
+  const { t } = useTranslation()
+  const { id = '' } = useParams()
+  const viewer = useViewer()
+  const { docs, loaded, load } = useReader()
+  const { loaded: wordsLoaded, load: loadWords, words } = useLibrary()
+  const [lookOpen, setLookOpen] = useState(false)
+  const [wordsOpen, setWordsOpen] = useState(false)
+  const [nav, setNav] = useState<{ go: (n: number) => void; titles: string[]; chapter: number } | null>(null)
+
+  useEffect(() => {
+    if (viewer.isGuest) return
+    if (!loaded) void load().catch(() => {})
+    if (!wordsLoaded) void loadWords()
+  }, [viewer.isGuest]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  if (viewer.isGuest) return <SignInFirst />
+  const doc = docs.find((d) => d.id === id)
+  const fromBook = doc ? words.filter((w) => w.examples.includes(`📖 ${doc.title}`)) : []
+
+  return (
+    <div className="fixed inset-x-0 top-(--titlebar) bottom-0 z-40 flex flex-col bg-bg">
+      <header className="flex shrink-0 items-center gap-2 border-b border-line/70 px-3 py-2">
+        <Link to="/reader" className="grid size-9 place-items-center rounded-full text-muted hover:bg-surface hover:text-fg" aria-label={t('reader.shelf')}>
+          <ArrowLeft className="size-5" />
+        </Link>
+        <div className="min-w-0 flex-1">
+          <div className="truncate text-sm font-semibold">{doc?.title ?? '…'}</div>
+          {doc?.author && <div className="truncate text-xs text-subtle">{doc.author}</div>}
+        </div>
+        {nav && nav.titles.length > 1 && (
+          <Select
+            label={t('reader.chapter')}
+            value={nav.chapter}
+            onChange={(n) => nav.go(n)}
+            options={nav.titles.map((title, n) => ({ value: n, label: `${n + 1}. ${title}`.slice(0, 60) }))}
+            className="hidden w-56 sm:block"
+          />
+        )}
+        <button type="button" onClick={() => setWordsOpen((v) => !v)} className="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-xs font-semibold text-muted hover:bg-surface hover:text-fg">
+          <BookText className="size-4" />
+          {fromBook.length}
+        </button>
+        <button type="button" onClick={() => setLookOpen((v) => !v)} aria-label={t('focus.look.title')} className={`grid size-9 place-items-center rounded-full ${lookOpen ? 'bg-accent text-white' : 'text-muted hover:bg-surface hover:text-fg'}`}>
+          <Palette className="size-4.5" />
+        </button>
+      </header>
+      <div className="relative min-h-0 flex-1">
+        {!loaded ? (
+          <div className="grid h-full place-items-center">
+            <Loader2 className="size-7 animate-spin text-accent" />
+          </div>
+        ) : doc ? (
+          <ReaderView
+            doc={doc}
+            chapterRef={(go, book, chapter) => {
+              const titles = book?.chapters.map((c) => c.title) ?? []
+              if (!nav || nav.chapter !== chapter || nav.titles.length !== titles.length) setNav({ go, titles, chapter })
+            }}
+          />
+        ) : (
+          <p className="p-8 text-center text-muted">{t('reader.notFound')}</p>
+        )}
+        <AnimatePresence>
+          {lookOpen && <LookPanel onClose={() => setLookOpen(false)} />}
+          {wordsOpen && doc && (
+            <motion.aside
+              key="words"
+              initial={{ x: 30, opacity: 0 }}
+              animate={{ x: 0, opacity: 1 }}
+              exit={{ x: 30, opacity: 0 }}
+              className="glass absolute top-3 right-3 bottom-3 z-40 flex w-[min(340px,calc(100%-24px))] flex-col rounded-3xl border border-line bg-bg/95 shadow-2xl backdrop-blur-2xl"
+            >
+              <div className="flex items-center justify-between border-b border-line/60 px-4 py-3">
+                <h2 className="font-semibold">{t('reader.bookWords', { count: fromBook.length })}</h2>
+                <button type="button" onClick={() => setWordsOpen(false)} aria-label={t('common.close')} className="rounded-md p-1 text-muted hover:text-fg">
+                  <X className="size-4" />
+                </button>
+              </div>
+              <ul className="min-h-0 flex-1 overflow-y-auto p-2">
+                {fromBook.length === 0 && <li className="p-4 text-center text-sm text-muted">{t('reader.noBookWords')}</li>}
+                {fromBook.map((w) => (
+                  <li key={w.id} className="rounded-xl px-3 py-2 hover:bg-surface">
+                    <span lang="en" className="font-semibold">{w.word}</span>
+                    {w.translation && <span className="text-sm text-muted"> — {w.translation}</span>}
+                  </li>
+                ))}
+              </ul>
+              {fromBook.length >= 4 && (
+                <Link to="/games/memory" className="btn btn-primary m-3 h-10">
+                  {t('reader.practice')}
+                </Link>
+              )}
+            </motion.aside>
+          )}
+        </AnimatePresence>
+      </div>
+    </div>
+  )
+}
+
+/** Text size, font, spacing, width, page colour, and the marks on known words. */
+export function LookPanel({ onClose }: { onClose: () => void }) {
+  const { t } = useTranslation()
+  const look = useReaderLook()
+  const themes: Array<{ value: ReaderTheme; label: string; swatch: string }> = [
+    { value: 'night', label: t('reader.themes.night'), swatch: 'var(--bg)' },
+    { value: 'black', label: t('reader.themes.black'), swatch: '#000' },
+    { value: 'sepia', label: t('reader.themes.sepia'), swatch: '#f3ead8' },
+    { value: 'paper', label: t('reader.themes.paper'), swatch: '#fbfbf8' },
+  ]
+  return (
+    <motion.aside
+      key="look"
+      initial={{ y: -10, opacity: 0 }}
+      animate={{ y: 0, opacity: 1 }}
+      exit={{ y: -10, opacity: 0 }}
+      className="glass absolute top-3 right-3 z-40 flex w-[min(320px,calc(100%-24px))] flex-col gap-4 rounded-3xl border border-line bg-bg/95 p-4 shadow-2xl backdrop-blur-2xl"
+    >
+      <div className="flex items-center justify-between">
+        <h2 className="font-semibold">{t('focus.look.title')}</h2>
+        <button type="button" onClick={onClose} aria-label={t('common.close')} className="rounded-md p-1 text-muted hover:text-fg">
+          <X className="size-4" />
+        </button>
+      </div>
+      <div className="grid grid-cols-4 gap-2">
+        {themes.map((theme) => (
+          <button key={theme.value} type="button" onClick={() => look.set({ theme: theme.value })} className="flex flex-col items-center gap-1 text-[11px] text-muted">
+            <span className={`h-9 w-full rounded-lg border ${look.theme === theme.value ? 'border-accent ring-2 ring-accent/40' : 'border-line'}`} style={{ background: theme.swatch }} />
+            {theme.label}
+          </button>
+        ))}
+      </div>
+      <div>
+        <span className="mb-1 block text-sm">{t('reader.size')}</span>
+        <Slider label={t('reader.size')} value={look.size} min={14} max={30} onChange={(size) => look.set({ size })} format={(v) => `${v}px`} />
+      </div>
+      <div>
+        <span className="mb-1 block text-sm">{t('reader.leading')}</span>
+        <Slider label={t('reader.leading')} value={look.leading} min={1.3} max={2.2} step={0.1} onChange={(leading) => look.set({ leading: Math.round(leading * 10) / 10 })} format={(v) => v.toFixed(1)} />
+      </div>
+      <div>
+        <span className="mb-1 block text-sm">{t('reader.width')}</span>
+        <Slider label={t('reader.width')} value={look.width} min={480} max={1100} step={20} onChange={(width) => look.set({ width })} format={(v) => `${v}`} />
+      </div>
+      <div className="flex items-center justify-between gap-3">
+        <span className="text-sm">{t('reader.serif')}</span>
+        <Switch checked={look.serif} onChange={(serif) => look.set({ serif })} label={t('reader.serif')} />
+      </div>
+      <div className="flex items-center justify-between gap-3">
+        <span className="text-sm">{t('reader.marks')}</span>
+        <Switch checked={look.marks} onChange={(marks) => look.set({ marks })} label={t('reader.marks')} />
+      </div>
+    </motion.aside>
+  )
+}

@@ -99,11 +99,25 @@ export type Economy = {
   chat: { messages_7d: number; open_reports: number; active_sanctions: number }
 }
 
+/** Memory each person uses (admin_storage): files in Storage and their rows in the database. */
+export type AdminStorage = {
+  user_id: string
+  email: string | null
+  name: string
+  storage_bytes: number
+  books_bytes: number
+  files: number
+  database_bytes: number
+  words: number
+  docs: number
+}
+
 export const admin = {
   overview: () => rpc<Overview>('admin_overview'),
   users: (search: string, offset = 0) => rpc<AdminUser[]>('admin_users', { p_search: search, p_limit: 50, p_offset: offset }),
   setRole: (userId: string, role: Role) => rpc<void>('admin_set_role', { p_user: userId, p_role: role }),
   sources: () => rpc<AdminSource[]>('admin_notion_sources'),
+  storage: () => rpc<AdminStorage[]>('admin_storage'),
   audit: () => rpc<AuditEntry[]>('admin_audit', { p_limit: 100 }),
   economy: () => rpc<Economy>('admin_economy'),
   setVerified: (userId: string, verified: boolean) => rpc<void>('admin_set_verified', { p_user: userId, p_verified: verified }),

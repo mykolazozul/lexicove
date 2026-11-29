@@ -1,0 +1,68 @@
+// What the reader shows for a tapped word, in layers:
+// - quick and free: the dictionary form, pronunciation, meaning and an example (dictionaryapi.dev)
+//   and a translation (MyMemory), straight from the browser;
+// - smart: Gemini, which reads the sentence and translates this very use, with examples and a
+//   note (supabase/functions/lookup, cached, with a daily share per person);
+// - real sentences with human translations from Tatoeba (through the same function).
+
+import { lookUp, translate } from '../dictionary'
+import { supabase } from '../supabase'
+import { baseForms } from './text'
+
+export type Example = { en: string; tr: string }
+
+export type Quick = { lemma: string; pronunciation: string; meaning: string; example: string; translation: string }
+
+export type Smart = {
+  lemma: string
+  translation: string
+  alternatives: string[]
+  partOfSpeech: string
+  level: string
+  meaning: string
+  note: string
+  examples: Example[]
+}
+
+export type SmartAnswer = { state: 'ok'; result: Smart } | { state: 'off' | 'limited' | 'failed' }
+
+export async function quick(word: string, target: 'uk' | 'es'): Promise<Quick> {
+  const phrase = word.includes(' ')
+  const forms = phrase ? [word.toLowerCase()] : baseForms(word).slice(0, 4)
+  let found: Awaited<ReturnType<typeof lookUp>> = null
+  let lemma = forms[0] ?? word
+  for (const form of forms) {
+    found = await lookUp(form).catch(() => null)
+    if (found) {
+      lemma = form
+      break
+    }
+  }
+  const translation = (await translate(lemma, target).catch(() => null)) ?? ''
+  return { lemma, pronunciation: found?.pronunciation ?? '', meaning: found?.explanation ?? '', example: found?.example ?? '', translation }
+}
+
+async function call<T>(body: Record<string, unknown>): Promise<T> {
+  if (!supabase) throw new Error('offline')
+  const { data, error } = await supabase.functions.invoke<T>('lookup', { body })
+  if (error || !data) throw error ?? new Error('lookup')
+  return data
+}
+
+export async function smart(word: string, sentence: string, target: 'uk' | 'es'): Promise<SmartAnswer> {
+  const data = await call<{ available?: boolean; limited?: boolean; failed?: boolean; result?: Smart }>({ action: 'smart', word, sentence, target })
+  if (!data.available) return { state: 'off' }
+  if (data.limited) return { state: 'limited' }
+  if (!data.result) return { state: 'failed' }
+  return { state: 'ok', result: data.result }
+}
+
+export async function realExamples(word: string, target: 'uk' | 'es'): Promise<Example[]> {
+  const data = await call<{ examples?: Example[] }>({ action: 'examples', word, target })
+  return data.examples ?? []
+}
+
+/** A whole sentence in the user's language (MyMemory, up to 450 characters). */
+export async function translateSentence(sentence: string, target: 'uk' | 'es'): Promise<string | null> {
+  return translate(sentence.slice(0, 450), target)
+}

@@ -298,6 +298,16 @@ function TopBar() {
               tone="text-xp"
             />
           </span>
+          {/* Focus mode: in the sidebar on wide screens, here on phones and tablets. */}
+          <Link
+            to="/focus"
+            state={{ from: pathname }}
+            aria-label={t('focus.title')}
+            title={t('focus.title')}
+            className="grid size-10 place-items-center rounded-full text-accent transition-colors hover:bg-surface lg:hidden"
+          >
+            <Target className="size-5" />
+          </Link>
           <Link
             to="/settings"
             aria-label={t('nav.settings')}

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { AnimatePresence, motion } from 'motion/react'
 import {
   BookOpen,
+  BookText,
   Check,
   Clock,
   Exit,
@@ -30,6 +31,7 @@ import { confirmDialog, useConfirmOpen } from '../components/Confirm'
 import { EntryPanel } from '../components/focus/EntryPanel'
 import { LookDrawer, backdropStyle, pageCss } from '../components/focus/LookDrawer'
 import { ClockPanel, GamePanel, NotesPanel, TextPanel, TimerPanel, VideoPanel } from '../components/focus/MediaPanels'
+import { BookPanel } from '../components/focus/BookPanel'
 import { TablePanel } from '../components/focus/TablePanel'
 import { LogoMark } from '../components/Logo'
 import { Select } from '../components/ui'
@@ -44,6 +46,7 @@ import { toast } from '../stores/toast'
 const ICONS: Record<PanelKind, LucideIcon> = {
   entry: TextCursorInput,
   table: BookOpen,
+  book: BookText,
   game: Gamepad2,
   youtube: Play,
   music: Headphones,
@@ -432,7 +435,7 @@ function PanelFrame({ panel, arranging, titles, dragHandle, scale, children }: {
 
 function PanelBody({ kind, guest, covered }: { kind: PanelKind; guest: boolean; covered: boolean }) {
   const { t } = useTranslation()
-  if (guest && (kind === 'entry' || kind === 'table')) {
+  if (guest && (kind === 'entry' || kind === 'table' || kind === 'book')) {
     return (
       <div className="grid h-full place-items-center p-6 text-center">
         <div className="flex max-w-xs flex-col items-center gap-3">
@@ -449,6 +452,8 @@ function PanelBody({ kind, guest, covered }: { kind: PanelKind; guest: boolean; 
       return <EntryPanel />
     case 'table':
       return <TablePanel />
+    case 'book':
+      return <BookPanel />
     case 'game':
       return <GamePanel />
     case 'youtube':

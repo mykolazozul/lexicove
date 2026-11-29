@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { similar } from './dictionary'
+import { bestMatch, similar } from './dictionary'
 
 const words = [
   { word: 'look forward to', translation: 'чекати з нетерпінням' },
@@ -21,5 +21,21 @@ describe('similar', () => {
 
   it('needs two letters', () => {
     expect(similar(words, 'l')).toEqual([])
+  })
+})
+
+describe('bestMatch', () => {
+  it('skips page titles, capitalised and sentence-long answers', () => {
+    expect(
+      bestMatch('hone', [
+        { translation: 'Хонінгування', quality: 80, match: 0.98, 'created-by': 'Wikipedia' },
+        { translation: 'відточувати', quality: 70, match: 0.85, 'created-by': 'MT!' },
+        { translation: 'PUH-HONE-OH', quality: 74, match: 0.58 },
+      ]),
+    ).toBe('відточувати')
+    expect(bestMatch('happenstance', [{ translation: 'випадок', quality: 70, match: 0.85 }, { translation: '- Просто випадковість, що я був тут сьогодні ввечері.', quality: 74, match: 0.34 }])).toBe('випадок')
+  })
+  it('leaves sentences to the main answer', () => {
+    expect(bestMatch('I keep going so that I may create new encounters', [{ translation: 'x', match: 1 }])).toBeNull()
   })
 })
