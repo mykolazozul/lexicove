@@ -183,7 +183,12 @@ export function ReaderView({
     if (!showPhoto || doc.kind !== 'photos') return
     let url: string | null = null
     void photo(doc, chapter + 1).then((blob) => {
-      if (!blob) return setImage(null)
+      if (!blob) {
+        // Kept only on the device it was taken on (or not kept at all): say so, stay on the text.
+        setImage(null)
+        setShowPhoto(false)
+        return toast(t(doc.place === 'cloud' ? 'reader.openFailed' : 'reader.photoElsewhere'), 'error')
+      }
       url = URL.createObjectURL(blob)
       setImage(url)
     })
