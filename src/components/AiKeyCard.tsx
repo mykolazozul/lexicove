@@ -98,7 +98,7 @@ export function AiKeyCard() {
             value={key}
             onChange={(e) => setKey(e.target.value)}
             placeholder={t(status?.own ? 'settings.ai.replace' : 'settings.ai.placeholder')}
-            maxLength={80}
+            maxLength={300}
           />
         </label>
         <button type="submit" className="btn btn-primary h-10" disabled={busy !== null || key.trim().length < 30}>

@@ -148,3 +148,19 @@ export function neighbour(text: string, current: { start: number; end: number },
   }
   return null
 }
+
+/** A small word (in, to, the…): not underlined, skipped by the card's arrows. */
+export function isCommon(word: string): boolean {
+  return COMMON.has(word.toLowerCase().replace(/’/g, "'"))
+}
+
+/**
+ * Probably a name ("Spencer" in "Dr Spencer Johnson"): a capital letter not at the start of its
+ * sentence, and not a word in capitals throughout ("KENNETH" is set in capitals, not a name test).
+ */
+export function looksLikeName(text: string, start: number, word: string): boolean {
+  if (!/^\p{Lu}\p{Ll}/u.test(word)) return false
+  const before = text.slice(0, start).replace(/["“‘(\s]+$/u, '')
+  if (!before) return false
+  return !/[.!?…:]$/.test(before)
+}

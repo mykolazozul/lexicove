@@ -136,7 +136,7 @@ export function ReaderPage() {
 
 function DocCard({ doc, here, onOpen }: { doc: ReaderDoc; here: boolean; onOpen: () => void }) {
   const { t } = useTranslation()
-  const { remove, rename } = useReader()
+  const { remove } = useReader()
   const [renaming, setRenaming] = useState(false)
   const elsewhere = doc.place === 'device' && !here && doc.kind !== 'photos'
   const share = Math.round((doc.progress.share ?? 0) * 100)
@@ -154,7 +154,7 @@ function DocCard({ doc, here, onOpen }: { doc: ReaderDoc; here: boolean; onOpen:
           {doc.kind === 'photos' ? '📷' : doc.kind === 'pdf' ? '📄' : '📘'}
         </span>
         <span className="min-w-0 flex-1">
-          {renaming ? null : <span className="line-clamp-2 font-semibold">{doc.title}</span>}
+          <span className="line-clamp-2 font-semibold">{doc.title}</span>
           {doc.author && <span className="mt-0.5 block truncate text-sm text-muted">{doc.author}</span>}
           <span className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-subtle">
             <span className="inline-flex items-center gap-1">
@@ -167,17 +167,7 @@ function DocCard({ doc, here, onOpen }: { doc: ReaderDoc; here: boolean; onOpen:
           </span>
         </span>
       </button>
-      {renaming && (
-        <form
-          onSubmit={(e) => {
-            e.preventDefault()
-            const value = new FormData(e.currentTarget).get('title')?.toString() ?? ''
-            void rename(doc, value).finally(() => setRenaming(false))
-          }}
-        >
-          <input name="title" defaultValue={doc.title} autoFocus maxLength={300} className="input h-9 w-full text-sm" onBlur={(e) => e.currentTarget.form?.requestSubmit()} />
-        </form>
-      )}
+      <EditDocDialog doc={doc} open={renaming} onClose={() => setRenaming(false)} />
       {elsewhere && (
         <p className="flex items-center gap-1.5 text-xs text-muted">
           <CloudOff className="size-3.5" />
@@ -197,6 +187,67 @@ function DocCard({ doc, here, onOpen }: { doc: ReaderDoc; here: boolean; onOpen:
         </button>
       </div>
     </Card>
+  )
+}
+
+/** The title and the author of a book, as the user wants them shown. */
+export function EditDocDialog({ doc, open, onClose }: { doc: ReaderDoc; open: boolean; onClose: () => void }) {
+  const { t } = useTranslation()
+  const rename = useReader((s) => s.rename)
+  const [title, setTitle] = useState(doc.title)
+  const [author, setAuthor] = useState(doc.author)
+  const [busy, setBusy] = useState(false)
+
+  useEffect(() => {
+    if (!open) return
+    setTitle(doc.title)
+    setAuthor(doc.author)
+  }, [open, doc.title, doc.author])
+
+  async function save() {
+    setBusy(true)
+    try {
+      await rename(doc, title, author)
+      onClose()
+    } catch {
+      toast(t('errors.generic'), 'error')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <Modal
+      open={open}
+      onClose={onClose}
+      title={t('reader.editTitle')}
+      footer={
+        <>
+          <button type="button" className="btn btn-ghost" onClick={onClose}>
+            {t('common.cancel')}
+          </button>
+          <button type="button" className="btn btn-primary" disabled={busy || !title.trim()} onClick={() => void save()}>
+            {busy ? <Loader2 className="size-4 animate-spin" /> : <Check className="size-4" />}
+            {t('focus.entry.save')}
+          </button>
+        </>
+      }
+    >
+      <form
+        className="flex flex-col gap-4"
+        onSubmit={(e) => {
+          e.preventDefault()
+          void save()
+        }}
+      >
+        <Field label={t('reader.bookTitle')}>
+          <input className="input h-10 w-full" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={300} autoFocus />
+        </Field>
+        <Field label={t('reader.bookAuthor')}>
+          <input className="input h-10 w-full" value={author} onChange={(e) => setAuthor(e.target.value)} maxLength={300} />
+        </Field>
+      </form>
+    </Modal>
   )
 }
 
@@ -305,6 +356,12 @@ function AddDialog({ adding, onMorePhotos, onClose, onDone }: { adding: { files:
   )
 }
 
+/** "3" for a page whose title is its number, "3. Who Moved My Cheese?" otherwise. */
+function chapterLabel(n: number, title: string): string {
+  const clean = title.trim()
+  return (clean === String(n + 1) ? clean : `${n + 1}. ${clean}`).slice(0, 60)
+}
+
 /** One book on the whole screen: a bar on top (chapters, look, the words from it) and the text. */
 export function ReadPage() {
   const { t } = useTranslation()
@@ -314,6 +371,7 @@ export function ReadPage() {
   const { loaded: wordsLoaded, load: loadWords, words } = useLibrary()
   const [lookOpen, setLookOpen] = useState(false)
   const [wordsOpen, setWordsOpen] = useState(false)
+  const [editing, setEditing] = useState(false)
   const [nav, setNav] = useState<{ go: (n: number) => void; titles: string[]; chapter: number } | null>(null)
   const [list, setList] = useState<'added' | 'later'>('added')
   const [request, setRequest] = useState<{ word: string; sentence: string; page?: string; nonce: number } | undefined>()
@@ -337,23 +395,28 @@ export function ReadPage() {
         </Link>
         <div className="min-w-0 flex-1">
           <div className="truncate text-sm font-semibold">{doc?.title ?? '…'}</div>
-          {doc?.author && <div className="truncate text-xs text-subtle">{doc.author}</div>}
+          {doc?.author && <div className="truncate text-xs text-muted">{doc.author}</div>}
         </div>
+        {doc && (
+          <button type="button" onClick={() => setEditing(true)} aria-label={t('reader.editTitle')} title={t('reader.editTitle')} className="grid size-9 shrink-0 place-items-center rounded-full text-fg/70 hover:bg-surface hover:text-fg">
+            <PenLine className="size-4" />
+          </button>
+        )}
         {nav && nav.titles.length > 1 && (
           <Select
             label={t('reader.chapter')}
             value={nav.chapter}
             onChange={(n) => nav.go(n)}
-            options={nav.titles.map((title, n) => ({ value: n, label: `${n + 1}. ${title}`.slice(0, 60) }))}
-            className="hidden w-56 sm:block"
+            options={nav.titles.map((title, n) => ({ value: n, label: chapterLabel(n, title) }))}
+            className="hidden w-auto! max-w-64 sm:flex"
           />
         )}
-        <button type="button" onClick={() => setWordsOpen((v) => !v)} className="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-xs font-semibold text-muted hover:bg-surface hover:text-fg">
+        <button type="button" onClick={() => { setWordsOpen((v) => !v); setLookOpen(false) }} title={t('reader.wordsHint')} className="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-xs font-semibold text-fg/80 hover:bg-surface hover:text-fg">
           <BookText className="size-4" />
           {fromBook.length}
           {doc && doc.later.length > 0 && <span className="text-accent">· {doc.later.length}</span>}
         </button>
-        <button type="button" onClick={() => setLookOpen((v) => !v)} aria-label={t('focus.look.title')} className={`grid size-9 place-items-center rounded-full ${lookOpen ? 'bg-accent text-white' : 'text-muted hover:bg-surface hover:text-fg'}`}>
+        <button type="button" onClick={() => { setLookOpen((v) => !v); setWordsOpen(false) }} aria-label={t('focus.look.title')} title={t('focus.look.title')} className={`grid size-9 place-items-center rounded-full ${lookOpen ? 'bg-accent text-white' : 'text-fg/85 hover:bg-surface hover:text-fg'}`}>
           <Palette className="size-4.5" />
         </button>
       </header>
@@ -382,7 +445,7 @@ export function ReadPage() {
               initial={{ x: 30, opacity: 0 }}
               animate={{ x: 0, opacity: 1 }}
               exit={{ x: 30, opacity: 0 }}
-              className="glass absolute top-3 right-3 bottom-3 z-40 flex w-[min(340px,calc(100%-24px))] flex-col rounded-3xl border border-line bg-bg/95 shadow-2xl backdrop-blur-2xl"
+              className="absolute top-3 right-3 bottom-3 z-[60] flex w-[min(340px,calc(100%-24px))] flex-col rounded-3xl border border-line bg-elevated text-fg shadow-2xl"
             >
               <div className="flex items-center justify-between gap-2 border-b border-line/60 px-3 py-2.5">
                 <Segmented
@@ -440,6 +503,7 @@ export function ReadPage() {
           )}
         </AnimatePresence>
       </div>
+      {doc && <EditDocDialog doc={doc} open={editing} onClose={() => setEditing(false)} />}
     </div>
   )
 }
@@ -449,7 +513,7 @@ export function LookPanel({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation()
   const look = useReaderLook()
   const themes: Array<{ value: ReaderTheme; label: string; swatch: string }> = [
-    { value: 'night', label: t('reader.themes.night'), swatch: 'var(--bg)' },
+    { value: 'night', label: t('reader.themes.night'), swatch: '#161618' },
     { value: 'black', label: t('reader.themes.black'), swatch: '#000' },
     { value: 'sepia', label: t('reader.themes.sepia'), swatch: '#f3ead8' },
     { value: 'paper', label: t('reader.themes.paper'), swatch: '#fbfbf8' },
@@ -460,7 +524,7 @@ export function LookPanel({ onClose }: { onClose: () => void }) {
       initial={{ y: -10, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       exit={{ y: -10, opacity: 0 }}
-      className="glass absolute top-3 right-3 z-40 flex w-[min(320px,calc(100%-24px))] flex-col gap-4 rounded-3xl border border-line bg-bg/95 p-4 shadow-2xl backdrop-blur-2xl"
+      className="absolute top-3 right-3 z-[60] flex max-h-[calc(100%-24px)] w-[min(320px,calc(100%-24px))] flex-col gap-4 overflow-y-auto rounded-3xl border border-line bg-elevated p-4 text-fg shadow-2xl"
     >
       <div className="flex items-center justify-between">
         <h2 className="font-semibold">{t('focus.look.title')}</h2>
@@ -470,7 +534,7 @@ export function LookPanel({ onClose }: { onClose: () => void }) {
       </div>
       <div className="grid grid-cols-4 gap-2">
         {themes.map((theme) => (
-          <button key={theme.value} type="button" onClick={() => look.set({ theme: theme.value })} className="flex flex-col items-center gap-1 text-[11px] text-muted">
+          <button key={theme.value} type="button" onClick={() => look.set({ theme: theme.value })} className={`flex flex-col items-center gap-1 text-[11px] font-medium ${look.theme === theme.value ? "text-fg" : "text-muted hover:text-fg"}`}>
             <span className={`h-9 w-full rounded-lg border ${look.theme === theme.value ? 'border-accent ring-2 ring-accent/40' : 'border-line'}`} style={{ background: theme.swatch }} />
             {theme.label}
           </button>

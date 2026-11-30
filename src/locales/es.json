@@ -1608,7 +1608,21 @@
       "added": "Añadidas",
       "later": "Luego"
     },
-    "addShort": "Añadir"
+    "addShort": "Añadir",
+    "viewAs": "Mostrar como",
+    "asText": "Texto",
+    "asOriginal": "Original",
+    "openOriginal": "Original",
+    "openOriginalHint": "Abrir el archivo para comprobar las palabras",
+    "prevWordHint": "Palabra anterior de la frase",
+    "nextWordHint": "Palabra siguiente de la frase",
+    "showMeaning": "Mostrar el significado",
+    "removeFromTable": "Quitar de la tabla",
+    "properWarning": "Parece un nombre propio. Comprueba que de verdad sea una palabra para aprender.",
+    "editTitle": "Editar título y autor",
+    "bookTitle": "Título",
+    "bookAuthor": "Autor",
+    "wordsHint": "Palabras de este libro"
   },
   "appBanner": {
     "desktop": {

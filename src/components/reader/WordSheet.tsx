@@ -2,7 +2,8 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEven
 import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { motion } from 'motion/react'
-import { ArrowLeft, ArrowRight, BookMarked, Check, ChevronDown, Clock, Loader2, PenLine, Plus, Sparkles, Volume2, X } from '../icons'
+import { ArrowLeft, ArrowRight, BookMarked, Check, ChevronDown, Clock, Loader2, PenLine, Plus, Sparkles, Trash2, Volume2, X } from '../icons'
+import { confirmDialog } from '../Confirm'
 import { Checkbox } from '../ui'
 import { normalize, translate } from '../../lib/dictionary'
 import { countAdded, requestSync } from '../../lib/focusSync'
@@ -15,7 +16,11 @@ import { useReader, type ReaderDoc } from '../../stores/reader'
 import { useSettings } from '../../stores/settings'
 import { toast } from '../../stores/toast'
 
-export type Tapped = { word: string; sentence: string; page?: string }
+/**
+ * What was tapped or selected: a word (proper when it looks like a name), a phrase, or a whole
+ * passage (more than six words) that is only translated.
+ */
+export type Tapped = { word: string; sentence: string; page?: string; proper?: boolean; passage?: boolean }
 
 /** A word (or phrase) of the user's table that is this one in another form, if any. */
 export function findTwin(words: readonly Word[], forms: string[]): Word | undefined {
@@ -54,7 +59,7 @@ export function WordSheet({
   const { t } = useTranslation()
   const locale = useSettings((s) => s.locale)
   const target = locale === 'es' ? 'es' : 'uk'
-  const { words, saveWord } = useLibrary()
+  const { words, saveWord, deleteWord } = useLibrary()
   const { countWord, markKnown, putLater } = useReader()
   const [fast, setFast] = useState<Quick | null>(null)
   const [ai, setAi] = useState<SmartAnswer | 'loading'>('loading')
@@ -62,7 +67,9 @@ export function WordSheet({
   const [sentenceTr, setSentenceTr] = useState<string | null>(null)
   const [busy, setBusy] = useState<'add' | 'example' | 'sentence' | 'later' | 'meaning' | null>(null)
   const [done, setDone] = useState<'added' | 'example' | 'later' | null>(null)
-  const [asWritten, setAsWritten] = useState(false)
+  // A name stays as written ("Spencer"), and its dictionary sense (a coat) only on request.
+  const [asWritten, setAsWritten] = useState(Boolean(tapped.proper))
+  const [showMeaning, setShowMeaning] = useState(!tapped.proper)
   const [translationEdit, setTranslationEdit] = useState<string | null>(null)
   const [category, setCategory] = useState(doc.title.slice(0, 100))
   const [picked, setPicked] = useState<Record<string, boolean>>({})
@@ -262,7 +269,7 @@ export function WordSheet({
       exit={{ y: 60, opacity: 0, transition: { duration: 0.15 } }}
       transition={drag ? { duration: 0 } : { duration: 0.3, ease: EASE }}
       style={height ? { height } : undefined}
-      className="glass fixed inset-x-0 bottom-0 z-50 flex flex-col rounded-t-3xl border border-line bg-bg/95 shadow-2xl backdrop-blur-2xl transition-[height] duration-300 lg:inset-x-auto lg:top-24 lg:right-6 lg:bottom-6 lg:w-[400px] lg:rounded-3xl"
+      className="glass fixed inset-x-0 bottom-0 z-50 flex flex-col rounded-t-3xl border border-line bg-elevated shadow-2xl transition-[height] duration-300 lg:inset-x-auto lg:top-24 lg:right-6 lg:bottom-6 lg:w-[400px] lg:rounded-3xl"
       role="dialog"
       aria-label={headword}
     >
@@ -271,7 +278,7 @@ export function WordSheet({
         <header className="flex items-start gap-2 px-5 pt-3 pb-2">
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
-              <h2 lang="en" className="font-display text-2xl font-semibold break-words">
+              <h2 lang="en" className={tapped.passage ? 'line-clamp-6 font-display text-base leading-relaxed font-medium' : 'font-display text-2xl font-semibold break-words'}>
                 {headword}
               </h2>
               {canSpeak && (
@@ -292,10 +299,10 @@ export function WordSheet({
             </div>
           </div>
           <div className="flex shrink-0 items-center" onPointerDown={(e) => e.stopPropagation()}>
-            <button type="button" disabled={!onStep.prev} onClick={() => onStep.prev?.()} aria-label={t('reader.prevWord')} className="grid size-9 place-items-center rounded-full text-muted hover:bg-surface hover:text-fg disabled:opacity-30">
+            <button type="button" disabled={!onStep.prev} onClick={() => onStep.prev?.()} aria-label={t('reader.prevWord')} title={t('reader.prevWordHint')} className="grid size-9 place-items-center rounded-full text-fg/80 hover:bg-surface hover:text-fg disabled:text-subtle disabled:opacity-40">
               <ArrowLeft className="size-4" />
             </button>
-            <button type="button" disabled={!onStep.next} onClick={() => onStep.next?.()} aria-label={t('reader.nextWord')} className="grid size-9 place-items-center rounded-full text-muted hover:bg-surface hover:text-fg disabled:opacity-30">
+            <button type="button" disabled={!onStep.next} onClick={() => onStep.next?.()} aria-label={t('reader.nextWord')} title={t('reader.nextWordHint')} className="grid size-9 place-items-center rounded-full text-fg/80 hover:bg-surface hover:text-fg disabled:text-subtle disabled:opacity-40">
               <ArrowRight className="size-4" />
             </button>
             <button type="button" onClick={onClose} aria-label={t('common.close')} className="grid size-9 place-items-center rounded-full text-muted hover:bg-surface hover:text-fg">
@@ -343,7 +350,12 @@ export function WordSheet({
             )}
           </section>
 
-          {meaning && (
+          {meaning && tapped.proper && !showMeaning && (
+            <button type="button" onClick={() => setShowMeaning(true)} className="text-xs font-semibold text-accent hover:underline">
+              {t('reader.showMeaning')}
+            </button>
+          )}
+          {meaning && showMeaning && (
             <section>
               <h3 className="mb-1 text-[11px] font-semibold tracking-wide text-subtle uppercase">{t('reader.meaning')}</h3>
               <p lang="en" className="text-sm">{meaning}</p>
@@ -410,7 +422,7 @@ export function WordSheet({
             </section>
           )}
 
-          {!twin && (
+          {!twin && !tapped.passage && (
             <section>
               <h3 className="mb-1.5 text-[11px] font-semibold tracking-wide text-subtle uppercase">{t('words.fields.category')}</h3>
               <div className="flex flex-wrap gap-1.5">
@@ -424,6 +436,7 @@ export function WordSheet({
             </section>
           )}
 
+          {!tapped.passage && (
           <section>
             <button type="button" onClick={() => void openMore()} className="inline-flex items-center gap-1.5 rounded-full bg-surface px-3 py-1.5 text-xs font-semibold text-muted hover:text-fg">
               {more === 'loading' ? <Loader2 className="size-3.5 animate-spin" /> : <ChevronDown className={`size-3.5 transition-transform ${more ? 'rotate-180' : ''}`} />}
@@ -451,25 +464,44 @@ export function WordSheet({
               </motion.div>
             )}
           </section>
+          )}
         </div>
       </div>
 
-      <footer ref={bottom} className="border-t border-line/70 px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+      <footer ref={bottom} className="border-t border-line/70 px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:pb-5">
         {twin ? (
           <div className="flex flex-col gap-2">
-            <p className="flex items-center gap-1.5 text-sm">
-              <Check className="size-4 text-success" />
-              <span>
+            <div className="flex items-center gap-1.5 text-sm">
+              <Check className="size-4 shrink-0 text-success" />
+              <span className="min-w-0 flex-1">
                 {t('reader.inTable')} <b lang="en">{twin.word}</b>
                 {twin.translation && <span className="text-muted"> — {twin.translation}</span>}
               </span>
-            </p>
+              <button
+                type="button"
+                title={t('reader.removeFromTable')}
+                aria-label={t('reader.removeFromTable')}
+                onClick={async () => {
+                  if (!(await confirmDialog({ title: t('focus.table.deleteTitle', { name: twin.word }), text: t('focus.table.deleteText'), confirm: t('focus.table.delete'), tone: 'danger' }))) return
+                  await deleteWord(twin)
+                    .then(() => requestSync())
+                    .catch(() => toast(t('errors.generic'), 'error'))
+                }}
+                className="grid size-8 shrink-0 place-items-center rounded-full text-subtle hover:bg-surface hover:text-danger"
+              >
+                <Trash2 className="size-4" />
+              </button>
+            </div>
             <button type="button" className="btn btn-secondary h-11" disabled={busy !== null || alreadyThere || done === 'example' || !inBook} onClick={() => void addExample()}>
               {busy === 'example' ? <Loader2 className="size-4 animate-spin" /> : <BookMarked className="size-4" />}
               {alreadyThere || done === 'example' ? t('reader.exampleThere') : t('reader.addExample')}
             </button>
           </div>
-        ) : (
+        ) : tapped.passage ? null : (
+          <div className="flex flex-col gap-2">
+          {tapped.proper && (
+            <p className="rounded-lg border border-coin/50 bg-coin/15 px-3 py-1.5 text-xs text-fg">⚠ {t('reader.properWarning')}</p>
+          )}
           <div className="flex gap-2">
             <button type="button" onClick={() => void known()} className="btn btn-ghost h-11 shrink-0 px-3 text-sm" title={t('reader.knownHint')}>
               👍 {t('reader.known')}
@@ -482,6 +514,7 @@ export function WordSheet({
               {busy === 'add' ? <Loader2 className="size-4 animate-spin" /> : done === 'added' ? <Check className="size-4" /> : <Plus className="size-4" />}
               <span className="truncate">{done === 'added' ? t('reader.addedShort') : t('reader.addShort')}</span>
             </button>
+          </div>
           </div>
         )}
       </footer>

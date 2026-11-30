@@ -68,7 +68,7 @@ Deno.serve(async (req) => {
 
     if (body.action === 'key') {
       const key = typeof body.key === 'string' ? body.key.trim() : ''
-      if (!/^[A-Za-z0-9_-]{30,60}$/.test(key)) return reply(200, { ok: false, error: 'bad_key' })
+      if (!/^[A-Za-z0-9._-]{30,300}$/.test(key)) return reply(200, { ok: false, error: 'bad_key' })
       // One small call to Google: a key it refuses is not kept.
       const check = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=1', { headers: { 'x-goog-api-key': key } })
       if (!check.ok) return reply(200, { ok: false, error: 'refused' })
@@ -80,9 +80,10 @@ Deno.serve(async (req) => {
     const word = typeof body.word === 'string' ? body.word.trim().replace(/\s+/g, ' ') : ''
     const sentence = typeof body.sentence === 'string' ? body.sentence.trim().replace(/\s+/g, ' ').slice(0, 600) : ''
     const target = typeof body.target === 'string' && body.target in LANGUAGES ? body.target : 'uk'
-    if (!word || word.length > 80) throw new HttpError(400, 'bad_word')
+    // A word, a phrase, or a whole passage picked in the reader (only translated).
+    if (!word || word.length > 1200) throw new HttpError(400, 'bad_word')
 
-    if (body.action === 'examples') return reply(200, { examples: await examples(word, target) })
+    if (body.action === 'examples') return reply(200, { examples: word.length > 80 ? [] : await examples(word, target) })
     if (body.action !== 'smart') throw new HttpError(400, 'unknown_action')
 
     const { data: keys, error: keyError } = await admin.rpc('ai_key_for', { p_user: who.user.id })
@@ -120,16 +121,23 @@ const clip = (value: unknown, max: number) => (typeof value === 'string' ? value
 
 async function gemini(key: string, word: string, sentence: string, language: string): Promise<Smart | null> {
   const model = Deno.env.get('GEMINI_MODEL') || 'gemini-flash-latest'
-  const prompt = [
-    `You help a ${language} speaker read English. Explain the English word or phrase "${word}"`,
-    sentence ? `exactly as it is used in this sentence: "${sentence}".` : 'in its most common sense.',
-    `Answer in JSON. "translation": the best ${language} translation for this use, short, as a dictionary would give it.`,
-    `"alternatives": up to 3 other ${language} translations. "lemma": the dictionary form of the English word or phrase.`,
-    '"partOfSpeech": in English, one word. "level": its CEFR level (A1–C2).',
-    '"meaning": a short English definition of this sense. ',
-    `"note": one or two sentences in ${language} on how and where it is used (register, typical collocations, traps).`,
-    `"examples": 3 natural English sentences with this sense, each with its ${language} translation ("en", "tr").`,
-  ].join(' ')
+  const passage = word.split(' ').length > 6
+  const prompt = passage
+    ? [
+        `Translate this English passage into natural ${language}, keeping its meaning and tone: "${word}".`,
+        'Answer in JSON. "translation": the translation. "lemma": an empty string. "meaning": one English sentence on what it says.',
+        `"note": one or two sentences in ${language} on any idioms or hard phrases in it (empty if none). "examples": an empty list.`,
+      ].join(' ')
+    : [
+        `You help a ${language} speaker read English. Explain the English word or phrase "${word}"`,
+        sentence ? `exactly as it is used in this sentence: "${sentence}".` : 'in its most common sense.',
+        `Answer in JSON. "translation": the best ${language} translation for this use, short, as a dictionary would give it.`,
+        `"alternatives": up to 3 other ${language} translations. "lemma": the dictionary form of the English word or phrase.`,
+        '"partOfSpeech": in English, one word. "level": its CEFR level (A1–C2).',
+        '"meaning": a short English definition of this sense. ',
+        `"note": one or two sentences in ${language} on how and where it is used (register, typical collocations, traps).`,
+        `"examples": 3 natural English sentences with this sense, each with its ${language} translation ("en", "tr").`,
+      ].join(' ')
   const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
@@ -164,8 +172,8 @@ async function gemini(key: string, word: string, sentence: string, language: str
   try {
     const parsed = JSON.parse(raw) as Partial<Smart>
     const result: Smart = {
-      lemma: clip(parsed.lemma, 80) || word,
-      translation: clip(parsed.translation, 200),
+      lemma: passage ? word.slice(0, 80) : clip(parsed.lemma, 80) || word,
+      translation: clip(parsed.translation, passage ? 3000 : 200),
       alternatives: Array.isArray(parsed.alternatives) ? parsed.alternatives.map((a) => clip(a, 80)).filter(Boolean).slice(0, 3) : [],
       partOfSpeech: clip(parsed.partOfSpeech, 30),
       level: clip(parsed.level, 4),

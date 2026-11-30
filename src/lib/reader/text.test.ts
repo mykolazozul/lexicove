@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { baseForms, cleanOcr, neighbour, sentenceAt, wordAt } from './text'
+import { baseForms, cleanOcr, looksLikeName, neighbour, sentenceAt, wordAt } from './text'
 
 const page = 'I keep going so that I may create new encounters. Every day, I come across all kinds of books. Not everything is a winner.'
 
@@ -64,5 +64,16 @@ describe('neighbour', () => {
     const start = text.indexOf('fate')
     expect(neighbour(text, { start, end: start + 4 }, 1, () => false)).toBeNull()
     expect(neighbour(text, { start, end: start + 4 }, -1, () => false)?.word).toBe('product')
+  })
+})
+
+describe('looksLikeName', () => {
+  it('finds names inside a sentence, not first words or capitals', () => {
+    const text = 'Dr Spencer Johnson wrote it. Such encounters matter. Foreword by KENNETH BLANCHARD.'
+    expect(looksLikeName(text, text.indexOf('Spencer'), 'Spencer')).toBe(true)
+    expect(looksLikeName(text, text.indexOf('Such'), 'Such')).toBe(false)
+    expect(looksLikeName(text, 0, 'Dr')).toBe(false)
+    expect(looksLikeName(text, text.indexOf('KENNETH'), 'KENNETH')).toBe(false)
+    expect(looksLikeName(text, text.indexOf('encounters'), 'encounters')).toBe(false)
   })
 })

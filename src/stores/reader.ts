@@ -63,9 +63,11 @@ type ReaderState = {
   /** The text of a document: from this device, or downloaded from the cloud first. */
   open: (doc: ReaderDoc) => Promise<Book>
   photo: (doc: ReaderDoc, page: number) => Promise<Blob | null>
+  /** The document's own file (from this device, or fetched from the cloud once). */
+  file: (doc: ReaderDoc) => Promise<Blob | null>
   saveProgress: (doc: ReaderDoc, progress: ReaderDoc['progress']) => void
   countWord: (doc: ReaderDoc) => void
-  rename: (doc: ReaderDoc, title: string) => Promise<void>
+  rename: (doc: ReaderDoc, title: string, author?: string) => Promise<void>
   remove: (doc: ReaderDoc) => Promise<void>
 }
 
@@ -199,6 +201,15 @@ export const useReader = create<ReaderState>()((set, get) => ({
     return book
   },
 
+  file: async (doc) => {
+    let file = await localFile(doc.id)
+    if (!file && doc.file_path && doc.kind !== 'photos') {
+      file = await download(doc.file_path).catch(() => undefined)
+      if (file) await keepFile(doc.id, file)
+    }
+    return file ?? null
+  },
+
   photo: async (doc, page) => {
     const local = await localImage(doc.id, page)
     if (local) return local
@@ -224,12 +235,13 @@ export const useReader = create<ReaderState>()((set, get) => ({
     void db().from('reader_docs').update({ words_added }).eq('id', doc.id)
   },
 
-  rename: async (doc, title) => {
+  rename: async (doc, title, author) => {
     const clean = title.trim().slice(0, 300)
     if (!clean) return
-    const { error } = await db().from('reader_docs').update({ title: clean }).eq('id', doc.id)
+    const changes = author === undefined ? { title: clean } : { title: clean, author: author.trim().slice(0, 300) }
+    const { error } = await db().from('reader_docs').update(changes).eq('id', doc.id)
     if (error) throw error
-    set({ docs: get().docs.map((d) => (d.id === doc.id ? { ...d, title: clean } : d)) })
+    set({ docs: get().docs.map((d) => (d.id === doc.id ? { ...d, ...changes } : d)) })
   },
 
   remove: async (doc) => {

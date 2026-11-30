@@ -27,6 +27,16 @@ export type Smart = {
 export type SmartAnswer = { state: 'ok'; result: Smart } | { state: 'off' | 'limited' | 'failed' }
 
 export async function quick(word: string, target: 'uk' | 'es'): Promise<Quick> {
+  // A passage: no dictionary entry, only its translation, a few sentences at a time.
+  if (word.split(' ').length > 6) {
+    const parts: string[] = []
+    for (const sentence of word.match(/[^.!?]+[.!?]*\s*/g) ?? [word]) {
+      if (parts.length && (parts.at(-1)! + sentence).length <= 450) parts[parts.length - 1] += sentence
+      else parts.push(sentence.slice(0, 450))
+    }
+    const translated = await Promise.all(parts.map((part) => translate(part.trim(), target).catch(() => null)))
+    return { lemma: word, pronunciation: '', meaning: '', example: '', translation: translated.filter(Boolean).join(' ') }
+  }
   const phrase = word.includes(' ')
   const forms = phrase ? [word.toLowerCase()] : baseForms(word).slice(0, 4)
   let found: Awaited<ReturnType<typeof lookUp>> = null

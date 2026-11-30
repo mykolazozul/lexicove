@@ -1442,7 +1442,21 @@
       "added": "Added",
       "later": "Later"
     },
-    "addShort": "Add"
+    "addShort": "Add",
+    "viewAs": "Show as",
+    "asText": "Text",
+    "asOriginal": "Original",
+    "openOriginal": "Original",
+    "openOriginalHint": "Open the file itself to check the words",
+    "prevWordHint": "Previous word in the sentence",
+    "nextWordHint": "Next word in the sentence",
+    "showMeaning": "Show the meaning",
+    "removeFromTable": "Remove from the table",
+    "properWarning": "Looks like a name. Check that it is really a word to learn.",
+    "editTitle": "Edit title and author",
+    "bookTitle": "Title",
+    "bookAuthor": "Author",
+    "wordsHint": "Words from this book"
   },
   "appBanner": {
     "desktop": {

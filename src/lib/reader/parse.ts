@@ -26,6 +26,16 @@ export const ACCEPT = '.epub,.mobi,.azw,.azw3,.kf8,.prc,.fb2,.fbz,.pdf,.txt,.md,
 const tidy = (text: string) => text.replace(/\s+/g, ' ').trim()
 const fileTitle = (name: string) => name.replace(/\.[^.]+(\.zip)?$/, '').replace(/[_]+/g, ' ').trim() || 'Book'
 
+/** An element's text, with line breaks (<br>) as spaces, not glued words. */
+function textIn(el: Element): string {
+  const copy = el.cloneNode(true) as Element
+  copy.querySelectorAll('br').forEach((br) => br.replaceWith(' '))
+  return tidy(copy.textContent ?? '')
+}
+
+/** A title block by its class ("title", "chapter-head"…) even when it isn't an <h1>–<h6>. */
+const TITLE_CLASS = /(^|[\s_-])(title|heading|head|chapter|chap|ct|tit)([\s_-]|\d|$)/i
+
 /** Headings and paragraphs of an HTML document, in reading order. */
 export function blocksOf(doc: Document | Element): Block[] {
   const root = 'body' in doc ? (doc.body ?? doc.documentElement) : doc
@@ -35,21 +45,43 @@ export function blocksOf(doc: Document | Element): Block[] {
     const tag = el.tagName.toLowerCase()
     if (['script', 'style', 'nav', 'head', 'svg', 'math', 'figure', 'img', 'aside'].includes(tag)) return
     if (/^h[1-6]$/.test(tag) || tag === 'title') {
-      const text = tidy(el.textContent ?? '')
+      const text = textIn(el)
       if (text && tag !== 'title') blocks.push({ kind: 'h', text })
       return
+    }
+    // A short block marked as a title holds one heading, however it is split inside.
+    if (TITLE_CLASS.test(el.getAttribute('class') ?? '') && tag !== 'body' && tag !== 'section') {
+      const text = textIn(el)
+      if (text && text.length <= 160) {
+        blocks.push({ kind: 'h', text })
+        return
+      }
     }
     // A block that holds only text (and inline tags) is one paragraph.
     const blockChildren = [...el.children].some((c) => /^(p|div|section|article|blockquote|ul|ol|li|h[1-6]|table|tr|td|dl|dd|dt|pre|body|main|header|footer|poem|stanza|epigraph|cite|subtitle|v|title)$/i.test(c.tagName))
     if (!blockChildren && /^(p|div|li|blockquote|dd|dt|td|pre|v|subtitle|text-author|section|body)$/i.test(tag)) {
-      const text = tidy(el.textContent ?? '')
+      const text = textIn(el)
       if (text) blocks.push({ kind: tag === 'subtitle' ? 'h' : 'p', text })
       return
     }
     for (const child of el.children) walk(child)
   }
   walk(root)
-  return blocks
+  return joinTitles(blocks)
+}
+
+/** One title split over two headings ("Who" + "Moved My Cheese?") becomes one again. */
+export function joinTitles(blocks: Block[]): Block[] {
+  const out: Block[] = []
+  for (const block of blocks) {
+    const last = out.at(-1)
+    if (last?.kind === 'h' && block.kind === 'h' && last.text.split(' ').length <= 3 && !/[.!?:;]$/.test(last.text) && block.text.length <= 120) {
+      last.text = `${last.text} ${block.text}`
+      continue
+    }
+    out.push({ ...block })
+  }
+  return out
 }
 
 /** Headings and paragraphs, a chapter per heading (or per ~40 000 characters without any). */
@@ -141,6 +173,18 @@ const textOf = (value: unknown): string => {
   return ''
 }
 
+/**
+ * The book's author: the people marked as authors (role "aut") when roles are given, so an
+ * editor or whoever made the file isn't shown as the author.
+ */
+export function authorOf(value: unknown): string {
+  const people = Array.isArray(value) ? value : value ? [value] : []
+  const roleOf = (p: unknown) => (p && typeof p === 'object' ? [(p as { role?: unknown }).role].flat().filter(Boolean).map(String).join(' ') : '')
+  const authors = people.filter((p) => /\baut\b/i.test(roleOf(p)))
+  const unmarked = people.filter((p) => !roleOf(p))
+  return textOf(authors.length ? authors : unmarked.length ? unmarked : people)
+}
+
 /** EPUB, MOBI/AZW3 and FB2 through foliate-js; each section of the book becomes a chapter. */
 async function parseEbook(file: File): Promise<Book> {
   const { makeBook } = (await import('foliate-js/view.js')) as unknown as { makeBook: (file: File) => Promise<FoliateBook> }
@@ -165,7 +209,7 @@ async function parseEbook(file: File): Promise<Book> {
   }
   return {
     title: tidy(textOf(book.metadata?.title)) || fileTitle(file.name),
-    author: tidy(textOf(book.metadata?.author)),
+    author: tidy(authorOf(book.metadata?.author)),
     chapters,
   }
 }

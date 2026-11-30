@@ -1496,7 +1496,21 @@
       "added": "Додані",
       "later": "Пізніше"
     },
-    "addShort": "У таблицю"
+    "addShort": "У таблицю",
+    "viewAs": "Показати як",
+    "asText": "Текст",
+    "asOriginal": "Оригінал",
+    "openOriginal": "Оригінал",
+    "openOriginalHint": "Відкрити сам файл, щоб звірити слова",
+    "prevWordHint": "Попереднє слово в реченні",
+    "nextWordHint": "Наступне слово в реченні",
+    "showMeaning": "Показати значення",
+    "removeFromTable": "Видалити з таблиці",
+    "properWarning": "Схоже на ім’я чи назву. Перевір, чи це справді слово для вивчення.",
+    "editTitle": "Змінити назву й автора",
+    "bookTitle": "Назва",
+    "bookAuthor": "Автор",
+    "wordsHint": "Слова з цієї книги"
   },
   "appBanner": {
     "desktop": {
