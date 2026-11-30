@@ -55,11 +55,15 @@
       "text": "Da {{goal}} respuestas hoy para mantener viva tu llama. La meta da +20 Monedas.",
       "progress": "de {{goal}}",
       "start": "Empezar una lección",
-      "addWords": "Añadir palabras"
+      "addWords": "Añadir palabras",
+      "done": "Meta de hoy cumplida"
     },
     "streak": {
       "title": "Racha",
-      "text": "Estudia cada día y tu llama crecerá."
+      "text": "Estudia cada día y tu llama crecerá.",
+      "keep": "Que la llama siga viva hoy",
+      "inRow_one": "día seguido",
+      "inRow_other": "días seguidos"
     },
     "stats": {
       "coins": "Monedas",
@@ -92,6 +96,22 @@
       "work": "Trabajo",
       "phrasal": "Verbos frasales",
       "feelings": "Sentimientos"
+    },
+    "today": "Hoy",
+    "jump": {
+      "learn": "Lección",
+      "learnText": "Palabras nuevas y repasos",
+      "due_one": "{{count}} palabra para repasar",
+      "due_other": "{{count}} palabras para repasar",
+      "continue": "Seguir leyendo",
+      "reader": "Lector",
+      "readerText": "Un libro, un PDF o fotos de páginas",
+      "words": "Mis palabras",
+      "wordsText": "Tu tabla de palabras",
+      "wordsCount_one": "{{count}} palabra en la tabla",
+      "wordsCount_other": "{{count}} palabras en la tabla",
+      "games": "Juegos",
+      "gamesText": "Un calentamiento rápido con tus palabras"
     }
   },
   "profile": {
@@ -131,6 +151,12 @@
       "admin": "Administrador",
       "moderator": "Moderador",
       "tester": "Probador"
+    },
+    "achievementsOpened": "{{count}} de {{total}} desbloqueados",
+    "filter": {
+      "all": "Todos",
+      "done": "Desbloqueados",
+      "open": "En curso"
     }
   },
   "duels": {

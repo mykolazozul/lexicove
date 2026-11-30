@@ -55,11 +55,15 @@
       "text": "Give {{goal}} answers today to keep your flame alive. The goal pays +20 Coins.",
       "progress": "of {{goal}}",
       "start": "Start a lesson",
-      "addWords": "Add words"
+      "addWords": "Add words",
+      "done": "Today's goal is done"
     },
     "streak": {
       "title": "Streak",
-      "text": "Study every day and your flame grows."
+      "text": "Study every day and your flame grows.",
+      "keep": "Keep the flame going today",
+      "inRow_one": "day in a row",
+      "inRow_other": "days in a row"
     },
     "stats": {
       "coins": "Coins",
@@ -92,6 +96,22 @@
       "work": "Work",
       "phrasal": "Phrasal verbs",
       "feelings": "Feelings"
+    },
+    "today": "Today",
+    "jump": {
+      "learn": "Lesson",
+      "learnText": "New words and reviews",
+      "due_one": "{{count}} word to review",
+      "due_other": "{{count}} words to review",
+      "continue": "Keep reading",
+      "reader": "Reader",
+      "readerText": "A book, a PDF or photos of pages",
+      "words": "My words",
+      "wordsText": "Your word table",
+      "wordsCount_one": "{{count}} word in the table",
+      "wordsCount_other": "{{count}} words in the table",
+      "games": "Games",
+      "gamesText": "A quick warm-up with your words"
     }
   },
   "profile": {
@@ -131,6 +151,12 @@
       "admin": "Admin",
       "moderator": "Moderator",
       "tester": "Tester"
+    },
+    "achievementsOpened": "{{count}} of {{total}} unlocked",
+    "filter": {
+      "all": "All",
+      "done": "Unlocked",
+      "open": "In progress"
     }
   },
   "duels": {

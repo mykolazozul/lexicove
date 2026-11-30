@@ -1,10 +1,10 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { Brush, CalendarDays, Coins, Flame, ListChecks, Target, Trophy, UserPlus } from '../components/icons'
+import { Brush, CalendarDays, Coins, Flame, ListChecks, Sparkles, Target, Trophy, UserPlus } from '../components/icons'
 import { ActivityCalendar, BarList, ColumnChart, formatNumber } from '../components/charts'
 import { Banner, DisplayName, TitleBadge, UserAvatar, VerifiedBadge } from '../components/cosmetics'
-import { Badge, Card, IconChip, ProgressBar, Reveal, SectionTitle } from '../components/ui'
+import { Badge, Card, IconChip, ProgressBar, Reveal, SectionTitle, Segmented } from '../components/ui'
 import { cx } from '../lib/cx'
 import { useViewer } from '../lib/viewer'
 import { useEconomy, useEquipped, type Achievement, type UserStats } from '../stores/economy'
@@ -17,6 +17,7 @@ export function ProfilePage() {
   const equipped = useEquipped()
   const { stats, achievements, unlocked, loadMine } = useEconomy()
   const { summary, insights, loadInsights } = useStudy()
+  const [filter, setFilter] = useState<'all' | 'done' | 'open'>('all')
 
   useEffect(() => {
     if (viewer.isGuest) return
@@ -33,7 +34,7 @@ export function ProfilePage() {
   ]
 
   return (
-    <div className="flex flex-col gap-10">
+    <div className="flex flex-col gap-8">
       <Reveal>
         <Card padding="p-0" className="overflow-hidden">
           <Banner banner={equipped.banner} className="relative h-28 sm:h-36">
@@ -71,9 +72,12 @@ export function ProfilePage() {
               )}
             </div>
 
-            <div className="mt-6">
+            <div className="mt-6 rounded-2xl bg-surface p-4">
               <div className="mb-2 flex items-baseline justify-between gap-3">
-                <span className="font-display font-semibold">{t('common.level', { level: viewer.level })}</span>
+                <span className="inline-flex items-center gap-1.5 font-display font-semibold">
+                  <Sparkles className="size-4 text-xp" />
+                  {t('common.level', { level: viewer.level })}
+                </span>
                 <span className="text-sm text-muted tabular-nums">
                   {t('profile.levelProgress', { current: viewer.intoLevel, needed: viewer.needed, next: viewer.level + 1 })}
                 </span>
@@ -81,6 +85,28 @@ export function ProfilePage() {
               <ProgressBar value={viewer.intoLevel} max={viewer.needed} className="h-2.5" />
             </div>
           </div>
+          {/* The person's numbers, a row along the bottom of the card. */}
+          <dl className="grid grid-cols-2 border-t border-line lg:grid-cols-4">
+            {tiles.map(({ icon: Icon, tone, label, value }, index) => (
+              <div
+                key={label}
+                className={cx(
+                  'flex items-center gap-3 p-4 sm:p-5',
+                  index % 2 === 0 && 'border-r border-line',
+                  index < 2 && 'border-b border-line lg:border-b-0',
+                  index === 1 && 'lg:border-r',
+                )}
+              >
+                <IconChip tone={tone}>
+                  <Icon className="size-5" />
+                </IconChip>
+                <div className="min-w-0">
+                  <dd className="font-display text-xl font-semibold tabular-nums">{value}</dd>
+                  <dt className="truncate text-xs text-muted">{label}</dt>
+                </div>
+              </div>
+            ))}
+          </dl>
         </Card>
       </Reveal>
 
@@ -98,22 +124,6 @@ export function ProfilePage() {
           </Card>
         </Reveal>
       )}
-
-      <Reveal delay={0.08}>
-        <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
-          {tiles.map(({ icon: Icon, tone, label, value }) => (
-            <Card key={label} padding="p-5 sm:p-6" className="flex items-center gap-4">
-              <IconChip tone={tone}>
-                <Icon className="size-5" />
-              </IconChip>
-              <div className="min-w-0">
-                <div className="font-display text-2xl font-semibold tabular-nums">{value}</div>
-                <div className="text-sm text-muted">{label}</div>
-              </div>
-            </Card>
-          ))}
-        </div>
-      </Reveal>
 
       {!viewer.isGuest && (
         <>
@@ -208,11 +218,28 @@ export function ProfilePage() {
 
       <Reveal delay={0.18}>
         <section>
-          <SectionTitle>
-            {t('profile.achievements')} · {unlocked.size}/{achievements.length}
-          </SectionTitle>
+          <SectionTitle>{t('profile.achievements')}</SectionTitle>
+          <Card padding="p-4 sm:p-5" className="mb-4 flex flex-col gap-4 sm:flex-row sm:items-center">
+            <div className="min-w-0 flex-1">
+              <div className="mb-2 flex items-baseline justify-between gap-3 text-sm">
+                <span className="font-semibold">{t('profile.achievementsOpened', { count: unlocked.size, total: achievements.length })}</span>
+                <span className="text-muted tabular-nums">{achievements.length ? Math.round((unlocked.size / achievements.length) * 100) : 0}%</span>
+              </div>
+              <ProgressBar value={unlocked.size} max={Math.max(1, achievements.length)} className="h-2" />
+            </div>
+            <Segmented
+              label={t('profile.achievements')}
+              value={filter}
+              onChange={setFilter}
+              options={[
+                { value: 'all', label: t('profile.filter.all') },
+                { value: 'done', label: t('profile.filter.done') },
+                { value: 'open', label: t('profile.filter.open') },
+              ]}
+            />
+          </Card>
           <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
-            {achievements.map((achievement) => (
+            {achievements.filter((achievement) => filter === 'all' || (filter === 'done') === unlocked.has(achievement.id)).map((achievement) => (
               <AchievementTile
                 key={achievement.id}
                 achievement={achievement}
