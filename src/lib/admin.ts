@@ -34,11 +34,27 @@ export type Overview = {
   platforms: Record<string, number>
   locales: Record<string, number>
   themes: Record<string, number>
-  apple_style: Record<string, number>
   top_pages: Array<{ path: string; count: number }>
   actions: Record<string, number>
   db_bytes: number
   tables: Array<{ name: string; rows: number; bytes: number }> | null
+}
+
+/** The reader and the AI translation (supabase/migrations/20261201130000_admin_reader_stats.sql). */
+export type ReaderStats = {
+  docs: number
+  readers: number
+  by_kind: Record<string, number>
+  by_place: Record<string, number>
+  words_from_books: number
+  opened_7d: number
+  lookups_today: number
+  lookups_7d: number
+  ai_users_7d: number
+  lookups_by_day: Array<{ day: string; count: number }>
+  own_keys: number
+  owner_key: number
+  cached: number
 }
 
 export type AdminUser = {
@@ -114,6 +130,7 @@ export type AdminStorage = {
 
 export const admin = {
   overview: () => rpc<Overview>('admin_overview'),
+  readerStats: () => rpc<ReaderStats>('admin_reader_stats'),
   users: (search: string, offset = 0) => rpc<AdminUser[]>('admin_users', { p_search: search, p_limit: 50, p_offset: offset }),
   setRole: (userId: string, role: Role) => rpc<void>('admin_set_role', { p_user: userId, p_role: role }),
   sources: () => rpc<AdminSource[]>('admin_notion_sources'),

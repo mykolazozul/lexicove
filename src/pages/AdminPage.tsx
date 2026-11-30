@@ -4,16 +4,19 @@ import {
   Activity,
   AlertTriangle,
   BookOpen,
+  BookText,
   Coins,
   ExternalLink,
   Flag,
   Gift,
+  KeyRound,
   MessageCircle,
   Loader2,
   RefreshCw,
   Search,
   ShieldAlert,
   ShoppingBag,
+  Sparkles,
   Trophy,
   UserPlus,
   Users,
@@ -34,7 +37,6 @@ import {
   type AdminSource,
   type AdminUser,
   type AuditEntry,
-  type Overview,
 } from '../lib/admin'
 import { TIER_ICONS, TIERS } from '../lib/community'
 import { LOCALE_NAMES, type Locale } from '../lib/locale'
@@ -265,6 +267,8 @@ function EconomyTab() {
 function OverviewTab() {
   const { t, i18n } = useTranslation()
   const { data, error, loading, reload, loadedAt } = useLoad(admin.overview)
+  const readerLoad = useLoad(admin.readerStats)
+  const reader = readerLoad.data
 
   const dayLabels = useMemo(() => {
     // 2024-01-01 was a Monday.
@@ -273,7 +277,7 @@ function OverviewTab() {
     )
   }, [i18n.language])
 
-  const daily = (rows: Overview['signups_by_day']): Point[] =>
+  const daily = (rows: Array<{ day: string; count: number }>): Point[] =>
     rows.map((row) => {
       const date = new Date(`${row.day}T12:00:00`)
       return {
@@ -298,9 +302,17 @@ function OverviewTab() {
 
   return (
     <div className="flex flex-col gap-4">
-      <TabHeader loading={loading} loadedAt={loadedAt} onReload={reload} />
+      <TabHeader
+        loading={loading || readerLoad.loading}
+        loadedAt={loadedAt}
+        onReload={() => {
+          void reload()
+          void readerLoad.reload()
+        }}
+      />
       {error && <ErrorBox message={error} />}
 
+      <Group title={t('admin.groups.audience')} />
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <Kpi
           icon={<Users className="size-5" />}
@@ -311,42 +323,81 @@ function OverviewTab() {
         />
         <Kpi icon={<Activity className="size-5" />} tone="success" label={t('admin.kpi.dau')} value={data.dau} />
         <Kpi icon={<Activity className="size-5" />} tone="accent-2" label={t('admin.kpi.wau')} value={data.wau} />
-        <Kpi icon={<Activity className="size-5" />} tone="xp" label={t('admin.kpi.mau')} value={data.mau} />
-        <Kpi icon={<BookOpen className="size-5" />} tone="coin" label={t('admin.kpi.words')} value={data.words_total} />
-        <Kpi icon={<BookOpen className="size-5" />} tone="fire" label={t('admin.kpi.rules')} value={data.rules_total} />
-        <Kpi
-          icon={<BrandIcon provider="notion" className="size-5" />}
-          tone="accent"
-          label={t('admin.kpi.notion')}
-          value={data.notion_connections}
-        />
         <Kpi
           icon={<UserPlus className="size-5" />}
-          tone="success"
+          tone="xp"
           label={t('admin.kpi.retention')}
           value={retention === null ? '—' : `${retention}%`}
         />
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <Panel title={t('admin.charts.signups')} hint={t('admin.charts.last30')}>
-          <ColumnChart points={daily(data.signups_by_day)} caption={t('admin.charts.signups')} />
-        </Panel>
         <Panel title={t('admin.charts.active')} hint={t('admin.charts.last30')}>
           <ColumnChart points={daily(data.active_by_day)} caption={t('admin.charts.active')} />
         </Panel>
+        <Panel title={t('admin.charts.signups')} hint={t('admin.charts.last30')}>
+          <ColumnChart points={daily(data.signups_by_day)} caption={t('admin.charts.signups')} />
+        </Panel>
       </div>
 
-      <Panel title={t('admin.charts.heatmap')} hint={t('admin.charts.heatmapHint')}>
-        <Heatmap
-          cells={data.heatmap}
-          dayLabels={dayLabels}
-          caption={t('admin.charts.heatmap')}
-          lowLabel={t('admin.charts.less')}
-          highLabel={t('admin.charts.more')}
-        />
-      </Panel>
+      <div className="grid gap-4 lg:grid-cols-3">
+        <Panel title={t('admin.charts.heatmap')} hint={t('admin.charts.heatmapHint')} className="lg:col-span-2">
+          <Heatmap
+            cells={data.heatmap}
+            dayLabels={dayLabels}
+            caption={t('admin.charts.heatmap')}
+            lowLabel={t('admin.charts.less')}
+            highLabel={t('admin.charts.more')}
+          />
+        </Panel>
+        <Panel title={t('admin.recentSignups')}>
+          {data.recent_signups.length === 0 ? (
+            <p className="text-sm text-subtle">—</p>
+          ) : (
+            <ul className="divide-y divide-line">
+              {data.recent_signups.map((signup) => (
+                <li key={signup.created_at} className="flex items-center justify-between gap-3 py-2.5 text-sm">
+                  <span className="truncate font-medium">{signup.name}</span>
+                  <span className="flex shrink-0 items-center gap-2 text-muted">
+                    <Badge>{t(`admin.providers.${signup.provider}`, signup.provider)}</Badge>
+                    {relativeTime(signup.created_at, i18n.language)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Panel>
+      </div>
 
+      <Group title={t('admin.groups.reader')} />
+      {reader ? (
+        <>
+          <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+            <Kpi icon={<BookText className="size-5" />} tone="accent" label={t('admin.reader.docs')} value={reader.docs} delta={t('admin.reader.readers', { n: reader.readers })} />
+            <Kpi icon={<BookOpen className="size-5" />} tone="success" label={t('admin.reader.wordsFromBooks')} value={reader.words_from_books} />
+            <Kpi icon={<Sparkles className="size-5" />} tone="xp" label={t('admin.reader.lookupsToday')} value={reader.lookups_today} delta={t('admin.reader.lookups7d', { n: reader.lookups_7d })} />
+            <Kpi icon={<KeyRound className="size-5" />} tone="coin" label={t('admin.reader.ownKeys')} value={reader.own_keys} delta={t('admin.reader.ownerKey', { n: reader.owner_key })} />
+          </div>
+          <div className="grid gap-4 lg:grid-cols-3">
+            <Panel title={t('admin.reader.lookupsByDay')} hint={t('admin.reader.lookupsHint', { users: reader.ai_users_7d, cached: reader.cached })} className="lg:col-span-2">
+              <ColumnChart points={daily(reader.lookups_by_day)} caption={t('admin.reader.lookupsByDay')} />
+            </Panel>
+            <Panel title={t('admin.reader.kinds')} hint={t('admin.reader.placesHint', { cloud: reader.by_place.cloud ?? 0, device: reader.by_place.device ?? 0 })}>
+              <BarList caption={t('admin.reader.kinds')} total={reader.docs} items={toPoints(reader.by_kind, (k) => t(`admin.reader.kind.${k}`, k.toUpperCase()))} />
+            </Panel>
+          </div>
+        </>
+      ) : (
+        <LoadingCard />
+      )}
+
+      <Group title={t('admin.groups.usage')} />
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <Kpi icon={<BookOpen className="size-5" />} tone="coin" label={t('admin.kpi.words')} value={data.words_total} />
+        <Kpi icon={<BookOpen className="size-5" />} tone="fire" label={t('admin.kpi.rules')} value={data.rules_total} />
+        <Kpi icon={<BrandIcon provider="notion" className="size-5" />} tone="accent" label={t('admin.kpi.notion')} value={data.notion_connections} />
+        <Kpi icon={<Activity className="size-5" />} tone="accent-2" label={t('admin.kpi.mau')} value={data.mau} />
+      </div>
       <div className="grid gap-4 lg:grid-cols-2">
         <Panel title={t('admin.charts.funnel')} hint={t('admin.charts.funnelHint')}>
           <BarList
@@ -360,79 +411,57 @@ function OverviewTab() {
             ]}
           />
         </Panel>
-        <Panel title={t('admin.charts.wordsPerUser')} hint={t('admin.charts.wordsPerUserHint')}>
-          <ColumnChart
-            height={140}
-            caption={t('admin.charts.wordsPerUser')}
-            points={Object.entries(data.words_histogram).map(([bucket, count]) => ({ label: bucket, value: count }))}
+        <Panel title={t('admin.charts.pages')}>
+          <BarList
+            caption={t('admin.charts.pages')}
+            items={data.top_pages.map((page) => ({ label: t(`admin.pages.${page.path}`, page.path), value: page.count }))}
           />
         </Panel>
+        <Panel title={t('admin.charts.categories')}>
+          <BarList caption={t('admin.charts.categories')} items={data.top_categories.map((c) => ({ label: c.name, value: c.count }))} />
+        </Panel>
+        <div className="grid gap-4">
+          <Panel title={t('admin.charts.wordsPerUser')} hint={t('admin.charts.wordsPerUserHint')}>
+            <ColumnChart
+              height={120}
+              caption={t('admin.charts.wordsPerUser')}
+              points={['0', '1-49', '50-199', '200-999', '1000+']
+                .filter((bucket) => bucket in data.words_histogram)
+                .map((bucket) => ({ label: bucket, value: data.words_histogram[bucket] ?? 0 }))}
+            />
+          </Panel>
+          <Panel title={t('admin.charts.actions')}>
+            <BarList caption={t('admin.charts.actions')} items={toPoints(data.actions, (k) => t(`admin.actions.${k}`, k))} />
+          </Panel>
+        </div>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-3">
+      <Group title={t('admin.groups.devices')} />
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Panel title={t('admin.charts.platforms')} hint={t('admin.charts.opens', { count: opens })}>
           <BarList caption={t('admin.charts.platforms')} total={opens} items={toPoints(data.platforms, (k) => t(`admin.platforms.${k}`, k))} />
         </Panel>
         <Panel title={t('admin.charts.locales')}>
-          <BarList
-            caption={t('admin.charts.locales')}
-            total={opens}
-            items={toPoints(data.locales, (k) => LOCALE_NAMES[k as Locale] ?? k)}
-          />
-        </Panel>
-        <Panel title={t('admin.charts.providers')}>
-          <BarList caption={t('admin.charts.providers')} items={toPoints(data.providers, (k) => t(`admin.providers.${k}`, k))} />
+          <BarList caption={t('admin.charts.locales')} total={opens} items={toPoints(data.locales, (k) => LOCALE_NAMES[k as Locale] ?? k)} />
         </Panel>
         <Panel title={t('admin.charts.themes')}>
           <BarList caption={t('admin.charts.themes')} total={opens} items={toPoints(data.themes, (k) => t(`settings.themes.${k}`, k))} />
         </Panel>
-        <Panel title={t('admin.charts.appleStyle')}>
-          <BarList
-            caption={t('admin.charts.appleStyle')}
-            total={opens}
-            items={toPoints(data.apple_style, (k) => t(`admin.onOff.${k}`, k))}
-          />
-        </Panel>
-        <Panel title={t('admin.charts.pages')}>
-          <BarList
-            caption={t('admin.charts.pages')}
-            items={data.top_pages.map((page) => ({ label: page.path, value: page.count }))}
-          />
+        <Panel title={t('admin.charts.providers')}>
+          <BarList caption={t('admin.charts.providers')} items={toPoints(data.providers, (k) => t(`admin.providers.${k}`, k))} />
         </Panel>
       </div>
-
-      <div className="grid gap-4 lg:grid-cols-3">
-        <Panel title={t('admin.charts.categories')} className="lg:col-span-2">
-          <BarList caption={t('admin.charts.categories')} items={data.top_categories.map((c) => ({ label: c.name, value: c.count }))} />
-        </Panel>
-        <Panel title={t('admin.charts.actions')}>
-          <BarList caption={t('admin.charts.actions')} items={toPoints(data.actions, (k) => t(`admin.actions.${k}`, k))} />
-        </Panel>
-      </div>
-
-      <Panel title={t('admin.recentSignups')}>
-        {data.recent_signups.length === 0 ? (
-          <p className="text-sm text-subtle">—</p>
-        ) : (
-          <ul className="divide-y divide-line">
-            {data.recent_signups.map((signup) => (
-              <li key={signup.created_at} className="flex items-center justify-between gap-3 py-2.5 text-sm">
-                <span className="truncate font-medium">{signup.name}</span>
-                <span className="flex shrink-0 items-center gap-2 text-muted">
-                  <Badge>{t(`admin.providers.${signup.provider}`, signup.provider)}</Badge>
-                  {relativeTime(signup.created_at, i18n.language)}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </Panel>
 
       <p className="text-xs text-subtle">
         {t('admin.footnote', { testers: data.testers, guests: data.guest_opens_7d })}
       </p>
     </div>
   )
+}
+
+/** A heading over a group of panels in the overview. */
+function Group({ title }: { title: string }) {
+  return <h2 className="mt-4 text-xs font-semibold tracking-wider text-subtle uppercase first:mt-0">{title}</h2>
 }
 
 function LoadingCard() {

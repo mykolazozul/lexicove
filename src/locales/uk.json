@@ -976,7 +976,16 @@
     "title": "Адмінпанель",
     "noAccess": "Немає доступу",
     "noAccessText": "Адмінпанель бачать лише власник і адміністратори.",
-    "tabs": { "overview": "Огляд", "users": "Користувачі", "notion": "Notion", "system": "Система", "audit": "Журнал", "economy": "Економіка", "moderation": "Модерація", "storage": "Пам’ять" },
+    "tabs": {
+      "overview": "Огляд",
+      "users": "Користувачі",
+      "notion": "Notion",
+      "system": "Система",
+      "audit": "Журнал",
+      "economy": "Економіка",
+      "moderation": "Модерація",
+      "storage": "Пам’ять"
+    },
     "economy": {
       "kpi": {
         "circulation": "Монет в обігу",
@@ -1064,9 +1073,22 @@
       "notion_connected": "Підключили Notion",
       "notion_linked": "Підключили таблицю"
     },
-    "platforms": { "web": "Браузер", "pwa": "Встановлений застосунок", "desktop": "Програма на ПК" },
-    "providers": { "email": "Пошта", "google": "Google", "github": "GitHub", "discord": "Discord", "notion": "Notion" },
-    "onOff": { "on": "Увімкнено", "off": "Вимкнено" },
+    "platforms": {
+      "web": "Браузер",
+      "pwa": "Встановлений застосунок",
+      "desktop": "Програма на ПК"
+    },
+    "providers": {
+      "email": "Пошта",
+      "google": "Google",
+      "github": "GitHub",
+      "discord": "Discord",
+      "notion": "Notion"
+    },
+    "onOff": {
+      "on": "Увімкнено",
+      "off": "Вимкнено"
+    },
     "actions": {
       "word_saved": "Збережено слово",
       "words_imported": "Імпорт CSV",
@@ -1074,7 +1096,13 @@
       "notion_synced": "Синхронізація",
       "source_linked": "Підключено таблицю"
     },
-    "roles": { "user": "Користувач", "tester": "Тестувальник", "moderator": "Модератор", "admin": "Адмін", "owner": "Власник" },
+    "roles": {
+      "user": "Користувач",
+      "tester": "Тестувальник",
+      "moderator": "Модератор",
+      "admin": "Адмін",
+      "owner": "Власник"
+    },
     "recentSignups": "Нові користувачі",
     "footnote": "Тестові акаунти ({{testers}}) у статистиці не враховуються. Гостьових відкриттів за 7 днів: {{guests}}.",
     "users": {
@@ -1111,12 +1139,79 @@
       "events_many": "{{count, number}} подій аналітики за 30 днів; події зберігаються 90 днів",
       "events_other": "{{count, number}} події аналітики за 30 днів; події зберігаються 90 днів",
       "links": "Панелі сервісів",
-      "link": { "supabase": "Supabase", "vercel": "Vercel", "github": "GitHub", "notion": "Інтеграції Notion" }
+      "link": {
+        "supabase": "Supabase",
+        "vercel": "Vercel",
+        "github": "GitHub",
+        "notion": "Інтеграції Notion"
+      }
     },
     "audit": {
       "none": "Поки що жодних дій",
       "system": "редактор SQL",
-      "actions": { "set_role": "змінює роль", "grant_role (sql)": "змінює роль (SQL)", "delete_message": "видаляє повідомлення", "dismiss_reports": "відхиляє скарги на", "sanction": "обмежує", "revoke_sanction": "знімає обмеження з", "room_settings": "змінює кімнату" }
+      "actions": {
+        "set_role": "змінює роль",
+        "grant_role (sql)": "змінює роль (SQL)",
+        "delete_message": "видаляє повідомлення",
+        "dismiss_reports": "відхиляє скарги на",
+        "sanction": "обмежує",
+        "revoke_sanction": "знімає обмеження з",
+        "room_settings": "змінює кімнату"
+      }
+    },
+    "groups": {
+      "audience": "Аудиторія",
+      "reader": "Читалка й AI",
+      "usage": "Як користуються",
+      "devices": "Пристрої й налаштування"
+    },
+    "reader": {
+      "docs": "Книжок і документів",
+      "readers": "у {{n}} людей",
+      "wordsFromBooks": "Слів додано з книжок",
+      "lookupsToday": "Запитів до Gemini сьогодні",
+      "lookups7d": "{{n}} за 7 днів",
+      "ownKeys": "Свій ключ Gemini",
+      "ownerKey": "твій ключ у {{n}}",
+      "lookupsByDay": "Запити до Gemini",
+      "lookupsHint": "За 30 днів. {{users}} людей за тиждень, {{cached}} відповідей у кеші",
+      "kinds": "Що читають",
+      "placesHint": "У хмарі: {{cloud}}, на пристрої: {{device}}",
+      "kind": {
+        "epub": "EPUB",
+        "mobi": "MOBI / AZW3",
+        "fb2": "FB2",
+        "pdf": "PDF",
+        "txt": "Текст",
+        "html": "HTML",
+        "docx": "Word",
+        "photos": "Фото сторінок"
+      }
+    },
+    "pages": {
+      "/": "Головна",
+      "/learn": "Навчання",
+      "/learn/session": "Урок",
+      "/words": "Слова",
+      "/reader": "Читалка: полиця",
+      "/reader/book": "Читалка: книжка",
+      "/focus": "Фокус",
+      "/games": "Ігри",
+      "/games/play": "Гра",
+      "/shop": "Магазин",
+      "/community": "Спільнота",
+      "/decks": "Колоди",
+      "/duel": "Дуель",
+      "/profile": "Профіль",
+      "/settings": "Налаштування",
+      "/admin": "Адмін-панель",
+      "/welcome": "Вхід",
+      "/about": "Презентація",
+      "/privacy": "Конфіденційність",
+      "/terms": "Умови",
+      "/rules": "Правила",
+      "/desktop": "Програма для ПК",
+      "other": "Інше"
     }
   },
   "legal": {

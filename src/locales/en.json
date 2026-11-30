@@ -930,7 +930,16 @@
     "title": "Admin",
     "noAccess": "No access",
     "noAccessText": "Only the owner and administrators can open the admin panel.",
-    "tabs": { "overview": "Overview", "users": "Users", "notion": "Notion", "system": "System", "audit": "Audit log", "economy": "Economy", "moderation": "Moderation", "storage": "Storage" },
+    "tabs": {
+      "overview": "Overview",
+      "users": "Users",
+      "notion": "Notion",
+      "system": "System",
+      "audit": "Audit log",
+      "economy": "Economy",
+      "moderation": "Moderation",
+      "storage": "Storage"
+    },
     "economy": {
       "kpi": {
         "circulation": "Coins in circulation",
@@ -1016,9 +1025,22 @@
       "notion_connected": "Connected Notion",
       "notion_linked": "Linked a table"
     },
-    "platforms": { "web": "Browser", "pwa": "Installed app", "desktop": "Desktop app" },
-    "providers": { "email": "Email", "google": "Google", "github": "GitHub", "discord": "Discord", "notion": "Notion" },
-    "onOff": { "on": "On", "off": "Off" },
+    "platforms": {
+      "web": "Browser",
+      "pwa": "Installed app",
+      "desktop": "Desktop app"
+    },
+    "providers": {
+      "email": "Email",
+      "google": "Google",
+      "github": "GitHub",
+      "discord": "Discord",
+      "notion": "Notion"
+    },
+    "onOff": {
+      "on": "On",
+      "off": "Off"
+    },
     "actions": {
       "word_saved": "Word saved",
       "words_imported": "CSV import",
@@ -1026,7 +1048,13 @@
       "notion_synced": "Sync",
       "source_linked": "Table linked"
     },
-    "roles": { "user": "User", "tester": "Tester", "moderator": "Moderator", "admin": "Admin", "owner": "Owner" },
+    "roles": {
+      "user": "User",
+      "tester": "Tester",
+      "moderator": "Moderator",
+      "admin": "Admin",
+      "owner": "Owner"
+    },
     "recentSignups": "Newest users",
     "footnote": "Test accounts ({{testers}}) are left out of the statistics. Guest app opens in 7 days: {{guests}}.",
     "users": {
@@ -1061,12 +1089,79 @@
       "events_one": "{{count, number}} analytics event in 30 days; events are kept for 90 days",
       "events_other": "{{count, number}} analytics events in 30 days; events are kept for 90 days",
       "links": "Service dashboards",
-      "link": { "supabase": "Supabase", "vercel": "Vercel", "github": "GitHub", "notion": "Notion integrations" }
+      "link": {
+        "supabase": "Supabase",
+        "vercel": "Vercel",
+        "github": "GitHub",
+        "notion": "Notion integrations"
+      }
     },
     "audit": {
       "none": "No actions yet",
       "system": "SQL editor",
-      "actions": { "set_role": "changes the role of", "grant_role (sql)": "changes the role (SQL) of", "delete_message": "deletes a message by", "dismiss_reports": "dismisses reports about", "sanction": "restricts", "revoke_sanction": "lifts a restriction on", "room_settings": "changes a room" }
+      "actions": {
+        "set_role": "changes the role of",
+        "grant_role (sql)": "changes the role (SQL) of",
+        "delete_message": "deletes a message by",
+        "dismiss_reports": "dismisses reports about",
+        "sanction": "restricts",
+        "revoke_sanction": "lifts a restriction on",
+        "room_settings": "changes a room"
+      }
+    },
+    "groups": {
+      "audience": "Audience",
+      "reader": "Reader and AI",
+      "usage": "How it is used",
+      "devices": "Devices and settings"
+    },
+    "reader": {
+      "docs": "Books and documents",
+      "readers": "by {{n}} people",
+      "wordsFromBooks": "Words added from books",
+      "lookupsToday": "Gemini look-ups today",
+      "lookups7d": "{{n}} in 7 days",
+      "ownKeys": "Own Gemini key",
+      "ownerKey": "your key for {{n}}",
+      "lookupsByDay": "Gemini look-ups",
+      "lookupsHint": "Last 30 days. {{users}} people this week, {{cached}} answers cached",
+      "kinds": "What is read",
+      "placesHint": "In the cloud: {{cloud}}, on the device: {{device}}",
+      "kind": {
+        "epub": "EPUB",
+        "mobi": "MOBI / AZW3",
+        "fb2": "FB2",
+        "pdf": "PDF",
+        "txt": "Text",
+        "html": "HTML",
+        "docx": "Word",
+        "photos": "Photographed pages"
+      }
+    },
+    "pages": {
+      "/": "Home",
+      "/learn": "Learn",
+      "/learn/session": "Lesson",
+      "/words": "Words",
+      "/reader": "Reader: shelf",
+      "/reader/book": "Reader: a book",
+      "/focus": "Focus",
+      "/games": "Games",
+      "/games/play": "A game",
+      "/shop": "Shop",
+      "/community": "Community",
+      "/decks": "Decks",
+      "/duel": "Duel",
+      "/profile": "Profile",
+      "/settings": "Settings",
+      "/admin": "Admin panel",
+      "/welcome": "Sign in",
+      "/about": "About page",
+      "/privacy": "Privacy",
+      "/terms": "Terms",
+      "/rules": "Rules",
+      "/desktop": "Desktop app",
+      "other": "Other"
     }
   },
   "legal": {

@@ -3,8 +3,7 @@ import { supabase } from './supabase'
 import { useSettings } from '../stores/settings'
 
 // First-party usage statistics for the admin panel. What is sent is listed in the privacy policy:
-// the event name, the page (without ids or query strings), platform, language, theme and the
-// Apple-style switch. Signed-in events carry the account; guest events carry nothing at all.
+// the event name, the page (without ids or query strings), platform, language and theme. Signed-in events carry the account; guest events carry nothing at all.
 // Turning off "Usage statistics" in Settings stops everything.
 
 export type AnalyticsEvent =
@@ -16,7 +15,7 @@ export type AnalyticsEvent =
   | 'notion_synced'
   | 'source_linked'
 
-const KNOWN_PAGES = ['/', '/learn', '/words', '/games', '/shop', '/community', '/profile', '/settings', '/admin', '/welcome', '/privacy', '/terms']
+const KNOWN_PAGES = ['/', '/learn', '/words', '/reader', '/focus', '/games', '/shop', '/community', '/decks', '/profile', '/settings', '/admin', '/welcome', '/about', '/privacy', '/terms', '/rules']
 
 function platform(): 'web' | 'pwa' | 'desktop' {
   if (isTauri) return 'desktop'
@@ -26,6 +25,12 @@ function platform(): 'web' | 'pwa' | 'desktop' {
 /** Reduce a URL path to a known page so nothing personal ends up in the stats. */
 export function pageOf(pathname: string): string {
   if (pathname.startsWith('/notion/')) return '/words'
+  // A page of a kind, without its id: a book, a lesson, a game, a duel.
+  if (pathname.startsWith('/reader/')) return '/reader/book'
+  if (pathname.startsWith('/learn/')) return '/learn/session'
+  if (pathname.startsWith('/games/')) return '/games/play'
+  if (pathname.startsWith('/duel/')) return '/duel'
+  if (pathname.startsWith('/desktop/')) return '/desktop'
   return KNOWN_PAGES.includes(pathname) ? pathname : 'other'
 }
 
@@ -46,7 +51,6 @@ export function track(name: AnalyticsEvent, path?: string): void {
       platform: platform(),
       locale: settings.locale,
       theme: settings.theme,
-      apple_style: true,
     })
     .then(({ error }) => {
       if (error && import.meta.env.DEV) console.warn('analytics', error.message)

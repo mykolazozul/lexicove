@@ -1185,6 +1185,60 @@
         "revoke_sanction": "levanta una restricción a",
         "room_settings": "cambia una sala"
       }
+    },
+    "groups": {
+      "audience": "Audiencia",
+      "reader": "Lector e IA",
+      "usage": "Cómo se usa",
+      "devices": "Dispositivos y ajustes"
+    },
+    "reader": {
+      "docs": "Libros y documentos",
+      "readers": "de {{n}} personas",
+      "wordsFromBooks": "Palabras añadidas desde libros",
+      "lookupsToday": "Consultas a Gemini hoy",
+      "lookups7d": "{{n}} en 7 días",
+      "ownKeys": "Clave propia de Gemini",
+      "ownerKey": "tu clave para {{n}}",
+      "lookupsByDay": "Consultas a Gemini",
+      "lookupsHint": "Últimos 30 días. {{users}} personas esta semana, {{cached}} respuestas en caché",
+      "kinds": "Qué se lee",
+      "placesHint": "En la nube: {{cloud}}, en el dispositivo: {{device}}",
+      "kind": {
+        "epub": "EPUB",
+        "mobi": "MOBI / AZW3",
+        "fb2": "FB2",
+        "pdf": "PDF",
+        "txt": "Texto",
+        "html": "HTML",
+        "docx": "Word",
+        "photos": "Fotos de páginas"
+      }
+    },
+    "pages": {
+      "/": "Inicio",
+      "/learn": "Aprender",
+      "/learn/session": "Lección",
+      "/words": "Palabras",
+      "/reader": "Lector: estante",
+      "/reader/book": "Lector: un libro",
+      "/focus": "Enfoque",
+      "/games": "Juegos",
+      "/games/play": "Un juego",
+      "/shop": "Tienda",
+      "/community": "Comunidad",
+      "/decks": "Mazos",
+      "/duel": "Duelo",
+      "/profile": "Perfil",
+      "/settings": "Ajustes",
+      "/admin": "Panel de administración",
+      "/welcome": "Inicio de sesión",
+      "/about": "Presentación",
+      "/privacy": "Privacidad",
+      "/terms": "Términos",
+      "/rules": "Normas",
+      "/desktop": "App de escritorio",
+      "other": "Otro"
     }
   },
   "legal": {
