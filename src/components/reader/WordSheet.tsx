@@ -269,7 +269,7 @@ export function WordSheet({
       exit={{ y: 60, opacity: 0, transition: { duration: 0.15 } }}
       transition={drag ? { duration: 0 } : { duration: 0.3, ease: EASE }}
       style={height ? { height } : undefined}
-      className="glass fixed inset-x-0 bottom-0 z-50 flex flex-col rounded-t-3xl border border-line bg-elevated shadow-2xl transition-[height] duration-300 lg:inset-x-auto lg:top-24 lg:right-6 lg:bottom-6 lg:w-[400px] lg:rounded-3xl"
+      className="fixed inset-x-0 bottom-0 z-50 flex flex-col rounded-t-3xl border border-line bg-elevated shadow-2xl transition-[height] duration-300 lg:inset-x-auto lg:top-24 lg:right-6 lg:bottom-6 lg:w-[400px] lg:rounded-3xl"
       role="dialog"
       aria-label={headword}
     >

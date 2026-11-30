@@ -457,7 +457,9 @@ export function Select<T extends string | number>({
             tabIndex={-1}
             aria-activedescendant={`${id}-${active}`}
             onKeyDown={onListKey}
-            className="glass fixed z-[70] max-h-[280px] overflow-y-auto rounded-control bg-elevated p-1 outline-none"
+            // Solid, without the frosted blur: some browsers (Safari) draw a blurred, scrolling list
+            // see-through, and then it can't be read over a light page.
+            className="fixed z-[70] max-h-[280px] overflow-y-auto rounded-control border border-line bg-elevated p-1 text-fg shadow-2xl shadow-black/30 outline-none"
             style={{ left: place.left, top: place.top, width: place.width }}
           >
             {options.map((option, index) => {
@@ -472,7 +474,7 @@ export function Select<T extends string | number>({
                   onClick={() => choose(index)}
                   className={cx(
                     'flex cursor-pointer items-center justify-between gap-3 rounded-[calc(var(--radius-md)-4px)] px-3 py-2 text-sm',
-                    index === active ? 'bg-surface-hover text-fg' : 'text-muted',
+                    index === active ? 'bg-surface-hover text-fg' : 'text-fg/80',
                   )}
                 >
                   <span className="truncate">{option.label}</span>
