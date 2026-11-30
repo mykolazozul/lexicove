@@ -440,6 +440,22 @@
     }
   },
   "settings": {
+    "ai": {
+      "title": "Traducción inteligente (Gemini)",
+      "hint": "El lector traduce la palabra para esa misma frase y da ejemplos. Necesita tu clave gratuita de Google AI Studio.",
+      "own": "Funciona con tu clave …{{hint}}",
+      "lent": "Funciona con la clave del dueño de Lexicove",
+      "none": "Sin configurar: traducción simple",
+      "placeholder": "Pega la clave (AIza…)",
+      "replace": "Pega una clave nueva para cambiarla",
+      "save": "Guardar",
+      "saved": "Clave guardada y comprobada",
+      "badKey": "No parece una clave de Gemini",
+      "refused": "Google no aceptó esta clave",
+      "removeTitle": "¿Eliminar tu clave?",
+      "removeText": "La traducción inteligente se detiene hasta que añadas una clave de nuevo.",
+      "get": "Conseguir una clave gratis"
+    },
     "appearance": "Apariencia",
     "ui": {
       "title": "Interfaz",
@@ -1107,6 +1123,9 @@
     "recentSignups": "Usuarios más nuevos",
     "footnote": "Las cuentas de prueba ({{testers}}) no cuentan en las estadísticas. Aperturas de invitados en 7 días: {{guests}}.",
     "users": {
+      "gemini": "Gemini",
+      "geminiHint": "Permitirle usar tu clave de Gemini",
+      "ownKey": "clave propia",
       "search": "Buscar por nombre o correo",
       "person": "Usuario",
       "role": "Rol",
@@ -1225,7 +1244,7 @@
         },
         {
           "title": "Diccionarios, IA, YouTube y el lector",
-          "body": "En el modo enfoque y en el lector, los botones «Sugerir» y «Traducir» y tocar una palabra envían esa palabra a los servicios gratuitos dictionaryapi.dev, MyMemory y Tatoeba (solo la palabra o la frase, nada sobre ti). La traducción inteligente del lector envía la palabra y su frase del libro a Google Gemini a través de nuestro servidor; en el plan gratuito Google puede usar esas solicitudes para mejorar sus modelos. Las fotos de páginas se leen en tu propio dispositivo. Los libros se guardan donde elijas: solo en el dispositivo o en un almacenamiento privado de Supabase que solo tú ves. YouTube en la app de escritorio es la propia web de YouTube: el inicio de sesión y lo que ves van directamente entre tú y Google. En la web, los vídeos se reproducen desde youtube-nocookie.com."
+          "body": "En el modo enfoque y en el lector, los botones «Sugerir» y «Traducir» y tocar una palabra envían esa palabra a los servicios gratuitos dictionaryapi.dev, MyMemory y Tatoeba (solo la palabra o la frase, nada sobre ti). La traducción inteligente del lector envía la palabra y su frase del libro a Google Gemini a través de nuestro servidor; en el plan gratuito Google puede usar esas solicitudes para mejorar sus modelos. Las fotos de páginas se leen en tu propio dispositivo. Los libros se guardan donde elijas: solo en el dispositivo o en un almacenamiento privado de Supabase que solo tú ves. YouTube en la app de escritorio es la propia web de YouTube: el inicio de sesión y lo que ves van directamente entre tú y Google. En la web, los vídeos se reproducen desde youtube-nocookie.com. Tu propia clave de Gemini, si la añades, se guarda cifrada en Supabase Vault y nunca vuelve al navegador."
         },
         {
           "title": "Tus derechos",
@@ -1549,8 +1568,10 @@
       "loading": "La IA está leyendo la frase…",
       "ok": "Traducido para esta frase (Gemini)",
       "off": "Traducción simple: la inteligente aún no está configurada",
-      "limited": "Traducción simple: la cuota diaria de IA se ha agotado",
-      "failed": "Traducción simple: la IA no respondió ahora"
+      "limited": "La cuota de IA de hoy se agotó: traducción simple",
+      "failed": "Traducción simple: la IA no respondió ahora",
+      "retry": "Más precisa (IA)",
+      "addKey": "Traducción más precisa con IA: añade tu clave"
     },
     "errors": {
       "unsupported": "El lector no abre este formato (o el libro está protegido contra copia).",
@@ -1560,7 +1581,34 @@
       "no_text": "No se pudo leer texto en las fotos. Inténtalo más recto y con mejor luz.",
       "too_many_docs": "La estantería ya tiene 200 libros: borra los que no necesites.",
       "generic": "No se pudo añadir. Inténtalo de nuevo."
-    }
+    },
+    "prevWord": "Palabra anterior",
+    "nextWord": "Palabra siguiente",
+    "known": "La sé",
+    "knownHint": "No añadirla: ya conozco esta palabra",
+    "knownDone": "«{{word}}»: ya la sabes, no se vuelve a ofrecer",
+    "later": "Luego",
+    "laterHint": "Apartarla y decidir al final del capítulo",
+    "laterDone": "Apartada en «Luego»",
+    "laterEmpty": "Aquí aparecen las palabras que apartes con «Luego».",
+    "examplesPick": "Ejemplos (los marcados van a la tabla)",
+    "translateMeaning": "Traducir el significado",
+    "speakSentence": "Leer la frase en voz alta",
+    "more": "Más",
+    "synonyms": "Sinónimos",
+    "antonyms": "Antónimos",
+    "family": "Familia de palabras",
+    "nothingMore": "No se encontró nada más.",
+    "voices": {
+      "us": "Americano",
+      "gb": "Británico",
+      "slow": "Despacio"
+    },
+    "lists": {
+      "added": "Añadidas",
+      "later": "Luego"
+    },
+    "addShort": "Añadir"
   },
   "appBanner": {
     "desktop": {

@@ -1,10 +1,13 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
+import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { motion } from 'motion/react'
-import { BookMarked, Check, Loader2, Plus, Sparkles, Volume2, X } from '../icons'
-import { normalize } from '../../lib/dictionary'
+import { ArrowLeft, ArrowRight, BookMarked, Check, ChevronDown, Clock, Loader2, PenLine, Plus, Sparkles, Volume2, X } from '../icons'
+import { Checkbox } from '../ui'
+import { normalize, translate } from '../../lib/dictionary'
 import { countAdded, requestSync } from '../../lib/focusSync'
 import { quick, realExamples, smart, translateSentence, type Example, type Quick, type SmartAnswer } from '../../lib/reader/lookup'
+import { moreAbout, type MoreAboutWord } from '../../lib/reader/more'
 import { baseForms } from '../../lib/reader/text'
 import { canSpeak, speak } from '../../lib/speech'
 import { useLibrary, type Word } from '../../stores/library'
@@ -20,66 +23,168 @@ export function findTwin(words: readonly Word[], forms: string[]): Word | undefi
   return words.find((w) => wanted.has(normalize(w.word)) || baseForms(w.word).some((f) => wanted.has(f)))
 }
 
+const EASE = [0.22, 1, 0.36, 1] as const
+const wide = () => window.matchMedia('(min-width: 1024px)').matches
+
 /**
- * What a tapped word means here: the free dictionary and translation at once, then the AI's
- * reading of this very sentence, real sentences from Tatoeba, and the book's own sentence first
- * of all. One button puts it in the table (and Notion); a word already there gets this sentence
- * as one more example instead of a second copy.
+ * What a tapped word means here. On a phone it is a sheet from the bottom, as tall as it needs
+ * (pull it up for the whole screen, down to close; swipe sideways for the next word); on a big
+ * screen a panel on the side.
+ *
+ * It shows the translation (✨ when the AI read the sentence), the meaning, the book's own
+ * sentence and examples; "More" opens synonyms, antonyms, the word's family and voices. The
+ * translation, the category and the examples that go to the table can be changed before
+ * adding; "I know it" and "Later" keep a word out of the table.
  */
-export function WordSheet({ doc, tapped, onClose }: { doc: ReaderDoc; tapped: Tapped; onClose: () => void }) {
+export function WordSheet({
+  doc,
+  tapped,
+  onClose,
+  onStep,
+  onLookup,
+}: {
+  doc: ReaderDoc
+  tapped: Tapped
+  onClose: () => void
+  /** The next or previous word of the sentence worth a look, when there is one. */
+  onStep: { prev: (() => void) | null; next: (() => void) | null }
+  /** Look up another word (a synonym, one of the family). */
+  onLookup: (word: string) => void
+}) {
   const { t } = useTranslation()
   const locale = useSettings((s) => s.locale)
   const target = locale === 'es' ? 'es' : 'uk'
   const { words, saveWord } = useLibrary()
-  const countWord = useReader((s) => s.countWord)
+  const { countWord, markKnown, putLater } = useReader()
   const [fast, setFast] = useState<Quick | null>(null)
   const [ai, setAi] = useState<SmartAnswer | 'loading'>('loading')
   const [real, setReal] = useState<Example[] | null>(null)
   const [sentenceTr, setSentenceTr] = useState<string | null>(null)
-  const [busy, setBusy] = useState<'add' | 'example' | 'sentence' | null>(null)
-  const [done, setDone] = useState<'added' | 'example' | null>(null)
+  const [busy, setBusy] = useState<'add' | 'example' | 'sentence' | 'later' | 'meaning' | null>(null)
+  const [done, setDone] = useState<'added' | 'example' | 'later' | null>(null)
   const [asWritten, setAsWritten] = useState(false)
+  const [translationEdit, setTranslationEdit] = useState<string | null>(null)
+  const [category, setCategory] = useState(doc.title.slice(0, 100))
+  const [picked, setPicked] = useState<Record<string, boolean>>({})
+  const [more, setMore] = useState<MoreAboutWord | 'loading' | null>(null)
+  const [meaningTr, setMeaningTr] = useState<string | null>(null)
+  const [full, setFull] = useState(false)
+  const [natural, setNatural] = useState(0)
+  const [drag, setDrag] = useState(0)
+  const top = useRef<HTMLDivElement>(null)
+  const inner = useRef<HTMLDivElement>(null)
+  const bottom = useRef<HTMLElement>(null)
+
+  function lookUp() {
+    let live = true
+    setAi('loading')
+    void smart(tapped.word, tapped.sentence, target)
+      .then((a) => live && setAi(a))
+      .catch(() => live && setAi({ state: 'failed' }))
+    return () => {
+      live = false
+    }
+  }
 
   useEffect(() => {
     let live = true
     setFast(null)
-    setAi('loading')
     setReal(null)
     setSentenceTr(null)
     setDone(null)
-    void quick(tapped.word, target).then((q) => live && setFast(q)).catch(() => live && setFast({ lemma: tapped.word.toLowerCase(), pronunciation: '', meaning: '', example: '', translation: '' }))
-    void smart(tapped.word, tapped.sentence, target)
-      .then((a) => live && setAi(a))
-      .catch(() => live && setAi({ state: 'failed' }))
-    void realExamples(tapped.word.includes(' ') ? tapped.word : baseForms(tapped.word)[1] ?? tapped.word, target)
+    setTranslationEdit(null)
+    setMore(null)
+    setMeaningTr(null)
+    setPicked({})
+    void quick(tapped.word, target)
+      .then((q) => live && setFast(q))
+      .catch(() => live && setFast({ lemma: tapped.word.toLowerCase(), pronunciation: '', meaning: '', example: '', translation: '' }))
+    void realExamples(tapped.word.includes(' ') ? tapped.word : (baseForms(tapped.word)[1] ?? tapped.word), target)
       .then((e) => live && setReal(e))
       .catch(() => live && setReal([]))
+    const stop = lookUp()
     return () => {
       live = false
+      stop()
     }
-  }, [tapped.word, tapped.sentence, target])
+  }, [tapped.word, tapped.sentence, target]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const smartResult = ai !== 'loading' && ai.state === 'ok' ? ai.result : null
   const lemma = smartResult?.lemma || fast?.lemma || tapped.word.toLowerCase()
   const headword = asWritten ? tapped.word : lemma
   const twin = useMemo(() => findTwin(words, [tapped.word, lemma, ...baseForms(tapped.word)]), [words, tapped.word, lemma])
-  const translation = smartResult?.translation || fast?.translation || ''
+  const found = smartResult?.translation || fast?.translation || ''
+  const translation = translationEdit ?? found
+  const meaning = smartResult?.meaning || fast?.meaning || ''
   const source = `📖 ${doc.title}${tapped.page ? `, ${t('reader.page', { page: tapped.page })}` : ''}`
   const bookLine = `${tapped.sentence} — ${source}`
   const alreadyThere = twin ? twin.examples.includes(tapped.sentence) : false
 
+  // Examples that can go to the table: the book's sentence and the first AI one, unless changed.
+  const examples: Array<{ key: string; en: string; tr: string; tag?: string }> = [
+    ...(smartResult?.examples ?? []).map((e) => ({ key: `ai:${e.en}`, ...e })),
+    ...(!smartResult && fast?.example ? [{ key: `dict:${fast.example}`, en: fast.example, tr: '' }] : []),
+    ...(real ?? []).map((e) => ({ key: `tatoeba:${e.en}`, ...e, tag: 'Tatoeba' })),
+  ]
+  // A word opened from "More" has no sentence of the book.
+  const inBook = Boolean(tapped.sentence)
+  const isPicked = (key: string, index: number) => (key === 'book' ? inBook && (picked.book ?? true) : (picked[key] ?? index === 0))
+  const categories = useMemo(() => [...new Set([doc.title.slice(0, 100), ...words.map((w) => w.category).filter(Boolean)])].slice(0, 6), [words, doc.title])
+
+  // How tall the sheet is on a phone: what it holds, at most 62 % of the screen (all of it when pulled up).
+  useLayoutEffect(() => {
+    const measure = () => setNatural((top.current?.offsetHeight ?? 0) + (inner.current?.offsetHeight ?? 0) + (bottom.current?.offsetHeight ?? 0) + 8)
+    measure()
+    const observer = new ResizeObserver(measure)
+    if (inner.current) observer.observe(inner.current)
+    return () => observer.disconnect()
+  }, [])
+  const height = wide() ? undefined : Math.round(full ? window.innerHeight * 0.92 : Math.min(natural || window.innerHeight * 0.5, window.innerHeight * 0.62))
+
+  // Pull the handle: up for the whole screen, down to close (or back from the whole screen),
+  // sideways for the next or previous word.
+  function onHandle(event: ReactPointerEvent) {
+    if (wide()) return
+    const from = { x: event.clientX, y: event.clientY }
+    const handle = event.currentTarget as HTMLElement
+    handle.setPointerCapture(event.pointerId)
+    const move = (e: PointerEvent) => setDrag(Math.max(-80, e.clientY - from.y))
+    const up = (e: PointerEvent) => {
+      handle.removeEventListener('pointermove', move)
+      handle.removeEventListener('pointerup', up)
+      handle.removeEventListener('pointercancel', up)
+      const dy = e.clientY - from.y
+      const dx = e.clientX - from.x
+      setDrag(0)
+      if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+        if (dx < 0) onStep.next?.()
+        else onStep.prev?.()
+      } else if (dy < -40) setFull(true)
+      else if (dy > 90) {
+        if (full && dy < 260) setFull(false)
+        else onClose()
+      }
+    }
+    handle.addEventListener('pointermove', move)
+    handle.addEventListener('pointerup', up)
+    handle.addEventListener('pointercancel', up)
+  }
+
   async function add() {
     setBusy('add')
     try {
-      const examples = [bookLine, ...(smartResult?.examples ?? []).slice(0, 2).map((e) => `${e.en} — ${e.tr}`)].join('\n')
-      const explanation = [smartResult?.meaning || fast?.meaning, smartResult?.note].filter(Boolean).join('\n')
+      const chosen = [
+        ...(isPicked('book', -1) ? [bookLine] : []),
+        ...examples.filter((e, i) => isPicked(e.key, i)).map((e) => (e.tr ? `${e.en} — ${e.tr}` : e.en)),
+      ]
+      const explanation = [meaning, smartResult?.note].filter(Boolean).join('\n')
       await saveWord({
         word: headword,
-        translation: [translation, ...(smartResult?.alternatives ?? [])].filter(Boolean).join(', ').slice(0, 300),
+        translation: (translationEdit ?? [found, ...(smartResult?.alternatives ?? [])].filter(Boolean).join(', ')).trim().slice(0, 300),
         pronunciation: fast?.pronunciation ?? '',
-        examples: examples.slice(0, 2000),
+        examples: chosen.join('\n').slice(0, 2000),
         explanation: explanation.slice(0, 2000),
-        category: doc.title.slice(0, 100),
+        category: category.trim().slice(0, 100),
       })
       countAdded()
       countWord(doc)
@@ -97,12 +202,32 @@ export function WordSheet({ doc, tapped, onClose }: { doc: ReaderDoc; tapped: Ta
     if (!twin) return
     setBusy('example')
     try {
-      const { word, translation: tr, pronunciation, explanation, category } = twin
-      const examples = [twin.examples.trim(), bookLine].filter(Boolean).join('\n').slice(0, 2000)
-      await saveWord({ word, translation: tr, pronunciation, examples, explanation, category }, twin)
+      const { word, translation: tr, pronunciation, explanation, category: cat } = twin
+      const all = [twin.examples.trim(), bookLine].filter(Boolean).join('\n').slice(0, 2000)
+      await saveWord({ word, translation: tr, pronunciation, examples: all, explanation, category: cat }, twin)
       requestSync()
       setDone('example')
       toast(t('reader.exampleAdded'), 'ok', '📌')
+    } catch {
+      toast(t('errors.generic'), 'error')
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  async function known() {
+    await markKnown(lemma).catch(() => {})
+    toast(t('reader.knownDone', { word: lemma }), 'ok', '👍')
+    if (onStep.next) onStep.next()
+    else onClose()
+  }
+
+  async function later() {
+    setBusy('later')
+    try {
+      await putLater(doc, { word: lemma, sentence: tapped.sentence, page: tapped.page })
+      setDone('later')
+      toast(t('reader.laterDone'), 'ok', '🕓')
     } catch {
       toast(t('errors.generic'), 'error')
     } finally {
@@ -116,109 +241,220 @@ export function WordSheet({ doc, tapped, onClose }: { doc: ReaderDoc; tapped: Ta
     setBusy(null)
   }
 
+  async function openMore() {
+    if (more) return setMore(null)
+    setMore('loading')
+    setMore(await moreAbout(lemma).catch(() => ({ synonyms: [], antonyms: [], family: [] })))
+  }
+
+  async function translateMeaning() {
+    setBusy('meaning')
+    setMeaningTr((await translate(meaning, target).catch(() => null)) ?? t('reader.noTranslation'))
+    setBusy(null)
+  }
+
+  const chip = 'rounded-full border border-line px-2.5 py-1 text-xs text-muted transition-colors hover:border-accent hover:text-fg'
+
   return (
     <motion.aside
-      initial={{ y: 40, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      exit={{ y: 40, opacity: 0, transition: { duration: 0.15 } }}
-      transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-      className="glass fixed inset-x-0 bottom-0 z-50 flex h-[78dvh] flex-col rounded-t-3xl border border-line bg-bg/95 shadow-2xl backdrop-blur-2xl lg:inset-x-auto lg:top-24 lg:right-6 lg:bottom-6 lg:h-auto lg:w-[400px] lg:rounded-3xl"
+      initial={{ y: 60, opacity: 0 }}
+      animate={{ y: drag, opacity: 1 }}
+      exit={{ y: 60, opacity: 0, transition: { duration: 0.15 } }}
+      transition={drag ? { duration: 0 } : { duration: 0.3, ease: EASE }}
+      style={height ? { height } : undefined}
+      className="glass fixed inset-x-0 bottom-0 z-50 flex flex-col rounded-t-3xl border border-line bg-bg/95 shadow-2xl backdrop-blur-2xl transition-[height] duration-300 lg:inset-x-auto lg:top-24 lg:right-6 lg:bottom-6 lg:w-[400px] lg:rounded-3xl"
       role="dialog"
       aria-label={headword}
     >
-      <div className="mx-auto mt-2 h-1 w-10 rounded-full bg-line lg:hidden" />
-      <header className="flex items-start gap-3 px-5 pt-4 pb-3">
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <h2 lang="en" className="font-display text-2xl font-semibold break-words">
-              {headword}
-            </h2>
-            {canSpeak && (
-              <button type="button" className="text-subtle hover:text-fg" onClick={() => speak(headword)} aria-label={t('home.wordOfDay.listen')}>
-                <Volume2 className="size-5" />
-              </button>
-            )}
-            {smartResult?.level && <span className="rounded-full bg-accent/15 px-2 py-0.5 text-[11px] font-bold text-accent">{smartResult.level}</span>}
+      <div ref={top} onPointerDown={onHandle} className="touch-none select-none lg:touch-auto">
+        <div className="mx-auto mt-2 h-1 w-10 rounded-full bg-line lg:hidden" />
+        <header className="flex items-start gap-2 px-5 pt-3 pb-2">
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 lang="en" className="font-display text-2xl font-semibold break-words">
+                {headword}
+              </h2>
+              {canSpeak && (
+                <button type="button" onPointerDown={(e) => e.stopPropagation()} className="text-subtle hover:text-fg" onClick={() => speak(headword)} aria-label={t('home.wordOfDay.listen')}>
+                  <Volume2 className="size-5" />
+                </button>
+              )}
+              {smartResult?.level && <span className="rounded-full bg-accent/15 px-2 py-0.5 text-[11px] font-bold text-accent">{smartResult.level}</span>}
+            </div>
+            <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-subtle">
+              {fast?.pronunciation && <span>{fast.pronunciation}</span>}
+              {smartResult?.partOfSpeech && <span>{smartResult.partOfSpeech}</span>}
+              {normalize(lemma) !== normalize(tapped.word) && (
+                <button type="button" onPointerDown={(e) => e.stopPropagation()} onClick={() => setAsWritten((v) => !v)} className="rounded-full border border-line px-2 py-0.5 hover:text-fg">
+                  {asWritten ? t('reader.useBase', { word: lemma }) : t('reader.useWritten', { word: tapped.word })}
+                </button>
+              )}
+            </div>
           </div>
-          <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-subtle">
-            {fast?.pronunciation && <span>{fast.pronunciation}</span>}
-            {smartResult?.partOfSpeech && <span>{smartResult.partOfSpeech}</span>}
-            {normalize(lemma) !== normalize(tapped.word) && (
-              <button type="button" onClick={() => setAsWritten((v) => !v)} className="rounded-full border border-line px-2 py-0.5 hover:text-fg">
-                {asWritten ? t('reader.useBase', { word: lemma }) : t('reader.useWritten', { word: tapped.word })}
-              </button>
-            )}
+          <div className="flex shrink-0 items-center" onPointerDown={(e) => e.stopPropagation()}>
+            <button type="button" disabled={!onStep.prev} onClick={() => onStep.prev?.()} aria-label={t('reader.prevWord')} className="grid size-9 place-items-center rounded-full text-muted hover:bg-surface hover:text-fg disabled:opacity-30">
+              <ArrowLeft className="size-4" />
+            </button>
+            <button type="button" disabled={!onStep.next} onClick={() => onStep.next?.()} aria-label={t('reader.nextWord')} className="grid size-9 place-items-center rounded-full text-muted hover:bg-surface hover:text-fg disabled:opacity-30">
+              <ArrowRight className="size-4" />
+            </button>
+            <button type="button" onClick={onClose} aria-label={t('common.close')} className="grid size-9 place-items-center rounded-full text-muted hover:bg-surface hover:text-fg">
+              <X className="size-5" />
+            </button>
           </div>
-        </div>
-        <button type="button" onClick={onClose} aria-label={t('common.close')} className="grid size-9 shrink-0 place-items-center rounded-full text-muted hover:bg-surface hover:text-fg">
-          <X className="size-5" />
-        </button>
-      </header>
-
-      {/* Its own scroll, which doesn't pass on to the page under it (iPhone). */}
-      <div className="min-h-0 flex-1 touch-pan-y space-y-4 overflow-y-auto overscroll-contain px-5 pb-4 [-webkit-overflow-scrolling:touch]">
-        <section>
-          {translation ? (
-            <p className="text-lg font-semibold">{translation}</p>
-          ) : (
-            <p className="flex items-center gap-2 text-sm text-muted">
-              <Loader2 className="size-4 animate-spin" />
-              {t('reader.translating')}
-            </p>
-          )}
-          {smartResult?.alternatives.length ? <p className="mt-0.5 text-sm text-muted">{smartResult.alternatives.join(', ')}</p> : null}
-          <p className="mt-1 flex items-center gap-1.5 text-[11px] text-subtle">
-            {ai === 'loading' ? (
-              <>
-                <Loader2 className="size-3 animate-spin" /> {t('reader.ai.loading')}
-              </>
-            ) : ai.state === 'ok' ? (
-              <>
-                <Sparkles className="size-3 text-accent" /> {t('reader.ai.ok')}
-              </>
-            ) : (
-              t(`reader.ai.${ai.state}`)
-            )}
-          </p>
-        </section>
-
-        {(smartResult?.meaning || fast?.meaning) && (
-          <section>
-            <h3 className="mb-1 text-[11px] font-semibold tracking-wide text-subtle uppercase">{t('reader.meaning')}</h3>
-            <p lang="en" className="text-sm">{smartResult?.meaning || fast?.meaning}</p>
-            {smartResult?.note && <p className="mt-1.5 text-sm text-muted">{smartResult.note}</p>}
-          </section>
-        )}
-
-        <section>
-          <h3 className="mb-1.5 text-[11px] font-semibold tracking-wide text-subtle uppercase">{t('reader.inBook')}</h3>
-          <blockquote lang="en" className="rounded-2xl border-l-2 border-accent bg-surface/60 px-3 py-2 text-sm">
-            {highlight(tapped.sentence, tapped.word)}
-            <div className="mt-1 text-[11px] text-subtle">{source}</div>
-            {sentenceTr ? (
-              <p className="mt-1.5 text-sm text-muted not-italic">{sentenceTr}</p>
-            ) : (
-              <button type="button" onClick={() => void sentence()} disabled={busy !== null} className="mt-1.5 inline-flex items-center gap-1 text-xs font-semibold text-accent hover:underline">
-                {busy === 'sentence' && <Loader2 className="size-3 animate-spin" />}
-                {t('reader.translateSentence')}
-              </button>
-            )}
-          </blockquote>
-        </section>
-
-        {(smartResult?.examples.length || fast?.example || real?.length) ? (
-          <section>
-            <h3 className="mb-1.5 text-[11px] font-semibold tracking-wide text-subtle uppercase">{t('reader.examples')}</h3>
-            <ul className="space-y-2 text-sm">
-              {smartResult?.examples.map((e) => <ExampleLine key={e.en} example={e} word={tapped.word} />)}
-              {!smartResult && fast?.example && <ExampleLine example={{ en: fast.example, tr: '' }} word={tapped.word} />}
-              {real?.map((e) => <ExampleLine key={e.en} example={e} word={tapped.word} tag="Tatoeba" />)}
-            </ul>
-          </section>
-        ) : null}
+        </header>
       </div>
 
-      <footer className="border-t border-line/70 px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+      {/* Its own scroll, which doesn't pass on to the page under it (iPhone). */}
+      <div className="min-h-0 flex-1 touch-pan-y overflow-y-auto overscroll-contain [-webkit-overflow-scrolling:touch]">
+        <div ref={inner} className="space-y-4 px-5 pb-4">
+          <section>
+            {found || translationEdit !== null ? (
+              <label className="group flex items-center gap-2">
+                <input
+                  value={translation}
+                  onChange={(e) => setTranslationEdit(e.target.value)}
+                  aria-label={t('words.fields.translation')}
+                  className="min-w-0 flex-1 rounded-lg bg-transparent text-lg font-semibold outline-none focus:bg-surface focus:px-2"
+                  maxLength={300}
+                />
+                {smartResult && translationEdit === null && <Sparkles className="size-4 shrink-0 text-accent" aria-label={t('reader.ai.ok')} />}
+                <PenLine className="size-3.5 shrink-0 text-subtle opacity-60 group-focus-within:opacity-0" />
+              </label>
+            ) : (
+              <p className="flex items-center gap-2 text-sm text-muted">
+                <Loader2 className="size-4 animate-spin" />
+                {t('reader.translating')}
+              </p>
+            )}
+            {smartResult?.alternatives.length ? <p className="mt-0.5 text-sm text-muted">{smartResult.alternatives.join(', ')}</p> : null}
+            {ai !== 'loading' && ai.state === 'failed' && (
+              <button type="button" onClick={() => lookUp()} className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-accent hover:underline">
+                <Sparkles className="size-3" />
+                {t('reader.ai.retry')}
+              </button>
+            )}
+            {ai !== 'loading' && ai.state === 'limited' && <p className="mt-1 text-[11px] text-subtle">{t('reader.ai.limited')}</p>}
+            {ai !== 'loading' && ai.state === 'off' && (
+              <Link to="/settings" className="mt-1 inline-flex items-center gap-1 text-[11px] text-subtle hover:text-accent">
+                <Sparkles className="size-3" />
+                {t('reader.ai.addKey')}
+              </Link>
+            )}
+          </section>
+
+          {meaning && (
+            <section>
+              <h3 className="mb-1 text-[11px] font-semibold tracking-wide text-subtle uppercase">{t('reader.meaning')}</h3>
+              <p lang="en" className="text-sm">{meaning}</p>
+              {meaningTr ? (
+                <p className="mt-1 text-sm text-muted">{meaningTr}</p>
+              ) : (
+                <button type="button" onClick={() => void translateMeaning()} disabled={busy !== null} className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-accent hover:underline">
+                  {busy === 'meaning' && <Loader2 className="size-3 animate-spin" />}
+                  {t('reader.translateMeaning')}
+                </button>
+              )}
+              {smartResult?.note && <p className="mt-1.5 text-sm text-muted">{smartResult.note}</p>}
+            </section>
+          )}
+
+          {inBook && (
+          <section>
+            <h3 className="mb-1.5 text-[11px] font-semibold tracking-wide text-subtle uppercase">{t('reader.inBook')}</h3>
+            <div className="rounded-2xl border-l-2 border-accent bg-surface/60 px-3 py-2 text-sm">
+              {twin ? (
+                <p lang="en">{highlight(tapped.sentence, tapped.word)}</p>
+              ) : (
+                <Checkbox checked={isPicked('book', -1)} onChange={(on) => setPicked((p) => ({ ...p, book: on }))}>
+                  <span lang="en">{highlight(tapped.sentence, tapped.word)}</span>
+                </Checkbox>
+              )}
+              <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-subtle">
+                <span>{source}</span>
+                {canSpeak && (
+                  <button type="button" onClick={() => speak(tapped.sentence, { rate: 0.9 })} className="inline-flex items-center gap-1 font-semibold text-accent hover:underline">
+                    <Volume2 className="size-3" />
+                    {t('reader.speakSentence')}
+                  </button>
+                )}
+              </div>
+              {sentenceTr ? (
+                <p className="mt-1.5 text-sm text-muted">{sentenceTr}</p>
+              ) : (
+                <button type="button" onClick={() => void sentence()} disabled={busy !== null} className="mt-1.5 inline-flex items-center gap-1 text-xs font-semibold text-accent hover:underline">
+                  {busy === 'sentence' && <Loader2 className="size-3 animate-spin" />}
+                  {t('reader.translateSentence')}
+                </button>
+              )}
+            </div>
+          </section>
+          )}
+
+          {examples.length > 0 && (
+            <section>
+              <h3 className="mb-1.5 text-[11px] font-semibold tracking-wide text-subtle uppercase">{twin ? t('reader.examples') : t('reader.examplesPick')}</h3>
+              <ul className="space-y-2 text-sm">
+                {examples.map((e, i) => (
+                  <li key={e.key} className="rounded-xl bg-surface/40 px-3 py-2">
+                    {twin ? (
+                      <ExampleText example={e} word={tapped.word} />
+                    ) : (
+                      <Checkbox checked={isPicked(e.key, i)} onChange={(on) => setPicked((p) => ({ ...p, [e.key]: on }))}>
+                        <ExampleText example={e} word={tapped.word} />
+                      </Checkbox>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {!twin && (
+            <section>
+              <h3 className="mb-1.5 text-[11px] font-semibold tracking-wide text-subtle uppercase">{t('words.fields.category')}</h3>
+              <div className="flex flex-wrap gap-1.5">
+                {categories.map((c) => (
+                  <button key={c} type="button" onClick={() => setCategory(c)} className={`rounded-full px-2.5 py-1 text-xs transition-colors ${category === c ? 'bg-accent text-white' : 'bg-surface text-muted hover:text-fg'}`}>
+                    {c}
+                  </button>
+                ))}
+                <input value={category} onChange={(e) => setCategory(e.target.value)} maxLength={100} aria-label={t('words.fields.category')} className="input h-7 min-w-24 flex-1 px-2 text-xs" />
+              </div>
+            </section>
+          )}
+
+          <section>
+            <button type="button" onClick={() => void openMore()} className="inline-flex items-center gap-1.5 rounded-full bg-surface px-3 py-1.5 text-xs font-semibold text-muted hover:text-fg">
+              {more === 'loading' ? <Loader2 className="size-3.5 animate-spin" /> : <ChevronDown className={`size-3.5 transition-transform ${more ? 'rotate-180' : ''}`} />}
+              {t('reader.more')}
+            </button>
+            {more && more !== 'loading' && (
+              <motion.div initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} className="mt-3 space-y-3">
+                {canSpeak && (
+                  <div className="flex flex-wrap gap-1.5">
+                    <button type="button" className={chip} onClick={() => speak(headword, { accent: 'us' })}>
+                      🇺🇸 {t('reader.voices.us')}
+                    </button>
+                    <button type="button" className={chip} onClick={() => speak(headword, { accent: 'gb' })}>
+                      🇬🇧 {t('reader.voices.gb')}
+                    </button>
+                    <button type="button" className={chip} onClick={() => speak(headword, { rate: 0.55 })}>
+                      🐢 {t('reader.voices.slow')}
+                    </button>
+                  </div>
+                )}
+                <WordChips title={t('reader.synonyms')} words={more.synonyms} onPick={onLookup} />
+                <WordChips title={t('reader.antonyms')} words={more.antonyms} onPick={onLookup} />
+                <WordChips title={t('reader.family')} words={more.family} onPick={onLookup} />
+                {!more.synonyms.length && !more.antonyms.length && !more.family.length && <p className="text-xs text-subtle">{t('reader.nothingMore')}</p>}
+              </motion.div>
+            )}
+          </section>
+        </div>
+      </div>
+
+      <footer ref={bottom} className="border-t border-line/70 px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
         {twin ? (
           <div className="flex flex-col gap-2">
             <p className="flex items-center gap-1.5 text-sm">
@@ -228,29 +464,54 @@ export function WordSheet({ doc, tapped, onClose }: { doc: ReaderDoc; tapped: Ta
                 {twin.translation && <span className="text-muted"> — {twin.translation}</span>}
               </span>
             </p>
-            <button type="button" className="btn btn-secondary h-11" disabled={busy !== null || alreadyThere || done === 'example'} onClick={() => void addExample()}>
+            <button type="button" className="btn btn-secondary h-11" disabled={busy !== null || alreadyThere || done === 'example' || !inBook} onClick={() => void addExample()}>
               {busy === 'example' ? <Loader2 className="size-4 animate-spin" /> : <BookMarked className="size-4" />}
               {alreadyThere || done === 'example' ? t('reader.exampleThere') : t('reader.addExample')}
             </button>
           </div>
         ) : (
-          <button type="button" className="btn btn-primary h-11 w-full" disabled={busy !== null || done === 'added' || !translation} onClick={() => void add()}>
-            {busy === 'add' ? <Loader2 className="size-4 animate-spin" /> : done === 'added' ? <Check className="size-4" /> : <Plus className="size-4" />}
-            {done === 'added' ? t('reader.addedShort') : t('reader.add')}
-          </button>
+          <div className="flex gap-2">
+            <button type="button" onClick={() => void known()} className="btn btn-ghost h-11 shrink-0 px-3 text-sm" title={t('reader.knownHint')}>
+              👍 {t('reader.known')}
+            </button>
+            <button type="button" onClick={() => void later()} disabled={busy !== null || done === 'later'} className="btn btn-ghost h-11 shrink-0 px-3 text-sm" title={t('reader.laterHint')}>
+              {busy === 'later' ? <Loader2 className="size-4 animate-spin" /> : <Clock className="size-4" />}
+              {t('reader.later')}
+            </button>
+            <button type="button" className="btn btn-primary h-11 min-w-0 flex-1" disabled={busy !== null || done === 'added' || !translation.trim()} onClick={() => void add()}>
+              {busy === 'add' ? <Loader2 className="size-4 animate-spin" /> : done === 'added' ? <Check className="size-4" /> : <Plus className="size-4" />}
+              <span className="truncate">{done === 'added' ? t('reader.addedShort') : t('reader.addShort')}</span>
+            </button>
+          </div>
         )}
       </footer>
     </motion.aside>
   )
 }
 
-function ExampleLine({ example, word, tag }: { example: Example; word: string; tag?: string }) {
+function WordChips({ title, words, onPick }: { title: string; words: string[]; onPick: (word: string) => void }) {
+  if (!words.length) return null
   return (
-    <li className="rounded-xl bg-surface/40 px-3 py-2">
+    <div>
+      <h3 className="mb-1 text-[11px] font-semibold tracking-wide text-subtle uppercase">{title}</h3>
+      <div className="flex flex-wrap gap-1.5">
+        {words.map((w) => (
+          <button key={w} type="button" lang="en" onClick={() => onPick(w)} className="rounded-full border border-line px-2.5 py-1 text-xs text-muted transition-colors hover:border-accent hover:text-fg">
+            {w}
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+function ExampleText({ example, word }: { example: { en: string; tr: string; tag?: string }; word: string }) {
+  return (
+    <>
       <p lang="en">{highlight(example.en, word)}</p>
       {example.tr && <p className="mt-0.5 text-muted">{example.tr}</p>}
-      {tag && <p className="mt-0.5 text-[10px] tracking-wide text-subtle uppercase">{tag}</p>}
-    </li>
+      {example.tag && <p className="mt-0.5 text-[10px] tracking-wide text-subtle uppercase">{example.tag}</p>}
+    </>
   )
 }
 

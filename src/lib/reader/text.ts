@@ -114,3 +114,37 @@ export function cleanOcr(raw: string): string[] {
   if (current) paragraphs.push(current)
   return paragraphs.map((p) => p.replace(/\s+/g, ' ').replace(/\s([,.;:!?])/g, '$1').trim()).filter(Boolean)
 }
+
+/** Words everyone knows at this point; the card's arrows skip them. */
+const COMMON = new Set(
+  ('a an the and or but if so as at by for from in into of off on onto out over to up with without about above after again against all am any are be been before being below between both did do does doing down during each few further had has have having he her here hers herself him himself his how i is it its itself just me more most my myself no nor not now once only other our ours ourselves own same she should some such than that their theirs them themselves then there these they this those through too under until very was we were what when where which while who whom why will would you your yours yourself yourselves can could may might must shall one two like also even still yet can\'t don\'t isn\'t i\'m it\'s that\'s there\'s')
+    .split(' '),
+)
+
+export type Spot = { word: string; start: number; end: number }
+
+/** Every word of the sentence that holds start–end, with where it is in the text. */
+export function sentenceWords(text: string, start: number, end = start): Spot[] {
+  const sentence = sentenceAt(text, start, end)
+  const from = Math.max(0, text.lastIndexOf(sentence.slice(0, 20), start + 1))
+  const until = from + sentence.length + 5
+  const spots: Spot[] = []
+  for (const m of text.slice(from, until).matchAll(/[\p{L}][\p{L}\p{M}'’-]*/gu)) {
+    const at = wordAt(text, from + m.index!)
+    if (at && (!spots.length || spots.at(-1)!.start !== at.start)) spots.push(at)
+  }
+  return spots
+}
+
+/** The next (or previous) word worth looking up in the same sentence, or null. */
+export function neighbour(text: string, current: { start: number; end: number }, step: 1 | -1, known: (word: string) => boolean): Spot | null {
+  const spots = sentenceWords(text, current.start, current.end)
+  const here = spots.findIndex((s) => s.start === current.start)
+  for (let i = (here < 0 ? (step > 0 ? -1 : spots.length) : here) + step; i >= 0 && i < spots.length; i += step) {
+    const spot = spots[i]!
+    const lower = spot.word.toLowerCase()
+    if (lower.length < 3 || COMMON.has(lower) || /^\p{Lu}/u.test(spot.word) && i > 0 || known(lower)) continue
+    return spot
+  }
+  return null
+}

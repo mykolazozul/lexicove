@@ -315,6 +315,9 @@ export function ReadPage() {
   const [lookOpen, setLookOpen] = useState(false)
   const [wordsOpen, setWordsOpen] = useState(false)
   const [nav, setNav] = useState<{ go: (n: number) => void; titles: string[]; chapter: number } | null>(null)
+  const [list, setList] = useState<'added' | 'later'>('added')
+  const [request, setRequest] = useState<{ word: string; sentence: string; page?: string; nonce: number } | undefined>()
+  const dropLater = useReader((s) => s.dropLater)
 
   useEffect(() => {
     if (viewer.isGuest) return
@@ -348,6 +351,7 @@ export function ReadPage() {
         <button type="button" onClick={() => setWordsOpen((v) => !v)} className="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-xs font-semibold text-muted hover:bg-surface hover:text-fg">
           <BookText className="size-4" />
           {fromBook.length}
+          {doc && doc.later.length > 0 && <span className="text-accent">· {doc.later.length}</span>}
         </button>
         <button type="button" onClick={() => setLookOpen((v) => !v)} aria-label={t('focus.look.title')} className={`grid size-9 place-items-center rounded-full ${lookOpen ? 'bg-accent text-white' : 'text-muted hover:bg-surface hover:text-fg'}`}>
           <Palette className="size-4.5" />
@@ -361,6 +365,7 @@ export function ReadPage() {
         ) : doc ? (
           <ReaderView
             doc={doc}
+            request={request}
             chapterRef={(go, book, chapter) => {
               const titles = book?.chapters.map((c) => c.title) ?? []
               if (!nav || nav.chapter !== chapter || nav.titles.length !== titles.length) setNav({ go, titles, chapter })
@@ -379,12 +384,43 @@ export function ReadPage() {
               exit={{ x: 30, opacity: 0 }}
               className="glass absolute top-3 right-3 bottom-3 z-40 flex w-[min(340px,calc(100%-24px))] flex-col rounded-3xl border border-line bg-bg/95 shadow-2xl backdrop-blur-2xl"
             >
-              <div className="flex items-center justify-between border-b border-line/60 px-4 py-3">
-                <h2 className="font-semibold">{t('reader.bookWords', { count: fromBook.length })}</h2>
+              <div className="flex items-center justify-between gap-2 border-b border-line/60 px-3 py-2.5">
+                <Segmented
+                  label={t('reader.bookWords', { count: fromBook.length })}
+                  value={list}
+                  onChange={setList}
+                  options={[
+                    { value: 'added', label: `${t('reader.lists.added')} · ${fromBook.length}` },
+                    { value: 'later', label: `${t('reader.lists.later')} · ${doc.later.length}` },
+                  ]}
+                />
                 <button type="button" onClick={() => setWordsOpen(false)} aria-label={t('common.close')} className="rounded-md p-1 text-muted hover:text-fg">
                   <X className="size-4" />
                 </button>
               </div>
+              {list === 'later' ? (
+                <ul className="min-h-0 flex-1 overflow-y-auto p-2">
+                  {doc.later.length === 0 && <li className="p-4 text-center text-sm text-muted">{t('reader.laterEmpty')}</li>}
+                  {doc.later.map((item) => (
+                    <li key={item.word} className="group flex items-start gap-2 rounded-xl px-3 py-2 hover:bg-surface">
+                      <button
+                        type="button"
+                        className="min-w-0 flex-1 text-left"
+                        onClick={() => {
+                          setWordsOpen(false)
+                          setRequest({ word: item.word, sentence: item.sentence, page: item.page, nonce: Date.now() })
+                        }}
+                      >
+                        <span lang="en" className="font-semibold">{item.word}</span>
+                        <span lang="en" className="mt-0.5 line-clamp-2 block text-xs text-muted">{item.sentence}</span>
+                      </button>
+                      <button type="button" onClick={() => void dropLater(doc, item.word)} aria-label={t('focus.table.delete')} className="rounded-md p-1 text-subtle hover:text-danger">
+                        <X className="size-3.5" />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
               <ul className="min-h-0 flex-1 overflow-y-auto p-2">
                 {fromBook.length === 0 && <li className="p-4 text-center text-sm text-muted">{t('reader.noBookWords')}</li>}
                 {fromBook.map((w) => (
@@ -394,7 +430,8 @@ export function ReadPage() {
                   </li>
                 ))}
               </ul>
-              {fromBook.length >= 4 && (
+              )}
+              {list === 'added' && fromBook.length >= 4 && (
                 <Link to="/games/memory" className="btn btn-primary m-3 h-10">
                   {t('reader.practice')}
                 </Link>

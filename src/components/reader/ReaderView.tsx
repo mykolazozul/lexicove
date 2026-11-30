@@ -5,7 +5,7 @@ import { ArrowLeft, ArrowRight, ImagePlus, Loader2 } from '../icons'
 import { WordSheet, type Tapped } from './WordSheet'
 import { normalize } from '../../lib/dictionary'
 import type { Book } from '../../lib/reader/parse'
-import { baseForms, sentenceAt, wordAt } from '../../lib/reader/text'
+import { baseForms, neighbour, sentenceAt, wordAt } from '../../lib/reader/text'
 import { useLibrary } from '../../stores/library'
 import { useReader, useReaderLook, type ReaderDoc, type ReaderTheme } from '../../stores/reader'
 
@@ -32,6 +32,27 @@ function caretAt(x: number, y: number): Caret | null {
   return r ? { node: r.startContainer, offset: r.startOffset } : null
 }
 
+/** A range over the text of a paragraph, from one place in it to another. */
+function rangeIn(block: HTMLElement, start: number, end: number): Range | null {
+  const walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT)
+  const range = document.createRange()
+  let seen = 0
+  let started = false
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    const length = node.textContent?.length ?? 0
+    if (!started && start <= seen + length) {
+      range.setStart(node, start - seen)
+      started = true
+    }
+    if (started && end <= seen + length) {
+      range.setEnd(node, end - seen)
+      return range
+    }
+    seen += length
+  }
+  return null
+}
+
 /** Where a point of the page is in the text of its paragraph. */
 function placeIn(block: HTMLElement, caret: Caret): number {
   const range = document.createRange()
@@ -47,7 +68,18 @@ const supportsHighlights = typeof CSS !== 'undefined' && 'highlights' in CSS
  * a word, or a selected phrase, opens what it means (WordSheet). Words already in the table are
  * underlined. Where the reading stopped is kept for next time, on every device.
  */
-export function ReaderView({ doc, embedded = false, chapterRef }: { doc: ReaderDoc; embedded?: boolean; chapterRef?: (go: (n: number) => void, book: Book | null, chapter: number) => void }) {
+export function ReaderView({
+  doc,
+  embedded = false,
+  chapterRef,
+  request,
+}: {
+  doc: ReaderDoc
+  embedded?: boolean
+  chapterRef?: (go: (n: number) => void, book: Book | null, chapter: number) => void
+  /** A word to open in the card from outside (the "Later" list). */
+  request?: Tapped & { nonce: number }
+}) {
   const { t } = useTranslation()
   const { open, saveProgress, photo } = useReader()
   const look = useReaderLook()
@@ -56,6 +88,7 @@ export function ReaderView({ doc, embedded = false, chapterRef }: { doc: ReaderD
   const [failed, setFailed] = useState<string | null>(null)
   const [chapter, setChapter] = useState(() => doc.progress.chapter ?? 0)
   const [tapped, setTapped] = useState<Tapped | null>(null)
+  const [spot, setSpot] = useState<{ block: number; start: number; end: number } | null>(null)
   const [showPhoto, setShowPhoto] = useState(false)
   const [image, setImage] = useState<string | null>(null)
   const scroller = useRef<HTMLDivElement>(null)
@@ -79,6 +112,7 @@ export function ReaderView({ doc, embedded = false, chapterRef }: { doc: ReaderD
   const go = (n: number) => {
     setChapter(Math.max(0, Math.min(chapters.length - 1, n)))
     setTapped(null)
+    setSpot(null)
     scroller.current?.scrollTo({ top: 0 })
   }
   useEffect(() => chapterRef?.(go, book, chapter))
@@ -155,6 +189,50 @@ export function ReaderView({ doc, embedded = false, chapterRef }: { doc: ReaderD
     const all = block.textContent ?? ''
     const page = doc.kind === 'photos' || doc.kind === 'pdf' ? current?.title : undefined
     setTapped({ word: text, sentence: sentenceAt(all, start, end).slice(0, 600), page })
+    setSpot({ block: Number(block.dataset.block), start, end })
+  }
+
+  useEffect(() => {
+    if (!request) return
+    setSpot(null)
+    setTapped({ word: request.word, sentence: request.sentence, page: request.page })
+  }, [request?.nonce]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // The word being looked at: marked in the text, and kept in sight above the sheet on a phone.
+  useEffect(() => {
+    if (!supportsHighlights) return
+    const highlights = (CSS as unknown as { highlights: Map<string, unknown> }).highlights
+    highlights.delete('lexicove-tapped')
+    if (!spot || !tapped) return
+    const block = article.current?.querySelector<HTMLElement>(`[data-block="${spot.block}"]`)
+    const range = block ? rangeIn(block, spot.start, spot.end) : null
+    if (!range) return
+    const Highlight = (window as unknown as { Highlight: new (...r: Range[]) => unknown }).Highlight
+    highlights.set('lexicove-tapped', new Highlight(range))
+    const root = scroller.current
+    if (root && !window.matchMedia('(min-width: 1024px)').matches) {
+      const box = range.getBoundingClientRect()
+      const view = root.getBoundingClientRect()
+      // The sheet covers the lower part of the screen: keep the word in the top third.
+      if (box.top - view.top > view.height * 0.26 || box.top < view.top) root.scrollBy({ top: box.top - view.top - view.height * 0.14, behavior: 'smooth' })
+    }
+    return () => void highlights.delete('lexicove-tapped')
+  }, [spot, tapped])
+
+  // The words already known (the table, "I know it"), skipped by the sheet's arrows.
+  const knownWords = useReader((s) => s.known)
+  const loadKnown = useReader((s) => s.loadKnown)
+  useEffect(() => {
+    void loadKnown().catch(() => {})
+  }, [loadKnown])
+  const isKnown = (word: string) => known.has(word) || knownWords.includes(word) || baseForms(word).some((f) => known.has(f) || knownWords.includes(f))
+
+  /** The next or previous word worth a look in the same sentence, as a function to call. */
+  function stepTo(step: 1 | -1): (() => void) | null {
+    if (!spot) return null
+    const block = article.current?.querySelector<HTMLElement>(`[data-block="${spot.block}"]`)
+    const next = block ? neighbour(block.textContent ?? '', spot, step, isKnown) : null
+    return block && next ? () => pick(block, next.start, next.end, next.word) : null
   }
 
   function onTap(event: React.MouseEvent) {
@@ -171,9 +249,15 @@ export function ReaderView({ doc, embedded = false, chapterRef }: { doc: ReaderD
     }
     const caret = caretAt(event.clientX, event.clientY)
     const block = caret?.node.parentElement?.closest<HTMLElement>('[data-block]')
-    if (!caret || !block) return
-    const at = wordAt(block.textContent ?? '', placeIn(block, caret))
-    if (at) pick(block, at.start, at.end, at.word)
+    const at = caret && block ? wordAt(block.textContent ?? '', placeIn(block, caret)) : null
+    if (block && at) pick(block, at.start, at.end, at.word)
+    // A tap beside the words closes the sheet.
+    else close()
+  }
+
+  function close() {
+    setTapped(null)
+    setSpot(null)
   }
 
   const text: CSSProperties = {
@@ -239,7 +323,21 @@ export function ReaderView({ doc, embedded = false, chapterRef }: { doc: ReaderD
           </div>
         )}
       </div>
-      <AnimatePresence>{tapped && <WordSheet key={`${tapped.word}|${tapped.sentence}`} doc={doc} tapped={tapped} onClose={() => setTapped(null)} />}</AnimatePresence>
+      <AnimatePresence>
+        {tapped && (
+          <WordSheet
+            key={`${tapped.word}|${tapped.sentence}`}
+            doc={doc}
+            tapped={tapped}
+            onClose={close}
+            onStep={{ prev: stepTo(-1), next: stepTo(1) }}
+            onLookup={(word) => {
+              setSpot(null)
+              setTapped({ word, sentence: '', page: tapped.page })
+            }}
+          />
+        )}
+      </AnimatePresence>
     </div>
   )
 }

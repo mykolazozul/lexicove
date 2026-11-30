@@ -1511,3 +1511,8 @@ html[data-frame] .h-dvh {
   background: color-mix(in oklab, var(--accent) 4%, transparent);
   border-radius: 6px;
 }
+/* The word being looked up. */
+::highlight(lexicove-tapped) {
+  background-color: color-mix(in oklab, var(--accent) 30%, transparent);
+  color: var(--fg);
+}

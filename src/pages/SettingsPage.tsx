@@ -30,6 +30,7 @@ import { isSubscribed, pushSupport, PushError, subscribe, unsubscribe } from '..
 import { clockTime } from '../lib/time'
 import { QUIET_HOURS, parseQuietHours, type QuietHours } from '../lib/quietHours'
 import { openInDesktopApp } from '../lib/desktopSignIn'
+import { AiKeyCard } from '../components/AiKeyCard'
 import { FocusKeyPicker } from '../components/focus/LookDrawer'
 import { useViewer } from '../lib/viewer'
 import { useAuth } from '../stores/auth'
@@ -133,6 +134,7 @@ export function SettingsPage() {
               </div>
             )}
             {!viewer.isGuest && <ReminderSetting />}
+            {!viewer.isGuest && <AiKeyCard />}
           </Card>
         </section>
       </Reveal>

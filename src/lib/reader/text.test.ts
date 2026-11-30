@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { baseForms, cleanOcr, sentenceAt, wordAt } from './text'
+import { baseForms, cleanOcr, neighbour, sentenceAt, wordAt } from './text'
 
 const page = 'I keep going so that I may create new encounters. Every day, I come across all kinds of books. Not everything is a winner.'
 
@@ -48,5 +48,21 @@ describe('cleanOcr', () => {
   it('joins broken words and lines, and drops the running title', () => {
     const raw = 'such as a cultural ideas—that are spread be-\ntween people and passed on.\n\nThe world is filled with\ncountless books.\n\nThe Creative Gene 9'
     expect(cleanOcr(raw)).toEqual(['such as a cultural ideas—that are spread between people and passed on.', 'The world is filled with countless books.'])
+  })
+})
+
+describe('neighbour', () => {
+  const text = 'Such encounters are acts of happenstance; they can seem like a product of fate. Next one.'
+  it('steps to the next word worth looking up, skipping common and known ones', () => {
+    const start = text.indexOf('encounters')
+    const next = neighbour(text, { start, end: start + 10 }, 1, () => false)
+    expect(next?.word).toBe('acts')
+    const skipKnown = neighbour(text, { start, end: start + 10 }, 1, (w) => w === 'acts')
+    expect(skipKnown?.word).toBe('happenstance')
+  })
+  it('stays in the sentence', () => {
+    const start = text.indexOf('fate')
+    expect(neighbour(text, { start, end: start + 4 }, 1, () => false)).toBeNull()
+    expect(neighbour(text, { start, end: start + 4 }, -1, () => false)?.word).toBe('product')
   })
 })

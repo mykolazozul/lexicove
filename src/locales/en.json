@@ -428,6 +428,22 @@
     }
   },
   "settings": {
+    "ai": {
+      "title": "Smart translation (Gemini)",
+      "hint": "The reader translates a word for its very sentence and gives examples. It needs your free Google AI Studio key.",
+      "own": "Runs on your key …{{hint}}",
+      "lent": "Runs on the Lexicove owner’s key",
+      "none": "Not set up: plain translation",
+      "placeholder": "Paste the key (AIza…)",
+      "replace": "Paste a new key to replace it",
+      "save": "Save",
+      "saved": "Key saved and checked",
+      "badKey": "That doesn’t look like a Gemini key",
+      "refused": "Google didn’t accept this key",
+      "removeTitle": "Remove your key?",
+      "removeText": "Smart translation stops until you add a key again.",
+      "get": "Get a free key"
+    },
     "appearance": "Appearance",
     "ui": {
       "title": "Interface",
@@ -1002,6 +1018,9 @@
     "recentSignups": "Newest users",
     "footnote": "Test accounts ({{testers}}) are left out of the statistics. Guest app opens in 7 days: {{guests}}.",
     "users": {
+      "gemini": "Gemini",
+      "geminiHint": "Let them use your Gemini key",
+      "ownKey": "own key",
       "search": "Search by name or email",
       "person": "User",
       "role": "Role",
@@ -1084,7 +1103,7 @@
         { "title": "Community and notifications", "body": "Other users can see your name, username, avatar, level, the shop items you wear, your league and streak. Messages in chat rooms are visible to everyone signed in and kept for 180 days. Direct messages are seen only by the two of you; a moderator sees only what was reported. Friends can see when you were last online. You can change your name once every 7 days and your username once every 30; the server checks both for offensive and reserved words.\nIf you turn on reminders, your browser’s push subscription address is stored; it is deleted when you turn reminders off." },
         { "title": "Where", "body": "Data is stored with Supabase (servers in the EU, Frankfurt). The website is served by Vercel. The Notion token is stored encrypted and is only available to a server function, never to the browser." },
         { "title": "Notion", "body": "Lexicove only sees the pages you allowed when connecting. You can disconnect Notion at any time in Settings → Notion, which deletes the token." },
-        { "title": "Dictionaries, AI, YouTube and the reader", "body": "In focus mode and the reader, the “Hint” and “Translate” buttons and tapping a word send that word to the free services dictionaryapi.dev, MyMemory and Tatoeba (only the word or sentence, nothing about you). The reader’s smart translation sends the word and its sentence from the book to Google Gemini through our server; on the free plan Google may use such requests to improve its models. Photos of pages are read on your own device. Books are kept where you choose: only on the device, or in private Supabase storage that only you can see. YouTube in the desktop app is YouTube’s own website: signing in and watching go straight between you and Google. On the website, videos play from youtube-nocookie.com." },
+        { "title": "Dictionaries, AI, YouTube and the reader", "body": "In focus mode and the reader, the “Hint” and “Translate” buttons and tapping a word send that word to the free services dictionaryapi.dev, MyMemory and Tatoeba (only the word or sentence, nothing about you). The reader’s smart translation sends the word and its sentence from the book to Google Gemini through our server; on the free plan Google may use such requests to improve its models. Photos of pages are read on your own device. Books are kept where you choose: only on the device, or in private Supabase storage that only you can see. YouTube in the desktop app is YouTube’s own website: signing in and watching go straight between you and Google. On the website, videos play from youtube-nocookie.com. Your own Gemini key, if you add one, is kept encrypted in Supabase Vault and never sent back to the browser." },
         { "title": "Your rights", "body": "You can export your words as CSV, disconnect Notion and ask for your account to be deleted with all its data." },
         { "title": "Open source", "body": "All of Lexicove's code is public, so anyone can check exactly what happens to data." }
       ]
@@ -1383,8 +1402,10 @@
       "loading": "The AI is reading the sentence…",
       "ok": "Translated for this sentence (Gemini)",
       "off": "Plain translation: the smart one isn’t set up yet",
-      "limited": "Plain translation: today’s AI share is used up",
-      "failed": "Plain translation: the AI didn’t answer just now"
+      "limited": "Today’s AI share is used up: plain translation",
+      "failed": "Plain translation: the AI didn’t answer just now",
+      "retry": "More precise (AI)",
+      "addKey": "More precise translation with AI: add your key"
     },
     "errors": {
       "unsupported": "The reader can’t open this format (or the book is copy-protected).",
@@ -1394,7 +1415,34 @@
       "no_text": "No text could be read in the photos. Try straighter, with better light.",
       "too_many_docs": "The shelf already has 200 books: delete some you don’t need.",
       "generic": "Couldn’t add it. Try again."
-    }
+    },
+    "prevWord": "Previous word",
+    "nextWord": "Next word",
+    "known": "I know it",
+    "knownHint": "Don’t add it: I know this word",
+    "knownDone": "“{{word}}”: you know it, not offered again",
+    "later": "Later",
+    "laterHint": "Put it aside and decide at the end of the chapter",
+    "laterDone": "Put aside in “Later”",
+    "laterEmpty": "Words you put aside with “Later” show up here.",
+    "examplesPick": "Examples (ticked ones go to the table)",
+    "translateMeaning": "Translate the meaning",
+    "speakSentence": "Read the sentence aloud",
+    "more": "More",
+    "synonyms": "Synonyms",
+    "antonyms": "Antonyms",
+    "family": "Word family",
+    "nothingMore": "Nothing more found.",
+    "voices": {
+      "us": "American",
+      "gb": "British",
+      "slow": "Slowly"
+    },
+    "lists": {
+      "added": "Added",
+      "later": "Later"
+    },
+    "addShort": "Add"
   },
   "appBanner": {
     "desktop": {

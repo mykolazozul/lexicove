@@ -1,9 +1,12 @@
 // Word look-ups for the reader (src/lib/reader/lookup.ts), for signed-in users only.
 //
 // "smart": Gemini reads the word in its sentence and answers with the translation it has there,
-// the base form, a short meaning, a usage note and examples. The key is GEMINI_API_KEY (Google
-// AI Studio, free tier) in the project's secrets; without it the reader uses its free
-// dictionaries instead. Answers are cached for everyone, and each person has a daily share.
+// the base form, a short meaning, a usage note and examples. It runs on the person's own key
+// (saved in Settings, kept in Vault) or, for the people an admin chose, on the owner's key
+// (GEMINI_API_KEY in the project's secrets); without either the reader uses its free
+// dictionaries. Answers are cached for everyone, and each person has a daily share.
+//
+// "key": saves a person's own key, once Google has accepted it.
 //
 // "examples": real sentences with human translations from Tatoeba (no key; it has no CORS, so
 // it goes through here).
@@ -11,7 +14,9 @@
 import { createClient } from 'npm:@supabase/supabase-js@2'
 
 const ALLOWED_ORIGINS = ['https://lexicove.vercel.app', 'http://localhost:5173']
-const DAILY_SMART = 150
+/** Look-ups a day: many on one's own key, fewer on the owner's (it is shared). */
+const DAILY_OWN = 1000
+const DAILY_SHARED = 150
 const LANGUAGES: Record<string, { name: string; tatoeba: string }> = {
   uk: { name: 'Ukrainian', tatoeba: 'ukr' },
   es: { name: 'Spanish', tatoeba: 'spa' },
@@ -59,7 +64,19 @@ Deno.serve(async (req) => {
 
     const text = await req.text()
     if (text.length > 4000) throw new HttpError(413, 'too_large')
-    const body = JSON.parse(text || '{}') as { action?: unknown; word?: unknown; sentence?: unknown; target?: unknown }
+    const body = JSON.parse(text || '{}') as { action?: unknown; word?: unknown; sentence?: unknown; target?: unknown; key?: unknown }
+
+    if (body.action === 'key') {
+      const key = typeof body.key === 'string' ? body.key.trim() : ''
+      if (!/^[A-Za-z0-9_-]{30,60}$/.test(key)) return reply(200, { ok: false, error: 'bad_key' })
+      // One small call to Google: a key it refuses is not kept.
+      const check = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=1', { headers: { 'x-goog-api-key': key } })
+      if (!check.ok) return reply(200, { ok: false, error: 'refused' })
+      const { error } = await admin.rpc('ai_store_key', { p_user: who.user.id, p_key: key })
+      if (error) throw error
+      return reply(200, { ok: true })
+    }
+
     const word = typeof body.word === 'string' ? body.word.trim().replace(/\s+/g, ' ') : ''
     const sentence = typeof body.sentence === 'string' ? body.sentence.trim().replace(/\s+/g, ' ').slice(0, 600) : ''
     const target = typeof body.target === 'string' && body.target in LANGUAGES ? body.target : 'uk'
@@ -68,14 +85,18 @@ Deno.serve(async (req) => {
     if (body.action === 'examples') return reply(200, { examples: await examples(word, target) })
     if (body.action !== 'smart') throw new HttpError(400, 'unknown_action')
 
-    const key = Deno.env.get('GEMINI_API_KEY')
+    const { data: keys, error: keyError } = await admin.rpc('ai_key_for', { p_user: who.user.id })
+    if (keyError) throw keyError
+    const own = (keys as { key: string | null; owner_key: boolean } | null)?.key ?? null
+    const shared = (keys as { owner_key?: boolean } | null)?.owner_key ? (Deno.env.get('GEMINI_API_KEY') ?? null) : null
+    const key = own ?? shared
     if (!key) return reply(200, { available: false })
 
     const cacheKey = await sha256(`v1|${word.toLowerCase()}|${sentence.toLowerCase()}|${target}`)
     const { data: cached } = await admin.from('lookup_cache').select('result').eq('key', cacheKey).maybeSingle()
     if (cached) return reply(200, { available: true, result: cached.result })
 
-    const { data: allowed, error: takeError } = await admin.rpc('lookup_take', { p_user: who.user.id, p_limit: DAILY_SMART })
+    const { data: allowed, error: takeError } = await admin.rpc('lookup_take', { p_user: who.user.id, p_limit: own ? DAILY_OWN : DAILY_SHARED })
     if (takeError) throw takeError
     if (!allowed) return reply(200, { available: true, limited: true })
 

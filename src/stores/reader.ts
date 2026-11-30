@@ -10,6 +10,8 @@ import { kindOf, parseFile, type Book, type DocKind } from '../lib/reader/parse'
 
 export type Place = 'device' | 'cloud'
 
+export type LaterWord = { word: string; sentence: string; page?: string; at: string }
+
 export type ReaderDoc = {
   id: string
   user_id: string
@@ -22,11 +24,13 @@ export type ReaderDoc = {
   pages: Array<{ paragraphs: string[]; confidence: number }> | null
   progress: { chapter?: number; block?: number; share?: number }
   words_added: number
+  /** Words put aside while reading, to decide on later. */
+  later: LaterWord[]
   created_at: string
   opened_at: string
 }
 
-const COLUMNS = 'id, user_id, title, author, kind, place, file_path, size_bytes, pages, progress, words_added, created_at, opened_at'
+const COLUMNS = 'id, user_id, title, author, kind, place, file_path, size_bytes, pages, progress, words_added, later, created_at, opened_at'
 
 function db() {
   if (!supabase) throw new Error('offline')
@@ -46,6 +50,13 @@ type ReaderState = {
   loaded: boolean
   /** Which documents have their file on this device. */
   here: Record<string, boolean>
+  /** Words the person knows already (lower case): not offered as new. */
+  known: string[]
+  loadKnown: () => Promise<void>
+  markKnown: (word: string) => Promise<void>
+  forgetKnown: (word: string) => Promise<void>
+  putLater: (doc: ReaderDoc, item: Omit<LaterWord, 'at'>) => Promise<void>
+  dropLater: (doc: ReaderDoc, word: string) => Promise<void>
   load: () => Promise<void>
   addFile: (file: File, place: Place) => Promise<ReaderDoc>
   addPhotos: (photos: File[], title: string, place: Place, onProgress?: (p: OcrProgress) => void) => Promise<ReaderDoc>
@@ -64,6 +75,42 @@ export const useReader = create<ReaderState>()((set, get) => ({
   docs: [],
   loaded: false,
   here: {},
+  known: [],
+
+  loadKnown: async () => {
+    const { data, error } = await db().from('reader_known').select('word').limit(20000)
+    if (error) throw error
+    set({ known: (data ?? []).map((r) => r.word as string) })
+  },
+
+  markKnown: async (word) => {
+    const clean = word.trim().toLowerCase().slice(0, 80)
+    if (!clean || get().known.includes(clean)) return
+    set({ known: [...get().known, clean] })
+    const { error } = await db().from('reader_known').upsert({ word: clean })
+    if (error) set({ known: get().known.filter((w) => w !== clean) })
+  },
+
+  forgetKnown: async (word) => {
+    const clean = word.trim().toLowerCase()
+    set({ known: get().known.filter((w) => w !== clean) })
+    await db().from('reader_known').delete().eq('word', clean)
+  },
+
+  putLater: async (doc, item) => {
+    const current = get().docs.find((d) => d.id === doc.id)?.later ?? []
+    if (current.some((l) => l.word.toLowerCase() === item.word.toLowerCase())) return
+    const later = [{ ...item, word: item.word.slice(0, 80), sentence: item.sentence.slice(0, 600), at: new Date().toISOString() }, ...current].slice(0, 500)
+    set({ docs: get().docs.map((d) => (d.id === doc.id ? { ...d, later } : d)) })
+    const { error } = await db().from('reader_docs').update({ later }).eq('id', doc.id)
+    if (error) throw error
+  },
+
+  dropLater: async (doc, word) => {
+    const later = (get().docs.find((d) => d.id === doc.id)?.later ?? []).filter((l) => l.word.toLowerCase() !== word.toLowerCase())
+    set({ docs: get().docs.map((d) => (d.id === doc.id ? { ...d, later } : d)) })
+    await db().from('reader_docs').update({ later }).eq('id', doc.id)
+  },
 
   load: async () => {
     const { data, error } = await db().from('reader_docs').select(COLUMNS).order('opened_at', { ascending: false })

@@ -24,7 +24,7 @@ import { BrandIcon } from '../components/BrandIcon'
 import { ModerationView } from '../components/community/ModerationView'
 import { relativeTime } from '../components/words/NotionPanel'
 import { confirmDialog } from '../components/Confirm'
-import { Badge, Card, IconChip, Reveal, Segmented, Select, type ChipTone } from '../components/ui'
+import { Badge, Card, IconChip, Reveal, Segmented, Select, Switch, type ChipTone } from '../components/ui'
 import {
   admin,
   FREE_LIMITS,
@@ -455,6 +455,22 @@ function UsersTab({ viewerRole }: { viewerRole: Role }) {
   const [loading, setLoading] = useState(false)
   const [done, setDone] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  // Smart translation: who has a Gemini key of their own, and who may use the owner's.
+  const [ai, setAi] = useState<Record<string, { owner_key: boolean; own_key: boolean }>>({})
+
+  useEffect(() => {
+    void admin.aiAccess().then((rows) => setAi(Object.fromEntries(rows.map((r) => [r.user_id, r])))).catch(() => {})
+  }, [])
+
+  async function toggleOwnerKey(user: AdminUser, on: boolean) {
+    setAi((current) => ({ ...current, [user.id]: { own_key: current[user.id]?.own_key ?? false, owner_key: on } }))
+    try {
+      await admin.setOwnerKey(user.id, on)
+    } catch (err) {
+      setAi((current) => ({ ...current, [user.id]: { own_key: current[user.id]?.own_key ?? false, owner_key: !on } }))
+      setError(err instanceof Error ? err.message : String(err))
+    }
+  }
 
   const loadPage = useCallback(
     async (offset: number) => {
@@ -514,13 +530,14 @@ function UsersTab({ viewerRole }: { viewerRole: Role }) {
       {error && <ErrorBox message={error} />}
 
       <Card padding="p-0" className="overflow-x-auto">
-        <table className="w-full min-w-[760px] text-left text-sm">
+        <table className="w-full min-w-[880px] text-left text-sm">
           <thead className="text-xs text-subtle">
             <tr className="border-b border-line">
               <th className="px-4 py-3 font-medium">{t('admin.users.person')}</th>
               <th className="px-4 py-3 font-medium">{t('admin.users.role')}</th>
               <th className="px-4 py-3 text-right font-medium">{t('admin.users.words')}</th>
               <th className="px-4 py-3 font-medium">Notion</th>
+              <th className="px-4 py-3 font-medium" title={t('admin.users.geminiHint')}>{t('admin.users.gemini')}</th>
               <th className="px-4 py-3 font-medium">{t('admin.users.joined')}</th>
               <th className="px-4 py-3 font-medium">{t('admin.users.lastSeen')}</th>
             </tr>
@@ -549,6 +566,12 @@ function UsersTab({ viewerRole }: { viewerRole: Role }) {
                 </td>
                 <td className="px-4 py-3 text-right tabular-nums">{formatNumber(user.words)}</td>
                 <td className="px-4 py-3">{user.notion_connected ? '✓' : '—'}</td>
+                <td className="px-4 py-3">
+                  <div className="flex items-center gap-2">
+                    <Switch checked={ai[user.id]?.owner_key ?? false} onChange={(on) => void toggleOwnerKey(user, on)} label={t('admin.users.geminiHint')} />
+                    {ai[user.id]?.own_key && <Badge tone="accent">{t('admin.users.ownKey')}</Badge>}
+                  </div>
+                </td>
                 <td className="px-4 py-3 text-muted">{new Date(user.created_at).toLocaleDateString(i18n.language)}</td>
                 <td className="px-4 py-3 text-muted">
                   {user.last_seen_at ? relativeTime(user.last_seen_at, i18n.language) : '—'}

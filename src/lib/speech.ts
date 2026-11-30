@@ -27,7 +27,14 @@ if (canSpeak) {
 /** Kept until it has been spoken: Safari can drop an utterance nothing holds on to. */
 let speaking: SpeechSynthesisUtterance | null = null
 
-export function speak(text: string, { rate = 0.95 }: { rate?: number } = {}): void {
+/** A voice for British or American English, if the device has one. */
+function voiceFor(accent: 'us' | 'gb'): SpeechSynthesisVoice | null {
+  if (accent === 'us') return voice
+  const british = window.speechSynthesis.getVoices().filter((v) => /^en[-_]gb$/i.test(v.lang))
+  return british.find((v) => /natural|neural|google|daniel|serena|sonia|libby/i.test(v.name)) ?? british[0] ?? null
+}
+
+export function speak(text: string, { rate = 0.95, accent = 'us' }: { rate?: number; accent?: 'us' | 'gb' } = {}): void {
   if (!canSpeak || !text.trim()) return
   const synth = window.speechSynthesis
   // iPhone: play as media, so the voice is heard with the ring switch on silent too (Safari 17+).
@@ -41,8 +48,9 @@ export function speak(text: string, { rate = 0.95 }: { rate?: number } = {}): vo
   if (synth.speaking || synth.pending) synth.cancel()
   if (!voice) pickVoice()
   const utterance = new SpeechSynthesisUtterance(text)
-  utterance.lang = 'en-US'
-  if (voice) utterance.voice = voice
+  utterance.lang = accent === 'gb' ? 'en-GB' : 'en-US'
+  const chosen = voiceFor(accent)
+  if (chosen) utterance.voice = chosen
   utterance.rate = rate
   utterance.onend = utterance.onerror = () => {
     if (speaking === utterance) speaking = null
