@@ -136,7 +136,15 @@ export function WordSheet({
   // A word opened from "More" has no sentence of the book.
   const inBook = Boolean(tapped.sentence)
   const isPicked = (key: string, index: number) => (key === 'book' ? inBook && (picked.book ?? true) : (picked[key] ?? index === 0))
-  const categories = useMemo(() => [...new Set([doc.title.slice(0, 100), ...words.map((w) => w.category).filter(Boolean)])].slice(0, 6), [words, doc.title])
+  // The book's title first, then the table's own categories; ones that differ only in case or
+  // punctuation ("Who Moved My Cheese" and "Who Moved My Cheese?") are shown once.
+  const categories = useMemo(() => {
+    const seen = new Set<string>()
+    const key = (c: string) => c.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '')
+    return [doc.title.slice(0, 100), ...words.map((w) => w.category).filter(Boolean)]
+      .filter((c) => !seen.has(key(c)) && Boolean(seen.add(key(c))))
+      .slice(0, 6)
+  }, [words, doc.title])
 
   // How tall the sheet is on a phone: what it holds, at most 62 % of the screen (all of it when pulled up).
   useLayoutEffect(() => {
