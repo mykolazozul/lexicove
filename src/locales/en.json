@@ -1790,7 +1790,12 @@
       "line2": "learn the words without cramming",
       "text": "Lexicove translates a word in your book with one tap, turns it into a card with examples, and brings it back for review just as you start to forget it.",
       "proof": "Free and open source. No ads.",
-      "secondary": "See how it works"
+      "secondary": "See how it works",
+      "chips": {
+        "books": "Books, PDFs and photos",
+        "sync": "Instant sync",
+        "devices": "Phone and computer"
+      }
     },
     "mock": {
       "book": "Chapter 2",
@@ -1863,8 +1868,8 @@
         "text": "EPUB, MOBI, FB2, PDF, DOCX, TXT or photos of pages. Tap a word or select a phrase: its translation in this very sentence, examples, pronunciation. PDFs can be read as printed pages."
       },
       "table": {
-        "title": "Your own word table",
-        "text": "Words from books, starter decks, CSV or a Notion table in one list. Changes sync with Notion both ways."
+        "title": "Your word table: in Lexicove or in Notion",
+        "text": "Keep your table right in Lexicove: words, translations, examples, categories and a table of grammar rules. Changes show up on all your devices at once. Or connect a Notion table, synced both ways. You can also import a CSV or start from a ready deck."
       },
       "learn": {
         "title": "Spaced repetition and games",
@@ -1875,8 +1880,8 @@
         "text": "A daily goal, a streak, XP and coins. Weekly leagues and 1 on 1 duels with friends."
       },
       "focus": {
-        "title": "Focus mode and a desktop app",
-        "text": "A full screen mode with nothing else. On Windows, macOS and Linux a small word card shows up over your work."
+        "title": "Like an app: on your phone and computer",
+        "text": "Add Lexicove to your phone's home screen: it opens as an app of its own, full screen, without the browser bar. There is a focus mode with nothing else on screen, and on Windows, macOS and Linux a small word card shows up over your work."
       }
     },
     "how": {
@@ -1907,7 +1912,9 @@
       "q5": "Which languages does Lexicove work in?",
       "a5": "Lexicove teaches English. English words are translated into Ukrainian or Spanish (from Spain or Latin America). The app itself is in Ukrainian, English and both kinds of Spanish. The translation language can be chosen in Settings apart from the interface language.",
       "q6": "Can I learn on my computer?",
-      "a6": "Yes: in the browser or in the app for Windows, macOS and Linux."
+      "a6": "Yes: in the browser or in the app for Windows, macOS and Linux.",
+      "q7": "Can I install Lexicove as an app?",
+      "a7": "Yes. On Android and in Chrome, press Install in Lexicove's banner or in the browser menu. On iPhone: Share → Add to Home Screen. Lexicove gets its own icon and opens full screen. For computers there is also a separate app for Windows, macOS and Linux."
     },
     "final": {
       "title": "Your next book is waiting",

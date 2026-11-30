@@ -129,6 +129,7 @@ export const useLibrary = create<LibraryState>()((set, get) => ({
         sources: (sources.data ?? []) as Source[],
         loaded: true,
       })
+      void goLive()
     } catch (error) {
       set({ error: error instanceof Error ? error.message : String(error) })
     } finally {
@@ -237,8 +238,59 @@ export const useLibrary = create<LibraryState>()((set, get) => ({
     await get().load()
   },
 
-  reset: () => set({ loaded: false, words: [], rules: [], sources: [], notion: null, error: null }),
+  reset: () => {
+    stopLive()
+    set({ loaded: false, words: [], rules: [], sources: [], notion: null, error: null })
+  },
 }))
+
+/**
+ * Live updates: a word or rule added, changed or deleted on another device (or by a Notion sync)
+ * shows up here at once, without reloading. Row-level security sends each person only their own
+ * rows (supabase/migrations/20261201120000_words_realtime.sql).
+ */
+let live: { user: string; stop: () => void } | null = null
+
+function stopLive() {
+  live?.stop()
+  live = null
+}
+
+type Change = { eventType: 'INSERT' | 'UPDATE' | 'DELETE'; new: Record<string, unknown>; old: Record<string, unknown> }
+
+function applyChange<K extends 'words' | 'rules'>(key: K, columns: string, change: Change) {
+  const list = useLibrary.getState()[key] as Array<Word | Rule>
+  const id = String((change.eventType === 'DELETE' ? change.old : change.new).id ?? '')
+  if (!id) return
+  const rest = list.filter((item) => item.id !== id)
+  if (change.eventType === 'DELETE' || change.new.deleted_at) {
+    if (rest.length !== list.length) useLibrary.setState({ [key]: rest } as Partial<LibraryState>)
+    return
+  }
+  const row = Object.fromEntries(columns.split(', ').map((c) => [c, change.new[c] ?? null])) as unknown as Word & Rule
+  useLibrary.setState({ [key]: [...rest, row].sort(byAdded) } as Partial<LibraryState>)
+}
+
+async function goLive() {
+  if (!supabase) return
+  const { data } = await supabase.auth.getSession()
+  const user = data.session?.user
+  if (!user || user.is_anonymous) return stopLive()
+  if (live?.user === user.id) return
+  stopLive()
+  const channel = supabase
+    .channel(`library:${user.id}`)
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'words', filter: `user_id=eq.${user.id}` }, (p) => applyChange('words', WORD_COLUMNS, p as unknown as Change))
+    .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'words', filter: `user_id=eq.${user.id}` }, (p) => applyChange('words', WORD_COLUMNS, p as unknown as Change))
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'rules', filter: `user_id=eq.${user.id}` }, (p) => applyChange('rules', RULE_COLUMNS, p as unknown as Change))
+    .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'rules', filter: `user_id=eq.${user.id}` }, (p) => applyChange('rules', RULE_COLUMNS, p as unknown as Change))
+    // Deletions can't be filtered by owner (only the row's id comes): an id not in the list is ignored.
+    .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'words' }, (p) => applyChange('words', WORD_COLUMNS, p as unknown as Change))
+    .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'rules' }, (p) => applyChange('rules', RULE_COLUMNS, p as unknown as Change))
+    .subscribe()
+  const client = supabase
+  live = { user: user.id, stop: () => void client.removeChannel(channel) }
+}
 
 function today(): string {
   return new Date().toISOString().slice(0, 10)

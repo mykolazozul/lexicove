@@ -81,8 +81,20 @@
     }
   },
   "about": {
+    "hero": {
+      "chips": {
+        "devices": "Móvil y computadora"
+      }
+    },
+    "features": {
+      "focus": {
+        "title": "Como una app: en el celular y en la computadora",
+        "text": "Añade Lexicove a la pantalla de inicio del celular: se abre como una app propia, a pantalla completa, sin la barra del navegador. Hay un modo enfoque sin distracciones y, en Windows, macOS y Linux, una pequeña tarjeta de palabra aparece sobre tu trabajo."
+      }
+    },
     "faq": {
-      "q6": "¿Puedo aprender en la computadora?"
+      "q6": "¿Puedo aprender en la computadora?",
+      "a7": "Sí. En Android y en Chrome, pulsa Instalar en el aviso de Lexicove o en el menú del navegador. En iPhone: Compartir → Añadir a pantalla de inicio. Lexicove tendrá su propio icono y se abrirá a pantalla completa. Para la computadora también hay una app para Windows, macOS y Linux."
     }
   },
   "community": {

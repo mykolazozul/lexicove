@@ -45,6 +45,14 @@ export function AboutPage() {
       document.documentElement.lang = before
     }
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  const [heroGone, setHeroGone] = useState(false)
+  const [wide, setWide] = useState(() => typeof window !== 'undefined' && window.matchMedia('(min-width: 640px)').matches)
+  useEffect(() => {
+    const query = window.matchMedia('(min-width: 640px)')
+    const update = () => setWide(query.matches)
+    query.addEventListener('change', update)
+    return () => query.removeEventListener('change', update)
+  }, [])
   const start = signedIn ? { to: '/', label: t('about.nav.open') } : { to: '/welcome', label: t('about.nav.start') }
 
   useEffect(() => {
@@ -62,22 +70,29 @@ export function AboutPage() {
       </a>
       <header className="fixed inset-x-0 top-[calc(var(--titlebar,0px)+12px)] z-40 flex justify-center px-4">
         <nav className="flex items-center gap-2 rounded-full border border-line bg-elevated/80 py-2 pr-2 pl-4 shadow-xl backdrop-blur-xl">
-          <Link to={signedIn ? '/' : '/welcome'} aria-label="Lexicove" className="mr-2">
-            <Logo compact />
+          <Link to={signedIn ? '/' : '/welcome'} aria-label="Lexicove" className="mr-2 py-0.5">
+            <Logo />
           </Link>
           {(['features', 'how', 'faq'] as const).map((id) => (
             <a key={id} href={`#${id}`} className="hidden rounded-full px-3 py-2 text-sm font-medium text-muted transition-colors duration-300 hover:bg-surface hover:text-fg md:block">
               {t(`about.nav.${id}`)}
             </a>
           ))}
-          <Link to={start.to} className="btn btn-primary h-9 px-3 text-sm">
-            {start.label}
-          </Link>
+          {/* On a phone the hero has its own big button: this one comes once that is scrolled away. */}
+          <AnimatePresence initial={false}>
+            {(heroGone || wide) && (
+              <motion.span initial={{ opacity: 0, width: 0 }} animate={{ opacity: 1, width: 'auto' }} exit={{ opacity: 0, width: 0 }} transition={{ duration: 0.4, ease: EASE }} className="overflow-hidden">
+                <Link to={start.to} className="btn btn-primary h-9 px-3 text-sm whitespace-nowrap">
+                  {start.label}
+                </Link>
+              </motion.span>
+            )}
+          </AnimatePresence>
         </nav>
       </header>
 
       <main id="main">
-        <Hero cta={start} />
+        <Hero cta={start} onCtaVisible={(visible) => setHeroGone(!visible)} />
         <Tagline />
         <Features />
         <HowItWorks />
@@ -118,44 +133,60 @@ function Rise({ children, delay = 0, className }: { children: ReactNode; delay?:
   )
 }
 
-function Hero({ cta }: { cta: { to: string; label: string } }) {
+function Hero({ cta, onCtaVisible }: { cta: { to: string; label: string }; onCtaVisible: (visible: boolean) => void }) {
   const { t } = useTranslation()
+  const button = useRef<HTMLAnchorElement>(null)
+  useEffect(() => {
+    const el = button.current
+    if (!el) return
+    const observer = new IntersectionObserver(([entry]) => onCtaVisible(Boolean(entry?.isIntersecting)), { rootMargin: '-80px 0px 0px 0px' })
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  const rise = (delay: number) => ({ initial: { opacity: 0, y: 24 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.7, delay, ease: EASE } })
+  const chips = [
+    { icon: <BookOpen className="size-3.5 text-accent" />, text: t('about.hero.chips.books') },
+    { icon: <Sparkles className="size-3.5 text-accent" />, text: 'Gemini' },
+    { icon: <Layers className="size-3.5 text-success" />, text: t('about.hero.chips.sync') },
+    { icon: <Monitor className="size-3.5 text-muted" />, text: t('about.hero.chips.devices') },
+  ]
   return (
-    <section className="mx-auto grid max-w-6xl items-center gap-12 px-4 pt-32 pb-24 sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:pt-40">
-      <div>
+    <section className="mx-auto grid max-w-6xl items-center gap-10 px-4 pt-28 pb-20 sm:gap-12 sm:px-6 sm:pt-32 sm:pb-24 lg:grid-cols-[1.05fr_1fr] lg:pt-40">
+      <div className="min-w-0">
+        <motion.p {...rise(0)} className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1.5 text-xs font-medium text-muted">
+          <Check className="size-3.5 text-success" />
+          {t('about.hero.proof')}
+        </motion.p>
         <motion.h1
-          className="max-w-[680px] bg-gradient-to-r from-fg to-muted bg-clip-text pb-2 font-display text-4xl font-semibold tracking-tight text-balance text-transparent sm:text-5xl lg:text-6xl"
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, ease: EASE }}
+          {...rise(0.05)}
+          className="mt-5 max-w-[680px] bg-gradient-to-r from-fg to-muted bg-clip-text pb-2 font-display text-[2rem] leading-[1.1] font-semibold min-[400px]:text-4xl tracking-tight text-balance text-transparent sm:text-5xl"
         >
-          {t('about.hero.line1')}
-          <br />
-          {t('about.hero.line2')}
+          {/* Each line balanced on its own, so a phone breaks "а слова вчи / без зубріння", not one word alone. */}
+          <span className="block text-balance">{t('about.hero.line1')}</span>
+          <span className="block text-balance">{t('about.hero.line2')}</span>
         </motion.h1>
-        <motion.p
-          className="mt-6 max-w-[680px] text-lg text-pretty text-muted"
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.1, ease: EASE }}
-        >
+        <motion.p {...rise(0.1)} className="mt-5 max-w-[680px] text-base text-pretty text-muted sm:mt-6 sm:text-lg">
           {t('about.hero.text')}
         </motion.p>
-        <motion.div className="mt-8 flex flex-wrap items-center gap-3" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.2, ease: EASE }}>
-          <Link to={cta.to} className="btn btn-primary h-11 px-5 text-base active:scale-[0.98]">
+        <motion.div {...rise(0.2)} className="mt-7 grid grid-cols-1 gap-3 sm:mt-8 sm:flex sm:flex-wrap sm:items-center">
+          <Link ref={button} to={cta.to} className="btn btn-primary h-12 w-full justify-center px-5 text-base active:scale-[0.98] sm:h-11 sm:w-auto">
             {cta.label}
             <ArrowRight className="size-4" />
           </Link>
-          <a href="#how" className="btn btn-ghost h-11 px-4 text-base">
+          <a href="#how" className="btn btn-secondary h-12 w-full justify-center px-4 text-base sm:btn-ghost sm:h-11 sm:w-auto">
             {t('about.hero.secondary')}
           </a>
         </motion.div>
-        <motion.p className="mt-6 flex items-center gap-2 text-sm text-muted" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.7, delay: 0.35 }}>
-          <Check className="size-4 text-success" />
-          {t('about.hero.proof')}
-        </motion.p>
+        <motion.ul {...rise(0.3)} className="mt-6 flex flex-wrap gap-2" aria-label={t('about.features.eyebrow')}>
+          {chips.map((chip) => (
+            <li key={chip.text} className="inline-flex items-center gap-1.5 rounded-full bg-surface px-3 py-1.5 text-xs font-medium text-fg/80">
+              {chip.icon}
+              {chip.text}
+            </li>
+          ))}
+        </motion.ul>
       </div>
-      <motion.div initial={{ opacity: 0, y: 32, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.8, delay: 0.15, ease: EASE }}>
+      <motion.div className="min-w-0" initial={{ opacity: 0, y: 32, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.8, delay: 0.15, ease: EASE }}>
         <ReaderDemo />
       </motion.div>
     </section>
@@ -455,7 +486,7 @@ function Faq() {
         <h2 className="text-center font-display text-3xl font-semibold tracking-tight sm:text-4xl">{t('about.faq.title')}</h2>
       </Rise>
       <div className="mt-10 flex flex-col gap-2">
-        {[1, 2, 3, 4, 5, 6].map((n, i) => (
+        {[1, 2, 3, 4, 5, 6, 7].map((n, i) => (
           <Rise key={n} delay={i * 0.04} className="rounded-2xl border border-line bg-elevated">
             <button
               type="button"

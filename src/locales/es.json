@@ -1956,7 +1956,12 @@
       "line2": "aprende las palabras sin memorizar",
       "text": "Lexicove traduce una palabra de tu libro con un toque, la convierte en una tarjeta con ejemplos y te la devuelve para repasar justo cuando empiezas a olvidarla.",
       "proof": "Gratis y de código abierto. Sin anuncios.",
-      "secondary": "Ver cómo funciona"
+      "secondary": "Ver cómo funciona",
+      "chips": {
+        "books": "Libros, PDF y fotos",
+        "sync": "Sincronización al instante",
+        "devices": "Móvil y ordenador"
+      }
     },
     "mock": {
       "book": "Capítulo 2",
@@ -2029,8 +2034,8 @@
         "text": "EPUB, MOBI, FB2, PDF, DOCX, TXT o fotos de páginas. Toca una palabra o selecciona una frase: su traducción en esta misma oración, ejemplos y pronunciación. Los PDF se pueden leer como páginas impresas."
       },
       "table": {
-        "title": "Tu propia tabla de palabras",
-        "text": "Palabras de libros, mazos iniciales, CSV o una tabla de Notion en una sola lista. Los cambios se sincronizan con Notion en ambos sentidos."
+        "title": "Tu tabla de palabras: en Lexicove o en Notion",
+        "text": "Lleva tu tabla en Lexicove: palabras, traducciones, ejemplos, categorías y una tabla de reglas de gramática. Los cambios aparecen al instante en todos tus dispositivos. O conecta una tabla de Notion, sincronizada en ambos sentidos. También puedes importar un CSV o empezar con un mazo listo."
       },
       "learn": {
         "title": "Repetición espaciada y juegos",
@@ -2041,8 +2046,8 @@
         "text": "Una meta diaria, una racha, experiencia y monedas. Ligas semanales y duelos 1 contra 1 con amigos."
       },
       "focus": {
-        "title": "Modo enfoque y app de escritorio",
-        "text": "Un modo a pantalla completa sin distracciones. En Windows, macOS y Linux aparece una pequeña tarjeta sobre tu trabajo."
+        "title": "Como una app: en el móvil y en el ordenador",
+        "text": "Añade Lexicove a la pantalla de inicio del móvil: se abre como una app propia, a pantalla completa, sin la barra del navegador. Hay un modo enfoque sin distracciones y, en Windows, macOS y Linux, una pequeña tarjeta de palabra aparece sobre tu trabajo."
       }
     },
     "how": {
@@ -2073,7 +2078,9 @@
       "q5": "¿En qué idiomas funciona Lexicove?",
       "a5": "Lexicove enseña inglés. Las palabras en inglés se traducen al ucraniano o al español (de España o de Latinoamérica). La app está en ucraniano, inglés y los dos tipos de español. El idioma de la traducción se puede elegir en Ajustes, aparte del idioma de la interfaz.",
       "q6": "¿Puedo aprender en el ordenador?",
-      "a6": "Sí: en el navegador o en la app para Windows, macOS y Linux."
+      "a6": "Sí: en el navegador o en la app para Windows, macOS y Linux.",
+      "q7": "¿Puedo instalar Lexicove como una app?",
+      "a7": "Sí. En Android y en Chrome, pulsa Instalar en el aviso de Lexicove o en el menú del navegador. En iPhone: Compartir → Añadir a pantalla de inicio. Lexicove tendrá su propio icono y se abrirá a pantalla completa. Para el ordenador también hay una app para Windows, macOS y Linux."
     },
     "final": {
       "title": "Tu próximo libro te espera",
