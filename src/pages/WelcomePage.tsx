@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { Navigate, useNavigate } from 'react-router'
+import { Link, Navigate, useNavigate } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { motion } from 'motion/react'
 import { ArrowLeft, ArrowRight, Info, KeyRound, Loader2, Mail } from '../components/icons'
@@ -72,6 +72,12 @@ export function WelcomePage() {
           >
             {t('welcome.subtitle')}
           </motion.p>
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.6, delay: 0.2 }}>
+            <Link to="/about" className="mt-5 inline-flex items-center gap-1.5 rounded-full border border-line px-4 py-2 text-sm font-semibold text-fg/85 transition-colors duration-300 hover:bg-surface hover:text-fg">
+              {t('about.fromWelcome')}
+              <ArrowRight className="size-4" />
+            </Link>
+          </motion.div>
 
           <div className="mt-10 hidden flex-wrap items-start gap-3 sm:flex" aria-hidden="true">
             {samples.map((sample, index) => (

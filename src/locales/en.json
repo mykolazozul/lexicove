@@ -1761,6 +1761,116 @@
     "guest": "Sign in to get a gift every day.",
     "comeBack": "Next one in {{time}}"
   },
+  "about": {
+    "title": "Lexicove — English words from your books and tables",
+    "nav": {
+      "features": "Features",
+      "how": "How it works",
+      "faq": "FAQ",
+      "start": "Start for free",
+      "open": "Open the app"
+    },
+    "hero": {
+      "line1": "Read in English,",
+      "line2": "learn the words without cramming",
+      "text": "Lexicove translates a word in your book with one tap, turns it into a card with examples, and brings it back for review just as you start to forget it.",
+      "proof": "Free and open source. No ads.",
+      "secondary": "See how it works"
+    },
+    "mock": {
+      "book": "Chapter 2",
+      "passage": "They had to deal with change. Haw looked forward to it, and set off down the corridor, ready for the maze.",
+      "word": "deal with",
+      "translation": "мати справу з",
+      "meaning": "to take action to solve a problem",
+      "inBook": "In the book",
+      "add": "Add",
+      "later": "Later",
+      "known": "I know it",
+      "table": "My words",
+      "status": {
+        "new": "New",
+        "learning": "Learning",
+        "known": "Known"
+      },
+      "quiz": "How do you translate “reluctant”?",
+      "options": [
+        "неохочий",
+        "рішучий",
+        "уважний",
+        "привітний"
+      ],
+      "streak": "days in a row",
+      "league": "League of the week",
+      "focusHint": "A card over any window",
+      "pdfTr": "щоб прогодуватися й бути щасливими.",
+      "maze": "лабіринт",
+      "sniff": "нюхати"
+    },
+    "tagline": "Words you meet in a book stay with you longer. Lexicove makes sure you never lose them again.",
+    "features": {
+      "eyebrow": "What Lexicove does",
+      "title": "Everything for your words in one place",
+      "reader": {
+        "title": "A reader that translates with one tap",
+        "text": "EPUB, MOBI, FB2, PDF, DOCX, TXT or photos of pages. Tap a word or select a phrase: its translation in this very sentence, examples, pronunciation. PDFs can be read as printed pages."
+      },
+      "table": {
+        "title": "Your own word table",
+        "text": "Words from books, starter decks, CSV or a Notion table in one list. Changes sync with Notion both ways."
+      },
+      "learn": {
+        "title": "Spaced repetition and games",
+        "text": "Short lessons, quizzes, writing, listening and games. A word comes back just as it starts to fade."
+      },
+      "play": {
+        "title": "Streaks, leagues and duels",
+        "text": "A daily goal, a streak, XP and coins. Weekly leagues and 1 on 1 duels with friends."
+      },
+      "focus": {
+        "title": "Focus mode and a desktop app",
+        "text": "A full screen mode with nothing else. On Windows, macOS and Linux a small word card shows up over your work."
+      }
+    },
+    "how": {
+      "title": "Three steps",
+      "s1": {
+        "title": "Add words",
+        "text": "Open a book, connect Notion or pick a ready deck."
+      },
+      "s2": {
+        "title": "Learn a few minutes a day",
+        "text": "Short daily lessons. Reviews adapt to you."
+      },
+      "s3": {
+        "title": "Keep reading",
+        "text": "Known words are underlined in the text, new ones are added with a tap."
+      }
+    },
+    "faq": {
+      "title": "Questions",
+      "q1": "Is it really free?",
+      "a1": "Yes. Lexicove is free, has no ads, and its code is open on GitHub under the MIT license.",
+      "q2": "Do I need an account?",
+      "a2": "You can try it without signing up. The reader, the cloud, chat and duels need an account.",
+      "q3": "Where are my books kept?",
+      "a3": "Your choice: only on this device, or in your private Lexicove cloud (up to 150 MB).",
+      "q4": "How does the smart translation work?",
+      "a4": "Gemini does it. Add your free Google AI Studio key in Settings. Without a key, the regular dictionary and translation work.",
+      "q5": "Which languages are supported?",
+      "a5": "Translations into Ukrainian and Spanish; the interface in Ukrainian, English and Spanish.",
+      "q6": "Can I learn on my computer?",
+      "a6": "Yes: in the browser or in the app for Windows, macOS and Linux."
+    },
+    "final": {
+      "title": "Your next book is waiting",
+      "text": "Open it in Lexicove, and every new word stays with you."
+    },
+    "back": "Back",
+    "fromSettings": "About Lexicove: features",
+    "fromWelcome": "What is Lexicove?",
+    "skip": "Skip to content"
+  },
   "achievements": {
     "secret": "Secret achievement",
     "secretHint": "You’ll find out how once you get it.",

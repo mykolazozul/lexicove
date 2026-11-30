@@ -1927,6 +1927,116 @@
     "guest": "Inicia sesión para recibir un regalo cada día.",
     "comeBack": "El siguiente en {{time}}"
   },
+  "about": {
+    "title": "Lexicove — palabras en inglés de tus libros y tablas",
+    "nav": {
+      "features": "Funciones",
+      "how": "Cómo funciona",
+      "faq": "Preguntas",
+      "start": "Empezar gratis",
+      "open": "Abrir la app"
+    },
+    "hero": {
+      "line1": "Lee en inglés,",
+      "line2": "aprende las palabras sin memorizar",
+      "text": "Lexicove traduce una palabra de tu libro con un toque, la convierte en una tarjeta con ejemplos y te la devuelve para repasar justo cuando empiezas a olvidarla.",
+      "proof": "Gratis y de código abierto. Sin anuncios.",
+      "secondary": "Ver cómo funciona"
+    },
+    "mock": {
+      "book": "Capítulo 2",
+      "passage": "They had to deal with change. Haw looked forward to it, and set off down the corridor, ready for the maze.",
+      "word": "deal with",
+      "translation": "lidiar con",
+      "meaning": "to take action to solve a problem",
+      "inBook": "En el libro",
+      "add": "Añadir",
+      "later": "Luego",
+      "known": "La sé",
+      "table": "Mis palabras",
+      "status": {
+        "new": "Nueva",
+        "learning": "Aprendiendo",
+        "known": "Sabida"
+      },
+      "quiz": "¿Cómo se traduce «reluctant»?",
+      "options": [
+        "reacio",
+        "decidido",
+        "atento",
+        "amable"
+      ],
+      "streak": "días seguidos",
+      "league": "Liga de la semana",
+      "focusHint": "Una tarjeta sobre cualquier ventana",
+      "pdfTr": "que los alimentara y los hiciera felices.",
+      "maze": "laberinto",
+      "sniff": "olfatear"
+    },
+    "tagline": "Las palabras que encuentras en un libro se quedan contigo más tiempo. Lexicove se asegura de que no las pierdas.",
+    "features": {
+      "eyebrow": "Qué hace Lexicove",
+      "title": "Todo para tus palabras en un solo lugar",
+      "reader": {
+        "title": "Un lector que traduce con un toque",
+        "text": "EPUB, MOBI, FB2, PDF, DOCX, TXT o fotos de páginas. Toca una palabra o selecciona una frase: su traducción en esta misma oración, ejemplos y pronunciación. Los PDF se pueden leer como páginas impresas."
+      },
+      "table": {
+        "title": "Tu propia tabla de palabras",
+        "text": "Palabras de libros, mazos iniciales, CSV o una tabla de Notion en una sola lista. Los cambios se sincronizan con Notion en ambos sentidos."
+      },
+      "learn": {
+        "title": "Repetición espaciada y juegos",
+        "text": "Lecciones cortas, tests, escritura, escucha y juegos. Una palabra vuelve justo cuando empieza a olvidarse."
+      },
+      "play": {
+        "title": "Rachas, ligas y duelos",
+        "text": "Una meta diaria, una racha, experiencia y monedas. Ligas semanales y duelos 1 contra 1 con amigos."
+      },
+      "focus": {
+        "title": "Modo enfoque y app de escritorio",
+        "text": "Un modo a pantalla completa sin distracciones. En Windows, macOS y Linux aparece una pequeña tarjeta sobre tu trabajo."
+      }
+    },
+    "how": {
+      "title": "Tres pasos",
+      "s1": {
+        "title": "Añade palabras",
+        "text": "Abre un libro, conecta Notion o elige un mazo listo."
+      },
+      "s2": {
+        "title": "Aprende unos minutos al día",
+        "text": "Lecciones diarias cortas. Los repasos se adaptan a ti."
+      },
+      "s3": {
+        "title": "Sigue leyendo",
+        "text": "Las palabras conocidas se subrayan en el texto y las nuevas se añaden con un toque."
+      }
+    },
+    "faq": {
+      "title": "Preguntas frecuentes",
+      "q1": "¿De verdad es gratis?",
+      "a1": "Sí. Lexicove es gratis, no tiene anuncios y su código está abierto en GitHub con licencia MIT.",
+      "q2": "¿Necesito una cuenta?",
+      "a2": "Puedes probarlo sin registrarte. El lector, la nube, el chat y los duelos necesitan una cuenta.",
+      "q3": "¿Dónde se guardan mis libros?",
+      "a3": "Tú eliges: solo en este dispositivo o en tu nube privada de Lexicove (hasta 150 MB).",
+      "q4": "¿Cómo funciona la traducción inteligente?",
+      "a4": "La hace Gemini. Añade tu clave gratuita de Google AI Studio en Ajustes. Sin clave funcionan el diccionario y la traducción normales.",
+      "q5": "¿Qué idiomas hay?",
+      "a5": "Traducciones al ucraniano y al español; la interfaz en ucraniano, inglés y español.",
+      "q6": "¿Puedo aprender en el ordenador?",
+      "a6": "Sí: en el navegador o en la app para Windows, macOS y Linux."
+    },
+    "final": {
+      "title": "Tu próximo libro te espera",
+      "text": "Ábrelo en Lexicove y cada palabra nueva se quedará contigo."
+    },
+    "back": "Atrás",
+    "fromSettings": "Sobre Lexicove: funciones",
+    "fromWelcome": "¿Qué es Lexicove?",
+    "skip": "Ir al contenido"
+  },
   "achievements": {
     "secret": "Logro secreto",
     "secretHint": "Sabrás cómo conseguirlo cuando lo tengas.",

@@ -256,6 +256,9 @@ export function SettingsPage() {
               {t('settings.source')}
               <ExternalLink className="size-3.5 text-muted" />
             </a>
+            <Link to="/about" className="btn btn-ghost mt-1 self-start">
+              {t('about.fromSettings')}
+            </Link>
           </Card>
         </section>
       </Reveal>

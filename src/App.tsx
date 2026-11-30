@@ -45,6 +45,7 @@ const GamePage = page<'GamePage', object>(() => import('./pages/GamePage'), 'Gam
 const WordsPage = page(() => import('./pages/WordsPage'), 'WordsPage')
 const NotionCallbackPage = page(() => import('./pages/NotionCallbackPage'), 'NotionCallbackPage')
 const LegalPage = page(() => import('./pages/LegalPage'), 'LegalPage')
+const AboutPage = page(() => import('./pages/AboutPage'), 'AboutPage')
 const DesktopPage = page(() => import('./pages/DesktopPage'), 'DesktopPage')
 const DesktopSignInPage = page(() => import('./pages/DesktopSignInPage'), 'DesktopSignInPage')
 const FocusPage = page(() => import('./pages/FocusPage'), 'FocusPage')
@@ -54,6 +55,8 @@ const ReadPage = page<'ReadPage', object>(() => import('./pages/ReaderPage'), 'R
 
 const router = createBrowserRouter([
   { path: '/welcome', element: <WelcomePage />, errorElement: <ErrorPage /> },
+  // What Lexicove is, open to everyone (linked from the sign-in page and Settings).
+  { path: '/about', element: <Lazy><AboutPage /></Lazy>, errorElement: <ErrorPage /> },
   { path: '/privacy', element: <Lazy><LegalPage doc="privacy" /></Lazy>, errorElement: <ErrorPage /> },
   { path: '/terms', element: <Lazy><LegalPage doc="terms" /></Lazy>, errorElement: <ErrorPage /> },
   { path: '/rules', element: <Lazy><LegalPage doc="rules" /></Lazy>, errorElement: <ErrorPage /> },
