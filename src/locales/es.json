@@ -1625,7 +1625,8 @@
     "wordsHint": "Palabras de este libro",
     "zoomIn": "Ampliar",
     "zoomFit": "Ajustar a la pantalla",
-    "photoElsewhere": "La foto de esta página solo se guarda en el dispositivo donde se añadió."
+    "photoElsewhere": "La foto de esta página solo se guarda en el dispositivo donde se añadió.",
+    "saveEdit": "Guardar"
   },
   "appBanner": {
     "desktop": {

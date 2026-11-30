@@ -1459,7 +1459,8 @@
     "wordsHint": "Words from this book",
     "zoomIn": "Zoom in",
     "zoomFit": "Fit to screen",
-    "photoElsewhere": "The photo of this page is kept only on the device it was added on."
+    "photoElsewhere": "The photo of this page is kept only on the device it was added on.",
+    "saveEdit": "Save"
   },
   "appBanner": {
     "desktop": {

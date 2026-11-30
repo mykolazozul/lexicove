@@ -42,7 +42,7 @@ export function Modal({
     <AnimatePresence>
       {open && (
         <motion.div
-          className="fixed inset-0 z-50 grid grid-cols-1 items-end bg-black/50 backdrop-blur-sm sm:place-items-center sm:p-6"
+          className="fixed inset-0 z-50 grid grid-cols-1 items-end bg-black/60 sm:place-items-center sm:p-6"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -56,7 +56,9 @@ export function Modal({
             aria-labelledby={titleId}
             className={cx(
               // min-w-0: a long unbroken name inside can't make the dialog wider than the screen.
-              'glass pb-safe flex max-h-[92dvh] w-full min-w-0 flex-col rounded-t-card bg-elevated sm:rounded-card',
+              // Solid, with a visible edge on any page: a frosted panel is drawn see-through in the desktop
+              // app's WebView.
+              'pb-safe flex max-h-[92dvh] w-full min-w-0 flex-col rounded-t-card border border-[color-mix(in_oklab,var(--fg)_16%,transparent)] bg-elevated text-fg shadow-[0_24px_64px_-16px_rgb(0_0_0/0.55)] sm:rounded-card',
               wide ? 'sm:max-w-2xl' : 'sm:max-w-lg',
             )}
             initial={{ y: 48, opacity: 0 }}

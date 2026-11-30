@@ -228,7 +228,7 @@ export function EditDocDialog({ doc, open, onClose }: { doc: ReaderDoc; open: bo
           </button>
           <button type="button" className="btn btn-primary" disabled={busy || !title.trim()} onClick={() => void save()}>
             {busy ? <Loader2 className="size-4 animate-spin" /> : <Check className="size-4" />}
-            {t('focus.entry.save')}
+            {t('reader.saveEdit')}
           </button>
         </>
       }

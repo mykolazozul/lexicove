@@ -291,6 +291,8 @@ function useThemeAndLanguage() {
   // The Apple-style layer is always on (also set before the first paint by public/theme-init.js).
   useEffect(() => {
     document.documentElement.dataset.style = 'apple'
+    // The desktop app's WebView draws frosted (backdrop-filter) panels see-through: off there.
+    if (isTauri) document.documentElement.dataset.desktop = ''
   }, [])
 
   useEffect(() => {
