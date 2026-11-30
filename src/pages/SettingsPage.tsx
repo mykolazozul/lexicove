@@ -272,6 +272,12 @@ export function SettingsPage() {
             <p className="font-display font-semibold">Lexicove</p>
             <p className="text-sm text-muted">{t('settings.version', { version: APP_VERSION })}</p>
             <p className="text-sm text-muted">{t('settings.license')}</p>
+            <p className="text-sm text-muted">
+              {t('about.madeBy')}{' '}
+              <a href="https://vertex-studio-three-phi.vercel.app" target="_blank" rel="noreferrer" className="font-semibold text-accent underline-offset-4 hover:underline">
+                Vertex Studio
+              </a>
+            </p>
             <a
               href={REPO_URL}
               target="_blank"

@@ -7,23 +7,23 @@ import {
   BookOpen,
   Check,
   ChevronDown,
-  Clock,
   Coins,
   Crown,
   Flame,
   Gamepad2,
   Layers,
   Monitor,
-  Plus,
   Sparkles,
   Swords,
-  Volume2,
   X,
 } from '../components/icons'
 import { Logo } from '../components/Logo'
+import { ReaderDemo } from '../components/about/ReaderDemo'
 import { useAuth } from '../stores/auth'
 
 const EASE = [0.22, 1, 0.36, 1] as const
+/** The studio that made Lexicove. */
+const STUDIO_URL = 'https://vertex-studio-three-phi.vercel.app'
 
 /**
  * What Lexicove is, for people who haven't used it yet (from the sign-in page) and for those who
@@ -86,7 +86,12 @@ export function AboutPage() {
       </main>
 
       <footer className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 border-t border-line px-4 py-8 text-sm text-muted sm:px-6">
-        <span>© Lexicove</span>
+        <span>
+          © Lexicove · {t('about.madeBy')}{' '}
+          <a href={STUDIO_URL} target="_blank" rel="noreferrer" className="font-semibold text-fg underline-offset-4 hover:underline">
+            Vertex Studio
+          </a>
+        </span>
         <div className="flex gap-4">
           <Link to="/privacy" className="hover:text-fg">{t('legal.privacy.title')}</Link>
           <Link to="/terms" className="hover:text-fg">{t('legal.terms.title')}</Link>
@@ -151,7 +156,7 @@ function Hero({ cta }: { cta: { to: string; label: string } }) {
         </motion.p>
       </div>
       <motion.div initial={{ opacity: 0, y: 32, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.8, delay: 0.15, ease: EASE }}>
-        <ReaderMock />
+        <ReaderDemo />
       </motion.div>
     </section>
   )
@@ -169,68 +174,6 @@ function Window({ children, title, className = '' }: { children: ReactNode; titl
       </div>
       {children}
     </div>
-  )
-}
-
-/** The reader: a page of a book, the phrase "deal with" picked, and its card coming in. */
-function ReaderMock() {
-  const { t } = useTranslation()
-  const reduce = useReducedMotion()
-  const [picked, setPicked] = useState(true)
-  useEffect(() => {
-    if (reduce) return
-    const timer = setInterval(() => setPicked((v) => !v), 3200)
-    return () => clearInterval(timer)
-  }, [reduce])
-  const passage = t('about.mock.passage')
-  const phrase = 'deal with'
-  const at = passage.indexOf(phrase)
-  return (
-    <Window title={`Who Moved My Cheese? · ${t('about.mock.book')}`}>
-      <div className="relative h-[380px] bg-[#161618] p-6 sm:h-[400px] sm:p-8">
-        <p lang="en" className="max-w-[30ch] font-serif text-lg leading-relaxed text-[#e4e4e7]">
-          {at >= 0 ? passage.slice(0, at) : passage}
-          {at >= 0 && (
-            <motion.span className="rounded px-0.5" animate={{ backgroundColor: picked ? 'rgb(139 92 246 / 0.35)' : 'rgb(139 92 246 / 0)' }} transition={{ duration: 0.4, ease: EASE }}>
-              {phrase}
-            </motion.span>
-          )}
-          {at >= 0 && passage.slice(at + phrase.length)}
-        </p>
-        <p lang="en" className="mt-4 max-w-[30ch] font-serif text-lg leading-relaxed text-[#e4e4e7]/50">
-          <span className="underline decoration-accent/60 decoration-dotted underline-offset-4">Sniff</span> and Scurry had already gone.
-        </p>
-        <AnimatePresence>
-          {picked && (
-            <motion.div
-              key="card"
-              className="absolute right-4 bottom-4 left-4 rounded-2xl border border-white/10 bg-[#1c1c1f] p-4 shadow-2xl sm:left-auto sm:w-[290px]"
-              initial={{ opacity: 0, y: reduce ? 0 : 24 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: reduce ? 0 : 16 }}
-              transition={{ duration: 0.5, ease: EASE }}
-            >
-              <div className="flex items-center gap-2">
-                <span className="font-display text-xl font-semibold text-[#e4e4e7]">{t('about.mock.word')}</span>
-                <Volume2 className="size-4 text-[#a1a1aa]" />
-              </div>
-              <div className="mt-1 text-base font-semibold text-[#e4e4e7]">{t('about.mock.translation')}</div>
-              <div lang="en" className="mt-1 text-sm text-[#a1a1aa]">{t('about.mock.meaning')}</div>
-              <div className="mt-3 flex items-center gap-2">
-                <span className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs text-[#a1a1aa]">
-                  <Clock className="size-3.5" />
-                  {t('about.mock.later')}
-                </span>
-                <span className="ml-auto inline-flex items-center gap-1 rounded-full bg-accent px-3 py-1.5 text-xs font-semibold text-white">
-                  <Plus className="size-3.5" />
-                  {t('about.mock.add')}
-                </span>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
-    </Window>
   )
 }
 
@@ -521,12 +464,27 @@ function Faq() {
               className="flex w-full items-center justify-between gap-4 rounded-2xl px-5 py-4 text-left text-base font-medium focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
             >
               {t(`about.faq.q${n}`)}
-              <ChevronDown className={`size-4 shrink-0 text-muted transition-transform duration-300 ${open === n ? 'rotate-180' : ''}`} />
+              <ChevronDown className={`size-4 shrink-0 text-muted transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${open === n ? 'rotate-180' : ''}`} />
             </button>
+            {/* The answer unfolds: its height opens softly while the text fades and settles in. */}
             <AnimatePresence initial={false}>
               {open === n && (
-                <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3, ease: EASE }}>
-                  <p className="px-5 pb-5 text-sm text-pretty text-muted">{t(`about.faq.a${n}`)}</p>
+                <motion.div
+                  className="overflow-hidden"
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: 'auto', opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  transition={{ height: { duration: 0.45, ease: EASE }, opacity: { duration: 0.3, ease: EASE } }}
+                >
+                  <motion.p
+                    className="px-5 pb-5 text-sm text-pretty text-muted"
+                    initial={{ y: -6 }}
+                    animate={{ y: 0 }}
+                    exit={{ y: -6 }}
+                    transition={{ duration: 0.45, ease: EASE }}
+                  >
+                    {t(`about.faq.a${n}`)}
+                  </motion.p>
                 </motion.div>
               )}
             </AnimatePresence>

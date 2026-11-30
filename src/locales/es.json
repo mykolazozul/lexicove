@@ -1986,7 +1986,39 @@
       "focusHint": "Una tarjeta sobre cualquier ventana",
       "pdfTr": "que los alimentara y los hiciera felices.",
       "maze": "laberinto",
-      "sniff": "olfatear"
+      "sniff": "olfatear",
+      "reading": "Gemini está leyendo la frase…",
+      "added": "Añadida a tu tabla",
+      "addedShort": "Añadida",
+      "synced": "Sincronizado",
+      "cards": [
+        {
+          "word": "deal with",
+          "ipa": "/diːl wɪð/",
+          "level": "B1",
+          "pos": "verbo frasal",
+          "tr": "lidiar con",
+          "alts": [
+            "afrontar",
+            "encargarse de"
+          ],
+          "example": "We need to deal with this today.",
+          "exampleTr": "Tenemos que encargarnos de esto hoy."
+        },
+        {
+          "word": "corridor",
+          "ipa": "/ˈkɒr.ɪ.dɔːr/",
+          "level": "B1",
+          "pos": "sustantivo",
+          "tr": "pasillo",
+          "alts": [
+            "corredor",
+            "galería"
+          ],
+          "example": "Walk down the corridor and turn left.",
+          "exampleTr": "Camina por el pasillo y gira a la izquierda."
+        }
+      ]
     },
     "tagline": "Las palabras que encuentras en un libro se quedan contigo más tiempo. Lexicove se asegura de que no las pierdas.",
     "features": {
@@ -2050,7 +2082,8 @@
     "back": "Atrás",
     "fromSettings": "Sobre Lexicove: funciones",
     "fromWelcome": "¿Qué es Lexicove?",
-    "skip": "Ir al contenido"
+    "skip": "Ir al contenido",
+    "madeBy": "Desarrollado por"
   },
   "achievements": {
     "secret": "Logro secreto",

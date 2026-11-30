@@ -1900,7 +1900,39 @@
       "focusHint": "Картка поверх будь-якого вікна",
       "pdfTr": "щоб прогодуватися й бути щасливими.",
       "maze": "лабіринт",
-      "sniff": "нюхати"
+      "sniff": "нюхати",
+      "reading": "Gemini читає речення…",
+      "added": "Додано в твою таблицю",
+      "addedShort": "Додано",
+      "synced": "Синхронізовано",
+      "cards": [
+        {
+          "word": "deal with",
+          "ipa": "/diːl wɪð/",
+          "level": "B1",
+          "pos": "фразове дієслово",
+          "tr": "мати справу з",
+          "alts": [
+            "впоратися з",
+            "розібратися з"
+          ],
+          "example": "We need to deal with this today.",
+          "exampleTr": "Нам треба розібратися з цим сьогодні."
+        },
+        {
+          "word": "corridor",
+          "ipa": "/ˈkɒr.ɪ.dɔːr/",
+          "level": "B1",
+          "pos": "іменник",
+          "tr": "коридор",
+          "alts": [
+            "прохід",
+            "галерея"
+          ],
+          "example": "Walk down the corridor and turn left.",
+          "exampleTr": "Пройди коридором і поверни ліворуч."
+        }
+      ]
     },
     "tagline": "Слова, які ти зустрів у книжці, запам’ятовуються краще. Lexicove дбає, щоб ти їх більше не загубив.",
     "features": {
@@ -1964,7 +1996,8 @@
     "back": "Назад",
     "fromSettings": "Про Lexicove: можливості",
     "fromWelcome": "Що таке Lexicove?",
-    "skip": "Перейти до змісту"
+    "skip": "Перейти до змісту",
+    "madeBy": "Розроблено в"
   },
   "achievements": {
     "secret": "Секретне досягнення",

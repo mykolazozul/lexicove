@@ -1820,7 +1820,39 @@
       "focusHint": "A card over any window",
       "pdfTr": "щоб прогодуватися й бути щасливими.",
       "maze": "лабіринт",
-      "sniff": "нюхати"
+      "sniff": "нюхати",
+      "reading": "Gemini is reading the sentence…",
+      "added": "Added to your table",
+      "addedShort": "Added",
+      "synced": "Synced",
+      "cards": [
+        {
+          "word": "deal with",
+          "ipa": "/diːl wɪð/",
+          "level": "B1",
+          "pos": "phrasal verb",
+          "tr": "мати справу з",
+          "alts": [
+            "впоратися з",
+            "розібратися з"
+          ],
+          "example": "We need to deal with this today.",
+          "exampleTr": "Нам треба розібратися з цим сьогодні."
+        },
+        {
+          "word": "corridor",
+          "ipa": "/ˈkɒr.ɪ.dɔːr/",
+          "level": "B1",
+          "pos": "noun",
+          "tr": "коридор",
+          "alts": [
+            "прохід",
+            "галерея"
+          ],
+          "example": "Walk down the corridor and turn left.",
+          "exampleTr": "Пройди коридором і поверни ліворуч."
+        }
+      ]
     },
     "tagline": "Words you meet in a book stay with you longer. Lexicove makes sure you never lose them again.",
     "features": {
@@ -1884,7 +1916,8 @@
     "back": "Back",
     "fromSettings": "About Lexicove: features",
     "fromWelcome": "What is Lexicove?",
-    "skip": "Skip to content"
+    "skip": "Skip to content",
+    "madeBy": "Made by"
   },
   "achievements": {
     "secret": "Secret achievement",
