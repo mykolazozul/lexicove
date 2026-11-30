@@ -10,8 +10,9 @@ import type { Book } from './parse'
 const files = createStore('lexicove-reader', 'files')
 
 const fileKey = (doc: string) => `file:${doc}`
-// v2: titles kept whole and the real author (src/lib/reader/parse.ts); older copies are read again.
-const bookKey = (doc: string) => `book-v2:${doc}`
+// v3: titles kept whole, PDF headings by their type size, the real author (src/lib/reader/parse.ts);
+// older copies are read again.
+const bookKey = (doc: string) => `book-v3:${doc}`
 const imageKey = (doc: string, page: number) => `image:${doc}:${page}`
 
 export async function keepFile(doc: string, file: Blob): Promise<void> {

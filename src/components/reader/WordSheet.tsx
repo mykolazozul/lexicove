@@ -103,7 +103,7 @@ export function WordSheet({
     setMore(null)
     setMeaningTr(null)
     setPicked({})
-    void quick(tapped.word, target)
+    void quick(tapped.word, target, tapped.sentence)
       .then((q) => live && setFast(q))
       .catch(() => live && setFast({ lemma: tapped.word.toLowerCase(), pronunciation: '', meaning: '', example: '', translation: '' }))
     void realExamples(tapped.word.includes(' ') ? tapped.word : (baseForms(tapped.word)[1] ?? tapped.word), target)
@@ -316,7 +316,13 @@ export function WordSheet({
       <div className="min-h-0 flex-1 touch-pan-y overflow-y-auto overscroll-contain [-webkit-overflow-scrolling:touch]">
         <div ref={inner} className="space-y-4 px-5 pb-4">
           <section>
-            {found || translationEdit !== null ? (
+            {tapped.passage && found ? (
+              // A passage's translation is read, not saved: the whole of it, over as many lines as it needs.
+              <p className="text-base leading-relaxed font-medium text-pretty">
+                {found}
+                {smartResult && <Sparkles className="ml-1.5 inline size-4 align-[-2px] text-accent" aria-label={t('reader.ai.ok')} />}
+              </p>
+            ) : found || translationEdit !== null ? (
               <label className="group flex items-center gap-2">
                 <input
                   value={translation}

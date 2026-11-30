@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { baseForms, cleanOcr, looksLikeName, neighbour, sentenceAt, wordAt } from './text'
+import { baseForms, cleanOcr, looksLikeName, neighbour, partOfSpeech, sentenceAt, wordAt } from './text'
 
 const page = 'I keep going so that I may create new encounters. Every day, I come across all kinds of books. Not everything is a winner.'
 
@@ -75,5 +75,14 @@ describe('looksLikeName', () => {
     expect(looksLikeName(text, 0, 'Dr')).toBe(false)
     expect(looksLikeName(text, text.indexOf('KENNETH'), 'KENNETH')).toBe(false)
     expect(looksLikeName(text, text.indexOf('encounters'), 'encounters')).toBe(false)
+  })
+})
+
+describe('partOfSpeech', () => {
+  it('reads the word before', () => {
+    expect(partOfSpeech('looking for cheese to nourish them', 'nourish')).toBe('verb')
+    expect(partOfSpeech('They had to deal with the change.', 'change')).toBe('noun')
+    expect(partOfSpeech('Change happens.', 'change')).toBeUndefined()
+    expect(partOfSpeech('', 'change')).toBeUndefined()
   })
 })

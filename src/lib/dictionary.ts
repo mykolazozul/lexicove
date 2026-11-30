@@ -11,7 +11,12 @@ type Entry = {
   meanings?: Array<{ partOfSpeech?: string; definitions?: Array<{ definition?: string; example?: string }> }>
 }
 
-export async function lookUp(word: string): Promise<WordHint | null> {
+/**
+ * A word's pronunciation, meaning and an example. The meaning is of the part of speech the word
+ * has in its sentence when that is known (`pos`), otherwise of its main one (the one with the most
+ * senses: "nourish" is a verb, not the old noun "a nurse").
+ */
+export async function lookUp(word: string, pos?: string): Promise<WordHint | null> {
   const term = word.trim().toLowerCase()
   if (!term || term.length > 60) return null
   const response = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(term)}`)
@@ -20,7 +25,9 @@ export async function lookUp(word: string): Promise<WordHint | null> {
   const entry = entries[0]
   if (!entry) return null
   const pronunciation = entry.phonetic ?? entry.phonetics?.find((p) => p.text)?.text ?? ''
-  const meaning = entry.meanings?.[0]
+  const meanings = entries.flatMap((e) => e.meanings ?? []).filter((m) => m.definitions?.length)
+  const main = [...meanings].sort((a, b) => (b.definitions?.length ?? 0) - (a.definitions?.length ?? 0))[0]
+  const meaning = (pos && meanings.find((m) => m.partOfSpeech === pos)) || main || entry.meanings?.[0]
   const definition = meaning?.definitions?.[0]
   const example = entries.flatMap((e) => e.meanings ?? []).flatMap((m) => m.definitions ?? []).find((d) => d.example)?.example ?? ''
   const explanation = definition?.definition ? `${meaning?.partOfSpeech ? `(${meaning.partOfSpeech}) ` : ''}${definition.definition}` : ''

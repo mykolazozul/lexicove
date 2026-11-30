@@ -1510,7 +1510,9 @@
     "editTitle": "Змінити назву й автора",
     "bookTitle": "Назва",
     "bookAuthor": "Автор",
-    "wordsHint": "Слова з цієї книги"
+    "wordsHint": "Слова з цієї книги",
+    "zoomIn": "Збільшити",
+    "zoomFit": "Вмістити в екран"
   },
   "appBanner": {
     "desktop": {

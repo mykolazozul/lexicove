@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Loader2 } from '../icons'
+import { Loader2, Search } from '../icons'
 import { wordAt } from '../../lib/reader/text'
 
 type Pdf = import('pdfjs-dist').PDFDocumentProxy
@@ -32,6 +32,9 @@ export function PdfPage({ file, page, width, onPick, onMiss }: { file: Blob; pag
   const layer = useRef<HTMLDivElement>(null)
   const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading')
   const [size, setSize] = useState<{ w: number; h: number } | null>(null)
+  // On a narrow screen the page fits it, or is drawn bigger (and scrolled sideways) to read small print.
+  const [zoom, setZoom] = useState(false)
+  const [narrow, setNarrow] = useState(false)
 
   useEffect(() => {
     let live = true
@@ -42,7 +45,9 @@ export function PdfPage({ file, page, width, onPick, onMiss }: { file: Blob; pag
         const pdfjs = await import('pdfjs-dist')
         const pdf = await pdfOf(file)
         const p = await pdf.getPage(Math.max(1, Math.min(pdf.numPages, page)))
-        const room = Math.min(width, box.current?.clientWidth || width)
+        const fit = Math.min(width, box.current?.clientWidth || width)
+        setNarrow(fit < 600)
+        const room = zoom ? Math.max(600, fit * 1.6) : fit
         const base = p.getViewport({ scale: 1 })
         const viewport = p.getViewport({ scale: room / base.width })
         const ratio = Math.min(2, window.devicePixelRatio || 1)
@@ -67,7 +72,7 @@ export function PdfPage({ file, page, width, onPick, onMiss }: { file: Blob; pag
       live = false
       task?.cancel()
     }
-  }, [file, page, width])
+  }, [file, page, width, zoom])
 
   /** The text of the line around a node of the text layer, for the sentence of a word. */
   function lineOf(node: Node): string {
@@ -110,7 +115,15 @@ export function PdfPage({ file, page, width, onPick, onMiss }: { file: Blob; pag
   }
 
   return (
-    <div ref={box} className="mx-auto w-full" style={{ maxWidth: width }}>
+    <div ref={box} className="mx-auto w-full overflow-x-auto overscroll-x-contain" style={{ maxWidth: width }}>
+      {narrow && (
+        <div className="sticky left-0 mb-2 flex justify-start">
+          <button type="button" onClick={() => setZoom((v) => !v)} aria-pressed={zoom} className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-fg/80 hover:text-fg">
+            <Search className="size-3.5" />
+            {t(zoom ? 'reader.zoomFit' : 'reader.zoomIn')}
+          </button>
+        </div>
+      )}
       <div className="relative mx-auto overflow-hidden rounded-xl bg-white shadow-lg ring-1 ring-line" style={size ? { width: size.w, height: size.h } : { minHeight: 300 }}>
         <canvas ref={canvas} className="block" style={size ? { width: size.w, height: size.h } : undefined} />
         <div ref={layer} lang="en" className="textLayer" onClick={onTap} onPointerUp={onUp} />

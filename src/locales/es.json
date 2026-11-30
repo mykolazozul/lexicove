@@ -1622,7 +1622,9 @@
     "editTitle": "Editar título y autor",
     "bookTitle": "Título",
     "bookAuthor": "Autor",
-    "wordsHint": "Palabras de este libro"
+    "wordsHint": "Palabras de este libro",
+    "zoomIn": "Ampliar",
+    "zoomFit": "Ajustar a la pantalla"
   },
   "appBanner": {
     "desktop": {

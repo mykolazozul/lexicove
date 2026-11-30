@@ -220,7 +220,7 @@ async function parsePdf(file: File): Promise<Book> {
   pdfjs.GlobalWorkerOptions.workerSrc = new URL('pdfjs-dist/build/pdf.worker.min.mjs', import.meta.url).toString()
   const pdf = await pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise
   const meta = (await pdf.getMetadata().catch(() => null)) as { info?: { Title?: string; Author?: string } } | null
-  const chapters: Chapter[] = []
+  const pages: Array<Array<{ y: number; text: string; h: number }>> = []
   for (let n = 1; n <= pdf.numPages; n++) {
     const page = await pdf.getPage(n)
     const content = await page.getTextContent()
@@ -230,27 +230,80 @@ async function parsePdf(file: File): Promise<Book> {
       if (typeof item.str !== 'string' || !item.transform) continue
       const y = Math.round(item.transform[5]!)
       const last = lines.at(-1)
-      if (last && Math.abs(last.y - y) < 2) last.text += item.str
-      else lines.push({ y, text: item.str, h: item.height ?? 10 })
+      // Empty pieces (pdf.js adds them, with no height) don't start a line or set its type size.
+      if (last && Math.abs(last.y - y) < 2) {
+        last.text += item.str
+        if (item.str.trim()) last.h = Math.max(last.h, item.height ?? 0)
+      } else if (item.str.trim()) lines.push({ y, text: item.str, h: item.height ?? 10 })
     }
-    const paragraphs: string[] = []
-    let current = ''
-    lines.forEach((line, i) => {
-      const gap = i > 0 ? lines[i - 1]!.y - line.y : 0
-      const t = line.text.trim()
-      if (!t) return
-      if (current && gap > line.h * 1.6) {
-        paragraphs.push(current)
-        current = ''
-      }
-      if (!current) current = t
-      else if (/\p{L}-$/u.test(current) && /^\p{Ll}/u.test(t)) current = current.slice(0, -1) + t
-      else current += ' ' + t
-    })
-    if (current) paragraphs.push(current)
     page.cleanup()
-    if (paragraphs.length) chapters.push({ title: `${n}`, blocks: paragraphs.map((text) => ({ kind: 'p' as const, text: tidy(text) })) })
+    pages.push(lines)
   }
   await pdf.cleanup()
-  return { title: tidy(meta?.info?.Title ?? '') || fileTitle(file.name), author: tidy(meta?.info?.Author ?? ''), chapters }
+  // The type size of the book's text, over all its pages (a cover is mostly big type).
+  const body = medianSize(pages.flat())
+  const chapters: Chapter[] = []
+  pages.forEach((lines, i) => {
+    const blocks = pdfBlocks(lines, body)
+    if (blocks.length) chapters.push({ title: `${i + 1}`, blocks })
+  })
+  const metaAuthor = tidy(meta?.info?.Author ?? '')
+  return { title: tidy(meta?.info?.Title ?? '') || fileTitle(file.name), author: pdfAuthor(chapters, metaAuthor), chapters }
+}
+
+/** The usual type size of some lines, by how much text is set in it. */
+function medianSize(lines: Array<{ text: string; h: number }>): number {
+  const sizes = lines.flatMap((l) => Array<number>(Math.max(1, Math.round(l.text.length / 20))).fill(l.h)).sort((a, b) => a - b)
+  return sizes[Math.floor(sizes.length / 2)] ?? 10
+}
+
+/**
+ * The lines of a PDF page as headings and paragraphs. A line in a clearly bigger type than the
+ * page's text is a heading (a title over two lines stays one heading); a bigger gap between lines
+ * starts a new paragraph, and a word split by a hyphen at the end of a line is joined again.
+ */
+export function pdfBlocks(lines: Array<{ y: number; text: string; h: number }>, body = medianSize(lines)): Block[] {
+  const blocks: Block[] = []
+  let current: Block | null = null
+  let lastY = 0
+  let lastH = 0
+  for (const line of lines) {
+    const t = line.text.trim()
+    if (!t) continue
+    const heading = line.h >= body * 1.25 && t.length <= 120
+    const gap = current ? lastY - line.y : 0
+    const kind = heading ? 'h' : 'p'
+    // A heading without an end mark goes on over the next line in the same type, however far it is.
+    const goesOn = heading && current?.kind === 'h' && !/[.!?:]$/.test(current.text) && Math.abs(line.h - lastH) < 1
+    const resized = heading && current?.kind === 'h' && Math.abs(line.h - lastH) >= 2
+    const apart = !current || current.kind !== kind || (gap > Math.max(line.h, body) * (heading ? 2.2 : 1.6) && !goesOn) || resized
+    if (apart) {
+      if (current) blocks.push(current)
+      current = { kind, text: t }
+    } else if (/\p{L}-$/u.test(current!.text) && /^\p{Ll}/u.test(t)) current!.text = current!.text.slice(0, -1) + t
+    else current!.text += ' ' + t
+    lastY = line.y
+    lastH = line.h
+  }
+  if (current) blocks.push(current)
+  // Titles are already joined by their type size, so a short line (an author's name) stays apart.
+  return blocks.map((b) => ({ kind: b.kind, text: tidy(b.text) }))
+}
+
+/**
+ * The author of a PDF. Its "Author" field often holds whoever made the file, not who wrote the
+ * book: when that name isn't on the first pages but a name stands alone on the cover ("Dr Spencer
+ * Johnson", "by Jane Austen"), the name on the cover is taken.
+ */
+export function pdfAuthor(chapters: Chapter[], metaAuthor: string): string {
+  const front = chapters.slice(0, 3).flatMap((c) => c.blocks)
+  const frontText = front.map((b) => b.text).join(' ').toLowerCase()
+  if (metaAuthor && frontText.includes(metaAuthor.toLowerCase())) return metaAuthor
+  const NAME = /^(?:by\s+)?((?:(?:dr|mr|mrs|ms|prof|sir)\.?\s+)?\p{Lu}[\p{L}'’.-]*(?:\s+\p{Lu}[\p{L}'’.-]*){1,3})$/u
+  // The first block of the cover is the title, never the author.
+  for (const block of (chapters[0]?.blocks ?? []).slice(1)) {
+    const m = block.text.match(NAME)
+    if (m && !/[?!]$/.test(block.text) && block.text.split(' ').length <= 5) return m[1]!.replace(/^(dr|mr|mrs|ms|prof|sir)\.?\s+/i, '')
+  }
+  return metaAuthor
 }

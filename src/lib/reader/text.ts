@@ -164,3 +164,20 @@ export function looksLikeName(text: string, start: number, word: string): boolea
   if (!before) return false
   return !/[.!?…:]$/.test(before)
 }
+
+const VERB_BEFORE = new Set(['to', 'will', 'would', 'can', 'could', 'shall', 'should', 'must', 'may', 'might', "don't", "doesn't", "didn't", "won't", "can't", 'not', 'i', 'we', 'they', 'you'])
+const NOUN_BEFORE = new Set(['a', 'an', 'the', 'my', 'your', 'his', 'her', 'its', 'our', 'their', 'this', 'that', 'these', 'those', 'some', 'any', 'no', 'every', 'each'])
+
+/**
+ * The part of speech a word likely has in its sentence, from the word before it ("to nourish" →
+ * verb, "the change" → noun); undefined when that says nothing.
+ */
+export function partOfSpeech(sentence: string, word: string): 'verb' | 'noun' | undefined {
+  const words: string[] = sentence.toLowerCase().replace(/’/g, "'").match(/[\p{L}']+/gu) ?? []
+  const at = words.indexOf(word.toLowerCase().replace(/’/g, "'"))
+  const before = at > 0 ? words[at - 1] : undefined
+  if (!before) return undefined
+  if (VERB_BEFORE.has(before)) return 'verb'
+  if (NOUN_BEFORE.has(before)) return 'noun'
+  return undefined
+}

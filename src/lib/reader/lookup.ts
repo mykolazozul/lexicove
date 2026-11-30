@@ -7,7 +7,7 @@
 
 import { lookUp, translate } from '../dictionary'
 import { supabase } from '../supabase'
-import { baseForms } from './text'
+import { baseForms, partOfSpeech } from './text'
 
 export type Example = { en: string; tr: string }
 
@@ -26,13 +26,13 @@ export type Smart = {
 
 export type SmartAnswer = { state: 'ok'; result: Smart } | { state: 'off' | 'limited' | 'failed' }
 
-export async function quick(word: string, target: 'uk' | 'es'): Promise<Quick> {
+export async function quick(word: string, target: 'uk' | 'es', sentence = ''): Promise<Quick> {
   // A passage: no dictionary entry, only its translation, a few sentences at a time.
   if (word.split(' ').length > 6) {
     const parts: string[] = []
-    for (const sentence of word.match(/[^.!?]+[.!?]*\s*/g) ?? [word]) {
-      if (parts.length && (parts.at(-1)! + sentence).length <= 450) parts[parts.length - 1] += sentence
-      else parts.push(sentence.slice(0, 450))
+    for (const piece of word.match(/[^.!?]+[.!?]*\s*/g) ?? [word]) {
+      if (parts.length && (parts.at(-1)! + piece).length <= 450) parts[parts.length - 1] += piece
+      else parts.push(piece.slice(0, 450))
     }
     const translated = await Promise.all(parts.map((part) => translate(part.trim(), target).catch(() => null)))
     return { lemma: word, pronunciation: '', meaning: '', example: '', translation: translated.filter(Boolean).join(' ') }
@@ -42,7 +42,7 @@ export async function quick(word: string, target: 'uk' | 'es'): Promise<Quick> {
   let found: Awaited<ReturnType<typeof lookUp>> = null
   let lemma = forms[0] ?? word
   for (const form of forms) {
-    found = await lookUp(form).catch(() => null)
+    found = await lookUp(form, partOfSpeech(sentence, word)).catch(() => null)
     if (found) {
       lemma = form
       break

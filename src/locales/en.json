@@ -1456,7 +1456,9 @@
     "editTitle": "Edit title and author",
     "bookTitle": "Title",
     "bookAuthor": "Author",
-    "wordsHint": "Words from this book"
+    "wordsHint": "Words from this book",
+    "zoomIn": "Zoom in",
+    "zoomFit": "Fit to screen"
   },
   "appBanner": {
     "desktop": {
