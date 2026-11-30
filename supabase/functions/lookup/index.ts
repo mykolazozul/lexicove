@@ -19,7 +19,8 @@ const DAILY_OWN = 1000
 const DAILY_SHARED = 150
 const LANGUAGES: Record<string, { name: string; tatoeba: string }> = {
   uk: { name: 'Ukrainian', tatoeba: 'ukr' },
-  es: { name: 'Spanish', tatoeba: 'spa' },
+  es: { name: 'Spanish (as spoken in Spain)', tatoeba: 'spa' },
+  'es-419': { name: 'Latin American Spanish (as spoken in Peru)', tatoeba: 'spa' },
 }
 
 const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {

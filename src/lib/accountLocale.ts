@@ -4,13 +4,14 @@
 import { supabase } from './supabase'
 import { useAuth } from '../stores/auth'
 import { useSettings } from '../stores/settings'
+import { serverLocale } from './locale'
 
 let timer: ReturnType<typeof setTimeout> | undefined
 let saving: string | null = null
 
 function sync() {
   const { session, passwordRecovery } = useAuth.getState()
-  const locale = useSettings.getState().locale
+  const locale = serverLocale(useSettings.getState().locale)
   // Saving metadata fires USER_UPDATED, which ends a password recovery, so wait for the new password.
   if (!supabase || !session || passwordRecovery) return
   if (session.user.user_metadata?.app_locale === locale || saving === locale) return

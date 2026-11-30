@@ -14,6 +14,7 @@ import { canSpeak, speak } from '../../lib/speech'
 import { useLibrary, type Word } from '../../stores/library'
 import { useReader, type ReaderDoc } from '../../stores/reader'
 import { useSettings } from '../../stores/settings'
+import { translationTarget } from '../../lib/locale'
 import { toast } from '../../stores/toast'
 
 /**
@@ -58,7 +59,8 @@ export function WordSheet({
 }) {
   const { t } = useTranslation()
   const locale = useSettings((s) => s.locale)
-  const target = locale === 'es' ? 'es' : 'uk'
+  const translateTo = useSettings((s) => s.translateTo)
+  const target = translationTarget(locale, translateTo)
   const { words, saveWord, deleteWord } = useLibrary()
   const { countWord, markKnown, putLater } = useReader()
   const [fast, setFast] = useState<Quick | null>(null)

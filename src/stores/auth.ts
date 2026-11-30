@@ -3,6 +3,7 @@ import type { Session } from '@supabase/supabase-js'
 import { supabase } from '../lib/supabase'
 import { readFlag, writeFlag } from '../lib/storage'
 import { useSettings } from './settings'
+import { serverLocale } from '../lib/locale'
 
 export const OAUTH_PROVIDERS = ['google', 'github', 'discord', 'notion'] as const
 export type OAuthProvider = (typeof OAUTH_PROVIDERS)[number]
@@ -83,7 +84,7 @@ export const useAuth = create<AuthState>()((set) => ({
       email,
       password,
       // The confirmation email is written in this language (see supabase/templates).
-      options: { emailRedirectTo: `${window.location.origin}/`, data: { app_locale: useSettings.getState().locale } },
+      options: { emailRedirectTo: `${window.location.origin}/`, data: { app_locale: serverLocale(useSettings.getState().locale) } },
     })
     if (error) throw error
     return { needsConfirmation: !data.session }

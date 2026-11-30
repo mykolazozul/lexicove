@@ -9,10 +9,10 @@ import { confirmDialog } from '../components/Confirm'
 import { PasswordCard } from '../components/PasswordCard'
 import { NotionPanel } from '../components/words/NotionPanel'
 import { ThemePreview } from '../components/cosmetics'
-import { Card, Reveal, SectionTitle, Segmented, Switch } from '../components/ui'
+import { Card, Reveal, SectionTitle, Segmented, Select, Switch } from '../components/ui'
 import { canVibrate, useOwnedThemes } from '../lib/cosmetics'
 import { cx } from '../lib/cx'
-import { LOCALES, LOCALE_NAMES } from '../lib/locale'
+import { LOCALES, LOCALE_NAMES, serverLocale, TRANSLATE_TO, translationTarget } from '../lib/locale'
 import {
   checkForUpdate,
   DESKTOP_DOWNLOAD_URL,
@@ -50,7 +50,7 @@ export function SettingsPage() {
   const navigate = useNavigate()
   const viewer = useViewer()
   const signOut = useAuth((s) => s.signOut)
-  const { theme, setTheme, uiStyle, setUiStyle, analytics, setAnalytics, sounds, setSounds, vibration, setVibration, locale, setLocale, setDailyGoal, timeFormat, setTimeFormat } =
+  const { theme, setTheme, uiStyle, setUiStyle, analytics, setAnalytics, sounds, setSounds, vibration, setVibration, locale, setLocale, translateTo, setTranslateTo, setDailyGoal, timeFormat, setTimeFormat } =
     useSettings()
   const saveDailyGoal = useProfile((s) => s.setDailyGoal)
   const owned = useOwnedThemes()
@@ -187,12 +187,40 @@ export function SettingsPage() {
       <Reveal delay={0.05}>
         <section>
           <SectionTitle>{t('settings.language')}</SectionTitle>
-          <Segmented
+          <Select
             label={t('settings.language')}
             value={locale}
             onChange={setLocale}
             options={LOCALES.map((code) => ({ value: code, label: LOCALE_NAMES[code] }))}
+            className="w-full sm:w-80"
           />
+          <h3 className="mt-5 mb-1 text-sm font-semibold text-muted">{t('settings.translateTo.title')}</h3>
+          <Card className="flex flex-col gap-3">
+            <div className="flex items-center justify-between gap-4">
+              <div className="min-w-0">
+                <p className="font-medium">{t('settings.translateTo.own')}</p>
+                <p className="text-sm text-muted">
+                  {translateTo === 'auto'
+                    ? t('settings.translateTo.auto', { language: t(`settings.translateTo.names.${translationTarget(locale, 'auto')}`) })
+                    : t('settings.translateTo.hint')}
+                </p>
+              </div>
+              <Switch
+                checked={translateTo !== 'auto'}
+                onChange={(on) => setTranslateTo(on ? translationTarget(locale, 'auto') : 'auto')}
+                label={t('settings.translateTo.own')}
+              />
+            </div>
+            {translateTo !== 'auto' && (
+              <Select
+                label={t('settings.translateTo.title')}
+                value={translateTo}
+                onChange={setTranslateTo}
+                options={TRANSLATE_TO.map((code) => ({ value: code, label: t(`settings.translateTo.names.${code}`) }))}
+                className="w-full sm:w-80"
+              />
+            )}
+          </Card>
           <h3 className="mt-5 mb-2.5 text-sm font-semibold text-muted">{t('settings.timeFormat.title')}</h3>
           <Segmented
             label={t('settings.timeFormat.title')}
@@ -285,7 +313,7 @@ function ReminderSetting() {
     }
     setBusy(true)
     try {
-      if (next) await subscribe(i18n.language)
+      if (next) await subscribe(serverLocale(useSettings.getState().locale))
       else await unsubscribe()
       setOn(next)
       if (next) toast(t('settings.reminders.on'), 'ok', '🔔')

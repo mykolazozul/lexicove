@@ -36,7 +36,7 @@ export function AboutPage() {
   // A link in one language (/about?lang=es): this page is shown in it, the saved choice stays.
   useEffect(() => {
     const lang = new URLSearchParams(window.location.search).get('lang')
-    if (!lang || !['uk', 'en', 'es'].includes(lang) || lang === i18n.language) return
+    if (!lang || !['uk', 'en', 'es', 'es-419'].includes(lang) || lang === i18n.language) return
     const before = i18n.language
     void i18n.changeLanguage(lang)
     document.documentElement.lang = lang

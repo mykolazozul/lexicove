@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import { detectLocale, type Locale } from '../lib/locale'
+import { detectLocale, type Locale, type TranslateTo } from '../lib/locale'
 import type { QuietHours } from '../lib/quietHours'
 
 export const DARK_THEMES = ['midnight', 'ocean', 'forest', 'ember', 'dusk', 'graphite', 'plum', 'nord'] as const
@@ -38,6 +38,8 @@ type SettingsState = {
   /** 19:00 or 7:00 PM; "auto" follows the device (src/lib/time.ts). */
   timeFormat: TimeFormat
   locale: Locale
+  /** What English words are translated into; "auto" follows the interface (src/lib/locale.ts). */
+  translateTo: TranslateTo | 'auto'
   /** Answers per day for guests; signed-in users keep theirs in the profile. */
   dailyGoal: number
   /** The first-visit tips were shown (or skipped) on this device. */
@@ -58,6 +60,7 @@ type SettingsState = {
   setVibration: (vibration: boolean) => void
   setTimeFormat: (timeFormat: TimeFormat) => void
   setLocale: (locale: Locale) => void
+  setTranslateTo: (translateTo: TranslateTo | 'auto') => void
   setDailyGoal: (dailyGoal: number) => void
   setOnboarded: (onboarded: boolean) => void
   setCardEvery: (minutes: number) => void
@@ -78,6 +81,7 @@ export const useSettings = create<SettingsState>()(
       vibration: true,
       timeFormat: 'auto',
       locale: detectLocale(),
+      translateTo: 'auto',
       dailyGoal: 20,
       onboarded: false,
       cardEvery: 30,
@@ -92,6 +96,7 @@ export const useSettings = create<SettingsState>()(
       setVibration: (vibration) => set({ vibration }),
       setTimeFormat: (timeFormat) => set({ timeFormat }),
       setLocale: (locale) => set({ locale }),
+      setTranslateTo: (translateTo) => set({ translateTo }),
       setDailyGoal: (dailyGoal) => set({ dailyGoal }),
       setOnboarded: (onboarded) => set({ onboarded }),
       setCardEvery: (cardEvery) => set({ cardEvery }),
@@ -101,7 +106,7 @@ export const useSettings = create<SettingsState>()(
     }),
     {
       name: 'lexicove-settings',
-      partialize: ({ theme, uiStyle, appleStyle, analytics, sounds, vibration, timeFormat, locale, dailyGoal, onboarded, cardEvery, quiet, quietHours, hotkey }) => ({
+      partialize: ({ theme, uiStyle, appleStyle, analytics, sounds, vibration, timeFormat, locale, translateTo, dailyGoal, onboarded, cardEvery, quiet, quietHours, hotkey }) => ({
         theme,
         uiStyle,
         appleStyle,
@@ -110,6 +115,7 @@ export const useSettings = create<SettingsState>()(
         vibration,
         timeFormat,
         locale,
+        translateTo,
         dailyGoal,
         onboarded,
         cardEvery,

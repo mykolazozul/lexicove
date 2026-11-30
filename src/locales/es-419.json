@@ -1,0 +1,101 @@
+{
+  "duels": {
+    "rules": "Diez preguntas, quince segundos cada una. Gana quien tenga más respuestas correctas; en caso de empate, el más rápido. Una victoria clasificatoria da 10 monedas (hasta 10 victorias al día). En un duelo amistoso, la apuesta es para el ganador y, si empatan, vuelve a los dos.",
+    "stakeHint": "Tienes {{coins}} monedas. La apuesta se les descuenta a los dos cuando tu amigo acepte."
+  },
+  "settings": {
+    "desktop": {
+      "download": {
+        "title": "Lexicove para tu computadora"
+      },
+      "autostartHint": "Lexicove se abre en silencio en la bandeja al encender la computadora."
+    }
+  },
+  "legal": {
+    "privacy": {
+      "sections": [
+        {
+          "title": "Qué guardamos",
+          "body": "El correo y el nombre de tu cuenta, tus ajustes, las palabras y reglas que añades o sincronizas, y tu progreso de aprendizaje: respuestas, rachas, XP, Monedas, compras en la tienda, logros y misiones. Si conectas Notion, una copia de las filas de las tablas que elijas y un token de acceso a Notion cifrado."
+        },
+        {
+          "title": "Estadísticas de uso",
+          "body": "La app registra unos pocos eventos: abrirla, ver una sección (solo su nombre, sin identificadores) y acciones como «palabra guardada» o «Notion sincronizado». Cada evento lleva la plataforma (navegador, app instalada o programa de escritorio), el idioma de la interfaz, el tema y el estilo Apple.\nSi has iniciado sesión, el evento se vincula a tu cuenta. Para los invitados no se guarda ningún identificador. No se usan direcciones IP, cookies de seguimiento ni analíticas externas. Los eventos se borran automáticamente a los 90 días.\nPuedes desactivar las estadísticas cuando quieras en Ajustes → Privacidad."
+        },
+        {
+          "title": "Para qué",
+          "body": "Solo para hacer funcionar y mejorar la app: mostrar tus palabras, sincronizarlas con Notion, guardar tu progreso en todos tus dispositivos y entender qué funciones ayudan. No vendemos datos ni mostramos anuncios."
+        },
+        {
+          "title": "Quién ve los datos",
+          "body": "Solo tú ves tus palabras y reglas. El propietario y los administradores de Lexicove ven en el panel de administración tu correo, tu nombre, cómo inicias sesión, cuándo te registraste, tu última actividad, el número de palabras, los nombres de las tablas de Notion vinculadas y los errores de sincronización, además de estadísticas agregadas. Es necesario para mantener el servicio y ayudar con los problemas. El contenido de tus palabras no aparece en el panel."
+        },
+        {
+          "title": "Comunidad y notificaciones",
+          "body": "Los demás usuarios pueden ver tu nombre, nombre de usuario, avatar, nivel, los objetos de la tienda que llevas, tu liga y tu racha. Los mensajes de las salas de chat los ven todos los usuarios con sesión iniciada y se guardan 180 días. Los mensajes privados solo los ven ustedes dos; un moderador ve solo lo que se reportó. Tus amigos pueden ver cuándo estuviste en línea por última vez. Puedes cambiar tu nombre una vez cada 7 días y tu nombre de usuario una vez cada 30; el servidor comprueba que no contengan palabras ofensivas ni reservadas.\nSi activas los recordatorios, se guarda la dirección de suscripción push de tu navegador; se borra al desactivarlos."
+        },
+        {
+          "title": "Dónde",
+          "body": "Los datos se guardan en Supabase (servidores en la UE, Fráncfort). La web la sirve Vercel. El token de Notion se guarda cifrado y solo está disponible para una función del servidor, nunca para el navegador."
+        },
+        {
+          "title": "Notion",
+          "body": "Lexicove solo ve las páginas que permitiste al conectar. Puedes desconectar Notion cuando quieras en Ajustes → Notion, lo que borra el token."
+        },
+        {
+          "title": "Diccionarios, IA, YouTube y el lector",
+          "body": "En el modo enfoque y en el lector, los botones «Sugerir» y «Traducir» y tocar una palabra envían esa palabra a los servicios gratuitos dictionaryapi.dev, MyMemory y Tatoeba (solo la palabra o la frase, nada sobre ti). La traducción inteligente del lector envía la palabra y su frase del libro a Google Gemini a través de nuestro servidor; en el plan gratuito Google puede usar esas solicitudes para mejorar sus modelos. Las fotos de páginas se leen en tu propio dispositivo. Los libros se guardan donde elijas: solo en el dispositivo o en un almacenamiento privado de Supabase que solo tú ves. YouTube en la app de escritorio es la propia web de YouTube: el inicio de sesión y lo que ves van directamente entre tú y Google. En la web, los videos se reproducen desde youtube-nocookie.com. Tu propia clave de Gemini, si la añades, se guarda cifrada en Supabase Vault y nunca vuelve al navegador."
+        },
+        {
+          "title": "Tus derechos",
+          "body": "Puedes exportar tus palabras como CSV, desconectar Notion y pedir que se elimine tu cuenta con todos sus datos."
+        },
+        {
+          "title": "Código abierto",
+          "body": "Todo el código de Lexicove es público, así que cualquiera puede comprobar qué pasa exactamente con los datos."
+        }
+      ]
+    }
+  },
+  "focus": {
+    "presets": {
+      "video": "Video y notas"
+    },
+    "entry": {
+      "moment": "Momento del video",
+      "noVideo": "Pon primero un video en YouTube"
+    },
+    "youtube": {
+      "paste": "Pega un enlace de video",
+      "web": "Pega arriba un enlace de video. En la app de escritorio aquí está YouTube completo con tu cuenta."
+    }
+  },
+  "appBanner": {
+    "desktop": {
+      "title": "Lexicove para tu computadora",
+      "opening": "Abriendo la app… Si no pasa nada, aún no está en esta computadora: descárgala."
+    },
+    "phone": {
+      "title": "Lexicove en tu celular",
+      "installedTitle": "Lexicove ya está en tu celular"
+    }
+  },
+  "about": {
+    "faq": {
+      "q6": "¿Puedo aprender en la computadora?"
+    }
+  },
+  "community": {
+    "chat": {
+      "dmHint": "Mensaje privado: solo lo ven ustedes dos"
+    }
+  },
+  "friends": {
+    "accepted": "¡Ya son amigos! 🤝"
+  },
+  "names": {
+    "errors": {
+      "name_bad_word": "Ese nombre no está permitido: sin palabrotas ni insultos"
+    }
+  }
+}

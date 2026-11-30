@@ -3,6 +3,8 @@
 // - dictionaryapi.dev: pronunciation, a short meaning and an example (English words);
 // - MyMemory (api.mymemory.translated.net): a translation.
 
+import type { TranslateTo } from './locale'
+
 export type WordHint = { pronunciation: string; explanation: string; example: string }
 
 type Entry = {
@@ -35,10 +37,10 @@ export async function lookUp(word: string, pos?: string): Promise<WordHint | nul
 }
 
 /** English to the user's language (Ukrainian or Spanish). */
-export async function translate(word: string, to: 'uk' | 'es'): Promise<string | null> {
+export async function translate(word: string, to: TranslateTo): Promise<string | null> {
   const term = word.trim()
   if (!term || term.length > 500) return null
-  const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(term)}&langpair=en|${to}`
+  const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(term)}&langpair=en|${to === 'es-419' ? 'es-MX' : to}`
   const response = await fetch(url)
   if (!response.ok) return null
   const data = (await response.json()) as { responseData?: { translatedText?: string }; responseStatus?: number; matches?: MemoryMatch[] }

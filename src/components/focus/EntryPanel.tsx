@@ -9,6 +9,7 @@ import { isTauri } from '../../lib/platform'
 import { useFocus, type EntryPart } from '../../stores/focus'
 import { useLibrary, type Rule, type Word } from '../../stores/library'
 import { useSettings } from '../../stores/settings'
+import { translationTarget } from '../../lib/locale'
 import { toast } from '../../stores/toast'
 
 type Kind = 'word' | 'rule'
@@ -112,7 +113,7 @@ export function EntryPanel() {
   async function translateIt() {
     setBusy('translate')
     try {
-      const text = await translate(values.word ?? '', locale === 'es' ? 'es' : 'uk')
+      const text = await translate(values.word ?? '', translationTarget(locale, useSettings.getState().translateTo))
       if (!text) return toast(t('focus.entry.noTranslation'), 'error')
       setValues((v) => ({ ...v, translation: v.translation ? `${v.translation}; ${text}` : text }))
     } catch {

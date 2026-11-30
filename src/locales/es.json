@@ -620,7 +620,18 @@
     "about": "Acerca de",
     "version": "Versión {{version}}",
     "license": "Código abierto con licencia MIT",
-    "source": "Código fuente en GitHub"
+    "source": "Código fuente en GitHub",
+    "translateTo": {
+      "title": "Idioma de la traducción",
+      "own": "Otro idioma para las traducciones",
+      "auto": "Desactivado: las palabras se traducen al idioma de la interfaz ({{language}}).",
+      "hint": "Las palabras en inglés se traducen a este idioma, sea cual sea el idioma de la interfaz.",
+      "names": {
+        "uk": "Українська",
+        "es": "Español (España)",
+        "es-419": "Español (Latinoamérica)"
+      }
+    }
   },
   "welcome": {
     "line1": "Tus palabras.",
@@ -2027,8 +2038,8 @@
       "a3": "Tú eliges: solo en este dispositivo o en tu nube privada de Lexicove (hasta 150 MB).",
       "q4": "¿Cómo funciona la traducción inteligente?",
       "a4": "La hace Gemini. Añade tu clave gratuita de Google AI Studio en Ajustes. Sin clave funcionan el diccionario y la traducción normales.",
-      "q5": "¿Qué idiomas hay?",
-      "a5": "Traducciones al ucraniano y al español; la interfaz en ucraniano, inglés y español.",
+      "q5": "¿En qué idiomas funciona Lexicove?",
+      "a5": "Lexicove enseña inglés. Las palabras en inglés se traducen al ucraniano o al español (de España o de Latinoamérica). La app está en ucraniano, inglés y los dos tipos de español. El idioma de la traducción se puede elegir en Ajustes, aparte del idioma de la interfaz.",
       "q6": "¿Puedo aprender en el ordenador?",
       "a6": "Sí: en el navegador o en la app para Windows, macOS y Linux."
     },

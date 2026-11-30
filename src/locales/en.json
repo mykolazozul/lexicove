@@ -608,7 +608,18 @@
     "about": "About",
     "version": "Version {{version}}",
     "license": "Open source under the MIT license",
-    "source": "Source code on GitHub"
+    "source": "Source code on GitHub",
+    "translateTo": {
+      "title": "Translation language",
+      "own": "A separate translation language",
+      "auto": "Off: words are translated into the interface language ({{language}}).",
+      "hint": "English words are translated into this language, whatever the interface language is.",
+      "names": {
+        "uk": "Українська",
+        "es": "Español (España)",
+        "es-419": "Español (Latinoamérica)"
+      }
+    }
   },
   "welcome": {
     "line1": "Your words.",
@@ -1861,8 +1872,8 @@
       "a3": "Your choice: only on this device, or in your private Lexicove cloud (up to 150 MB).",
       "q4": "How does the smart translation work?",
       "a4": "Gemini does it. Add your free Google AI Studio key in Settings. Without a key, the regular dictionary and translation work.",
-      "q5": "Which languages are supported?",
-      "a5": "Translations into Ukrainian and Spanish; the interface in Ukrainian, English and Spanish.",
+      "q5": "Which languages does Lexicove work in?",
+      "a5": "Lexicove teaches English. English words are translated into Ukrainian or Spanish (from Spain or Latin America). The app itself is in Ukrainian, English and both kinds of Spanish. The translation language can be chosen in Settings apart from the interface language.",
       "q6": "Can I learn on my computer?",
       "a6": "Yes: in the browser or in the app for Windows, macOS and Linux."
     },

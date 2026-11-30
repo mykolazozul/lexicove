@@ -6,6 +6,7 @@
 // - real sentences with human translations from Tatoeba (through the same function).
 
 import { lookUp, translate } from '../dictionary'
+import type { TranslateTo } from '../locale'
 import { supabase } from '../supabase'
 import { baseForms, partOfSpeech } from './text'
 
@@ -26,7 +27,7 @@ export type Smart = {
 
 export type SmartAnswer = { state: 'ok'; result: Smart } | { state: 'off' | 'limited' | 'failed' }
 
-export async function quick(word: string, target: 'uk' | 'es', sentence = ''): Promise<Quick> {
+export async function quick(word: string, target: TranslateTo, sentence = ''): Promise<Quick> {
   // A passage: no dictionary entry, only its translation, a few sentences at a time.
   if (word.split(' ').length > 6) {
     const parts: string[] = []
@@ -59,7 +60,7 @@ async function call<T>(body: Record<string, unknown>): Promise<T> {
   return data
 }
 
-export async function smart(word: string, sentence: string, target: 'uk' | 'es'): Promise<SmartAnswer> {
+export async function smart(word: string, sentence: string, target: TranslateTo): Promise<SmartAnswer> {
   const data = await call<{ available?: boolean; limited?: boolean; failed?: boolean; result?: Smart }>({ action: 'smart', word, sentence, target })
   if (!data.available) return { state: 'off' }
   if (data.limited) return { state: 'limited' }
@@ -67,12 +68,12 @@ export async function smart(word: string, sentence: string, target: 'uk' | 'es')
   return { state: 'ok', result: data.result }
 }
 
-export async function realExamples(word: string, target: 'uk' | 'es'): Promise<Example[]> {
+export async function realExamples(word: string, target: TranslateTo): Promise<Example[]> {
   const data = await call<{ examples?: Example[] }>({ action: 'examples', word, target })
   return data.examples ?? []
 }
 
 /** A whole sentence in the user's language (MyMemory, up to 450 characters). */
-export async function translateSentence(sentence: string, target: 'uk' | 'es'): Promise<string | null> {
+export async function translateSentence(sentence: string, target: TranslateTo): Promise<string | null> {
   return translate(sentence.slice(0, 450), target)
 }
