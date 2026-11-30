@@ -63,7 +63,7 @@ export function SettingsPage() {
 
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-8">
-      <Reveal delay={0.1}>
+      <Reveal delay={0.00}>
         <section>
           <SectionTitle>{t('settings.account')}</SectionTitle>
           {!viewer.isGuest && (
@@ -96,6 +96,13 @@ export function SettingsPage() {
               </button>
             )}
           </Card>
+          {isAdmin(viewer.role) && (
+            <Link to="/admin" className="glass ring-gradient mt-3 flex items-center gap-3 rounded-card p-4 transition-transform hover:-translate-y-0.5">
+              <Shield className="size-5 text-accent" />
+              <span className="flex-1 font-semibold">{t('nav.admin')}</span>
+              <ChevronRight className="size-4 text-subtle" />
+            </Link>
+          )}
         </section>
       </Reveal>
 
@@ -134,12 +141,71 @@ export function SettingsPage() {
               </div>
             )}
             {!viewer.isGuest && <ReminderSetting />}
-            {!viewer.isGuest && <AiKeyCard />}
           </Card>
         </section>
       </Reveal>
 
-      <Reveal>
+      <Reveal delay={0.06}>
+        <section>
+          <SectionTitle>{t('settings.languageAndTranslation')}</SectionTitle>
+          <h3 className="mb-2.5 text-sm font-semibold text-muted">{t('settings.language')}</h3>
+          <Select
+            label={t('settings.language')}
+            value={locale}
+            onChange={setLocale}
+            options={LOCALES.map((code) => ({ value: code, label: LOCALE_NAMES[code] }))}
+            className="w-full sm:w-80"
+          />
+          <h3 className="mt-5 mb-1 text-sm font-semibold text-muted">{t('settings.translateTo.title')}</h3>
+          <Card className="flex flex-col gap-3">
+            <div className="flex items-center justify-between gap-4">
+              <div className="min-w-0">
+                <p className="font-medium">{t('settings.translateTo.own')}</p>
+                <p className="text-sm text-muted">
+                  {translateTo === 'auto'
+                    ? t('settings.translateTo.auto', { language: t(`settings.translateTo.names.${translationTarget(locale, 'auto')}`) })
+                    : t('settings.translateTo.hint')}
+                </p>
+              </div>
+              <Switch
+                checked={translateTo !== 'auto'}
+                onChange={(on) => setTranslateTo(on ? translationTarget(locale, 'auto') : 'auto')}
+                label={t('settings.translateTo.own')}
+              />
+            </div>
+            {translateTo !== 'auto' && (
+              <Select
+                label={t('settings.translateTo.title')}
+                value={translateTo}
+                onChange={setTranslateTo}
+                options={TRANSLATE_TO.map((code) => ({ value: code, label: t(`settings.translateTo.names.${code}`) }))}
+                className="w-full sm:w-80"
+              />
+            )}
+          </Card>
+          {!viewer.isGuest && (
+            <Card className="mt-3">
+              <AiKeyCard />
+            </Card>
+          )}
+          <h3 className="mt-5 mb-2.5 text-sm font-semibold text-muted">{t('settings.timeFormat.title')}</h3>
+          <Segmented
+            label={t('settings.timeFormat.title')}
+            value={timeFormat}
+            onChange={setTimeFormat}
+            options={[
+              { value: 'auto', label: t('settings.timeFormat.auto') },
+              { value: '24', label: t('settings.timeFormat.h24') },
+              { value: '12', label: t('settings.timeFormat.h12') },
+            ]}
+          />
+          <p className="mt-2 text-sm text-muted">{t('settings.timeFormat.example', { time: clockTime(19, 30, i18n.language) })}</p>
+        </section>
+      </Reveal>
+
+      {!viewer.isGuest && <NotionSettings />}
+
+      <Reveal delay={0.09}>
         <section>
           <SectionTitle>{t('settings.appearance')}</SectionTitle>
           <div className="mb-7">
@@ -184,59 +250,6 @@ export function SettingsPage() {
         </section>
       </Reveal>
 
-      <Reveal delay={0.05}>
-        <section>
-          <SectionTitle>{t('settings.language')}</SectionTitle>
-          <Select
-            label={t('settings.language')}
-            value={locale}
-            onChange={setLocale}
-            options={LOCALES.map((code) => ({ value: code, label: LOCALE_NAMES[code] }))}
-            className="w-full sm:w-80"
-          />
-          <h3 className="mt-5 mb-1 text-sm font-semibold text-muted">{t('settings.translateTo.title')}</h3>
-          <Card className="flex flex-col gap-3">
-            <div className="flex items-center justify-between gap-4">
-              <div className="min-w-0">
-                <p className="font-medium">{t('settings.translateTo.own')}</p>
-                <p className="text-sm text-muted">
-                  {translateTo === 'auto'
-                    ? t('settings.translateTo.auto', { language: t(`settings.translateTo.names.${translationTarget(locale, 'auto')}`) })
-                    : t('settings.translateTo.hint')}
-                </p>
-              </div>
-              <Switch
-                checked={translateTo !== 'auto'}
-                onChange={(on) => setTranslateTo(on ? translationTarget(locale, 'auto') : 'auto')}
-                label={t('settings.translateTo.own')}
-              />
-            </div>
-            {translateTo !== 'auto' && (
-              <Select
-                label={t('settings.translateTo.title')}
-                value={translateTo}
-                onChange={setTranslateTo}
-                options={TRANSLATE_TO.map((code) => ({ value: code, label: t(`settings.translateTo.names.${code}`) }))}
-                className="w-full sm:w-80"
-              />
-            )}
-          </Card>
-          <h3 className="mt-5 mb-2.5 text-sm font-semibold text-muted">{t('settings.timeFormat.title')}</h3>
-          <Segmented
-            label={t('settings.timeFormat.title')}
-            value={timeFormat}
-            onChange={setTimeFormat}
-            options={[
-              { value: 'auto', label: t('settings.timeFormat.auto') },
-              { value: '24', label: t('settings.timeFormat.h24') },
-              { value: '12', label: t('settings.timeFormat.h12') },
-            ]}
-          />
-          <p className="mt-2 text-sm text-muted">{t('settings.timeFormat.example', { time: clockTime(19, 30, i18n.language) })}</p>
-        </section>
-      </Reveal>
-
-      {!viewer.isGuest && <NotionSettings />}
 
       {isTauri ? <DesktopSettings signedIn={!viewer.isGuest} /> : <DesktopDownload signedIn={!viewer.isGuest} />}
 
@@ -255,13 +268,6 @@ export function SettingsPage() {
             </div>
             <Switch checked={analytics} onChange={setAnalytics} label={t('settings.analytics')} />
           </Card>
-          {isAdmin(viewer.role) && (
-            <Link to="/admin" className="glass ring-gradient mt-3 flex items-center gap-3 rounded-card p-4 transition-transform hover:-translate-y-0.5">
-              <Shield className="size-5 text-accent" />
-              <span className="flex-1 font-semibold">{t('nav.admin')}</span>
-              <ChevronRight className="size-4 text-subtle" />
-            </Link>
-          )}
         </section>
       </Reveal>
 
@@ -278,21 +284,19 @@ export function SettingsPage() {
                 Vertex Studio
               </a>
             </p>
-            <a
-              href={REPO_URL}
-              target="_blank"
-              rel="noreferrer"
-              className="btn btn-secondary mt-4 self-start"
-            >
+            <div className="mt-4 flex flex-wrap gap-2">
+            <a href={REPO_URL} target="_blank" rel="noreferrer" className="btn btn-secondary">
               <svg viewBox="0 0 24 24" className="size-4" fill="currentColor" aria-hidden="true">
                 <path d={siGithub.path} />
               </svg>
               {t('settings.source')}
               <ExternalLink className="size-3.5 text-muted" />
             </a>
-            <Link to="/about" className="btn btn-ghost mt-1 self-start">
+            <Link to="/about" className="btn btn-secondary">
+              <Sparkles className="size-4" />
               {t('about.fromSettings')}
             </Link>
+            </div>
           </Card>
         </section>
       </Reveal>
@@ -365,7 +369,7 @@ function NotionSettings() {
     if (!loaded) void load().catch(() => {})
   }, [loaded, load])
   return (
-    <Reveal delay={0.08}>
+    <Reveal delay={0.18}>
       <section>
         <SectionTitle>Notion</SectionTitle>
         <NotionPanel manage onMessage={(text, tone) => toast(text, tone === 'error' ? 'error' : 'ok')} />
@@ -398,7 +402,7 @@ function DesktopSettings({ signedIn }: { signedIn: boolean }) {
   }
 
   return (
-    <Reveal delay={0.04}>
+    <Reveal delay={0.21}>
       <section>
         <SectionTitle>{t('settings.desktop.title')}</SectionTitle>
         <Card className="flex flex-col gap-5">
@@ -601,7 +605,7 @@ function DesktopUpdate() {
 function DesktopDownload({ signedIn }: { signedIn: boolean }) {
   const { t } = useTranslation()
   return (
-    <Reveal delay={0.04}>
+    <Reveal delay={0.24}>
       <section>
         <SectionTitle>{t('settings.desktop.title')}</SectionTitle>
         <Card className="flex flex-col gap-4">

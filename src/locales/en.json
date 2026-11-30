@@ -619,7 +619,8 @@
         "es": "Español (España)",
         "es-419": "Español (Latinoamérica)"
       }
-    }
+    },
+    "languageAndTranslation": "Language and translation"
   },
   "welcome": {
     "line1": "Your words.",

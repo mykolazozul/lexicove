@@ -647,7 +647,8 @@
         "es": "Español (España)",
         "es-419": "Español (Latinoamérica)"
       }
-    }
+    },
+    "languageAndTranslation": "Мова й переклад"
   },
   "welcome": {
     "line1": "Твої слова.",

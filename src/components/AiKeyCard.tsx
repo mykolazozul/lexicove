@@ -62,7 +62,7 @@ export function AiKeyCard() {
   }
 
   return (
-    <div className="flex flex-col gap-3 border-t border-line pt-5">
+    <div className="flex flex-col gap-3">
       <div className="flex items-start gap-4">
         <Sparkles className="mt-0.5 size-5 shrink-0 text-muted" />
         <div className="min-w-0 flex-1">

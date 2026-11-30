@@ -253,11 +253,11 @@ export function ReaderDemo() {
       </Frame>
 
       {/* Little things around the window (wide screens). */}
-      <Badge className="-top-4 -left-6" drift={-6} duration={4}>
+      <Badge className="-top-4 right-10" drift={-6} duration={4}>
         <Sparkles className="size-3.5 text-accent" />
         Gemini
       </Badge>
-      <Badge className="-bottom-5 -left-8" drift={6} duration={5}>
+      <Badge className="-bottom-4 left-8" drift={6} duration={5}>
         <Flame className="size-3.5 text-fire" />
         23 {t('about.mock.streak')}
       </Badge>
