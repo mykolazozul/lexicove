@@ -1167,14 +1167,14 @@
     },
     "reader": {
       "docs": "Книжок і документів",
-      "readers": "у {{n}} людей",
+      "readers": "читачів: {{n}}",
       "wordsFromBooks": "Слів додано з книжок",
       "lookupsToday": "Запитів до Gemini сьогодні",
       "lookups7d": "{{n}} за 7 днів",
       "ownKeys": "Свій ключ Gemini",
-      "ownerKey": "твій ключ у {{n}}",
+      "ownerKey": "з твоїм ключем: {{n}}",
       "lookupsByDay": "Запити до Gemini",
-      "lookupsHint": "За 30 днів. {{users}} людей за тиждень, {{cached}} відповідей у кеші",
+      "lookupsHint": "За 30 днів. Людей за тиждень: {{users}}, відповідей у кеші: {{cached}}",
       "kinds": "Що читають",
       "placesHint": "У хмарі: {{cloud}}, на пристрої: {{device}}",
       "kind": {

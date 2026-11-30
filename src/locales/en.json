@@ -1117,14 +1117,14 @@
     },
     "reader": {
       "docs": "Books and documents",
-      "readers": "by {{n}} people",
+      "readers": "readers: {{n}}",
       "wordsFromBooks": "Words added from books",
       "lookupsToday": "Gemini look-ups today",
       "lookups7d": "{{n}} in 7 days",
       "ownKeys": "Own Gemini key",
-      "ownerKey": "your key for {{n}}",
+      "ownerKey": "on your key: {{n}}",
       "lookupsByDay": "Gemini look-ups",
-      "lookupsHint": "Last 30 days. {{users}} people this week, {{cached}} answers cached",
+      "lookupsHint": "Last 30 days. People this week: {{users}}, answers cached: {{cached}}",
       "kinds": "What is read",
       "placesHint": "In the cloud: {{cloud}}, on the device: {{device}}",
       "kind": {

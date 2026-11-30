@@ -1194,14 +1194,14 @@
     },
     "reader": {
       "docs": "Libros y documentos",
-      "readers": "de {{n}} personas",
+      "readers": "lectores: {{n}}",
       "wordsFromBooks": "Palabras añadidas desde libros",
       "lookupsToday": "Consultas a Gemini hoy",
       "lookups7d": "{{n}} en 7 días",
       "ownKeys": "Clave propia de Gemini",
-      "ownerKey": "tu clave para {{n}}",
+      "ownerKey": "con tu clave: {{n}}",
       "lookupsByDay": "Consultas a Gemini",
-      "lookupsHint": "Últimos 30 días. {{users}} personas esta semana, {{cached}} respuestas en caché",
+      "lookupsHint": "Últimos 30 días. Personas esta semana: {{users}}, respuestas en caché: {{cached}}",
       "kinds": "Qué se lee",
       "placesHint": "En la nube: {{cloud}}, en el dispositivo: {{device}}",
       "kind": {
