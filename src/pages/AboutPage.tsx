@@ -30,8 +30,21 @@ const EASE = [0.22, 1, 0.36, 1] as const
  * have (from Settings): what it does, with drawn "screenshots" of the app, and the usual questions.
  */
 export function AboutPage() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const signedIn = useAuth((s) => Boolean(s.session && !s.session.user.is_anonymous))
+
+  // A link in one language (/about?lang=es): this page is shown in it, the saved choice stays.
+  useEffect(() => {
+    const lang = new URLSearchParams(window.location.search).get('lang')
+    if (!lang || !['uk', 'en', 'es'].includes(lang) || lang === i18n.language) return
+    const before = i18n.language
+    void i18n.changeLanguage(lang)
+    document.documentElement.lang = lang
+    return () => {
+      void i18n.changeLanguage(before)
+      document.documentElement.lang = before
+    }
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
   const start = signedIn ? { to: '/', label: t('about.nav.open') } : { to: '/welcome', label: t('about.nav.start') }
 
   useEffect(() => {
