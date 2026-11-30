@@ -279,7 +279,7 @@ export function ReaderView({
             <Loader2 className="size-7 animate-spin text-accent" />
           </div>
         ) : (
-          <div className={embedded ? 'px-4 py-5' : 'px-5 py-8 sm:px-8'}>
+          <div className={`${embedded ? 'px-4 py-5' : 'px-5 py-8 sm:px-8'} ${tapped ? 'max-lg:pb-[70vh]' : ''}`}>
             {doc.kind === 'photos' && (
               <div className="mx-auto mb-4 flex justify-end" style={{ maxWidth: look.width }}>
                 <button type="button" onClick={() => setShowPhoto((v) => !v)} className="inline-flex items-center gap-1.5 rounded-full bg-surface px-3 py-1.5 text-xs font-semibold text-muted hover:text-fg">
