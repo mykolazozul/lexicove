@@ -282,38 +282,36 @@ function TopBar() {
         </Link>
         <h1 className="hidden font-display text-xl font-semibold lg:block">{key ? t(`nav.${key}`) : ''}</h1>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2">
           {viewer.boostUntil && <BoostPill until={viewer.boostUntil} />}
-          <StatPill icon={Flame} value={viewer.streak} label={t('common.streak')} tone="text-fire" />
-          <Link to="/shop" className="rounded-full">
-            <StatPill icon={Coins} value={viewer.coins} label={t('common.coins')} tone="text-coin" />
-          </Link>
-          <span className="hidden sm:block">
-            <StatPill
-              icon={Sparkles}
-              value={viewer.level}
-              label={t('common.level', { level: viewer.level })}
-              tone="text-xp"
-            />
-          </span>
+          {/* Streak, coins and level in one capsule: lighter than three separate pills. */}
+          <div className="flex h-10 items-center rounded-full border border-line bg-surface text-sm font-bold tabular-nums">
+            <Stat icon={Flame} value={viewer.streak} label={t('common.streak')} tone={viewer.streak > 0 ? 'text-fire' : 'text-subtle'} />
+            <span className="h-5 w-px bg-line" aria-hidden="true" />
+            <Stat icon={Coins} value={viewer.coins} label={t('common.coins')} tone="text-coin" to="/shop" />
+            <span className="h-5 w-px bg-line" aria-hidden="true" />
+            <Stat icon={Sparkles} value={viewer.level} label={t('common.level', { level: viewer.level })} tone="text-xp"  to="/profile" />
+          </div>
           {/* Focus mode: in the sidebar on wide screens, here on phones and tablets. */}
           <Link
             to="/focus"
             state={{ from: pathname }}
             aria-label={t('focus.title')}
             title={t('focus.title')}
-            className="grid size-10 place-items-center rounded-full text-accent transition-colors hover:bg-surface lg:hidden"
+            className="grid size-10 place-items-center rounded-full text-accent transition-colors duration-300 hover:bg-surface lg:hidden"
           >
             <Target className="size-5" />
           </Link>
           <Link
             to="/settings"
             aria-label={t('nav.settings')}
-            className="grid size-10 place-items-center rounded-full text-muted transition-colors hover:bg-surface hover:text-fg lg:hidden"
+            title={t('nav.settings')}
+            className="grid size-10 place-items-center rounded-full text-muted transition-colors duration-300 hover:bg-surface hover:text-fg lg:hidden"
           >
             <Settings className="size-5" />
           </Link>
-          <Link to="/profile" aria-label={t('nav.profile')} className="rounded-full">
+          <span className="mx-0.5 hidden h-6 w-px bg-line sm:block" aria-hidden="true" />
+          <Link to="/profile" aria-label={t('nav.profile')} title={t('nav.profile')} className="rounded-full transition-transform duration-300 hover:scale-105">
             <UserAvatar name={viewer.name} url={viewer.avatarUrl} size={36} avatar={equipped.avatar} frame={equipped.frame} />
           </Link>
         </div>
@@ -341,14 +339,22 @@ function BoostPill({ until }: { until: Date }) {
   )
 }
 
-function StatPill({ icon: Icon, value, label, tone }: { icon: LucideIcon; value: number; label: string; tone: string }) {
-  return (
-    <span
-      title={label}
-      className="glass inline-flex h-10 items-center gap-1.5 rounded-full px-2.5 text-sm font-bold tabular-nums sm:px-3"
-    >
+/** One number in the top bar's capsule; a link when it leads somewhere (coins: the shop). */
+function Stat({ icon: Icon, value, label, tone, to, className }: { icon: LucideIcon; value: number; label: string; tone: string; to?: string; className?: string }) {
+  const inner = (
+    <>
       <Icon className={cx('size-[1.1rem]', tone)} strokeWidth={2.4} aria-hidden="true" />
-      <span aria-label={label}>{value.toLocaleString()}</span>
+      <span>{value.toLocaleString()}</span>
+    </>
+  )
+  const look = cx('inline-flex h-full items-center gap-1.5 px-2.5 sm:px-3', className)
+  return to ? (
+    <Link to={to} title={label} aria-label={`${label}: ${value}`} className={cx(look, 'rounded-full transition-colors duration-300 hover:bg-surface-hover')}>
+      {inner}
+    </Link>
+  ) : (
+    <span title={label} aria-label={`${label}: ${value}`} className={look}>
+      {inner}
     </span>
   )
 }

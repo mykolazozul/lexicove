@@ -425,7 +425,7 @@ function OverviewTab() {
             <ColumnChart
               height={120}
               caption={t('admin.charts.wordsPerUser')}
-              points={['0', '1-49', '50-199', '200-999', '1000+']
+              points={['0', '1-49', '50-199', '200-499', '500-999', '1000-2499', '2500-4999', '5000+']
                 .filter((bucket) => bucket in data.words_histogram)
                 .map((bucket) => ({ label: bucket, value: data.words_histogram[bucket] ?? 0 }))}
             />
