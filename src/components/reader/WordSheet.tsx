@@ -122,7 +122,7 @@ export function WordSheet({ doc, tapped, onClose }: { doc: ReaderDoc; tapped: Ta
       animate={{ y: 0, opacity: 1 }}
       exit={{ y: 40, opacity: 0, transition: { duration: 0.15 } }}
       transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-      className="glass fixed inset-x-0 bottom-0 z-50 flex max-h-[78dvh] flex-col rounded-t-3xl border border-line bg-bg/95 shadow-2xl backdrop-blur-2xl lg:inset-x-auto lg:top-24 lg:right-6 lg:bottom-6 lg:max-h-none lg:w-[400px] lg:rounded-3xl"
+      className="glass fixed inset-x-0 bottom-0 z-50 flex h-[78dvh] flex-col rounded-t-3xl border border-line bg-bg/95 shadow-2xl backdrop-blur-2xl lg:inset-x-auto lg:top-24 lg:right-6 lg:bottom-6 lg:h-auto lg:w-[400px] lg:rounded-3xl"
       role="dialog"
       aria-label={headword}
     >
@@ -155,7 +155,8 @@ export function WordSheet({ doc, tapped, onClose }: { doc: ReaderDoc; tapped: Ta
         </button>
       </header>
 
-      <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 pb-4">
+      {/* Its own scroll, which doesn't pass on to the page under it (iPhone). */}
+      <div className="min-h-0 flex-1 touch-pan-y space-y-4 overflow-y-auto overscroll-contain px-5 pb-4 [-webkit-overflow-scrolling:touch]">
         <section>
           {translation ? (
             <p className="text-lg font-semibold">{translation}</p>
@@ -217,7 +218,7 @@ export function WordSheet({ doc, tapped, onClose }: { doc: ReaderDoc; tapped: Ta
         ) : null}
       </div>
 
-      <footer className="border-t border-line/70 px-5 py-3">
+      <footer className="border-t border-line/70 px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
         {twin ? (
           <div className="flex flex-col gap-2">
             <p className="flex items-center gap-1.5 text-sm">

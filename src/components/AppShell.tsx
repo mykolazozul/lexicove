@@ -17,7 +17,6 @@ import { importFresh } from '../lib/reload'
 import { useViewer } from '../lib/viewer'
 import { useAuth } from '../stores/auth'
 import { useEconomy, useEquipped } from '../stores/economy'
-import { useFocus } from '../stores/focus'
 import { useLibrary } from '../stores/library'
 import { useStudy } from '../stores/study'
 import { useProfile } from '../stores/profile'
@@ -180,7 +179,6 @@ function Sidebar() {
       </nav>
 
       <div className="flex flex-col gap-1">
-        <FocusLink />
         {isAdmin(viewer.role) && <SidebarLink to="/admin" icon={Shield} label={t('nav.admin')} />}
         <SidebarLink to="/settings" icon={Settings} label={t('nav.settings')} />
         <Link
@@ -400,20 +398,3 @@ function BottomBar() {
   )
 }
 
-/** Focus mode, with its key as a hint. */
-function FocusLink() {
-  const { t } = useTranslation()
-  const { pathname, search } = useLocation()
-  const key = useFocus((s) => s.key)
-  return (
-    <Link
-      to="/focus"
-      state={{ from: pathname + search }}
-      className="group flex items-center gap-3 rounded-control px-3 py-2.5 text-sm font-medium text-muted transition-colors hover:bg-surface hover:text-fg"
-    >
-      <Target className="size-5 text-accent" />
-      <span className="flex-1">{t('focus.title')}</span>
-      {key && <kbd className="rounded-md border border-line px-1.5 py-0.5 font-sans text-[10px] text-subtle">{key}</kbd>}
-    </Link>
-  )
-}

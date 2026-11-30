@@ -7,21 +7,45 @@ import { cleanOcr } from './text'
 
 export type OcrProgress = { page: number; pages: number; share: number }
 
-type OcrWord = { text: string; confidence: number }
-type OcrLine = { words: OcrWord[] }
+type Box = { x0: number; x1: number }
+type OcrWord = { text: string; confidence: number; bbox?: Box }
+type OcrLine = { words: OcrWord[]; bbox?: Box }
 type OcrParagraph = { lines: OcrLine[] }
 export type OcrBlock = { paragraphs: OcrParagraph[] }
+
+/** A heading in the list of a page's paragraphs (the reader shows it as one). */
+export const HEADING = '## '
 
 /** Real words of one or two capitals, kept whatever the confidence rule says. */
 const SHORT_WORDS = new Set(['I', 'A', 'O', 'OK', 'TV', 'US', 'UK', 'EU', 'UN', 'AI', 'PC', 'ID', 'DJ', 'MP', 'PM', 'AM', 'IT', 'NY', 'LA', 'DC'])
 
 const WORDISH = /^["“‘(]?[\p{L}][\p{L}'’-]*[.,;:!?)”"’—-]*$/u
+const SMALL = /^(of|the|and|a|an|in|on|at|to|for|is|are|with|from|by|or|as)$/
+
+function median(values: number[]): number {
+  if (!values.length) return 0
+  const sorted = [...values].sort((a, b) => a - b)
+  return sorted[Math.floor(sorted.length / 2)]!
+}
+
+/** Short, no sentence punctuation at the end, most words capitalised: a title, not prose. */
+function looksLikeTitle(words: string[]): boolean {
+  if (!words.length || words.length > 9) return false
+  const text = words.join(' ')
+  if (/[.,;:!?]["”’)]?$/.test(text) || /-$/.test(text)) return false
+  const big = words.filter((w) => /^["“‘(]?(\p{Lu}|\d)/u.test(w)).length
+  const small = words.filter((w) => SMALL.test(w.toLowerCase()) && !/^\p{Lu}/u.test(w)).length
+  return big >= 1 && big + small === words.length && big / words.length >= 0.5
+}
 
 /**
- * Paragraphs from Tesseract's layout, without the noise around a page: what it is unsure of and
- * doesn't look like a word (a thumb, a fold, the next page's edge) goes, lines join into
- * paragraphs, words broken at the end of a line join up, and a running title with the page
- * number at the top or bottom goes too.
+ * Paragraphs from Tesseract's layout, without the noise around a page:
+ * - what it is unsure of and doesn't look like a word (a thumb, a fold, the next page's edge)
+ *   goes, and a line that is mostly unsure goes whole;
+ * - a short line of capitalised words (a chapter title) stands on its own as a heading;
+ * - a short line ending a sentence closes its paragraph, an indented line starts one;
+ * - words broken at the end of a line join up, and the running title with the page number at
+ *   the top or bottom goes away.
  */
 export function paragraphsOf(blocks: OcrBlock[]): string[] {
   const keep = (w: OcrWord, inside: boolean) => {
@@ -32,21 +56,63 @@ export function paragraphsOf(blocks: OcrBlock[]): string[] {
     if (inside && /^\d{1,2}$/.test(w.text) && w.confidence < 90) return false
     return w.confidence >= 70 || (w.confidence >= 40 && WORDISH.test(w.text) && letters.length >= 3) || (w.confidence >= 55 && /^\d+[.,]?$/.test(w.text))
   }
-  const lines: string[][] = []
+
+  // Where a line really is: its kept words only (the line's own box takes in the noise at the
+  // page's edge, which makes every line look as long as the others).
+  const span = (line: OcrLine, inside: boolean): Box | undefined => {
+    const boxes = line.words.filter((w) => keep(w, inside) && w.bbox).map((w) => w.bbox!)
+    if (boxes.length) return { x0: Math.min(...boxes.map((b) => b.x0)), x1: Math.max(...boxes.map((b) => b.x1)) }
+    return line.bbox
+  }
+  const spans = blocks.flatMap((b) => b.paragraphs.flatMap((p) => p.lines.filter((l) => l.words.length >= 5).map((l) => span(l, p.lines.length > 1)))).filter((b): b is Box => Boolean(b))
+  const width = median(spans.map((b) => b.x1 - b.x0))
+  const left = median(spans.map((b) => b.x0))
+
+  const out: Array<{ heading: boolean; lines: string[] }> = []
+  let current: string[] = []
+  const close = () => {
+    if (current.length) out.push({ heading: false, lines: current })
+    current = []
+  }
+
   for (const block of blocks) {
     for (const paragraph of block.paragraphs) {
-      const text: string[] = []
+      close()
       const inside = paragraph.lines.length > 1
       for (const line of paragraph.lines) {
+        const sure = line.words.reduce((sum, w) => sum + w.confidence, 0) / Math.max(1, line.words.length)
         const words = line.words.filter((w) => keep(w, inside)).map((w) => w.text)
         // A line of almost nothing but noise is dropped whole.
-        if (words.length && words.length >= Math.ceil(line.words.length * 0.4)) text.push(words.join(' '))
+        if (!words.length || words.length < Math.ceil(line.words.length * 0.4) || (sure < 62 && line.words.length <= 6)) continue
+        const text = words.join(' ')
+        const box = span(line, inside)
+        const lineWidth = box && width ? (box.x1 - box.x0) / width : 1
+        const indented = box && width ? box.x0 - left > width * 0.025 : false
+        if (lineWidth < 0.75 && looksLikeTitle(words)) {
+          close()
+          out.push({ heading: true, lines: [text] })
+          continue
+        }
+        const previous = current.at(-1)
+        if (indented && previous && /[.!?:"”’)]$/.test(previous)) close()
+        current.push(text)
+        // The short last line of a paragraph: the next line starts a new one.
+        if (lineWidth < 0.8 && /[.!?:"”’)]$/.test(text)) close()
       }
-      if (text.length) lines.push(text)
     }
   }
-  return lines.flatMap((paragraph) => cleanOcr(paragraph.join('\n')))
-    .filter((p, i, all) => !((i === 0 || i === all.length - 1) && all.length > 1 && runningTitle(p)))
+  close()
+
+  const result = out.flatMap((p) => (p.heading ? [HEADING + p.lines[0]] : cleanOcr(p.lines.join('\n'))))
+  // At the bottom any short title line is the running title; at the top only one with a page
+  // number is (a title alone up there is the chapter's own).
+  return result.filter((p, i, all) => {
+    if (all.length < 2) return true
+    const text = p.replace(HEADING, '')
+    if (i === all.length - 1) return !runningTitle(text)
+    if (i === 0) return !(runningTitle(text) && /d/.test(text))
+    return true
+  })
 }
 
 /** A running title or page number: short, no sentence punctuation, every word capitalised. */
@@ -54,7 +120,7 @@ function runningTitle(text: string): boolean {
   if (text.length >= 60) return false
   if (/(^\d{1,4}\b|\b\d{1,4}$)/.test(text)) return true
   const words = text.split(' ')
-  return words.length <= 6 && !/[.!?,;:]/.test(text) && words.every((w) => /^(\p{Lu}|\d)/u.test(w) || /^(of|the|and|a|an|in|on|to|for)$/.test(w))
+  return words.length <= 6 && !/[.!?,;:]/.test(text) && words.every((w) => /^(\p{Lu}|\d)/u.test(w) || SMALL.test(w))
 }
 
 /** The paragraphs of each photo, in order. */

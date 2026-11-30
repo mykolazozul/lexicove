@@ -245,7 +245,8 @@ function TopBar({ arranging, drawer, wide, onArrange, onDrawer, onFull, onLeave 
         <LogoMark className="size-7" />
         <span className="hidden text-sm font-semibold sm:inline">{t('focus.title')}</span>
       </Link>
-      <div className="flex flex-1 flex-wrap items-center gap-1">
+      {/* On phones the panel buttons are a row of their own that scrolls sideways. */}
+      <div className="order-last -mx-1 flex w-full items-center gap-1 overflow-x-auto px-1 pb-0.5 [scrollbar-width:none] md:order-none md:mx-0 md:w-auto md:flex-1 md:flex-wrap md:overflow-visible md:px-0 md:pb-0">
         {PANEL_KINDS.map((kind) => {
           const Icon = ICONS[kind]
           const panel = panels.find((p) => p.kind === kind)
@@ -256,7 +257,7 @@ function TopBar({ arranging, drawer, wide, onArrange, onDrawer, onFull, onLeave 
               onClick={() => togglePanel(kind)}
               aria-pressed={panel?.on}
               title={panel?.title || t(`focus.panels.${kind}`)}
-              className={`inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-xs font-medium transition-all duration-200 ${panel?.on ? 'bg-accent/20 text-fg ring-1 ring-accent/40' : 'text-muted hover:bg-surface hover:text-fg'}`}
+              className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-xs font-medium transition-all duration-200 ${panel?.on ? 'bg-accent/20 text-fg ring-1 ring-accent/40' : 'text-muted hover:bg-surface hover:text-fg'}`}
             >
               <Icon className="size-3.5" />
               <span className="hidden xl:inline">{panel?.title || t(`focus.panels.${kind}`)}</span>
@@ -270,7 +271,7 @@ function TopBar({ arranging, drawer, wide, onArrange, onDrawer, onFull, onLeave 
         placeholder={t('focus.layout')}
         onChange={(preset) => usePreset(preset)}
         options={PRESETS.map((p) => ({ value: p, label: t(`focus.presets.${p}`) }))}
-        className="w-40"
+        className="ml-auto w-32 sm:w-40 md:ml-0"
       />
       {wide && <BarButton icon={arranging ? X : LayoutGrid} label={t(arranging ? 'focus.done' : 'focus.arrange')} active={arranging} onClick={onArrange} />}
       <BarButton icon={Palette} label={t('focus.look.title')} active={drawer} onClick={onDrawer} />

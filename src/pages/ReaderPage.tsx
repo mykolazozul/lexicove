@@ -262,7 +262,7 @@ function AddDialog({ adding, onMorePhotos, onClose, onDone }: { adding: { files:
     >
       <div className="flex flex-col gap-4">
         {adding && !adding.photos && (
-          <p className="truncate rounded-control bg-surface px-3 py-2 text-sm">
+          <p className="rounded-control bg-surface px-3 py-2 text-sm break-all">
             📘 {adding.files[0]?.name} · {formatSize(adding.files[0]?.size ?? 0)}
           </p>
         )}

@@ -2,7 +2,7 @@ import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { supabase } from '../lib/supabase'
 import { download, forgetLocal, hasLocal, keepBook, keepFile, keepImage, localBook, localFile, localImage, removeCloud, shrinkPhoto, upload } from '../lib/reader/files'
-import { readPhotos, type OcrProgress } from '../lib/reader/ocr'
+import { HEADING, readPhotos, type OcrProgress } from '../lib/reader/ocr'
 import { kindOf, parseFile, type Book, type DocKind } from '../lib/reader/parse'
 
 // The reader's books and photographed pages (src/pages/ReaderPage.tsx), for signed-in users.
@@ -131,7 +131,10 @@ export const useReader = create<ReaderState>()((set, get) => ({
       return {
         title: doc.title,
         author: doc.author,
-        chapters: (doc.pages ?? []).map((page, n) => ({ title: `${n + 1}`, blocks: page.paragraphs.map((text) => ({ kind: 'p' as const, text })) })),
+        chapters: (doc.pages ?? []).map((page, n) => ({
+          title: `${n + 1}`,
+          blocks: page.paragraphs.map((text) => (text.startsWith(HEADING) ? { kind: 'h' as const, text: text.slice(HEADING.length) } : { kind: 'p' as const, text })),
+        })),
       }
     }
     const cached = await localBook(doc.id)

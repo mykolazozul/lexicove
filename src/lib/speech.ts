@@ -24,14 +24,33 @@ if (canSpeak) {
   window.speechSynthesis.addEventListener?.('voiceschanged', pickVoice)
 }
 
+/** Kept until it has been spoken: Safari can drop an utterance nothing holds on to. */
+let speaking: SpeechSynthesisUtterance | null = null
+
 export function speak(text: string, { rate = 0.95 }: { rate?: number } = {}): void {
   if (!canSpeak || !text.trim()) return
-  window.speechSynthesis.cancel()
+  const synth = window.speechSynthesis
+  // iPhone: play as media, so the voice is heard with the ring switch on silent too (Safari 17+).
+  try {
+    const session = (navigator as Navigator & { audioSession?: { type: string } }).audioSession
+    if (session) session.type = 'playback'
+  } catch {
+    // Older Safari: nothing to set.
+  }
+  // Cancelling when nothing plays makes iPhone Safari swallow the next phrase.
+  if (synth.speaking || synth.pending) synth.cancel()
+  if (!voice) pickVoice()
   const utterance = new SpeechSynthesisUtterance(text)
   utterance.lang = 'en-US'
   if (voice) utterance.voice = voice
   utterance.rate = rate
-  window.speechSynthesis.speak(utterance)
+  utterance.onend = utterance.onerror = () => {
+    if (speaking === utterance) speaking = null
+  }
+  speaking = utterance
+  // Safari sometimes leaves the voice paused after the page was in the background.
+  synth.resume()
+  synth.speak(utterance)
 }
 
 // The Web Speech recognition API isn't in every TypeScript DOM lib yet, so it is typed here.

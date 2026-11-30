@@ -42,7 +42,7 @@ export function Modal({
     <AnimatePresence>
       {open && (
         <motion.div
-          className="fixed inset-0 z-50 grid items-end bg-black/50 backdrop-blur-sm sm:place-items-center sm:p-6"
+          className="fixed inset-0 z-50 grid grid-cols-1 items-end bg-black/50 backdrop-blur-sm sm:place-items-center sm:p-6"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -55,7 +55,8 @@ export function Modal({
             aria-modal="true"
             aria-labelledby={titleId}
             className={cx(
-              'glass pb-safe flex max-h-[92dvh] w-full flex-col rounded-t-card bg-elevated sm:rounded-card',
+              // min-w-0: a long unbroken name inside can't make the dialog wider than the screen.
+              'glass pb-safe flex max-h-[92dvh] w-full min-w-0 flex-col rounded-t-card bg-elevated sm:rounded-card',
               wide ? 'sm:max-w-2xl' : 'sm:max-w-lg',
             )}
             initial={{ y: 48, opacity: 0 }}
@@ -76,7 +77,7 @@ export function Modal({
                 <X className="size-5" />
               </button>
             </header>
-            <div className="overflow-y-auto px-5 py-4 sm:px-6">{children}</div>
+            <div className="min-h-0 min-w-0 overflow-y-auto overscroll-contain px-5 py-4 sm:px-6">{children}</div>
             {footer && (
               <footer className="flex flex-wrap items-center justify-end gap-2 border-t border-line px-5 py-4 sm:px-6">
                 {footer}

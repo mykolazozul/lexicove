@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
 import { VitePWA } from 'vite-plugin-pwa'
@@ -54,6 +54,27 @@ function ocrFiles() {
   }
 }
 
+/**
+ * iPhones keep the home screen icon they saw first, by its address; a version in the address
+ * makes Safari fetch the current logo when Lexicove is added again.
+ */
+function iconVersion() {
+  return {
+    name: 'lexicove-icon-version',
+    enforce: 'post' as const,
+    apply: 'build' as const,
+    // After the PWA plugin has written its links into the finished page.
+    closeBundle: {
+      order: 'post' as const,
+      handler() {
+        const page = join(process.cwd(), 'dist', 'index.html')
+        if (!existsSync(page)) return
+        writeFileSync(page, readFileSync(page, 'utf8').replace('href="/apple-touch-icon-180x180.png"', 'href="/apple-touch-icon-180x180.png?v=2"'))
+      },
+    },
+  }
+}
+
 // Tauri sets TAURI_ENV_* variables when it runs the dev/build commands.
 // The desktop app ships its files locally, so it doesn't need a service worker.
 const isTauri = Boolean(process.env.TAURI_ENV_PLATFORM)
@@ -75,6 +96,7 @@ export default defineConfig({
   plugins: [
     onnxRuntimeFiles(),
     ocrFiles(),
+    iconVersion(),
     react(),
     tailwindcss(),
     VitePWA({
