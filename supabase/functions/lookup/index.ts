@@ -138,7 +138,23 @@ async function gemini(key: string, word: string, sentence: string, language: str
         `"note": one or two sentences in ${language} on how and where it is used (register, typical collocations, traps).`,
         `"examples": 3 natural English sentences with this sense, each with its ${language} translation ("en", "tr").`,
       ].join(' ')
-  const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+  // When a model is busy ("high demand", 503) or over its limit, the next one is tried.
+  const models = [...new Set([model, 'gemini-flash-lite-latest', 'gemini-2.5-flash', 'gemini-2.5-flash-lite'])]
+  let response: Response | null = null
+  for (const name of models) {
+    response = await ask(key, name, prompt)
+    if (response.ok || ![404, 429, 500, 503].includes(response.status)) break
+    console.error('gemini', name, response.status, (await response.text()).slice(0, 200))
+  }
+  if (!response || !response.ok) {
+    if (response && !response.bodyUsed) console.error('gemini', response.status, (await response.text()).slice(0, 300))
+    return null
+  }
+  return readSmart(response, word, passage)
+}
+
+function ask(key: string, model: string, prompt: string): Promise<Response> {
+  return fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
     body: JSON.stringify({
@@ -163,10 +179,9 @@ async function gemini(key: string, word: string, sentence: string, language: str
       },
     }),
   })
-  if (!response.ok) {
-    console.error('gemini', response.status, (await response.text()).slice(0, 300))
-    return null
-  }
+}
+
+async function readSmart(response: Response, word: string, passage: boolean): Promise<Smart | null> {
   const data = (await response.json()) as { candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }> }
   const raw = data.candidates?.[0]?.content?.parts?.map((p) => p.text ?? '').join('') ?? ''
   try {
