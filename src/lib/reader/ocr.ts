@@ -110,7 +110,7 @@ export function paragraphsOf(blocks: OcrBlock[]): string[] {
     if (all.length < 2) return true
     const text = p.replace(HEADING, '')
     if (i === all.length - 1) return !runningTitle(text)
-    if (i === 0) return !(runningTitle(text) && /d/.test(text))
+    if (i === 0) return !(runningTitle(text) && /\d/.test(text))
     return true
   })
 }
@@ -121,6 +121,27 @@ function runningTitle(text: string): boolean {
   if (/(^\d{1,4}\b|\b\d{1,4}$)/.test(text)) return true
   const words = text.split(' ')
   return words.length <= 6 && !/[.!?,;:]/.test(text) && words.every((w) => /^(\p{Lu}|\d)/u.test(w) || SMALL.test(w))
+}
+
+/**
+ * A photo as Tesseract reads it best: grey, and big enough. A small picture (a screenshot, a
+ * photo sent through a messenger) has letters a few pixels high, which it can't read, so it is
+ * drawn up to about 2000 pixels first.
+ */
+async function forOcr(photo: Blob): Promise<Blob> {
+  const bitmap = await createImageBitmap(photo)
+  const long = Math.max(bitmap.width, bitmap.height)
+  const scale = long < 1800 ? Math.min(4, 2000 / long) : 1
+  const canvas = document.createElement('canvas')
+  canvas.width = Math.round(bitmap.width * scale)
+  canvas.height = Math.round(bitmap.height * scale)
+  const ctx = canvas.getContext('2d')!
+  ctx.imageSmoothingEnabled = true
+  ctx.imageSmoothingQuality = 'high'
+  ctx.filter = 'grayscale(1) contrast(1.15)'
+  ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
+  bitmap.close()
+  return new Promise((resolve) => canvas.toBlob((blob) => resolve(blob ?? photo), 'image/png'))
 }
 
 /** The paragraphs of each photo, in order. */
@@ -139,7 +160,7 @@ export async function readPhotos(photos: Blob[], onProgress?: (progress: OcrProg
   try {
     const results: Array<{ paragraphs: string[]; confidence: number }> = []
     for (const photo of photos) {
-      const { data } = await worker.recognize(photo, {}, { blocks: true, text: true })
+      const { data } = await worker.recognize(await forOcr(photo), {}, { blocks: true, text: true })
       const blocks = (data.blocks ?? []) as unknown as OcrBlock[]
       const paragraphs = blocks.length ? paragraphsOf(blocks) : cleanOcr(data.text)
       results.push({ paragraphs, confidence: Math.round(data.confidence) })
