@@ -36,7 +36,18 @@ Deno.serve(async (req) => {
 
     const text = await req.text()
     if (text.length > 1000) return reply(413, { error: 'too_large' })
-    const body = JSON.parse(text || '{}') as { q?: unknown; music?: unknown }
+    const body = JSON.parse(text || '{}') as { q?: unknown; music?: unknown; action?: unknown; id?: unknown }
+
+    // A video's title and channel, from YouTube's public oEmbed (no key needed).
+    if (body.action === 'info') {
+      const id = typeof body.id === 'string' && /^[A-Za-z0-9_-]{6,20}$/.test(body.id) ? body.id : ''
+      if (!id) return reply(400, { error: 'bad_id' })
+      const info = await fetch(`https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(`https://www.youtube.com/watch?v=${id}`)}`)
+      if (!info.ok) return reply(200, {})
+      const data = (await info.json()) as { title?: string; author_name?: string }
+      return reply(200, { title: (data.title ?? '').slice(0, 300), channel: (data.author_name ?? '').slice(0, 200) })
+    }
+
     const q = typeof body.q === 'string' ? body.q.trim().replace(/\s+/g, ' ').slice(0, 120) : ''
     if (!q) return reply(400, { error: 'empty' })
     const music = body.music === true

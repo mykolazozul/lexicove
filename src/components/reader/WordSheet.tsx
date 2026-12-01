@@ -7,6 +7,7 @@ import { confirmDialog } from '../Confirm'
 import { Checkbox } from '../ui'
 import { normalize, translate } from '../../lib/dictionary'
 import { countAdded, requestSync } from '../../lib/focusSync'
+import { momentLink } from '../../lib/videos'
 import { quick, realExamples, smart, translateSentence, type Example, type Quick, type SmartAnswer } from '../../lib/reader/lookup'
 import { moreAbout, type MoreAboutWord } from '../../lib/reader/more'
 import { baseForms } from '../../lib/reader/text'
@@ -44,12 +45,16 @@ const wide = () => window.matchMedia('(min-width: 1024px)').matches
  */
 export function WordSheet({
   doc,
+  video,
   tapped,
   onClose,
   onStep,
   onLookup,
 }: {
-  doc: ReaderDoc
+  /** The book the word is in, or none when it comes from a video (`video`). */
+  doc?: ReaderDoc
+  /** A video the word was heard in: its title, and the moment, kept in the example as a link. */
+  video?: { id: string; title: string; at: number }
   tapped: Tapped
   onClose: () => void
   /** The next or previous word of the sentence worth a look, when there is one. */
@@ -73,7 +78,8 @@ export function WordSheet({
   const [asWritten, setAsWritten] = useState(Boolean(tapped.proper))
   const [showMeaning, setShowMeaning] = useState(!tapped.proper)
   const [translationEdit, setTranslationEdit] = useState<string | null>(null)
-  const [category, setCategory] = useState(doc.title.slice(0, 100))
+  const where = video?.title ?? doc?.title ?? ''
+  const [category, setCategory] = useState(where.slice(0, 100))
   const [picked, setPicked] = useState<Record<string, boolean>>({})
   const [more, setMore] = useState<MoreAboutWord | 'loading' | null>(null)
   const [meaningTr, setMeaningTr] = useState<string | null>(null)
@@ -125,7 +131,9 @@ export function WordSheet({
   const found = smartResult?.translation || fast?.translation || ''
   const translation = translationEdit ?? found
   const meaning = smartResult?.meaning || fast?.meaning || ''
-  const source = `📖 ${doc.title}${tapped.page ? `, ${t('reader.page', { page: tapped.page })}` : ''}`
+  const source = video
+    ? `▶ ${video.title} · ${momentLink(video.id, video.at)}`
+    : `📖 ${where}${tapped.page ? `, ${t('reader.page', { page: tapped.page })}` : ''}`
   const bookLine = `${tapped.sentence} — ${source}`
   const alreadyThere = twin ? twin.examples.includes(tapped.sentence) : false
 
@@ -143,10 +151,10 @@ export function WordSheet({
   const categories = useMemo(() => {
     const seen = new Set<string>()
     const key = (c: string) => c.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '')
-    return [doc.title.slice(0, 100), ...words.map((w) => w.category).filter(Boolean)]
+    return [where.slice(0, 100), ...words.map((w) => w.category).filter(Boolean)]
       .filter((c) => !seen.has(key(c)) && Boolean(seen.add(key(c))))
       .slice(0, 6)
-  }, [words, doc.title])
+  }, [words, where])
 
   // How tall the sheet is on a phone: what it holds, at most 62 % of the screen (all of it when pulled up).
   useLayoutEffect(() => {
@@ -204,7 +212,7 @@ export function WordSheet({
         category: category.trim().slice(0, 100),
       })
       countAdded()
-      countWord(doc)
+      if (doc) countWord(doc)
       requestSync()
       setDone('added')
       toast(t('reader.added', { word: headword }), 'ok', '✨')
@@ -242,6 +250,7 @@ export function WordSheet({
   async function later() {
     setBusy('later')
     try {
+      if (!doc) return
       await putLater(doc, { word: lemma, sentence: tapped.sentence, page: tapped.page })
       setDone('later')
       toast(t('reader.laterDone'), 'ok', '🕓')
@@ -522,10 +531,10 @@ export function WordSheet({
             <button type="button" onClick={() => void known()} className="btn btn-ghost h-11 shrink-0 px-3 text-sm" title={t('reader.knownHint')}>
               👍 {t('reader.known')}
             </button>
-            <button type="button" onClick={() => void later()} disabled={busy !== null || done === 'later'} className="btn btn-ghost h-11 shrink-0 px-3 text-sm" title={t('reader.laterHint')}>
+            {doc && <button type="button" onClick={() => void later()} disabled={busy !== null || done === 'later'} className="btn btn-ghost h-11 shrink-0 px-3 text-sm" title={t('reader.laterHint')}>
               {busy === 'later' ? <Loader2 className="size-4 animate-spin" /> : <Clock className="size-4" />}
               {t('reader.later')}
-            </button>
+            </button>}
             <button type="button" className="btn btn-primary h-11 min-w-0 flex-1" disabled={busy !== null || done === 'added' || !translation.trim()} onClick={() => void add()}>
               {busy === 'add' ? <Loader2 className="size-4 animate-spin" /> : done === 'added' ? <Check className="size-4" /> : <Plus className="size-4" />}
               <span className="truncate">{done === 'added' ? t('reader.addedShort') : t('reader.addShort')}</span>
