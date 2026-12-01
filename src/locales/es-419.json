@@ -66,8 +66,7 @@
       "noVideo": "Pon primero un video en YouTube"
     },
     "youtube": {
-      "paste": "Pega un enlace de video",
-      "web": "Pega arriba un enlace de video. En la app de escritorio aquí está YouTube completo con tu cuenta."
+      "paste": "Pega un enlace de video"
     }
   },
   "appBanner": {

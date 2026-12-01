@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ArrowLeft, BookMarked, House, Pause, Play, RotateCcw, RotateCw, SkipBack, SkipForward, Volume2, VolumeX } from '../icons'
+import { ArrowLeft, BookMarked, ExternalLink, House, LayoutGrid, Pause, Play, RotateCcw, RotateCw, Search, SkipBack, SkipForward, Volume2, VolumeX } from '../icons'
 import { Segmented, Select, Slider } from '../ui'
 import { youtubeClose, youtubeControl, youtubeGo, youtubeHide, youtubePlace, type VideoAction, type VideoPanel } from '../../lib/desktop'
 import { requestSync, useFocusSync } from '../../lib/focusSync'
@@ -12,6 +12,7 @@ import { GameShell } from '../../pages/GamePage'
 import { useFocus } from '../../stores/focus'
 import { useLibrary } from '../../stores/library'
 import { toast } from '../../stores/toast'
+import { supabase } from '../../lib/supabase'
 
 /** One of the games, picked in the panel, on the user's words. */
 export function GamePanel() {
@@ -76,6 +77,31 @@ export function VideoPanel({ id, covered }: { id: VideoPanel; covered: boolean }
   const [muted, setMuted] = useState(false)
   const [volume, setVolume] = useState(music ? 40 : 80)
   const [speed, setSpeed] = useState(1)
+  // Search in the browser (supabase/functions/youtube): results to pick from, or why there are none.
+  const [results, setResults] = useState<YouTubeVideo[] | null>(null)
+  const [searching, setSearching] = useState(false)
+  const [searchState, setSearchState] = useState<'ok' | 'nokey' | 'failed'>('ok')
+  const [lastQuery, setLastQuery] = useState('')
+  const [showResults, setShowResults] = useState(false)
+  const time = useRef(0)
+
+  // The embedded player reports its time once asked to ("listening"); ±10 s needs it.
+  useEffect(() => {
+    if (isTauri) return
+    const onMessage = (event: MessageEvent) => {
+      if (event.origin !== 'https://www.youtube-nocookie.com' || typeof event.data !== 'string') return
+      try {
+        const data = JSON.parse(event.data) as { event?: string; info?: { currentTime?: number; playerState?: number } }
+        if (typeof data.info?.currentTime === 'number') time.current = data.info.currentTime
+        if (data.info?.playerState === 1) setPlaying(true)
+        if (data.info?.playerState === 2) setPlaying(false)
+      } catch {
+        // Not the player's message.
+      }
+    }
+    window.addEventListener('message', onMessage)
+    return () => window.removeEventListener('message', onMessage)
+  }, [])
 
   useEffect(() => {
     if (!isTauri) return
@@ -117,6 +143,7 @@ export function VideoPanel({ id, covered }: { id: VideoPanel; covered: boolean }
     else if (action === 'speed') command('setPlaybackRate', [value ?? 1])
     else if (action === 'next') command('nextVideo')
     else if (action === 'previous') command('previousVideo')
+    else if (action === 'seek') command('seekTo', [Math.max(0, time.current + (value ?? 0)), true])
   }
 
   function go() {
@@ -126,11 +153,42 @@ export function VideoPanel({ id, covered }: { id: VideoPanel; covered: boolean }
       const to = parsed?.video ? `https://www.youtube.com/watch?v=${parsed.video}${parsed.list ? `&list=${parsed.list}` : ''}` : parsed?.list ? `https://www.youtube.com/playlist?list=${parsed.list}` : link
       void youtubeGo(id, to).catch(() => toast(t('focus.youtube.bad'), 'error'))
     } else {
-      if (!parsed) return toast(t('focus.youtube.bad'), 'error')
+      if (!parsed) {
+        void search(link.trim())
+        setLink('')
+        return
+      }
       setEmbed(parsed)
+      setShowResults(false)
     }
     setPlaying(true)
     setLink('')
+  }
+
+  async function search(query: string) {
+    if (!supabase) return
+    setSearching(true)
+    setShowResults(true)
+    setLastQuery(query)
+    try {
+      const { data, error } = await supabase.functions.invoke<{ available?: boolean; failed?: boolean; videos?: YouTubeVideo[] }>('youtube', { body: { q: query, music } })
+      if (error || !data) throw error ?? new Error('search')
+      if (!data.available) setSearchState('nokey')
+      else if (data.failed) setSearchState('failed')
+      else setSearchState('ok')
+      setResults(data.videos ?? [])
+    } catch {
+      setSearchState('failed')
+      setResults([])
+    } finally {
+      setSearching(false)
+    }
+  }
+
+  function play(video: YouTubeVideo) {
+    setEmbed({ video: video.id })
+    setShowResults(false)
+    setPlaying(true)
   }
 
   const src = embed
@@ -157,12 +215,35 @@ export function VideoPanel({ id, covered }: { id: VideoPanel; covered: boolean }
             </button>
           </>
         )}
-        <input value={link} onChange={(e) => setLink(e.target.value)} placeholder={t(music ? 'focus.youtube.pasteMusic' : 'focus.youtube.paste')} className="input h-8 min-w-0 flex-1 text-sm" />
+        <div className="relative min-w-0 flex-1">
+          {!isTauri && <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-subtle" />}
+          <input
+            value={link}
+            onChange={(e) => setLink(e.target.value)}
+            placeholder={t(isTauri ? (music ? 'focus.youtube.pasteMusic' : 'focus.youtube.paste') : music ? 'focus.youtube.searchMusic' : 'focus.youtube.search')}
+            className={`input h-8 w-full text-sm ${isTauri ? '' : 'pl-8'}`}
+          />
+        </div>
+        {!isTauri && results && !showResults && (
+          <button type="button" className={button} onClick={() => setShowResults(true)} aria-label={t('focus.youtube.results')} title={t('focus.youtube.results')}>
+            <LayoutGrid className="size-4" />
+          </button>
+        )}
       </form>
 
       <div ref={body} className="relative min-h-0 flex-1 overflow-hidden bg-black/40">
         {isTauri ? (
           covered && <p className="grid h-full place-items-center p-4 text-center text-sm text-muted">{t('focus.youtube.paused')}</p>
+        ) : showResults ? (
+          <SearchResults
+            videos={results ?? []}
+            searching={searching}
+            state={searchState}
+            query={lastQuery}
+            music={music}
+            onPick={play}
+            onClose={src ? () => setShowResults(false) : undefined}
+          />
         ) : src ? (
           <iframe
             ref={frame}
@@ -172,6 +253,7 @@ export function VideoPanel({ id, covered }: { id: VideoPanel; covered: boolean }
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
             referrerPolicy="strict-origin-when-cross-origin"
             allowFullScreen
+            onLoad={() => frame.current?.contentWindow?.postMessage(JSON.stringify({ event: 'listening' }), 'https://www.youtube-nocookie.com')}
           />
         ) : (
           <div className="grid h-full place-items-center p-6 text-center">
@@ -257,6 +339,76 @@ export function VideoPanel({ id, covered }: { id: VideoPanel; covered: boolean }
           />
         </div>
       </div>
+    </div>
+  )
+}
+
+type YouTubeVideo = { id: string; title: string; channel: string; thumb: string; published: string }
+
+/** Search results to pick a video from; without a YouTube key, a way to search on youtube.com. */
+function SearchResults({
+  videos,
+  searching,
+  state,
+  query,
+  music,
+  onPick,
+  onClose,
+}: {
+  videos: YouTubeVideo[]
+  searching: boolean
+  state: 'ok' | 'nokey' | 'failed'
+  query: string
+  music: boolean
+  onPick: (video: YouTubeVideo) => void
+  onClose?: () => void
+}) {
+  const { t } = useTranslation()
+  const outside = `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`
+  return (
+    <div className="absolute inset-0 overflow-y-auto bg-bg/95 p-2">
+      <div className="mb-2 flex items-center justify-between gap-2 px-1">
+        <p className="truncate text-xs text-muted">{searching ? t('focus.youtube.searching') : t('focus.youtube.resultsFor', { query })}</p>
+        {onClose && (
+          <button type="button" onClick={onClose} className="rounded-full px-2.5 py-1 text-xs font-semibold text-muted hover:bg-surface hover:text-fg">
+            {t('focus.youtube.backToVideo')}
+          </button>
+        )}
+      </div>
+      {searching ? (
+        <ul className="grid grid-cols-[repeat(auto-fill,minmax(160px,1fr))] gap-2">
+          {Array.from({ length: 6 }, (_, i) => (
+            <li key={i} className="aspect-video animate-pulse rounded-lg bg-surface" />
+          ))}
+        </ul>
+      ) : state !== 'ok' || videos.length === 0 ? (
+        <div className="grid place-items-center gap-3 p-6 text-center">
+          <p className="max-w-xs text-sm text-muted">
+            {state === 'nokey' ? t('focus.youtube.noKey') : state === 'failed' ? t('focus.youtube.searchFailed') : t('focus.youtube.nothing')}
+          </p>
+          <a href={outside} target="_blank" rel="noreferrer" className="btn btn-secondary h-9 text-sm">
+            {t('focus.youtube.openSearch')}
+            <ExternalLink className="size-3.5" />
+          </a>
+        </div>
+      ) : (
+        <ul className="grid grid-cols-[repeat(auto-fill,minmax(160px,1fr))] gap-2">
+          {videos.map((video) => (
+            <li key={video.id}>
+              <button type="button" onClick={() => onPick(video)} className="group w-full text-left">
+                <span className="relative block aspect-video overflow-hidden rounded-lg bg-surface">
+                  <img src={video.thumb} alt="" loading="lazy" className="size-full object-cover transition-transform duration-300 group-hover:scale-105" />
+                  <span className="absolute inset-0 grid place-items-center bg-black/0 transition-colors group-hover:bg-black/30">
+                    <Play className="size-7 text-white opacity-0 drop-shadow transition-opacity group-hover:opacity-100" />
+                  </span>
+                </span>
+                <span className="mt-1 line-clamp-2 block text-xs leading-snug font-medium">{video.title}</span>
+                <span className="block truncate text-[11px] text-subtle">{music ? '♪ ' : ''}{video.channel}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   )
 }

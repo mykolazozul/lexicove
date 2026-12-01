@@ -1480,9 +1480,19 @@
       "paste": "Pega un enlace de vídeo",
       "bad": "No es un enlace de YouTube",
       "paused": "YouTube se oculta mientras haya algo abierto encima",
-      "web": "Pega arriba un enlace de vídeo. En la app de escritorio aquí está YouTube completo con tu cuenta.",
+      "web": "Busca un video arriba o pega un enlace. En la app de escritorio aquí está YouTube completo con tu cuenta.",
       "pasteMusic": "Pega un enlace de música o una lista",
-      "webMusic": "Pega un enlace de canción o lista. Contrólala con los botones de abajo."
+      "webMusic": "Busca música arriba o pega el enlace de una canción o lista.",
+      "search": "Busca un video o pega un enlace",
+      "searchMusic": "Busca música o pega un enlace",
+      "results": "Resultados de búsqueda",
+      "searching": "Buscando…",
+      "resultsFor": "Resultados de «{{query}}»",
+      "backToVideo": "Volver al video",
+      "noKey": "La búsqueda aquí aún no está activada. Busca el video en YouTube y pega su enlace aquí.",
+      "searchFailed": "La búsqueda no funcionó ahora. Inténtalo de nuevo o busca en YouTube.",
+      "nothing": "No se encontró nada. Prueba con otras palabras.",
+      "openSearch": "Buscar en YouTube"
     },
     "notes": {
       "placeholder": "Notas: reglas, ideas, lo que quieras…",

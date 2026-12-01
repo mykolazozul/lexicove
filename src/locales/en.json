@@ -1355,9 +1355,19 @@
       "paste": "Paste a video link",
       "bad": "That isn’t a YouTube link",
       "paused": "YouTube hides while something is open over it",
-      "web": "Paste a video link above. In the desktop app this is the full YouTube with your account.",
+      "web": "Search for a video above or paste a link. In the desktop app this is full YouTube with your account.",
       "pasteMusic": "Paste a music link or playlist",
-      "webMusic": "Paste a song or playlist link. Use the buttons below to control it."
+      "webMusic": "Search for music above or paste a link to a track or playlist.",
+      "search": "Search for a video or paste a link",
+      "searchMusic": "Search for music or paste a link",
+      "results": "Search results",
+      "searching": "Searching…",
+      "resultsFor": "Results for “{{query}}”",
+      "backToVideo": "Back to the video",
+      "noKey": "Searching right here isn't set up yet. Find the video on YouTube and paste its link here.",
+      "searchFailed": "The search didn't work just now. Try again or search on YouTube.",
+      "nothing": "Nothing found. Try other words.",
+      "openSearch": "Search on YouTube"
     },
     "notes": {
       "placeholder": "Notes: rules, thoughts, anything…",
