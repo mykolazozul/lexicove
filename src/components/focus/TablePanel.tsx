@@ -8,6 +8,7 @@ import { requestSync, syncNow, useFocusSync } from '../../lib/focusSync'
 import { RULE_COLUMNS, WORD_COLUMNS, useFocus } from '../../stores/focus'
 import { useLibrary, type Rule, type Word } from '../../stores/library'
 import { toast } from '../../stores/toast'
+import { Linked } from '../Linked'
 
 type Kind = 'words' | 'rules'
 type Item = Word | Rule
@@ -235,7 +236,7 @@ function Cell({ item, field, onSave }: { item: Item; field: string; onSave: (val
         />
       ) : (
         <span lang={english ? 'en' : undefined} className={`line-clamp-3 break-words whitespace-pre-line ${saving ? 'opacity-50' : ''}`}>
-          {value || ' '}
+          {value ? <Linked text={value} /> : ' '}
         </span>
       )}
     </td>

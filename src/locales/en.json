@@ -1470,6 +1470,23 @@
       "category": "Category",
       "tools": "Hints",
       "footer": "Caption"
+    },
+    "captions": {
+      "title": "Subtitles",
+      "hint": "Tap a word: its translation, to your table. Tap a time: go there.",
+      "remove": "Remove",
+      "empty": "Add this video's English subtitles: the lines follow the video, and a tap on a word opens its translation.",
+      "file": "An .srt or .vtt file",
+      "paste": "Paste text",
+      "pastePlaceholder": "Paste subtitles (.srt, .vtt) or just the video's text…",
+      "use": "Add"
+    },
+    "videos": {
+      "history": "Keep watching",
+      "later": "Watch later",
+      "toLater": "Watch later",
+      "unlater": "Remove from Watch later",
+      "forget": "Remove"
     }
   },
   "reader": {

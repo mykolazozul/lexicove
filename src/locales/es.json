@@ -1595,6 +1595,23 @@
       "category": "Categoría",
       "tools": "Sugerencias",
       "footer": "Pie"
+    },
+    "captions": {
+      "title": "Subtítulos",
+      "hint": "Toca una palabra: su traducción, a tu tabla. Toca un tiempo: ir allí.",
+      "remove": "Quitar",
+      "empty": "Añade los subtítulos en inglés de este video: las líneas siguen al video y un toque en una palabra abre su traducción.",
+      "file": "Un archivo .srt o .vtt",
+      "paste": "Pegar texto",
+      "pastePlaceholder": "Pega subtítulos (.srt, .vtt) o solo el texto del video…",
+      "use": "Añadir"
+    },
+    "videos": {
+      "history": "Seguir viendo",
+      "later": "Ver más tarde",
+      "toLater": "Ver más tarde",
+      "unlater": "Quitar de Ver más tarde",
+      "forget": "Quitar"
     }
   },
   "reader": {

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ArrowLeft, BookMarked, ExternalLink, House, LayoutGrid, Pause, Play, RotateCcw, RotateCw, Search, SkipBack, SkipForward, Volume2, VolumeX } from '../icons'
+import { ArrowLeft, BookMarked, BookmarkPlus, ExternalLink, House, LayoutGrid, Type, Pause, Play, RotateCcw, RotateCw, Search, SkipBack, SkipForward, Volume2, VolumeX } from '../icons'
 import { Segmented, Select, Slider } from '../ui'
 import { youtubeClose, youtubeControl, youtubeGo, youtubeHide, youtubePlace, type VideoAction, type VideoPanel } from '../../lib/desktop'
 import { requestSync, useFocusSync } from '../../lib/focusSync'
@@ -13,6 +13,10 @@ import { useFocus } from '../../stores/focus'
 import { useLibrary } from '../../stores/library'
 import { toast } from '../../stores/toast'
 import { supabase } from '../../lib/supabase'
+import { AnimatePresence } from 'motion/react'
+import { WordSheet } from '../reader/WordSheet'
+import { CaptionsPane, VideoHome } from './VideoExtras'
+import { forgetVideo, loadVideos, saveWatched, setLater, videoInfo, videoItem, type VideoItem } from '../../lib/videos'
 
 /** One of the games, picked in the panel, on the user's words. */
 export function GamePanel() {
@@ -84,6 +88,56 @@ export function VideoPanel({ id, covered }: { id: VideoPanel; covered: boolean }
   const [lastQuery, setLastQuery] = useState('')
   const [showResults, setShowResults] = useState(false)
   const time = useRef(0)
+  const [now, setNow] = useState(0)
+  const [meta, setMeta] = useState<{ id: string; title: string; channel: string } | null>(null)
+  const [startAt, setStartAt] = useState(0)
+  const [captions, setCaptions] = useState<string | null>(null)
+  const [showCaps, setShowCaps] = useState(false)
+  const [history, setHistory] = useState<VideoItem[]>([])
+  const [later, setLaterList] = useState<VideoItem[]>([])
+  const [word, setWord] = useState<{ word: string; sentence: string; at: number } | null>(null)
+  const isLater = Boolean(meta && later.some((item) => item.video_id === meta.id))
+
+  async function refreshShelves() {
+    const [h, l] = await Promise.all([loadVideos('history').catch(() => []), loadVideos('later').catch(() => [])])
+    setHistory(h)
+    setLaterList(l)
+  }
+  useEffect(() => {
+    if (!isTauri) void refreshShelves()
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // The time on screen for the subtitles, and where the video stopped, kept every 15 s.
+  useEffect(() => {
+    if (isTauri || !meta) return
+    const tick = setInterval(() => setNow(time.current), 400)
+    const keep = setInterval(() => {
+      if (time.current > 5) void saveWatched({ video_id: meta.id, position: time.current })
+    }, 15000)
+    return () => {
+      clearInterval(tick)
+      clearInterval(keep)
+      if (time.current > 5) void saveWatched({ video_id: meta.id, position: time.current })
+    }
+  }, [meta])
+
+  /** Plays a video and brings its subtitles; it goes to the history, from where it stopped. */
+  async function open(id: string, title = '', channel = '', start = 0) {
+    setEmbed({ video: id })
+    setStartAt(Math.floor(start))
+    time.current = start
+    setShowResults(false)
+    setPlaying(true)
+    setWord(null)
+    setMeta({ id, title, channel })
+    const item = await videoItem(id).catch(() => null)
+    setCaptions(item?.captions ?? null)
+    let info = { title: title || item?.title || '', channel: channel || item?.channel || '' }
+    if (!info.title) info = (await videoInfo(id).catch(() => null)) ?? info
+    setMeta({ id, ...info })
+    await saveWatched({ video_id: id, title: info.title, channel: info.channel }).catch(() => {})
+    void refreshShelves()
+  }
 
   // The embedded player reports its time once asked to ("listening"); ±10 s needs it.
   useEffect(() => {
@@ -158,7 +212,13 @@ export function VideoPanel({ id, covered }: { id: VideoPanel; covered: boolean }
         setLink('')
         return
       }
+      if (parsed.video) {
+        void open(parsed.video)
+        setLink('')
+        return
+      }
       setEmbed(parsed)
+      setMeta(null)
       setShowResults(false)
     }
     setPlaying(true)
@@ -186,13 +246,11 @@ export function VideoPanel({ id, covered }: { id: VideoPanel; covered: boolean }
   }
 
   function play(video: YouTubeVideo) {
-    setEmbed({ video: video.id })
-    setShowResults(false)
-    setPlaying(true)
+    void open(video.id, video.title, video.channel)
   }
 
   const src = embed
-    ? `https://www.youtube-nocookie.com/embed/${embed.video ?? 'videoseries'}?enablejsapi=1&rel=0&autoplay=1&origin=${encodeURIComponent(window.location.origin)}${embed.list ? `&list=${embed.list}` : ''}`
+    ? `https://www.youtube-nocookie.com/embed/${embed.video ?? 'videoseries'}?enablejsapi=1&rel=0&autoplay=1${startAt > 0 ? `&start=${startAt}` : ''}&origin=${encodeURIComponent(window.location.origin)}${embed.list ? `&list=${embed.list}` : ''}`
     : null
   const button = 'grid size-8 shrink-0 place-items-center rounded-full text-muted transition-colors hover:bg-surface hover:text-fg'
 
@@ -245,6 +303,8 @@ export function VideoPanel({ id, covered }: { id: VideoPanel; covered: boolean }
             onClose={src ? () => setShowResults(false) : undefined}
           />
         ) : src ? (
+          <div className="flex h-full flex-col">
+          <div className="relative min-h-0 flex-1">
           <iframe
             ref={frame}
             className="absolute inset-0 size-full"
@@ -255,17 +315,52 @@ export function VideoPanel({ id, covered }: { id: VideoPanel; covered: boolean }
             allowFullScreen
             onLoad={() => frame.current?.contentWindow?.postMessage(JSON.stringify({ event: 'listening' }), 'https://www.youtube-nocookie.com')}
           />
-        ) : (
-          <div className="grid h-full place-items-center p-6 text-center">
-            <div className="flex max-w-xs flex-col items-center gap-2">
-              <span className="text-4xl" aria-hidden="true">
-                {music ? '🎧' : '▶️'}
-              </span>
-              <p className="text-sm text-muted">{t(music ? 'focus.youtube.webMusic' : 'focus.youtube.web')}</p>
-            </div>
           </div>
+          {showCaps && meta && (
+            <div className="h-[42%] min-h-32 border-t border-line/60 bg-bg">
+              <CaptionsPane
+                captions={captions}
+                time={now}
+                onSave={(text) => {
+                  setCaptions(text)
+                  void saveWatched({ video_id: meta.id, captions: text })
+                }}
+                onSeek={(at) => {
+                  command('seekTo', [at, true])
+                  time.current = at
+                }}
+                onWord={(found, sentence, at) => {
+                  command('pauseVideo')
+                  setPlaying(false)
+                  setWord({ word: found, sentence, at: Number.isNaN(at) ? time.current : at })
+                }}
+              />
+            </div>
+          )}
+          </div>
+        ) : (
+          <VideoHome
+            history={history}
+            later={later}
+            hint={t(music ? 'focus.youtube.webMusic' : 'focus.youtube.web')}
+            onPlay={(item) => void open(item.video_id, item.title, item.channel, item.kind === 'history' ? item.position : 0)}
+            onForget={(item) => void forgetVideo(item.video_id, item.kind).then(refreshShelves)}
+          />
         )}
       </div>
+
+      <AnimatePresence>
+        {word && meta && (
+          <WordSheet
+            key={`${word.word}|${word.sentence}`}
+            video={{ id: meta.id, title: meta.title || 'YouTube', at: word.at }}
+            tapped={{ word: word.word, sentence: word.sentence, passage: word.word.split(' ').length > 6 }}
+            onClose={() => setWord(null)}
+            onStep={{ prev: null, next: null }}
+            onLookup={(next) => setWord({ ...word, word: next, sentence: '' })}
+          />
+        )}
+      </AnimatePresence>
 
       {/* The player's own buttons, so the video can be steered without reaching into it. */}
       <div className="flex items-center gap-1 border-t border-line/60 px-2 py-1.5">
@@ -311,6 +406,30 @@ export function VideoPanel({ id, covered }: { id: VideoPanel; covered: boolean }
             title={t('focus.player.speed')}
           >
             {speed}×
+          </button>
+        )}
+        {!isTauri && meta && !music && (
+          <button
+            type="button"
+            className={`${button} ${showCaps ? 'bg-accent/15 text-accent' : ''}`}
+            onClick={() => setShowCaps((v) => !v)}
+            aria-pressed={showCaps}
+            aria-label={t('focus.captions.title')}
+            title={t('focus.captions.title')}
+          >
+            <Type className="size-4" />
+          </button>
+        )}
+        {!isTauri && meta && (
+          <button
+            type="button"
+            className={`${button} ${isLater ? 'text-accent' : ''}`}
+            onClick={() => void setLater({ video_id: meta.id, title: meta.title, channel: meta.channel }, !isLater).then(refreshShelves)}
+            aria-pressed={isLater}
+            aria-label={t('focus.videos.later')}
+            title={t(isLater ? 'focus.videos.unlater' : 'focus.videos.toLater')}
+          >
+            <BookmarkPlus className="size-4" weight={isLater ? 'fill' : 'regular'} />
           </button>
         )}
         <button
