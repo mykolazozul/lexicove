@@ -23,7 +23,7 @@ import { useProfile } from '../stores/profile'
 import { useSettings } from '../stores/settings'
 import { toast } from '../stores/toast'
 import { DisplayName, UserAvatar, VerifiedBadge } from './cosmetics'
-import { Logo } from './Logo'
+import { Logo, LogoMark } from './Logo'
 import { AppBanner } from './AppBanner'
 import { Onboarding } from './Onboarding'
 import { Toaster } from './Toaster'
@@ -216,7 +216,7 @@ function Sidebar() {
       )}
     >
       <Link to="/" className={cx('mb-8', folded ? 'px-1.5' : 'px-3')} aria-label="Lexicove">
-        <Logo compact={folded} />
+        {folded ? <LogoMark className="size-8" /> : <Logo />}
       </Link>
 
       <nav aria-label={t('nav.main')} className="flex flex-1 flex-col gap-1 overflow-y-auto">
