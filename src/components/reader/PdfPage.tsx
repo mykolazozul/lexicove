@@ -88,15 +88,36 @@ export function PdfPage({ file, page, width, onPick, onMiss }: { file: Blob; pag
       .trim()
   }
 
-  function onUp() {
-    setTimeout(() => {
-      const selection = window.getSelection()
-      const chosen = selection?.toString().replace(/\s+/g, ' ').trim() ?? ''
-      if (!chosen || !selection?.rangeCount || !layer.current?.contains(selection.anchorNode)) return
-      const clean = chosen.replace(/^[^\p{L}]+|[^\p{L}.!?]+$/gu, '').slice(0, 1200)
-      if (clean) onPick(clean, lineOf(selection.anchorNode!))
-    }, 0)
+  const lastPicked = useRef('')
+  function pickSelection() {
+    const selection = window.getSelection()
+    const chosen = selection?.toString().replace(/\s+/g, ' ').trim() ?? ''
+    if (!chosen || !selection?.rangeCount || !layer.current?.contains(selection.anchorNode)) return
+    const clean = chosen.replace(/^[^\p{L}]+|[^\p{L}.!?]+$/gu, '').slice(0, 1200)
+    if (!clean || clean === lastPicked.current) return
+    lastPicked.current = clean
+    onPick(clean, lineOf(selection.anchorNode!))
   }
+
+  function onUp() {
+    setTimeout(pickSelection, 0)
+  }
+
+  // Phones: a selection made by a long press and its handles ends without a pointer-up on the
+  // text, so the selection itself is watched; it counts once it has stood still a moment.
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const onChange = () => {
+      clearTimeout(timer)
+      if (!window.getSelection()?.toString().trim()) lastPicked.current = ''
+      else timer = setTimeout(pickSelection, 700)
+    }
+    document.addEventListener('selectionchange', onChange)
+    return () => {
+      clearTimeout(timer)
+      document.removeEventListener('selectionchange', onChange)
+    }
+  }) // eslint-disable-line react-hooks/exhaustive-deps
 
   function onTap(event: React.MouseEvent) {
     if (window.getSelection()?.toString().trim()) return

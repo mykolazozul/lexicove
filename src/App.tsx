@@ -27,7 +27,20 @@ import { toast } from './stores/toast'
 
 // Bigger pages load on first visit, so the first screen downloads less.
 // A file gone after a new deploy reloads the page once (src/lib/reload.ts).
+/**
+ * The main pages are fetched in the background once the app is idle, so a tap in the menu opens
+ * them at once instead of waiting for their code then.
+ */
+const WARM: Array<() => Promise<unknown>> = []
+function warmPages() {
+  const run = () => WARM.forEach((load, i) => setTimeout(() => void load().catch(() => {}), i * 150))
+  const idle = (window as Window & { requestIdleCallback?: (cb: () => void) => void }).requestIdleCallback
+  if (idle) idle(run)
+  else setTimeout(run, 2500)
+}
+
 function page<K extends string, P>(load: () => Promise<Record<K, ComponentType<P>>>, name: K) {
+  WARM.push(load)
   return lazy(importFresh(() => load().then((module) => ({ default: module[name] }))))
 }
 const AdminPage = page(() => import('./pages/AdminPage'), 'AdminPage')
@@ -125,6 +138,7 @@ export function App() {
   const ready = useAuth((s) => s.ready)
   useEffect(() => init(), [init])
   useEffect(() => syncAccountLocale(), [])
+  useEffect(() => warmPages(), [])
   // Desktop app: a sign-in finished in the browser comes back as lexicove://signin.
   useEffect(
     () =>

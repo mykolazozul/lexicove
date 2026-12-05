@@ -272,6 +272,28 @@ export function ReaderView({
     return true
   }
 
+  // Phones: a selection made by a long press ends without a pointer-up on the text, so it is
+  // watched itself and taken once it has stood still a moment.
+  const lastSelection = useRef('')
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const onChange = () => {
+      clearTimeout(timer)
+      const text = window.getSelection()?.toString().trim() ?? ''
+      if (!text) lastSelection.current = ''
+      else if (text !== lastSelection.current)
+        timer = setTimeout(() => {
+          lastSelection.current = window.getSelection()?.toString().trim() ?? ''
+          fromSelection()
+        }, 700)
+    }
+    document.addEventListener('selectionchange', onChange)
+    return () => {
+      clearTimeout(timer)
+      document.removeEventListener('selectionchange', onChange)
+    }
+  })
+
   function onTap(event: React.MouseEvent) {
     // A drag that selected text was handled when it ended (onPointerUp).
     if (window.getSelection()?.toString().trim()) return
