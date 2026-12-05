@@ -207,7 +207,7 @@ export function PlayTogetherButton({ friendId, compact = false }: { friendId: st
     <>
       <button
         type="button"
-        className={compact ? 'btn btn-secondary h-9 px-3' : 'btn btn-secondary'}
+        className={compact ? 'btn btn-secondary size-9 shrink-0 px-0 sm:w-auto sm:px-3' : 'btn btn-secondary'}
         onClick={() => setOpen(true)}
         aria-label={t('rooms.playTogether')}
         title={t('rooms.playTogether')}

@@ -3,7 +3,7 @@ import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { Brush, ChartLine, Sparkles, UserPlus } from '../components/icons'
 import { formatNumber } from '../components/charts'
-import { Banner, DisplayName, TitleBadge, UserAvatar, VerifiedBadge } from '../components/cosmetics'
+import { Banner, DisplayName, TitleBadge, UserAvatar } from '../components/cosmetics'
 import { Badge, Card, ProgressBar, Reveal, SectionTitle, Segmented } from '../components/ui'
 import { cx } from '../lib/cx'
 import { useViewer } from '../lib/viewer'
@@ -11,7 +11,7 @@ import { useEconomy, useEquipped, type Achievement, type UserStats } from '../st
 import { useLibrary } from '../stores/library'
 import { useStudy } from '../stores/study'
 import { AchievementTile } from '../components/AchievementTile'
-import { BadgePicker } from '../components/BadgePicker'
+import { BadgeButton } from '../components/BadgePicker'
 
 const RARITY_ORDER = { legendary: 0, epic: 1, rare: 2, common: 3 } as const
 
@@ -87,7 +87,7 @@ export function ProfilePage() {
                 <div className="flex flex-wrap items-center gap-2">
                   <h1 className="type-title flex min-w-0 items-center gap-2">
                     <DisplayName name={viewer.name} color={equipped.nameColor} className="truncate" />
-                    {viewer.verified && <VerifiedBadge badge={viewer.badge} />}
+                    {viewer.verified && <BadgeButton current={viewer.badge} />}
                   </h1>
                   {viewer.isGuest && <Badge>{t('common.guest')}</Badge>}
                   {viewer.role !== 'user' && <Badge tone="accent">{t(`profile.roles.${viewer.role}`)}</Badge>}
@@ -121,11 +121,6 @@ export function ProfilePage() {
                 </div>
               )}
             </div>
-            {viewer.verified && (
-              <div className="mt-6 border-t border-line pt-5">
-                <BadgePicker current={viewer.badge} compact />
-              </div>
-            )}
           </div>
           {/* The person's numbers in one quiet row. */}
           <dl className="grid grid-cols-2 border-t border-line sm:grid-cols-4">

@@ -140,6 +140,7 @@
   "profile": {
     "showcase": "Showcase",
     "badge": {
+      "change": "Change your verified badge",
       "youAreVerified": "You're verified! Pick your badge on your profile.","title":"Your verified badge","text":"What shows next to your name instead of the blue check: in chat, on your profile, among friends.","saved":"Badge changed","kinds":{"check":"Blue check","check-gold":"Gold check","check-green":"Green check","check-pink":"Pink check","seal":"Check in a circle","star":"Star","crown":"Crown","gem":"Gem","fire":"Fire","sparkles":"Sparkles"}},
     "guestTitle": "You're in guest mode",
     "guestText": "Create an account to keep your progress on every device and unlock chat, duels and leagues.",

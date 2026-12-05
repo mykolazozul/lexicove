@@ -2,7 +2,8 @@ import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { Check, Coins, Lock, Sparkles } from '../components/icons'
-import { Banner, DisplayName, ItemPreview, TitleBadge, UserAvatar, VerifiedBadge } from '../components/cosmetics'
+import { Banner, DisplayName, ItemPreview, TitleBadge, UserAvatar } from '../components/cosmetics'
+import { BadgeButton } from '../components/BadgePicker'
 import { Modal } from '../components/Modal'
 import { Card, Reveal } from '../components/ui'
 import { useSound } from '../lib/cosmetics'
@@ -362,7 +363,7 @@ function TryOn({
                 <div className="min-w-0 pb-1">
                   <span className="flex min-w-0 items-center gap-1">
                     <DisplayName name={viewer.name} color={look.nameColor} className="truncate font-display text-lg font-semibold" />
-                    {viewer.verified && <VerifiedBadge badge={viewer.badge} />}
+                    {viewer.verified && <BadgeButton current={viewer.badge} />}
                   </span>
                   <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted">
                     <TitleBadge title={look.title} />

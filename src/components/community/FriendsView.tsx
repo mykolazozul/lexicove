@@ -105,7 +105,7 @@ export function FriendsView({ onMessage }: { onMessage: (userId: string) => void
         ) : (
           <Card padding="p-0" className="divide-y divide-line overflow-hidden">
             {accepted.map((entry) => (
-              <div key={entry.id} className="flex items-center gap-3 px-4 py-3">
+              <div key={entry.id} className="flex items-center gap-2 px-4 py-3 sm:gap-3">
                 <UserLine
                   user={entry.user}
                   online={entry.online}
@@ -117,10 +117,10 @@ export function FriendsView({ onMessage }: { onMessage: (userId: string) => void
                   <StreakFlame value={entry.streak} />
                 </span>
                 <PlayTogetherButton friendId={entry.user.id} compact />
-                <button type="button" className="btn btn-secondary h-9 px-3" onClick={() => setChallenge(entry.user)} aria-label={t('duels.challenge')}>
+                <button type="button" className="btn btn-secondary size-9 shrink-0 px-0 sm:w-auto sm:px-3" onClick={() => setChallenge(entry.user)} aria-label={t('duels.challenge')}>
                   <Swords className="size-4" />
                 </button>
-                <button type="button" className="btn btn-secondary h-9 px-3" onClick={() => onMessage(entry.user.id)} aria-label={t('friends.message')}>
+                <button type="button" className="btn btn-secondary size-9 shrink-0 px-0 sm:w-auto sm:px-3" onClick={() => onMessage(entry.user.id)} aria-label={t('friends.message')}>
                   <MessageCircle className="size-4" />
                 </button>
               </div>

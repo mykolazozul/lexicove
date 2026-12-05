@@ -141,6 +141,7 @@
   "profile": {
     "showcase": "Vitrina",
     "badge": {
+      "change": "Cambiar tu insignia de verificación",
       "youAreVerified": "¡Te han verificado! Elige tu insignia en tu perfil.","title":"Tu insignia de verificación","text":"Lo que aparece junto a tu nombre en lugar de la marca azul: en el chat, en tu perfil, entre amigos.","saved":"Insignia cambiada","kinds":{"check":"Marca azul","check-gold":"Marca dorada","check-green":"Marca verde","check-pink":"Marca rosa","seal":"Marca en un círculo","star":"Estrella","crown":"Corona","gem":"Diamante","fire":"Fuego","sparkles":"Destellos"}},
     "guestTitle": "Estás en modo invitado",
     "guestText": "Crea una cuenta para guardar tu progreso en todos tus dispositivos y desbloquear el chat, los duelos y las ligas.",
