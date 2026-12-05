@@ -138,6 +138,7 @@
     }
   },
   "profile": {
+    "showcase": "Showcase",
     "badge": {
       "youAreVerified": "You're verified! Pick your badge on your profile.","title":"Your verified badge","text":"What shows next to your name instead of the blue check: in chat, on your profile, among friends.","saved":"Badge changed","kinds":{"check":"Blue check","check-gold":"Gold check","check-green":"Green check","check-pink":"Pink check","seal":"Check in a circle","star":"Star","crown":"Crown","gem":"Gem","fire":"Fire","sparkles":"Sparkles"}},
     "guestTitle": "You're in guest mode",
@@ -2437,6 +2438,8 @@
     }
   },
   "community": {
+    "onlineNow": "Online now",
+    "nobodyOnline": "None of your friends is online right now.",
     "guestTitle": "The community needs an account",
     "guestText": "Chat, friends and weekly leagues open once you sign up. It’s free.",
     "tabs": {

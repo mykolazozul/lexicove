@@ -8,7 +8,7 @@ import { useProfile } from '../stores/profile'
 import { toast } from '../stores/toast'
 
 /** For verified people: what stands for their check next to the name, everywhere in the app. */
-export function BadgePicker({ current }: { current: string | null }) {
+export function BadgePicker({ current, compact = false }: { current: string | null; compact?: boolean }) {
   const { t } = useTranslation()
   const [busy, setBusy] = useState(false)
   const chosen = current ?? 'check'
@@ -23,11 +23,14 @@ export function BadgePicker({ current }: { current: string | null }) {
     toast(t('profile.badge.saved'), 'ok')
   }
 
+  const Wrap = compact ? 'div' : Card
   return (
-    <Card padding="p-4 sm:p-5">
-      <h3 className="type-heading">{t('profile.badge.title')}</h3>
-      <p className="type-caption mt-0.5">{t('profile.badge.text')}</p>
-      <div role="radiogroup" aria-label={t('profile.badge.title')} className="mt-4 grid grid-cols-5 gap-2 sm:grid-cols-10">
+    <Wrap {...(compact ? { className: 'flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5' } : { padding: 'p-4 sm:p-5' })}>
+      <div className={compact ? 'sm:w-56 sm:shrink-0' : undefined}>
+        <h3 className={compact ? 'text-sm font-semibold' : 'type-heading'}>{t('profile.badge.title')}</h3>
+        <p className="type-caption mt-0.5">{t('profile.badge.text')}</p>
+      </div>
+      <div role="radiogroup" aria-label={t('profile.badge.title')} className={cx('grid grid-cols-5 gap-2 sm:grid-cols-10', compact ? 'flex-1' : 'mt-4')}>
         {VERIFIED_BADGES.map((badge) => {
           const on = badge === chosen
           return (
@@ -41,7 +44,7 @@ export function BadgePicker({ current }: { current: string | null }) {
               disabled={busy}
               onClick={() => void pick(badge)}
               className={cx(
-                'lift grid aspect-square place-items-center rounded-control border text-xl',
+                'lift grid aspect-square place-items-center rounded-control border', compact ? 'text-base' : 'text-xl',
                 on ? 'border-accent bg-accent/12 ring-2 ring-accent/30' : 'border-line bg-surface hover:bg-surface-hover',
               )}
             >
@@ -50,6 +53,6 @@ export function BadgePicker({ current }: { current: string | null }) {
           )
         })}
       </div>
-    </Card>
+    </Wrap>
   )
 }

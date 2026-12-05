@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { useSearchParams } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { Cards, MessageCircle, ShieldAlert, Swords, Users } from '../components/icons'
 import { ChatView } from '../components/community/ChatView'
@@ -11,7 +11,8 @@ import { ModerationView } from '../components/community/ModerationView'
 import { GuestNotice } from '../components/GuestNotice'
 import { Reveal, Segmented } from '../components/ui'
 import { ROLE_RANK } from '../lib/admin'
-import { community, dmRoom } from '../lib/community'
+import { community, dmRoom, type FriendEntry } from '../lib/community'
+import { PersonAvatar } from '../components/community/People'
 import { cx } from '../lib/cx'
 import { useViewer } from '../lib/viewer'
 import { useProfile } from '../stores/profile'
@@ -27,6 +28,7 @@ export function CommunityPage() {
   const [params, setParams] = useSearchParams()
   const isModerator = ROLE_RANK[viewer.role] >= ROLE_RANK.moderator
   const [waiting, setWaiting] = useState({ requests: 0, online: 0 })
+  const [online, setOnline] = useState<FriendEntry[] | null>(null)
 
   const requested = params.get('tab')
   const compete: Compete = requested === 'league' || params.get('part') === 'league' ? 'league' : 'duels'
@@ -43,10 +45,13 @@ export function CommunityPage() {
     const count = () =>
       community
         .friends()
-        .then((list) => setWaiting({ requests: list.filter((f) => f.status === 'incoming').length, online: list.filter((f) => f.online).length }))
+        .then((list) => {
+          setWaiting({ requests: list.filter((f) => f.status === 'incoming').length, online: list.filter((f) => f.online).length })
+          setOnline(list.filter((f) => f.status === 'friend' && f.online))
+        })
         .catch(() => {})
     void count()
-    const timer = setInterval(() => document.visibilityState === 'visible' && void count(), 60_000)
+    const timer = setInterval(() => document.visibilityState === 'visible' && void count(), 20_000)
     return () => clearInterval(timer)
   }, [viewer.isGuest, tab])
 
@@ -62,6 +67,34 @@ export function CommunityPage() {
 
   return (
     <div className="flex flex-col gap-5">
+      {/* Who of my friends is here right now: a tap opens their page. */}
+      <Reveal>
+        <div className="flex items-center gap-4">
+          <div className="min-w-0 flex-1">
+            <p className="type-overline">{t('community.onlineNow')}</p>
+            {online === null ? (
+              <div className="mt-2 h-10 w-48 animate-pulse rounded-full bg-surface" />
+            ) : online.length === 0 ? (
+              <p className="mt-1.5 text-sm text-muted">{t('community.nobodyOnline')}</p>
+            ) : (
+              <ul className="mt-2 flex items-center gap-2 overflow-x-auto pb-1">
+                {online.map((f) => (
+                  <li key={f.id}>
+                    <Link to={`/people/${f.user.id}`} className="lift flex items-center gap-2 rounded-full border border-line bg-surface py-1 pr-3 pl-1 text-sm font-semibold whitespace-nowrap" title={f.user.display_name}>
+                      <span className="relative">
+                        <PersonAvatar user={f.user} size={30} />
+                        <span className="absolute -right-0.5 -bottom-0.5 size-2.5 rounded-full bg-success ring-2 ring-[var(--bg)]" />
+                      </span>
+                      <span className="max-w-32 truncate">{f.user.display_name}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </div>
+      </Reveal>
+
       <Reveal>
         <div role="tablist" aria-label={t('nav.community')} className="flex gap-1 overflow-x-auto rounded-control border border-line bg-surface p-1">
           {tabs.map(({ value, icon: Icon }) => (
