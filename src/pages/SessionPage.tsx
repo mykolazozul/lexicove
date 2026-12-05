@@ -460,7 +460,7 @@ function Feedback({ step, result, onNext }: { step: Step; result: QuestionResult
       exit={{ opacity: 0 }}
       className={cx(
         'glass flex flex-col gap-3 rounded-card border-2 p-5 sm:flex-row sm:items-center',
-        result.correct && !close ? 'border-success/50' : close ? 'border-coin/50' : 'border-danger/50',
+        result.correct && !close ? 'is-right' : close ? 'border-coin bg-coin/15' : 'is-wrong',
       )}
     >
       <div className="flex min-w-0 flex-1 gap-3">

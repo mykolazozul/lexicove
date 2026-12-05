@@ -180,7 +180,7 @@ function AnagramRound({ word, onDone }: { word: GameWord; onDone: (points: numbe
             onClick={() => state === 'play' && setAnswer((a) => a.filter((_, index) => index !== i))}
             className={cx(
               'grid size-11 place-items-center rounded-md border-2 font-display text-xl font-bold',
-              state === 'right' ? 'border-success bg-success/15' : state === 'skipped' ? 'border-coin bg-coin/10' : shown[i] ? 'border-accent bg-accent/10' : 'border-dashed border-line',
+              state === 'right' ? 'is-right' : state === 'skipped' ? 'border-coin bg-coin/10' : shown[i] ? 'border-accent bg-accent/10' : 'border-dashed border-line',
             )}
           >
             {shown[i] ?? ''}

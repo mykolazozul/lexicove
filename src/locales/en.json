@@ -417,6 +417,8 @@
       }
     },
     "truefalse": {
+      "right": "Right",
+      "wrong": "Wrong",
       "true": "True",
       "false": "False",
       "actually": "Actually: {{translation}}"

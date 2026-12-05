@@ -9,6 +9,7 @@ import { normalize, translate } from '../../lib/dictionary'
 import { countAdded, requestSync } from '../../lib/focusSync'
 import { momentLink } from '../../lib/videos'
 import { createShare, sendLink } from '../../lib/reader/share'
+import { bookExample, clipSentence, joinExplanation, joinTranslations, tidyPronunciation } from '../../lib/reader/entry'
 import { quick, realExamples, smart, translateSentence, type Example, type Quick, type SmartAnswer } from '../../lib/reader/lookup'
 import { moreAbout, type MoreAboutWord } from '../../lib/reader/more'
 import { baseForms } from '../../lib/reader/text'
@@ -136,8 +137,12 @@ export function WordSheet({
   const source = video
     ? `▶ ${video.title} · ${momentLink(video.id, video.at)}`
     : `📖 ${where}${tapped.page ? `, ${t('reader.page', { page: tapped.page })}` : ''}`
-  const bookLine = `${tapped.sentence} — ${source}`
-  const alreadyThere = twin ? twin.examples.includes(tapped.sentence) : false
+  // One clean sentence from the book (not the whole passage), its translation when it was asked
+  // for, and the source in brackets, so it can't be taken for a translation (src/lib/reader/entry.ts).
+  const bookSentence = clipSentence(tapped.sentence, tapped.word)
+  const wholeSentence = bookSentence === tapped.sentence.replace(/\s+/g, ' ').trim()
+  const bookLine = bookExample(bookSentence, source, wholeSentence ? sentenceTr : null)
+  const alreadyThere = twin ? twin.examples.includes(bookSentence) : false
 
   // Examples that can go to the table: the book's sentence and the first AI one, unless changed.
   const examples: Array<{ key: string; en: string; tr: string; tag?: string }> = [
@@ -204,14 +209,21 @@ export function WordSheet({
         ...(isPicked('book', -1) ? [bookLine] : []),
         ...examples.filter((e, i) => isPicked(e.key, i)).map((e) => (e.tr ? `${e.en} — ${e.tr}` : e.en)),
       ]
-      const explanation = [meaning, smartResult?.note].filter(Boolean).join('\n')
+      // A name doesn't take the dictionary's sense of the word ("spencer", a kind of coat) unless
+      // the reader chose to show it.
+      const explanation = joinExplanation(tapped.proper && !showMeaning ? '' : meaning, smartResult?.note)
+      // One section per book: a category the table already has that differs only in case or
+      // punctuation ("Who Moved My Cheese" / "Who Moved My Cheese?") is used as it is written there.
+      const sameKey = (c: string) => c.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '')
+      const wanted = category.trim().slice(0, 100)
+      const existing = words.find((w) => w.category && sameKey(w.category) === sameKey(wanted))?.category
       await saveWord({
         word: headword,
-        translation: (translationEdit ?? [found, ...(smartResult?.alternatives ?? [])].filter(Boolean).join(', ')).trim().slice(0, 300),
-        pronunciation: fast?.pronunciation ?? '',
+        translation: (translationEdit ?? joinTranslations([found, ...(smartResult?.alternatives ?? [])])).trim().slice(0, 300),
+        pronunciation: tidyPronunciation(fast?.pronunciation),
         examples: chosen.join('\n').slice(0, 2000),
         explanation: explanation.slice(0, 2000),
-        category: category.trim().slice(0, 100),
+        category: existing ?? wanted,
       })
       countAdded()
       if (doc) countWord(doc)

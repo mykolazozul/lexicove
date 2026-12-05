@@ -172,9 +172,9 @@ export function ListenGame({ words, onFinish }: GameProps) {
               className={cx(
                 'flex min-h-14 items-center gap-3 rounded-control border px-4 py-3 text-left font-semibold transition-colors',
                 picked !== null && i === question.answer
-                  ? 'border-success bg-success/15'
+                  ? 'is-right'
                   : picked === i
-                    ? 'border-danger bg-danger/15'
+                    ? 'is-wrong'
                     : 'border-line bg-surface hover:border-accent/60',
               )}
             >
@@ -256,9 +256,9 @@ export function ContextGame({ words, onFinish }: GameProps) {
               className={cx(
                 'flex min-h-14 items-center gap-3 rounded-control border px-4 py-3 text-left font-semibold transition-colors',
                 picked !== null && i === question.answer
-                  ? 'border-success bg-success/15'
+                  ? 'is-right'
                   : picked === i
-                    ? 'border-danger bg-danger/15'
+                    ? 'is-wrong'
                     : 'border-line bg-surface hover:border-accent/60',
               )}
             >

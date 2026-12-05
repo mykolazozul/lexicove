@@ -120,7 +120,7 @@ export function MatchPairs({ words, onFinish }: GameProps) {
         lang={side === 'left' ? 'en' : 'uk'}
         className={cx(
           'min-h-14 rounded-control border px-3 py-2 text-sm font-semibold break-words transition-all',
-          done ? 'scale-95 border-success/40 bg-success/10 text-success opacity-40' : bad ? 'animate-[shake_0.3s] border-danger bg-danger/15' : active ? 'border-accent bg-accent/15' : 'border-line bg-surface hover:border-accent/60',
+          done ? 'scale-95 border-success/40 bg-success/10 text-success opacity-40' : bad ? 'is-wrong' : active ? 'border-accent bg-accent/15' : 'border-line bg-surface hover:border-accent/60',
         )}
       >
         {side === 'left' ? word.word : word.translation}
@@ -201,9 +201,9 @@ export function SpeedRound({ words, onFinish }: GameProps) {
               className={cx(
                 'flex min-h-14 items-center gap-3 rounded-control border px-4 py-3 text-left font-semibold transition-colors',
                 picked !== null && i === question.answer
-                  ? 'border-success bg-success/15'
+                  ? 'is-right'
                   : picked === i
-                    ? 'border-danger bg-danger/15'
+                    ? 'is-wrong'
                     : 'border-line bg-surface hover:border-accent/60',
               )}
             >
@@ -236,6 +236,8 @@ export function TrueOrFalse({ words, onFinish }: GameProps) {
   }, [words])
   const [card, setCard] = useState(next)
   const [verdict, setVerdict] = useState<'right' | 'wrong' | null>(null)
+  // Which button was pressed, so it lights up with the verdict too.
+  const [said, setSaid] = useState<boolean | null>(null)
 
   function answer(saysTrue: boolean) {
     if (verdict || left === 0) return
@@ -244,10 +246,12 @@ export function TrueOrFalse({ words, onFinish }: GameProps) {
     scoreRef.current += right ? 1 : -1
     setScore(scoreRef.current)
     setVerdict(right ? 'right' : 'wrong')
+    setSaid(saysTrue)
     setTimeout(() => {
       setVerdict(null)
+      setSaid(null)
       setCard(next())
-    }, right ? 250 : 800)
+    }, right ? 550 : 1000)
   }
 
   useKeys(['ArrowLeft', 'ArrowRight'], (index) => answer(index === 1))
@@ -258,9 +262,9 @@ export function TrueOrFalse({ words, onFinish }: GameProps) {
       <Card
         glow
         className={cx(
-          'flex flex-col items-center gap-3 py-10 text-center transition-colors',
-          verdict === 'right' && 'bg-success/10',
-          verdict === 'wrong' && 'bg-danger/10',
+          'relative flex flex-col items-center gap-3 py-10 text-center transition-colors',
+          verdict === 'right' && 'is-right',
+          verdict === 'wrong' && 'is-wrong',
         )}
       >
         <p lang="en" className="font-display text-3xl font-semibold break-words sm:text-4xl">
@@ -270,14 +274,23 @@ export function TrueOrFalse({ words, onFinish }: GameProps) {
         <p lang="uk" className="text-xl font-semibold break-words">
           {card.shown}
         </p>
+        {verdict && (
+          <span
+            className={cx('react-pop absolute top-3 right-3 grid size-10 place-items-center rounded-full text-white', verdict === 'right' ? 'bg-success' : 'bg-danger')}
+            aria-live="assertive"
+            aria-label={t(verdict === 'right' ? 'games.truefalse.right' : 'games.truefalse.wrong')}
+          >
+            {verdict === 'right' ? <Check className="size-6" strokeWidth={3} /> : <X className="size-6" strokeWidth={3} />}
+          </span>
+        )}
         {verdict === 'wrong' && !card.truth && <p className="text-sm text-muted">{t('games.truefalse.actually', { translation: card.word.translation })}</p>}
       </Card>
       <div className="grid grid-cols-2 gap-3">
-        <button type="button" className="btn btn-secondary h-14 text-base" onClick={() => answer(false)}>
+        <button type="button" className={cx('btn btn-secondary h-14 text-base', said === false && (verdict === 'right' ? 'is-right' : 'is-wrong'))} onClick={() => answer(false)}>
           <X className="size-5 text-danger" />
           {t('games.truefalse.false')}
         </button>
-        <button type="button" className="btn btn-secondary h-14 text-base" onClick={() => answer(true)}>
+        <button type="button" className={cx('btn btn-secondary h-14 text-base', said === true && (verdict === 'right' ? 'is-right' : 'is-wrong'))} onClick={() => answer(true)}>
           <Check className="size-5 text-success" />
           {t('games.truefalse.true')}
         </button>

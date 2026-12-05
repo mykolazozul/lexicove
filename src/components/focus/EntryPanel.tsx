@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
+import { useShallow } from 'zustand/react/shallow'
 import { useTranslation } from 'react-i18next'
 import { Check, Loader2, Sparkles, X } from '../icons'
 import { Segmented } from '../ui'
@@ -24,7 +25,9 @@ const EMPTY_RULE = { rule: '', topic: '', explanation: '', examples: '' }
 export function EntryPanel() {
   const { t } = useTranslation()
   const locale = useSettings((s) => s.locale)
-  const { words, rules, saveWord, saveRule, sources } = useLibrary()
+  const { words, rules, saveWord, saveRule, sources } = useLibrary(
+    useShallow((s) => ({ words: s.words, rules: s.rules, saveWord: s.saveWord, saveRule: s.saveRule, sources: s.sources })),
+  )
   const youtubeOn = useFocus((s) => s.panels.some((p) => p.kind === 'youtube' && p.on))
   const entryHidden = useFocus((s) => s.entryHidden)
   const show = (part: EntryPart) => !entryHidden.includes(part)

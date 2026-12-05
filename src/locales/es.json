@@ -418,6 +418,8 @@
       }
     },
     "truefalse": {
+      "right": "Correcto",
+      "wrong": "Incorrecto",
       "true": "Verdadero",
       "false": "Falso",
       "actually": "En realidad: {{translation}}"

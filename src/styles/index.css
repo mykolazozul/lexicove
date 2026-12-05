@@ -1843,3 +1843,45 @@ html[data-frame] .h-dvh {
 .flip-card[data-settled="true"] .flip-front {
   visibility: hidden;
 }
+
+/* Focus: while a panel is dragged nothing else animates, and the dragged one has no transition. */
+[data-dragging="true"] .focus-panel {
+  transition: none;
+}
+[data-dragging="true"] .focus-panel:has([data-dragging-self]) {
+  will-change: transform;
+}
+.focus-drift {
+  will-change: transform;
+}
+body:has([data-dragging="true"]) .focus-drift {
+  animation-play-state: paused;
+}
+[data-swap="true"] > .focus-swap {
+  display: grid;
+}
+/* A moving panel can't blur what is under it every frame: that was what made drags stutter.
+   While dragging, blurs inside the panels are off and their fill a little denser. */
+[data-dragging="true"] .focus-panel,
+[data-dragging="true"] .focus-panel * {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+[data-dragging="true"] .focus-panel > section {
+  background-color: color-mix(in oklab, var(--bg) 88%, var(--fg) 4%) !important;
+}
+
+/* Right and wrong, seen at a glance on any theme: a real fill, a coloured edge and a soft glow,
+   with the short reactions above. Every game, exercise and duel uses these two. */
+.is-right {
+  border-color: var(--success) !important;
+  background-color: color-mix(in oklab, var(--success) 24%, transparent) !important;
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--success) 28%, transparent), 0 8px 28px -10px color-mix(in oklab, var(--success) 55%, transparent);
+  animation: react-correct var(--dur-screen) var(--ease-emphasized);
+}
+.is-wrong {
+  border-color: var(--danger) !important;
+  background-color: color-mix(in oklab, var(--danger) 22%, transparent) !important;
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--danger) 26%, transparent), 0 8px 28px -10px color-mix(in oklab, var(--danger) 50%, transparent);
+  animation: react-wrong 320ms var(--ease-out);
+}

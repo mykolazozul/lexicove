@@ -247,8 +247,8 @@ function Backdrop({ look }: { look: FocusLook }) {
   if (look.backdrop === 'color' || look.backdrop === 'solid') return null
   return (
     <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-      <div className="focus-drift absolute -top-1/4 -left-1/4 size-[70vmax] rounded-full blur-3xl" style={{ background: `radial-gradient(circle, oklch(0.55 0.17 ${look.hue} / 0.22), transparent 65%)` }} />
-      <div className="focus-drift focus-drift-slow absolute -right-1/4 -bottom-1/3 size-[60vmax] rounded-full blur-3xl" style={{ background: `radial-gradient(circle, oklch(0.6 0.15 ${look.hue + 70} / 0.16), transparent 65%)` }} />
+      <div className="focus-drift absolute -top-1/4 -left-1/4 size-[70vmax] rounded-full" style={{ background: `radial-gradient(circle, oklch(0.55 0.17 ${look.hue} / 0.22), transparent 65%)` }} />
+      <div className="focus-drift focus-drift-slow absolute -right-1/4 -bottom-1/3 size-[60vmax] rounded-full" style={{ background: `radial-gradient(circle, oklch(0.6 0.15 ${look.hue + 70} / 0.16), transparent 65%)` }} />
     </div>
   )
 }
@@ -336,39 +336,122 @@ function Grid({ panels, arranging, gap, top, children }: { panels: Panel[]; arra
   const { t } = useTranslation()
   const { movePanel, raise, swapPanels } = useFocus()
   // The panel a drag would trade places with, lit while the pointer is over its middle.
-  const [swapWith, setSwapWith] = useState<PanelKind | null>(null)
+  // Lights the panel a drag would trade places with, straight on the element: a React state here
+  // re-rendered every panel (videos, tables) as the pointer crossed one.
+  const setSwapWith = (kind: PanelKind | null) => {
+    box.current?.querySelectorAll<HTMLElement>('[data-swap]').forEach((el) => el.removeAttribute('data-swap'))
+    if (kind) box.current?.querySelector<HTMLElement>(`[data-panel="${kind}"]`)?.setAttribute('data-swap', 'true')
+  }
 
+  // The outline where a dragged panel will land; moved by hand, outside React, while dragging.
+  const ghost = useRef<HTMLDivElement>(null)
+
+  /**
+   * Dragging stays smooth: the panel follows the pointer through a transform only (no React render,
+   * no store write, no layout), an outline shows the cell it will snap to, and the store is written
+   * once, on release. A resize shows the new size as the outline and applies it on release too.
+   */
   const startDrag = (panel: Panel): DragHandle => (event, mode) => {
     const area = box.current?.getBoundingClientRect()
     if (!area || event.button !== 0) return
     event.preventDefault()
-    raise(panel.kind)
+    // Raised for the drag by hand; the store learns the new order with the drop, in the same render.
     const cellW = area.width / GRID_COLS
     const cellH = area.height / GRID_ROWS
     const from = { x: event.clientX, y: event.clientY }
     const start = { ...panel }
     const target = event.currentTarget as HTMLElement
+    const element = target.closest<HTMLElement>('[data-panel]')
     target.setPointerCapture(event.pointerId)
+    box.current?.setAttribute('data-dragging', 'true')
+    if (element) element.style.zIndex = '3000'
     let swapTarget: PanelKind | null = null
-    const move = (e: PointerEvent) => {
-      const dx = Math.round((e.clientX - from.x) / cellW)
-      const dy = Math.round((e.clientY - from.y) / cellH)
-      if (mode === 'move') movePanel(panel.kind, { x: start.x + dx, y: start.y + dy })
-      else movePanel(panel.kind, { w: start.w + dx, h: start.h + dy })
-      if (mode !== 'move') return
+    let next = { x: start.x, y: start.y, w: start.w, h: start.h }
+    let frame = 0
+    let last: PointerEvent | null = null
+
+    const place = (p: { x: number; y: number; w: number; h: number }) => {
+      const g = ghost.current
+      if (!g) return
+      g.style.display = 'block'
+      g.style.left = `${(p.x / GRID_COLS) * 100}%`
+      g.style.top = `${(p.y / GRID_ROWS) * 100}%`
+      g.style.width = `${(p.w / GRID_COLS) * 100}%`
+      g.style.height = `${(p.h / GRID_ROWS) * 100}%`
+    }
+
+    const paint = () => {
+      frame = 0
+      const e = last
+      if (!e) return
+      const rawX = e.clientX - from.x
+      const rawY = e.clientY - from.y
+      const dx = Math.round(rawX / cellW)
+      const dy = Math.round(rawY / cellH)
+      if (mode === 'move') {
+        if (element) element.style.transform = `translate3d(${rawX}px, ${rawY}px, 0)`
+        next = {
+          ...next,
+          x: Math.min(Math.max(0, start.x + dx), GRID_COLS - start.w),
+          y: Math.min(Math.max(0, start.y + dy), GRID_ROWS - start.h),
+        }
+      } else {
+        next = {
+          ...next,
+          w: Math.min(Math.max(2, start.w + dx), GRID_COLS - start.x),
+          h: Math.min(Math.max(2, start.h + dy), GRID_ROWS - start.y),
+        }
+      }
       // The pointer over the middle half of another panel: dropping there trades places.
-      const cx = (e.clientX - area.left) / cellW
-      const cy = (e.clientY - area.top) / cellH
-      const under = [...panels]
-        .filter((p) => p.kind !== panel.kind)
-        .sort((a, b) => b.z - a.z)
-        .find((p) => cx > p.x + p.w * 0.25 && cx < p.x + p.w * 0.75 && cy > p.y + p.h * 0.25 && cy < p.y + p.h * 0.75)
-      swapTarget = under?.kind ?? null
-      setSwapWith(swapTarget)
+      let under: PanelKind | null = null
+      if (mode === 'move') {
+        const cx = (e.clientX - area.left) / cellW
+        const cy = (e.clientY - area.top) / cellH
+        under =
+          [...panels]
+            .filter((p) => p.kind !== panel.kind)
+            .sort((a, b) => b.z - a.z)
+            .find((p) => cx > p.x + p.w * 0.25 && cx < p.x + p.w * 0.75 && cy > p.y + p.h * 0.25 && cy < p.y + p.h * 0.75)?.kind ?? null
+      }
+      if (under !== swapTarget) {
+        swapTarget = under
+        setSwapWith(under)
+      }
+      if (under) {
+        if (ghost.current) ghost.current.style.display = 'none'
+      } else place(next)
+    }
+
+    const move = (e: PointerEvent) => {
+      last = e
+      if (!frame) frame = requestAnimationFrame(paint)
     }
     const up = () => {
-      if (swapTarget) swapPanels(panel.kind, swapTarget, { x: start.x, y: start.y, w: start.w, h: start.h })
-      setSwapWith(null)
+      if (frame) cancelAnimationFrame(frame)
+      if (ghost.current) ghost.current.style.display = 'none'
+      const swapped = swapTarget ? panels.find((p) => p.kind === swapTarget) : undefined
+      const land = swapped ? { x: swapped.x, y: swapped.y } : { x: next.x, y: next.y }
+      const commit = () => {
+        if (swapTarget) swapPanels(panel.kind, swapTarget, { x: start.x, y: start.y, w: start.w, h: start.h })
+        else if (next.x !== start.x || next.y !== start.y || next.w !== start.w || next.h !== start.h) movePanel(panel.kind, next)
+        raise(panel.kind)
+        setSwapWith(null)
+        box.current?.removeAttribute('data-dragging')
+        if (element) element.style.zIndex = ''
+        // The panel now stands at its new cell: drop the offset without animating it back.
+        requestAnimationFrame(() => {
+          if (!element) return
+          element.style.transition = 'none'
+          element.style.transform = ''
+          requestAnimationFrame(() => (element.style.transition = ''))
+        })
+      }
+      if (mode === 'move' && element) {
+        // Glide from the pointer to the cell it snaps to, then hand over to the layout.
+        element.style.transition = 'transform var(--dur-hover) var(--ease-out)'
+        element.style.transform = `translate3d(${(land.x - start.x) * cellW}px, ${(land.y - start.y) * cellH}px, 0)`
+        window.setTimeout(commit, 180)
+      } else commit()
       target.removeEventListener('pointermove', move)
       target.removeEventListener('pointerup', up)
       target.removeEventListener('pointercancel', up)
@@ -395,6 +478,11 @@ function Grid({ panels, arranging, gap, top, children }: { panels: Panel[]; arra
           />
         )}
       </AnimatePresence>
+      <div
+        ref={ghost}
+        aria-hidden="true"
+        className="pointer-events-none absolute z-[2000] hidden rounded-[var(--panel-radius)] border-2 border-dashed border-accent/70 bg-accent/10"
+      />
       <AnimatePresence>
         {panels.map((panel, i) => (
           <motion.div
@@ -404,8 +492,9 @@ function Grid({ panels, arranging, gap, top, children }: { panels: Panel[]; arra
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.18 } }}
             transition={{ duration: 0.45, ease: EASE, delay: Math.min(i, 6) * 0.05 }}
-            className="absolute transition-[left,top,width,height] duration-200 ease-out"
-            onPointerDown={() => raise(panel.kind)}
+            className="focus-panel absolute transition-[left,top,width,height] duration-(--dur-panel) ease-(--ease-out)"
+            // On release, not press: a press that starts a drag would re-render every panel first.
+            onPointerUp={() => raise(panel.kind)}
             style={{
               left: `${(panel.x / GRID_COLS) * 100}%`,
               top: `${(panel.y / GRID_ROWS) * 100}%`,
@@ -416,13 +505,11 @@ function Grid({ panels, arranging, gap, top, children }: { panels: Panel[]; arra
             }}
           >
             {children(panel, startDrag(panel))}
-            {swapWith === panel.kind && (
-              <div className="pointer-events-none absolute inset-0 z-30 grid place-items-center" style={{ padding: gap / 2 }}>
-                <div className="grid size-full place-items-center border-2 border-dashed border-accent bg-accent/15 text-sm font-semibold text-accent" style={{ borderRadius: 'var(--panel-radius)' }}>
-                  {t('focus.swap')}
-                </div>
+            <div className="focus-swap pointer-events-none absolute inset-0 z-30 hidden place-items-center" style={{ padding: gap / 2 }}>
+              <div className="grid size-full place-items-center border-2 border-dashed border-accent bg-accent/15 text-sm font-semibold text-accent" style={{ borderRadius: 'var(--panel-radius)' }}>
+                {t('focus.swap')}
               </div>
-            )}
+            </div>
           </motion.div>
         ))}
       </AnimatePresence>

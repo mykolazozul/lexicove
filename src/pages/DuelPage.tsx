@@ -372,7 +372,7 @@ function Questions({ state, now, setState }: { state: DuelState; now: () => numb
                     onClick={() => void choose(i)}
                     className={cx(
                       'flex min-h-14 items-center gap-3 rounded-control border px-4 py-3 text-left font-semibold transition-colors',
-                      isRight ? 'border-success bg-success/15 text-fg' : isWrong ? 'border-danger bg-danger/15 text-fg' : isPicked ? 'border-accent bg-accent/12' : 'border-line bg-surface hover:border-accent/60',
+                      isRight ? 'is-right text-fg' : isWrong ? 'is-wrong text-fg' : isPicked ? 'border-accent bg-accent/12' : 'border-line bg-surface hover:border-accent/60',
                     )}
                   >
                     <span className="grid size-6 shrink-0 place-items-center rounded-full border border-line text-xs text-subtle">{i + 1}</span>

@@ -194,7 +194,7 @@ export function Crossword({ words, onFinish }: GameProps) {
                     aria-label={t('games.crossword.cell', { number: current?.number ?? '' })}
                     className={cx(
                       'size-full rounded-[3px] border text-center font-display text-sm font-bold uppercase caret-transparent outline-none sm:text-lg',
-                      solved ? 'border-success bg-success/15' : wrong ? 'border-danger bg-danger/15 text-danger' : active?.cell === cell ? 'border-accent bg-accent/25' : currentCells.has(cell) ? 'border-accent/50 bg-accent/10' : 'border-line bg-surface',
+                      solved ? 'is-right' : wrong ? 'is-wrong text-danger' : active?.cell === cell ? 'border-accent bg-accent/25' : currentCells.has(cell) ? 'border-accent/50 bg-accent/10' : 'border-line bg-surface',
                     )}
                   />
                 </label>

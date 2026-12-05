@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useShallow } from 'zustand/react/shallow'
 import { useTranslation } from 'react-i18next'
 import { ArrowDown, ArrowUp, Check, CloudOff, Layers, Loader2, Plus, RefreshCw, Search, Trash2, X } from '../icons'
 import { confirmDialog } from '../Confirm'
@@ -21,7 +22,10 @@ const PAGE = 150
  */
 export function TablePanel() {
   const { t } = useTranslation()
-  const { words, rules, sources, syncing, saveWord, saveRule, deleteWord, deleteRule } = useLibrary()
+  // Only what the table shows: the whole store would re-render every row on any change (a sync flag, a toast).
+  const { words, rules, sources, syncing, saveWord, saveRule, deleteWord, deleteRule } = useLibrary(
+    useShallow((s) => ({ words: s.words, rules: s.rules, sources: s.sources, syncing: s.syncing, saveWord: s.saveWord, saveRule: s.saveRule, deleteWord: s.deleteWord, deleteRule: s.deleteRule })),
+  )
   const { wordColumns, ruleColumns, setColumns } = useFocus()
   const sync = useFocusSync()
   const [kind, setKind] = useState<Kind>('words')
