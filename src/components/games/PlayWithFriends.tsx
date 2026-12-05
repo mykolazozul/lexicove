@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { Check, Gamepad2, Loader2, Swords, Users } from '../icons'
+import { Check, Gamepad2, Loader2, Swords, Users, Zap } from '../icons'
 import { Modal } from '../Modal'
 import { PersonAvatar, PersonName } from '../community/People'
 import { Segmented } from '../ui'
 import { community, type FriendEntry } from '../../lib/community'
 import { cx } from '../../lib/cx'
-import { GAMES, loadDeckWords, playable, type GameMeta, type GameWord } from '../../lib/games'
+import { GAMES, gameMeta, loadDeckWords, playable, type GameMeta, type GameWord } from '../../lib/games'
 import { pickRoomWords, ROOM_MAX, RoomError, rooms, type RoomMode } from '../../lib/rooms'
 import { useLibrary } from '../../stores/library'
 import { toast } from '../../stores/toast'
@@ -110,9 +110,11 @@ export function RoomSetupModal({
     if (!chosen) return
     setBusy(true)
     try {
-      const pool = words && chosen.id === game?.id ? words : await wordsFor(chosen)
-      if (pool.length < chosen.needs) throw new RoomError('bad_words')
-      const id = await rooms.create(chosen.id, pickRoomWords(chosen, pool), picked, mode)
+      // A race is always played on translations (the speed round's words), whatever game was open.
+      const play = mode === 'race' ? gameMeta('speed')! : chosen
+      const pool = words && play.id === game?.id ? words : await wordsFor(play)
+      if (pool.length < Math.max(play.needs, mode === 'race' ? 4 : 0)) throw new RoomError('bad_words')
+      const id = await rooms.create(play.id, pickRoomWords(play, pool), picked, mode)
       onClose()
       navigate(`/play/${id}`)
     } catch (error) {
@@ -170,6 +172,7 @@ export function RoomSetupModal({
             options={[
               { value: 'versus', label: <span className="inline-flex items-center gap-1.5"><Swords className="size-4" />{t('rooms.modes.versus')}</span> },
               { value: 'coop', label: <span className="inline-flex items-center gap-1.5"><Users className="size-4" />{t('rooms.modes.coop')}</span> },
+              { value: 'race', label: <span className="inline-flex items-center gap-1.5"><Zap className="size-4" />{t('rooms.modes.race')}</span> },
             ]}
           />
           <p className="type-caption mt-2">{t(`rooms.modes.${mode}Hint`)}</p>

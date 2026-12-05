@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { ArrowRight, Check, ChevronRight, Coins, Flame, Sparkles, Target, Trophy } from '../components/icons'
 import { BrandIcon } from '../components/BrandIcon'
 import { ChestCard, QuestsCard } from '../components/home/Rewards'
+import { TeamChestCard } from '../components/chests/TeamChest'
 import { WordOfDayCard } from '../components/home/WordOfDay'
 import { ColumnChart } from '../components/charts'
 import { Card, IconChip, ProgressBar, ProgressRing, Reveal, SectionTitle, type ChipTone } from '../components/ui'
@@ -184,6 +185,10 @@ export function HomePage() {
 
           <Reveal delay={0.16}>
             <ChestCard />
+          </Reveal>
+
+          <Reveal delay={0.17}>
+            <TeamChestCard />
           </Reveal>
 
           {showNotion && (

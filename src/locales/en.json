@@ -317,6 +317,7 @@
   "games": {
     "gaps": {"masked":"The word with missing letters","placeholder":"Type the word","hint":"Open a letter"},
     "translate": {"placeholder":"In English","skip":"Skip"},
+    "odd": {"ask":"Which word is from another topic?"},
     "sentence": {"with":"A sentence with “{{word}}”","reset":"Start over"},
     "check": "Check",
     "reward": {
@@ -367,6 +368,7 @@
     "items": {
       "gaps": {"name":"Missing letters","short":"Fill in the missing letters","rules":"A few letters of the word are hidden, its translation beside it. Type the whole word and press Enter. +2 without a hint, +1 with one. 75 seconds in all."},
       "translate": {"name":"Speed translation","short":"See the translation, type the word","rules":"A translation is shown: type the English word. One typo still counts. How many in a minute?"},
+      "odd": {"name":"Odd one out","short":"Three words share a topic, one does not","rules":"Four words: three are from one topic (food, animals, work…), one is from another. Tap the odd one. +1 for each right pick. 60 seconds."},
       "sentence": {"name":"Build the sentence","short":"Put an example back together","rules":"An example of the word is cut into pieces: tap them in order to build the sentence. +1 for each one right. 90 seconds in all."},
       "pairs": {
         "name": "Match the pairs",
@@ -1296,7 +1298,8 @@
     "whichGame": "Which game",
     "modeTitle": "How to play",
     "whoTitle": "Who · up to {{count}} friends",
-    "modes": {"versus":"Who's best","coop":"Team goal","versusHint":"Everyone plays the same words; the best score wins 10 coins.","coopHint":"Everyone's points add up to one team goal. Reach it together and each player gets 10 coins."},
+    "modes": {"versus":"Who's best","coop":"Team goal","versusHint":"Everyone plays the same words; the best score wins 10 coins.","coopHint":"Everyone's points add up to one team goal. Reach it together and each player gets 10 coins.","race":"Speed duel","raceHint":"Everyone sees the same word at once. The first right answer takes the point, a wrong pick locks you out of that word. Most points win 10 Coins."},
+    "race": {"title":"Speed duel","rules":"{{count}} words. The first to pick the right translation scores; a wrong pick sits that word out.","question":"Word {{n}} of {{total}}","you":"You were first! +1","first":"{{name}} was first","nobody":"Nobody got it","locked":"Wrong: wait for the next word"},
     "playTogether": "Play together",
     "inviteMore": "Call more in",
     "invited_one": "Invite sent",
@@ -1391,6 +1394,7 @@
     "vsPrevious": "Compared with the period before",
     "profileLink": "Charts for the week, month and year, skills, vocabulary"
   },
+  "teamChest": {"title":"Team chest","subtitle_one":"You and {{count}} friend this week","subtitle_other":"You and {{count}} friends this week","alone":"Add friends: their XP fills it too","thisWeek":"Team XP this week","reached":"{{tier}} reached","none":"No chest yet","next":"{{xp}} XP to the {{tier}}","ready":"Last week’s {{tier}} is ready","lastWeek":"The team earned {{xp}} XP","open":"Open","findFriends":"Find friends","how":"Every XP you and your friends earn this week counts. Next week each of you opens the chest the team reached: 200 XP wooden, 800 silver, 2,000 golden, 5,000 legendary."},
   "chests": {
     "title": "Chests",
     "tiers": {

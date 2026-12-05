@@ -7,7 +7,7 @@ import { persist } from 'zustand/middleware'
 import { makeCloze, shuffle, type StudyWord } from './study'
 import { supabase } from './supabase'
 
-export type GameId = 'pairs' | 'speed' | 'rain' | 'balloons' | 'wordle' | 'crossword' | 'search' | 'anagrams' | 'truefalse' | 'memory' | 'listen' | 'context' | 'gaps' | 'translate' | 'sentence'
+export type GameId = 'pairs' | 'speed' | 'rain' | 'balloons' | 'wordle' | 'crossword' | 'search' | 'anagrams' | 'truefalse' | 'memory' | 'listen' | 'context' | 'gaps' | 'translate' | 'sentence' | 'odd'
 
 export type GameMeta = {
   id: GameId
@@ -22,6 +22,8 @@ export type GameMeta = {
   examples?: boolean
   /** Needs the device's voice (text to speech). */
   voice?: boolean
+  /** Needs words sorted into topics (the category column). */
+  topics?: boolean
 }
 
 export const GAMES: GameMeta[] = [
@@ -40,6 +42,7 @@ export const GAMES: GameMeta[] = [
   { id: 'gaps', emoji: '🧷', better: 'higher', needs: 4, letters: [3, 12] },
   { id: 'translate', emoji: '⌨️', better: 'higher', needs: 4 },
   { id: 'sentence', emoji: '🧱', better: 'higher', needs: 3, examples: true },
+  { id: 'odd', emoji: '🧐', better: 'higher', needs: 4, topics: true },
 ]
 
 export function gameMeta(id: string): GameMeta | undefined {
@@ -68,6 +71,10 @@ export function letterWords(words: readonly GameWord[], [min, max]: [number, num
 export function playable(game: GameMeta, words: readonly GameWord[]): GameWord[] {
   const withTranslation = words.filter((word) => word.word.trim() && word.translation.trim())
   if (game.examples) return withTranslation.filter((word) => makeCloze(word) !== null)
+  if (game.topics) {
+    const sorted = withTranslation.filter((word) => (word.category ?? '').trim())
+    return oddRound(sorted) ? sorted : []
+  }
   return game.letters ? letterWords(withTranslation, game.letters) : withTranslation
 }
 
@@ -378,4 +385,50 @@ export function favourWeak<T extends { id: string }>(words: readonly T[], progre
     rest[j] = swap
   }
   return [...weak, ...rest.slice(0, size - weak.length)]
+}
+
+// ---------- Odd one out ----------
+
+/**
+ * Topics that are too close to tell apart in a round (phrasal verbs and everyday verbs are both
+ * verbs), folded into one family. The odd word always comes from another family.
+ */
+export function topicFamily(category: string): string {
+  const name = category.replace(/^[^\p{L}]+/u, '').toLowerCase()
+  if (/verb|action/.test(name)) return 'verbs'
+  if (/abstract|study|school|grammar|phrase|communication|slang/.test(name)) return 'abstract'
+  if (/place|direction|movement/.test(name)) return 'places'
+  if (/money|shopping|work|business/.test(name)) return 'money'
+  if (/tech|device|internet/.test(name)) return 'tech'
+  if (/feeling|relationship|family|people/.test(name)) return 'people'
+  return name
+}
+
+export type OddRound = { words: GameWord[]; odd: number }
+
+/** Words grouped by topic family, only families with at least three words. */
+export function oddGroups(words: readonly GameWord[]): Map<string, GameWord[]> {
+  const groups = new Map<string, GameWord[]>()
+  for (const word of words) {
+    const category = (word.category ?? '').trim()
+    if (!category) continue
+    const family = topicFamily(category)
+    groups.set(family, [...(groups.get(family) ?? []), word])
+  }
+  return groups
+}
+
+/** One round: three words of one topic and one of another, shuffled; null if the words can't make one. */
+export function oddRound(words: readonly GameWord[], random = Math.random): OddRound | null {
+  const groups = oddGroups(words)
+  const big = [...groups.entries()].filter(([, list]) => list.length >= 3)
+  if (big.length === 0 || groups.size < 2) return null
+  const pick = <T,>(list: readonly T[]) => list[Math.floor(random() * list.length)]!
+  const [family, list] = pick(big)
+  const three = shuffle(list, random).slice(0, 3)
+  const others = words.filter((w) => w.category && topicFamily(w.category) !== family)
+  if (others.length === 0) return null
+  const odd = pick(others)
+  const round = shuffle([...three, odd], random)
+  return { words: round, odd: round.indexOf(odd) }
 }

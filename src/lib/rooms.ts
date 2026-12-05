@@ -8,8 +8,14 @@ import { supabase } from './supabase'
 
 export type RoomPlayer = { user: PublicCard; state: 'invited' | 'joined' | 'declined' | 'left'; score: number | null; finished_at: string | null }
 
-/** Versus: the best score wins. Co-op: everyone's score goes to one goal. */
-export type RoomMode = 'versus' | 'coop'
+/** Versus: the best score wins. Co-op: everyone's score goes to one goal. Race: the same word for all, first right answer scores. */
+export type RoomMode = 'versus' | 'coop' | 'race'
+
+/** One question of a race, as the server keeps it. */
+export type RaceRow = { q: number; opens_at: string; closed_at: string | null; winner: string | null; wrong: string[] }
+
+/** Seconds a race question stays open before anyone may skip it. */
+export const RACE_SECONDS = 12
 
 /** Six players in a room at most: the host and five friends. */
 export const ROOM_MAX = 6
@@ -54,6 +60,7 @@ export function roomPool(meta: GameMeta): number {
   if (meta.id === 'wordle') return 1
   if (meta.id === 'crossword' || meta.id === 'search') return 8
   if (meta.id === 'sentence') return 8
+  if (meta.id === 'odd') return 24
   return 12
 }
 
@@ -88,6 +95,19 @@ export const rooms = {
   leave: (id: string) => call<void>('game_room_leave', { p_room: id }),
   state: (id: string) => call<Room | null>('game_room_state', { p_room: id }),
   invites: () => call<RoomInvite[]>('game_room_invites'),
+  raceState: (id: string) => call<RaceRow[] | null>('game_race_state', { p_room: id }),
+  raceAnswer: (id: string, q: number, answer: string) => call<{ right: boolean | null }>('game_race_answer', { p_room: id, p_q: q, p_answer: answer }),
+  raceSkip: (id: string, q: number) => call<void>('game_race_skip', { p_room: id, p_q: q }),
+
+  /** Calls back whenever a race question opens or closes. */
+  watchRace(id: string, onChange: () => void): () => void {
+    if (!supabase) return () => {}
+    const channel = supabase
+      .channel(`race:${id}`)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'game_room_race', filter: `room=eq.${id}` }, onChange)
+      .subscribe()
+    return () => void supabase?.removeChannel(channel)
+  },
 
   /** Calls back whenever anything in the room changes. */
   watch(id: string, onChange: () => void): () => void {

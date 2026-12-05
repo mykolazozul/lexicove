@@ -318,6 +318,7 @@
   "games": {
     "gaps": {"masked":"La palabra con letras que faltan","placeholder":"Escribe la palabra","hint":"Abrir una letra"},
     "translate": {"placeholder":"En inglés","skip":"Saltar"},
+    "odd": {"ask":"¿Qué palabra es de otro tema?"},
     "sentence": {"with":"Una frase con «{{word}}»","reset":"Empezar de nuevo"},
     "check": "Comprobar",
     "reward": {
@@ -368,6 +369,7 @@
     "items": {
       "gaps": {"name":"Letras que faltan","short":"Completa las letras que faltan","rules":"Faltan algunas letras de la palabra y al lado está su traducción. Escribe la palabra entera y pulsa Enter. +2 sin pista, +1 con pista. 75 segundos en total."},
       "translate": {"name":"Traducción rápida","short":"Ves la traducción, escribes la palabra","rules":"Se muestra una traducción: escribe la palabra en inglés. Una errata cuenta igual. ¿Cuántas en un minuto?"},
+      "odd": {"name":"El intruso","short":"Tres palabras comparten tema, una no","rules":"Cuatro palabras: tres son de un tema (comida, animales, trabajo…) y una de otro. Toca la que sobra. +1 por cada acierto. 60 segundos."},
       "sentence": {"name":"Arma la frase","short":"Vuelve a montar un ejemplo","rules":"Un ejemplo de la palabra está cortado en trozos: tócalos en orden para armar la frase. +1 por cada una bien. 90 segundos en total."},
       "pairs": {
         "name": "Empareja",
@@ -1377,7 +1379,8 @@
     "whichGame": "Qué juego",
     "modeTitle": "Cómo jugar",
     "whoTitle": "Con quién · hasta {{count}} amigos",
-    "modes": {"versus":"Quién es mejor","coop":"Meta en equipo","versusHint":"Todos juegan las mismas palabras; el mejor resultado gana 10 monedas.","coopHint":"Los puntos de todos suman una meta de equipo. Si la alcanzan juntos, cada uno gana 10 monedas."},
+    "modes": {"versus":"Quién es mejor","coop":"Meta en equipo","versusHint":"Todos juegan las mismas palabras; el mejor resultado gana 10 monedas.","coopHint":"Los puntos de todos suman una meta de equipo. Si la alcanzan juntos, cada uno gana 10 monedas.","race":"Duelo rápido","raceHint":"Todos ven la misma palabra a la vez. La primera respuesta correcta se lleva el punto; si fallas, esperas a la siguiente. Quien más puntos tenga gana 10 Monedas."},
+    "race": {"title":"Duelo rápido","rules":"{{count}} palabras. Puntúa quien elige antes la traducción correcta; si fallas, esa palabra te la saltas.","question":"Palabra {{n}} de {{total}}","you":"¡Fuiste el primero! +1","first":"{{name}} fue primero","nobody":"Nadie acertó","locked":"Fallo: espera la siguiente palabra"},
     "playTogether": "Jugar juntos",
     "inviteMore": "Invitar a más",
     "invited_one": "Invitación enviada",
@@ -1478,6 +1481,7 @@
     "vsPrevious": "Comparado con el periodo anterior",
     "profileLink": "Gráficos de la semana, el mes y el año, habilidades, vocabulario"
   },
+  "teamChest": {"title":"Cofre de equipo","subtitle_one":"Tú y {{count}} amigo esta semana","subtitle_other":"Tú y {{count}} amigos esta semana","alone":"Añade amigos: su XP también lo llena","thisWeek":"XP del equipo esta semana","reached":"Alcanzado: {{tier}}","none":"Aún no hay cofre","next":"{{xp}} XP para: {{tier}}","ready":"Listo el de la semana pasada: {{tier}}","lastWeek":"El equipo ganó {{xp}} XP","open":"Abrir","findFriends":"Buscar amigos","how":"Cuenta todo el XP que tú y tus amigos ganáis esta semana. La siguiente, cada uno abre el cofre que alcanzó el equipo: 200 XP madera, 800 plata, 2000 oro, 5000 legendario."},
   "chests": {
     "title": "Cofres",
     "tiers": {

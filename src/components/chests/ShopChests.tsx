@@ -16,8 +16,8 @@ import { useEconomy, useEquipped, type ShopItem } from '../../stores/economy'
 import { useProfile } from '../../stores/profile'
 import { toast } from '../../stores/toast'
 
-type ChestKind = { id: string; tier: ChestTier; price: number }
-type Prize = { prize: 'coins' | 'item' | 'freeze' | 'boost'; coins: number; rarity: string | null; item: ShopItem | null }
+export type ChestKind = { id: string; tier: ChestTier; price: number }
+export type Prize = { prize: 'coins' | 'item' | 'freeze' | 'boost'; coins: number; rarity: string | null; item: ShopItem | null }
 type Tile = { key: string; kind: 'coins' | 'item' | 'freeze' | 'boost'; coins?: number; item?: ShopItem; rarity: string }
 
 /** What each chest can hold, for the list under it and for the reel's other tiles. */
@@ -96,7 +96,8 @@ export function ShopChests() {
 }
 
 /** Opening a chest: it shakes, the lid flies, a reel of prizes runs and slows onto what fell out. */
-function ChestOpening({ chest, onClose }: { chest: ChestKind; onClose: () => void }) {
+/** Opening a chest; `open` claims it on the server (the shop's purchase by default). */
+export function ChestOpening({ chest, onClose, open }: { chest: ChestKind; onClose: () => void; open?: () => Promise<{ data: unknown; error: { message: string } | null }> }) {
   const { t } = useTranslation()
   const viewer = useViewer()
   const equipped = useEquipped()
@@ -147,7 +148,7 @@ function ChestOpening({ chest, onClose }: { chest: ChestKind; onClose: () => voi
     chestSound('shake')
     void (async () => {
       const started = Date.now()
-      const { data, error } = supabase ? await supabase.rpc('open_shop_chest', { p_chest: chest.id }) : { data: null, error: new Error('offline') }
+      const { data, error } = open ? await open() : supabase ? await supabase.rpc('open_shop_chest', { p_chest: chest.id }) : { data: null, error: new Error('offline') }
       if (error || !data) {
         toast(t(String(error?.message ?? '').includes('not enough') ? 'shop.errors.not_enough_coins' : 'shop.errors.unknown', { defaultValue: t('errors.generic') }), 'error')
         onClose()

@@ -1,0 +1,198 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Loader2, Zap } from '../icons'
+import { Card } from '../ui'
+import { PersonAvatar } from '../community/People'
+import { useSound } from '../../lib/cosmetics'
+import { cx } from '../../lib/cx'
+import { RACE_SECONDS, rooms, type RaceRow, type Room } from '../../lib/rooms'
+
+/** A small seeded random, so every player builds the same options for a question. */
+function seeded(seed: string): () => number {
+  let h = 2166136261
+  for (const ch of seed) h = Math.imul(h ^ ch.charCodeAt(0), 16777619)
+  return () => {
+    h = Math.imul(h ^ (h >>> 15), 2246822507)
+    h = Math.imul(h ^ (h >>> 13), 3266489909)
+    h ^= h >>> 16
+    return (h >>> 0) / 4294967296
+  }
+}
+
+/** The word of question q and four translations to pick from, the same on every screen. */
+export function raceQuestion(room: Pick<Room, 'id' | 'words'>, q: number): { word: string; options: string[] } {
+  const words = room.words
+  const word = words[q % words.length]!
+  const random = seeded(`${room.id}:${q}`)
+  const others = [...new Set(words.map((w) => w.translation).filter((tr) => tr !== word.translation))]
+  for (let i = others.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1))
+    ;[others[i], others[j]] = [others[j]!, others[i]!]
+  }
+  const options = [word.translation, ...others.slice(0, 3)]
+  for (let i = options.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1))
+    ;[options[i], options[j]] = [options[j]!, options[i]!]
+  }
+  return { word: word.word, options }
+}
+
+/**
+ * A race: everyone sees the same word at the same moment; the first right answer takes the point
+ * and the next word comes. A wrong pick locks you out of that word. Ten words.
+ */
+export function RaceBoard({ room }: { room: Room }) {
+  const { t } = useTranslation()
+  const sound = useSound()
+  const [rows, setRows] = useState<RaceRow[]>([])
+  const [now, setNow] = useState(Date.now())
+  const [picked, setPicked] = useState<{ q: number; option: string } | null>(null)
+  const loading = useRef(false)
+
+  const load = useCallback(async () => {
+    if (loading.current) return
+    loading.current = true
+    try {
+      setRows((await rooms.raceState(room.id)) ?? [])
+    } catch {
+      // The next change or tick tries again.
+    } finally {
+      loading.current = false
+    }
+  }, [room.id])
+
+  useEffect(() => {
+    void load()
+    const stop = rooms.watchRace(room.id, () => void load())
+    const tick = setInterval(() => setNow(Date.now()), 200)
+    const safety = setInterval(() => document.visibilityState === 'visible' && void load(), 3000)
+    return () => {
+      stop()
+      clearInterval(tick)
+      clearInterval(safety)
+    }
+  }, [room.id, load])
+
+  const current = rows.at(-1)
+  const total = Math.min(10, room.words.length)
+  const question = useMemo(() => (current ? raceQuestion(room, current.q) : null), [room, current?.q]) // eslint-disable-line react-hooks/exhaustive-deps
+  const opensIn = current ? Date.parse(current.opens_at) - now : 0
+  const open = current && !current.closed_at && opensIn <= 0
+  const secondsLeft = current ? Math.max(0, Math.ceil(RACE_SECONDS - (now - Date.parse(current.opens_at)) / 1000)) : RACE_SECONDS
+  const lockedOut = Boolean(current && (current.wrong.includes(room.me) || (picked?.q === current.q && !current.closed_at)))
+
+  // A question nobody answers in time: anyone may move the race on.
+  const skipped = useRef(-1)
+  useEffect(() => {
+    if (!current || current.closed_at || secondsLeft > 0 || skipped.current === current.q) return
+    skipped.current = current.q
+    void rooms.raceSkip(room.id, current.q).then(load).catch(() => {})
+  }, [current, secondsLeft, room.id, load])
+
+  // A sound when a question closes: mine or someone else's.
+  const heard = useRef(-1)
+  useEffect(() => {
+    if (!current?.closed_at || heard.current === current.q) return
+    heard.current = current.q
+    if (current.winner === room.me) sound('coin')
+  }, [current, room.me, sound])
+
+  async function choose(option: string) {
+    if (!current || !open || lockedOut) return
+    setPicked({ q: current.q, option })
+    try {
+      const result = await rooms.raceAnswer(room.id, current.q, option)
+      if (result.right === null) setPicked(null) // too early or already over: no harm done
+      else sound(result.right ? 'correct' : 'wrong')
+    } catch {
+      setPicked(null)
+    }
+    void load()
+  }
+
+  const players = room.players.filter((p) => p.state === 'joined')
+  const wins = (id: string) => rows.filter((r) => r.winner === id).length
+  const truth = current ? room.words[current.q % room.words.length]!.translation : ''
+  const winner = current?.winner ? players.find((p) => p.user.id === current.winner) : null
+
+  if (!current || !question) {
+    return (
+      <Card className="grid min-h-48 place-items-center">
+        <Loader2 className="size-8 animate-spin text-accent" />
+      </Card>
+    )
+  }
+
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-wrap gap-2" aria-live="polite">
+        {players.map((p) => (
+          <span key={p.user.id} className={cx('inline-flex items-center gap-2 rounded-full border py-1 pr-3 pl-1 text-sm', p.user.id === room.me ? 'border-accent/50 bg-accent/10' : 'border-line bg-surface')}>
+            <PersonAvatar user={p.user} size={24} />
+            <span className="max-w-28 truncate font-semibold">{p.user.display_name}</span>
+            <span className="font-display font-semibold tabular-nums">{wins(p.user.id)}</span>
+          </span>
+        ))}
+      </div>
+
+      <Card glow className="flex flex-col gap-5">
+        <div className="flex items-center justify-between text-sm text-muted">
+          <span className="font-semibold">{t('rooms.race.question', { n: current.q + 1, total })}</span>
+          {open && (
+            <span className={cx('inline-flex items-center gap-1 font-semibold tabular-nums', secondsLeft <= 3 && 'text-danger')}>
+              <Zap className="size-4" />
+              {secondsLeft}
+            </span>
+          )}
+        </div>
+
+        {opensIn > 0 ? (
+          <div className="grid min-h-40 place-items-center">
+            <span key={Math.ceil(opensIn / 1000)} className="react-pop font-display text-6xl font-semibold text-accent tabular-nums">
+              {Math.ceil(opensIn / 1000)}
+            </span>
+          </div>
+        ) : (
+          <>
+            <p lang="en" className="text-center font-display text-3xl font-semibold break-words sm:text-4xl">
+              {question.word}
+            </p>
+            <div className="grid gap-2.5 sm:grid-cols-2">
+              {question.options.map((option) => {
+                const closed = Boolean(current.closed_at)
+                const mine = picked?.q === current.q && picked.option === option
+                return (
+                  <button
+                    key={option}
+                    type="button"
+                    lang="uk"
+                    disabled={closed || lockedOut}
+                    onClick={() => void choose(option)}
+                    className={cx(
+                      'min-h-14 rounded-control border px-4 py-3 text-left font-semibold break-words transition-colors',
+                      closed && option === truth ? 'is-right' : mine && (closed || current.wrong.includes(room.me)) ? 'is-wrong' : mine ? 'border-accent bg-accent/10' : 'border-line bg-surface hover:border-accent/60',
+                      lockedOut && !closed && !mine && 'opacity-50',
+                    )}
+                  >
+                    {option}
+                  </button>
+                )
+              })}
+            </div>
+            <p className="min-h-5 text-center text-sm font-semibold" aria-live="polite">
+              {current.closed_at
+                ? winner
+                  ? winner.user.id === room.me
+                    ? <span className="text-success">{t('rooms.race.you')}</span>
+                    : <span className="text-muted">{t('rooms.race.first', { name: winner.user.display_name })}</span>
+                  : <span className="text-muted">{t('rooms.race.nobody')}</span>
+                : lockedOut
+                  ? <span className="text-muted">{t('rooms.race.locked')}</span>
+                  : null}
+            </p>
+          </>
+        )}
+      </Card>
+    </div>
+  )
+}

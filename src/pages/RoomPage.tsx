@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { Check, Clock, Crown, Loader2, LogOut, Play, RotateCcw, UserPlus, Users, X } from '../components/icons'
 import { InviteMoreModal } from '../components/games/PlayWithFriends'
+import { RaceBoard } from '../components/games/RaceBoard'
 import { Confetti } from '../components/Confetti'
 import { PersonName, PersonAvatar } from '../components/community/People'
 import { Card } from '../components/ui'
@@ -91,7 +92,7 @@ export function RoomPage() {
   async function again() {
     const friends = joined.map((p) => p.user.id).filter((uid) => uid !== room!.me)
     await act(async () => {
-      const next = await rooms.create(meta.id, pickRoomWords(meta, room!.words), friends)
+      const next = await rooms.create(meta.id, pickRoomWords(meta, room!.words), friends, room!.mode)
       navigate(`/play/${next}`)
     })
   }
@@ -100,10 +101,10 @@ export function RoomPage() {
     <div className="flex flex-col gap-5">
       <div className="flex items-center gap-3">
         <span className="text-2xl" aria-hidden="true">
-          {meta.emoji}
+          {room.mode === 'race' ? '⚡' : meta.emoji}
         </span>
         <div className="min-w-0 flex-1">
-          <h1 className="font-display text-xl font-semibold">{t(`games.items.${meta.id}.name`)}</h1>
+          <h1 className="font-display text-xl font-semibold">{room.mode === 'race' ? t('rooms.race.title') : t(`games.items.${meta.id}.name`)}</h1>
           <p className="text-sm text-muted">
             {t('rooms.subtitle', { count: joined.length })} · {t(`rooms.modes.${room.mode}`)}
           </p>
@@ -167,13 +168,15 @@ export function RoomPage() {
             </p>
           )}
           <p className="text-center text-xs text-subtle">
-            {room.mode === 'coop' ? t(meta.better === 'lower' ? 'rooms.coopRulesTime' : 'rooms.coopRules', { count: room.words.length, goal: formatScore(meta, room.coop_goal * (meta.better === 'lower' ? 1 : Math.max(joined.length, 1)), t) }) : t('rooms.rules', { count: room.words.length })}
+            {room.mode === 'race' ? t('rooms.race.rules', { count: Math.min(10, room.words.length) }) : room.mode === 'coop' ? t(meta.better === 'lower' ? 'rooms.coopRulesTime' : 'rooms.coopRules', { count: room.words.length, goal: formatScore(meta, room.coop_goal * (meta.better === 'lower' ? 1 : Math.max(joined.length, 1)), t) }) : t('rooms.rules', { count: room.words.length })}
           </p>
           <InviteMoreModal open={inviting} onClose={() => setInviting(false)} roomId={room.id} inRoom={room.players.filter((p) => p.state === 'joined' || p.state === 'invited').map((p) => p.user.id)} />
         </Card>
       )}
 
-      {room.status === 'playing' && mine?.state === 'joined' && (
+      {room.status === 'playing' && mine?.state === 'joined' && room.mode === 'race' && <RaceBoard room={room} />}
+
+      {room.status === 'playing' && mine?.state === 'joined' && room.mode !== 'race' && (
         <>
           {room.mode === 'coop' && <TeamGoal room={room} meta={meta} />}
           <Scoreboard room={room} meta={meta} />

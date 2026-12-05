@@ -108,5 +108,8 @@
     "errors": {
       "name_bad_word": "Ese nombre no está permitido: sin palabrotas ni insultos"
     }
+  },
+  "teamChest": {
+    "how": "Cuenta todo el XP que tú y tus amigos ganan esta semana. La siguiente, cada uno abre el cofre que alcanzó el equipo: 200 XP madera, 800 plata, 2000 oro, 5000 legendario."
   }
 }
