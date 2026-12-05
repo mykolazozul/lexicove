@@ -28,6 +28,8 @@ export function startFriendPulse(): () => void {
       for (const friend of pulse.online) if (!known.has(friend.id)) toast(i18n.t('friends.cameOnline', { name: friend.name }), 'ok', '🟢')
     }
     known = now
+    // Being verified is news whatever the friend alerts say.
+    for (const note of pulse.notes) if (note.kind === 'verified') toast(i18n.t('profile.badge.youAreVerified'), 'reward', '✅')
     if (!alerts) return
     for (const note of pulse.notes) {
       if (note.kind !== 'record_beaten' || !note.data.game) continue

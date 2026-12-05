@@ -310,9 +310,20 @@ export function SessionPage() {
           exit={{ opacity: 0, x: -24 }}
           transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
         >
-          <Card glow padding="p-6 sm:p-10" className={cardBack ? `card-back-${cardBack.data.style}` : undefined}>
-            <StepView step={step} progress={progress} onResult={onResult} onRate={onRate} onSkip={next} />
-          </Card>
+          {/* A flashcard is a card of its own, so it isn't put in a second frame. */}
+          {step.mode === 'cards' ? (
+            <Flashcard
+              word={step.word}
+              isNew={step.isNew}
+              progress={progress.get(step.word.id)}
+              onRate={onRate}
+              skin={cardBack ? `card-back-${cardBack.data.style}` : undefined}
+            />
+          ) : (
+            <Card glow padding="p-6 sm:p-10" className={cardBack ? `card-back-${cardBack.data.style}` : undefined}>
+              <StepView step={step} progress={progress} onResult={onResult} onRate={onRate} onSkip={next} />
+            </Card>
+          )}
         </motion.div>
       </AnimatePresence>
 
@@ -454,9 +465,9 @@ function Feedback({ step, result, onNext }: { step: Step; result: QuestionResult
     >
       <div className="flex min-w-0 flex-1 gap-3">
         {result.correct ? (
-          <CircleCheck className={cx('size-6 shrink-0', close ? 'text-coin' : 'text-success')} />
+          <CircleCheck className={cx('react-pop size-6 shrink-0', close ? 'text-coin' : 'text-success')} />
         ) : (
-          <CircleX className="size-6 shrink-0 text-danger" />
+          <CircleX className="react-pop size-6 shrink-0 text-danger" />
         )}
         <div className="min-w-0">
           <p className="font-semibold">{result.correct ? (close ? t('learn.feedback.close') : t('learn.feedback.correct')) : t('learn.feedback.wrong')}</p>

@@ -161,9 +161,14 @@ export function Crossword({ words, onFinish }: GameProps) {
       </GameBar>
 
       <Card padding="p-2.5 sm:p-6" className="flex flex-col gap-5 lg:flex-row">
-        {/* On a phone a wide puzzle scrolls sideways instead of shrinking past a finger tip. */}
-        <div className="mx-auto w-full max-w-md shrink-0 overflow-x-auto lg:max-w-2xl">
-          <div className="grid gap-0.5" style={{ gridTemplateColumns: `repeat(${puzzle.width}, max(1.625rem, calc((100% - ${(puzzle.width - 1) * 2}px) / ${puzzle.width})))` }}>
+        {/* On a phone a wide puzzle scrolls sideways instead of shrinking past a finger tip. From a
+            tablet up the whole puzzle fits the screen: its width is held to what the height allows
+            (--fit: the screen height less the bars above it, times the puzzle's width over its height). */}
+        <div className="mx-auto w-full max-w-md shrink-0 overflow-x-auto sm:max-w-none lg:min-w-0 lg:flex-1">
+          <div
+            className="mx-auto grid w-full gap-0.5 sm:max-w-(--fit)"
+            style={{ '--fit': `calc((100dvh - 17rem) * ${puzzle.width} / ${puzzle.height})`, gridTemplateColumns: `repeat(${puzzle.width}, max(1.625rem, calc((100% - ${(puzzle.width - 1) * 2}px) / ${puzzle.width})))` } as React.CSSProperties}
+          >
             {Array.from({ length: puzzle.height * puzzle.width }, (_, i) => {
               const cell = key(Math.floor(i / puzzle.width), i % puzzle.width)
               const item = cells.get(cell)
@@ -197,7 +202,7 @@ export function Crossword({ words, onFinish }: GameProps) {
             })}
           </div>
         </div>
-        <div className="grid flex-1 gap-4 sm:grid-cols-2 lg:grid-cols-1">
+        <div className="grid content-start gap-5 sm:grid-cols-2 lg:w-80 lg:flex-none lg:grid-cols-1 xl:w-96">
           <div>
             <h4 className="mb-1 text-sm font-semibold">{t('games.crossword.across')}</h4>
             <ol className="flex flex-col">{clues('across')}</ol>

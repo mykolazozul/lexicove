@@ -113,7 +113,7 @@ export function PersonPage() {
             <div className="min-w-0 flex-1 sm:pb-1">
               <div className="flex flex-wrap items-center gap-2">
                 <DisplayName name={user.display_name} color={look.nameColor} className="font-display text-2xl font-semibold" />
-                {user.verified && <VerifiedBadge />}
+                {user.verified && <VerifiedBadge badge={user.badge} />}
                 <RoleBadge role={user.role} />
               </div>
               <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">

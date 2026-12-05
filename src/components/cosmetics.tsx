@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { BadgeCheck, Crown, Volume2 } from './icons'
+import { BadgeCheck, CheckCircle, Crown, Volume2 } from './icons'
 import type { ReactNode } from 'react'
 import { cx } from '../lib/cx'
 import { play, type Pack } from '../lib/sounds'
@@ -64,11 +64,33 @@ export function DisplayName({ name, color, className }: { name: string; color?: 
 }
 
 /** The blue check on accounts the owner verified. */
-export function VerifiedBadge({ className }: { className?: string }) {
+/** What a verified person may show instead of the blue check (profiles.verified_badge). */
+export const VERIFIED_BADGES = ['check', 'check-gold', 'check-green', 'check-pink', 'seal', 'star', 'crown', 'gem', 'fire', 'sparkles'] as const
+export type VerifiedBadgeKind = (typeof VERIFIED_BADGES)[number]
+
+const CHECK_COLORS: Partial<Record<VerifiedBadgeKind, string>> = {
+  check: '#1d9bf0',
+  'check-gold': '#f5b301',
+  'check-green': '#22c55e',
+  'check-pink': '#ec4899',
+}
+const BADGE_EMOJI: Partial<Record<VerifiedBadgeKind, string>> = { star: '⭐', crown: '👑', gem: '💎', fire: '🔥', sparkles: '✨' }
+
+export function VerifiedBadge({ className, badge }: { className?: string; badge?: string | null }) {
   const { t } = useTranslation()
+  const kind = (VERIFIED_BADGES as readonly string[]).includes(badge ?? '') ? (badge as VerifiedBadgeKind) : 'check'
+  const emoji = BADGE_EMOJI[kind]
   return (
-    <span className={cx('inline-flex shrink-0', className)} title={t('profile.verified')} role="img" aria-label={t('profile.verified')}>
-      <BadgeCheck weight="fill" className="size-[1.15em] text-[#1d9bf0]" />
+    <span className={cx('inline-flex shrink-0 items-center', className)} title={t('profile.verified')} role="img" aria-label={t('profile.verified')}>
+      {emoji ? (
+        <span className="text-[1em] leading-none" aria-hidden="true">
+          {emoji}
+        </span>
+      ) : kind === 'seal' ? (
+        <CheckCircle weight="fill" className="size-[1.15em] text-accent" />
+      ) : (
+        <BadgeCheck weight="fill" className="size-[1.15em]" style={{ color: CHECK_COLORS[kind] }} />
+      )}
     </span>
   )
 }

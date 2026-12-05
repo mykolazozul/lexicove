@@ -1,12 +1,12 @@
 import { useEffect, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { ArrowRight, BookOpen, BookText, Coins, Flame, Gamepad2, GraduationCap, Lock, Sparkles, Target, Trophy } from '../components/icons'
+import { ArrowRight, Check, ChevronRight, Coins, Flame, Sparkles, Target, Trophy } from '../components/icons'
 import { BrandIcon } from '../components/BrandIcon'
-import { GamesCard } from '../components/GamesCard'
 import { ChestCard, QuestsCard } from '../components/home/Rewards'
 import { WordOfDayCard } from '../components/home/WordOfDay'
-import { Card, IconChip, ProgressBar, ProgressRing, Reveal, type ChipTone } from '../components/ui'
+import { ColumnChart } from '../components/charts'
+import { Card, IconChip, ProgressBar, ProgressRing, Reveal, SectionTitle, type ChipTone } from '../components/ui'
 import { cx } from '../lib/cx'
 import { useViewer } from '../lib/viewer'
 import { useLibrary } from '../stores/library'
@@ -20,14 +20,6 @@ function greetingKey(hour: number) {
   return 'night'
 }
 
-const ISLANDS = [
-  { key: 'food', emoji: '🍽️' },
-  { key: 'animals', emoji: '🐾' },
-  { key: 'travel', emoji: '🛣️' },
-  { key: 'work', emoji: '💼' },
-  { key: 'phrasal', emoji: '🧩' },
-  { key: 'feelings', emoji: '🧠' },
-] as const
 
 export function HomePage() {
   const { t, i18n } = useTranslation()
@@ -52,161 +44,164 @@ export function HomePage() {
   }, [viewer.isGuest, docsLoaded, loadDocs])
   const lastDoc = [...docs].sort((x, y) => y.opened_at.localeCompare(x.opened_at))[0]
   const learnedToday = summary?.today ?? 0
+  const due = summary?.due ?? 0
+  const goalDone = learnedToday >= dailyGoal
   const accuracy =
-    summary && summary.accuracy_30d.total > 0
-      ? `${Math.round((summary.accuracy_30d.correct / summary.accuracy_30d.total) * 100)}%`
-      : '—'
+    summary && summary.accuracy_30d.total > 0 ? `${Math.round((summary.accuracy_30d.correct / summary.accuracy_30d.total) * 100)}%` : '—'
 
   const name = viewer.isGuest ? t('home.friend') : viewer.name.split(' ')[0]
 
+  // One next step, the most useful one right now: words waiting, then the goal, then the book.
+  const next =
+    due > 0
+      ? { to: '/learn', title: t('home.next.review', { count: due }), text: t('home.next.reviewText'), cta: t('home.next.reviewCta') }
+      : !goalDone
+        ? { to: '/learn', title: t('home.goal.title'), text: t('home.goal.text', { goal: dailyGoal }), cta: t('home.goal.start') }
+        : lastDoc
+          ? { to: `/reader/${lastDoc.id}`, title: t('home.next.read'), text: lastDoc.title, cta: t('home.jump.continue') }
+          : { to: '/games', title: t('home.goal.done'), text: t('home.next.doneText'), cta: t('home.jump.games') }
+
+  // The plan for today, ticked off as it gets done.
+  const plan = [
+    { key: 'review', to: '/learn', done: summary !== null && due === 0, title: t('home.plan.review'), meta: due > 0 ? t('home.jump.due', { count: due }) : t('home.plan.reviewDone') },
+    { key: 'goal', to: '/learn', done: goalDone, title: t('home.plan.goal', { goal: dailyGoal }), meta: `${Math.min(learnedToday, dailyGoal)}/${dailyGoal}` },
+    ...(lastDoc
+      ? [{ key: 'read', to: `/reader/${lastDoc.id}`, done: false, title: t('home.plan.read'), meta: `${lastDoc.title} · ${Math.round((lastDoc.progress.share ?? 0) * 100)}%` }]
+      : []),
+    { key: 'words', to: '/words', done: false, title: t('home.jump.words'), meta: libraryLoaded ? t('home.jump.wordsCount', { count: wordCount }) : t('home.jump.wordsText') },
+  ]
+
+  // The last fourteen days of answers, for the small chart.
+  const recent = Array.from({ length: 14 }, (_, i) => {
+    const date = new Date()
+    date.setDate(date.getDate() - 13 + i)
+    const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+    return {
+      label: date.toLocaleDateString(i18n.language, { day: 'numeric', month: 'short' }),
+      hint: date.toLocaleDateString(i18n.language, { weekday: 'long', day: 'numeric', month: 'long' }),
+      value: summary?.activity.find((entry) => entry.day === key)?.count ?? 0,
+    }
+  })
+
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-8">
       <Reveal>
-        <p className="text-xs font-semibold tracking-[0.18em] text-subtle uppercase">
-          {new Date().toLocaleDateString(i18n.language, { weekday: 'long', day: 'numeric', month: 'long' })}
-        </p>
-        <h2 className="mt-2 font-display text-3xl font-semibold tracking-tight sm:text-4xl">
-          {t(`home.greeting.${greetingKey(new Date().getHours())}`, { name })}
-        </h2>
+        <p className="type-overline">{new Date().toLocaleDateString(i18n.language, { weekday: 'long', day: 'numeric', month: 'long' })}</p>
+        <h1 className="type-title mt-2">{t(`home.greeting.${greetingKey(new Date().getHours())}`, { name })}</h1>
         <p className="mt-2 text-muted">{t('home.subtitle')}</p>
       </Reveal>
 
-      {/* Today: the goal and the streak together, the way to keep both. */}
-      <Reveal delay={0.05}>
-        <Card glow padding="p-0" className="overflow-hidden">
-          <div className="bg-gradient-accent pointer-events-none absolute -top-24 -right-24 -z-10 size-72 rounded-full opacity-20 blur-3xl" />
-          <div className="grid lg:grid-cols-[1.4fr_1fr]">
-            <div className="flex flex-col items-center gap-6 p-5 sm:flex-row sm:p-7">
-              <ProgressRing value={learnedToday} max={dailyGoal}>
-                <div>
-                  <div className="font-display text-3xl font-semibold tabular-nums">{learnedToday}</div>
-                  <div className="text-xs text-muted">{t('home.goal.progress', { goal: dailyGoal })}</div>
-                </div>
-              </ProgressRing>
-              <div className="flex-1 text-center sm:text-left">
-                <p className="text-xs font-semibold tracking-wider text-accent uppercase">{t('home.today')}</p>
-                <h3 className="mt-1 font-display text-xl font-semibold text-balance">
-                  {learnedToday >= dailyGoal ? t('home.goal.done') : t('home.goal.title')}
-                </h3>
-                <p className="mt-1.5 text-sm text-muted">{t('home.goal.text', { goal: dailyGoal })}</p>
-                <div className="mt-5 flex flex-wrap justify-center gap-2.5 sm:justify-start">
-                  <Link to="/learn" className="btn btn-primary">
-                    {t('home.goal.start')}
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_22rem]">
+        {/* The main column: today first, then how the last two weeks went, then the quests. */}
+        <div className="flex min-w-0 flex-col gap-6">
+          <Reveal delay={0.04}>
+            <Card glow padding="p-0" className="overflow-hidden">
+              <div className="flex flex-col items-center gap-6 p-6 sm:flex-row sm:items-center sm:p-8">
+                <ProgressRing value={learnedToday} max={dailyGoal}>
+                  <div>
+                    <div className="font-display text-3xl font-semibold tabular-nums">{learnedToday}</div>
+                    <div className="text-xs text-muted">{t('home.goal.progress', { goal: dailyGoal })}</div>
+                  </div>
+                </ProgressRing>
+                <div className="min-w-0 flex-1 text-center sm:text-left">
+                  <p className="type-overline text-accent">{t('home.next.label')}</p>
+                  <h2 className="type-heading mt-1.5 text-xl text-balance sm:text-2xl">{next.title}</h2>
+                  <p className="mt-1.5 line-clamp-2 text-sm text-muted">{next.text}</p>
+                  <Link to={next.to} className="btn btn-primary mt-5">
+                    {next.cta}
                     <ArrowRight className="size-4" />
-                  </Link>
-                  <Link to="/words" className="btn btn-secondary">
-                    {t('home.goal.addWords')}
                   </Link>
                 </div>
               </div>
-            </div>
-            <div className="border-t border-line p-5 sm:p-7 lg:border-t-0 lg:border-l">
-              <StreakWeek streak={viewer.streak} locale={i18n.language} activeDays={summary?.days ?? []} />
-            </div>
-          </div>
-        </Card>
-      </Reveal>
+              <div className="border-t border-line">
+                <p className="type-overline px-6 pt-5 sm:px-8">{t('home.plan.title')}</p>
+                <ul className="mt-2 pb-2">
+                  {plan.map((item) => (
+                    <li key={item.key}>
+                      <Link to={item.to} className="group flex items-center gap-3.5 px-6 py-3 transition-colors duration-(--dur-hover) hover:bg-surface sm:px-8">
+                        <span
+                          className={cx(
+                            'grid size-6 shrink-0 place-items-center rounded-full border transition-colors duration-(--dur-hover)',
+                            item.done ? 'border-success bg-success text-bg' : 'border-line text-transparent group-hover:border-accent',
+                          )}
+                          aria-hidden="true"
+                        >
+                          <Check className="size-3.5" strokeWidth={3} />
+                        </span>
+                        <span className={cx('min-w-0 flex-1 font-medium', item.done && 'text-muted line-through decoration-line')}>{item.title}</span>
+                        <span className="max-w-[45%] truncate text-sm text-muted tabular-nums">{item.meta}</span>
+                        <ChevronRight className="size-4 shrink-0 text-subtle transition-transform duration-(--dur-hover) group-hover:translate-x-0.5" />
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </Card>
+          </Reveal>
 
-      {/* Where to go on: each tile says what is waiting there. */}
-      <Reveal delay={0.1}>
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <JumpTile
-            to="/learn"
-            icon={<GraduationCap className="size-5" />}
-            tone="accent"
-            title={t('home.jump.learn')}
-            text={summary && summary.due > 0 ? t('home.jump.due', { count: summary.due }) : t('home.jump.learnText')}
-          />
-          <JumpTile
-            to={lastDoc ? `/reader/${lastDoc.id}` : '/reader'}
-            icon={<BookOpen className="size-5" />}
-            tone="success"
-            title={lastDoc ? t('home.jump.continue') : t('home.jump.reader')}
-            text={lastDoc ? lastDoc.title : t('home.jump.readerText')}
-            progress={lastDoc ? Math.round((lastDoc.progress.share ?? 0) * 100) : undefined}
-          />
-          <JumpTile
-            to="/words"
-            icon={<BookText className="size-5" />}
-            tone="coin"
-            title={t('home.jump.words')}
-            text={libraryLoaded ? t('home.jump.wordsCount', { count: wordCount }) : t('home.jump.wordsText')}
-          />
-          <JumpTile to="/games" icon={<Gamepad2 className="size-5" />} tone="fire" title={t('home.jump.games')} text={t('home.jump.gamesText')} />
+          {!viewer.isGuest && (
+            <Reveal delay={0.08}>
+              <section>
+                <SectionTitle action={<Link to="/stats" className="text-sm font-semibold text-accent">{t('home.activity.all')}</Link>}>
+                  {t('home.activity.title')}
+                </SectionTitle>
+                <Card>
+                  <ColumnChart caption={t('home.activity.title')} points={recent} height={140} />
+                </Card>
+              </section>
+            </Reveal>
+          )}
+
+          <Reveal delay={0.12}>
+            <QuestsCard />
+          </Reveal>
         </div>
-      </Reveal>
 
-      {/* The numbers in one card, the level with how far to the next one. */}
-      <Reveal delay={0.15}>
-        <Card padding="p-0">
-          <dl className="grid grid-cols-2 lg:grid-cols-4">
-            <Figure icon={Coins} tone="coin" label={t('home.stats.coins')} value={viewer.coins.toLocaleString()} className="border-r border-b border-line lg:border-b-0" />
-            <Figure icon={Sparkles} tone="xp" label={t('home.stats.level')} value={String(viewer.level)} className="border-b border-line lg:border-r lg:border-b-0">
-              <ProgressBar value={viewer.intoLevel} max={viewer.needed} className="mt-2 h-1.5" />
-            </Figure>
-            <Figure icon={Trophy} tone="success" label={t('home.stats.learned')} value={String(summary?.learned ?? 0)} className="border-r border-line" />
-            <Figure icon={Target} tone="accent-2" label={t('home.stats.accuracy')} value={accuracy} />
-          </dl>
-        </Card>
-      </Reveal>
+        {/* The side: the streak, the numbers, a word for today, the chest. */}
+        <aside className="flex min-w-0 flex-col gap-6">
+          <Reveal delay={0.06}>
+            <Card>
+              <StreakWeek streak={viewer.streak} locale={i18n.language} activeDays={summary?.days ?? []} />
+            </Card>
+          </Reveal>
 
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        <Reveal delay={0.17} className={cx('md:col-span-2', showNotion ? 'lg:col-span-1' : 'lg:col-span-2')}>
-          <WordOfDayCard />
-        </Reveal>
-        <Reveal delay={0.18}>
-          <GamesCard />
-        </Reveal>
-        {showNotion && (
-        <Reveal delay={0.19}>
-          <Card className="flex h-full flex-col">
-            <div className="flex items-start justify-between gap-3">
-              <span className="grid size-12 place-items-center rounded-control bg-fg text-bg">
-                <BrandIcon provider="notion" className="size-6" />
-              </span>
-            </div>
-            <h3 className="mt-4 font-display text-lg font-semibold">{t('home.notion.title')}</h3>
-            <p className="mt-2 flex-1 text-muted">{t('home.notion.text')}</p>
-            <Link to="/words" className="btn btn-secondary mt-5 self-start">
-              {t('home.notion.cta')}
-              <ArrowRight className="size-4" />
-            </Link>
-          </Card>
-        </Reveal>
-        )}
-      </div>
+          <Reveal delay={0.1}>
+            <Card padding="p-0">
+              <dl className="divide-y divide-line">
+                <Stat icon={Sparkles} tone="xp" label={t('home.stats.level')} value={String(viewer.level)}>
+                  <ProgressBar value={viewer.intoLevel} max={viewer.needed} className="mt-2 h-1.5" />
+                </Stat>
+                <Stat icon={Trophy} tone="success" label={t('home.stats.learned')} value={String(summary?.learned ?? 0)} />
+                <Stat icon={Target} tone="accent-2" label={t('home.stats.accuracy')} value={accuracy} />
+                <Stat icon={Coins} tone="coin" label={t('home.stats.coins')} value={viewer.coins.toLocaleString()} />
+              </dl>
+            </Card>
+          </Reveal>
 
-      <div className="grid gap-4 lg:grid-cols-3">
-        <Reveal delay={0.2} className="lg:col-span-2">
-          <QuestsCard />
-        </Reveal>
-        <Reveal delay={0.22}>
-          <ChestCard />
-        </Reveal>
-      </div>
+          <Reveal delay={0.14}>
+            <WordOfDayCard />
+          </Reveal>
 
-      <div>
-        <Reveal delay={0.25}>
-          <Card className="h-full">
-            <h3 className="font-display text-lg font-semibold">{t('home.islands.title')}</h3>
-            <p className="mt-2 text-muted">{t('home.islands.text')}</p>
-            <ul className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
-              {ISLANDS.map((island, index) => (
-                <li
-                  key={island.key}
-                  className={cx(
-                    'flex items-center gap-2 rounded-control border border-dashed border-line px-3 py-2.5 text-sm',
-                    index === 0 ? 'text-fg' : 'text-muted',
-                  )}
-                >
-                  <span className={cx('text-lg', index !== 0 && 'opacity-50 grayscale')}>{island.emoji}</span>
-                  <span className="min-w-0 flex-1 line-clamp-2 leading-tight font-medium">{t(`home.islands.${island.key}`)}</span>
-                  {index !== 0 && <Lock className="size-3.5 shrink-0 text-subtle" aria-label={t('home.islands.locked')} />}
-                </li>
-              ))}
-            </ul>
-          </Card>
-        </Reveal>
+          <Reveal delay={0.16}>
+            <ChestCard />
+          </Reveal>
+
+          {showNotion && (
+            <Reveal delay={0.18}>
+              <Card className="flex flex-col">
+                <span className="grid size-11 place-items-center rounded-control bg-fg text-bg">
+                  <BrandIcon provider="notion" className="size-5" />
+                </span>
+                <h3 className="type-heading mt-4">{t('home.notion.title')}</h3>
+                <p className="mt-1.5 text-sm text-muted">{t('home.notion.text')}</p>
+                <Link to="/words" className="btn btn-secondary mt-4 self-start">
+                  {t('home.notion.cta')}
+                  <ArrowRight className="size-4" />
+                </Link>
+              </Card>
+            </Reveal>
+          )}
+        </aside>
       </div>
     </div>
   )
@@ -258,41 +253,18 @@ function StreakWeek({ streak, locale, activeDays }: { streak: number; locale: st
   )
 }
 
-/** A place to go on to, with what waits there (and how far, for a book). */
-function JumpTile({ to, icon, tone, title, text, progress }: { to: string; icon: ReactNode; tone: ChipTone; title: string; text: string; progress?: number }) {
+/** One of my numbers in the side column. */
+function Stat({ icon: Icon, tone, label, value, children }: { icon: typeof Coins; tone: ChipTone; label: string; value: string; children?: ReactNode }) {
   return (
-    <Link to={to} className="group block h-full">
-      <Card padding="p-4" className="flex h-full flex-col gap-3 transition-transform duration-300 group-hover:-translate-y-0.5">
-        <div className="flex items-center justify-between">
-          <IconChip tone={tone}>{icon}</IconChip>
-          <ArrowRight className="size-4 text-subtle transition-transform duration-300 group-hover:translate-x-0.5 group-hover:text-fg" />
-        </div>
-        <div className="min-w-0">
-          <div className="font-semibold">{title}</div>
-          <div className="mt-0.5 line-clamp-2 text-sm text-muted">{text}</div>
-        </div>
-        {progress !== undefined && (
-          <div className="mt-auto flex items-center gap-2">
-            <ProgressBar value={progress} max={100} className="h-1.5 flex-1" />
-            <span className="text-xs text-subtle tabular-nums">{progress}%</span>
-          </div>
-        )}
-      </Card>
-    </Link>
-  )
-}
-
-function Figure({ icon: Icon, tone, label, value, className, children }: { icon: typeof Coins; tone: ChipTone; label: string; value: string; className?: string; children?: ReactNode }) {
-  return (
-    <div className={cx('flex flex-col p-4 sm:p-5', className)}>
-      <dt className="flex items-center gap-2 text-sm text-muted">
-        <IconChip tone={tone} className="size-7">
-          <Icon className="size-4" strokeWidth={2.2} />
-        </IconChip>
-        {label}
-      </dt>
-      <dd className="mt-2 font-display text-2xl font-semibold tabular-nums">{value}</dd>
-      {children}
+    <div className="flex items-center gap-3 px-5 py-4">
+      <IconChip tone={tone} className="size-9">
+        <Icon className="size-4" strokeWidth={2.2} />
+      </IconChip>
+      <div className="min-w-0 flex-1">
+        <dt className="type-caption">{label}</dt>
+        {children}
+      </div>
+      <dd className="font-display text-xl font-semibold tabular-nums">{value}</dd>
     </div>
   )
 }

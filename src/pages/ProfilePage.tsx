@@ -11,6 +11,7 @@ import { useEconomy, useEquipped, type Achievement, type UserStats } from '../st
 import { useLibrary } from '../stores/library'
 import { useStudy } from '../stores/study'
 import { AchievementTile } from '../components/AchievementTile'
+import { BadgePicker } from '../components/BadgePicker'
 
 export function ProfilePage() {
   const { t, i18n } = useTranslation()
@@ -50,7 +51,7 @@ export function ProfilePage() {
                 <div className="flex flex-wrap items-center gap-2">
                   <h2 className="flex items-center gap-1.5 font-display text-2xl font-semibold">
                     <DisplayName name={viewer.name} color={equipped.nameColor} />
-                    {viewer.verified && <VerifiedBadge />}
+                    {viewer.verified && <VerifiedBadge badge={viewer.badge} />}
                   </h2>
                   <TitleBadge title={equipped.title} />
                   {viewer.isGuest && <Badge>{t('common.guest')}</Badge>}
@@ -109,6 +110,12 @@ export function ProfilePage() {
           </dl>
         </Card>
       </Reveal>
+
+      {viewer.verified && (
+        <Reveal delay={0.05}>
+          <BadgePicker current={viewer.badge} />
+        </Reveal>
+      )}
 
       {viewer.isGuest && (
         <Reveal delay={0.05}>

@@ -20,6 +20,7 @@ export type Profile = {
   equipped: Partial<Record<Slot, string>>
   boost_until: string | null
   verified: boolean
+  verified_badge?: string | null
   display_name_changed_at: string | null
   username_changed_at: string | null
   /** Whether the word of the day comes as a notification at 09:00 (when reminders are on). */

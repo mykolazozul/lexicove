@@ -14,6 +14,8 @@ export type PublicCard = {
   xp: number
   equipped: Partial<Record<Slot, string>>
   verified?: boolean
+  /** The verified person's chosen badge (see VERIFIED_BADGES). */
+  badge?: string | null
 }
 
 export type ChatRoom = { id: string; icon: string; sort: number; slow_mode_seconds: number; closed: boolean }
@@ -183,7 +185,7 @@ export const community = {
   },
   cards: async (ids: string[]) => {
     if (ids.length === 0) return [] as PublicCard[]
-    const { data, error } = await client().from('profiles').select('id, username, display_name, avatar_url, role, xp, equipped').in('id', ids)
+    const { data, error } = await client().from('profiles').select('id, username, display_name, avatar_url, role, xp, equipped, verified, badge:verified_badge').in('id', ids)
     if (error) throw new CommunityError('unknown')
     return data as PublicCard[]
   },

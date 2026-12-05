@@ -362,7 +362,7 @@ function TryOn({
                 <div className="min-w-0 pb-1">
                   <span className="flex min-w-0 items-center gap-1">
                     <DisplayName name={viewer.name} color={look.nameColor} className="truncate font-display text-lg font-semibold" />
-                    {viewer.verified && <VerifiedBadge />}
+                    {viewer.verified && <VerifiedBadge badge={viewer.badge} />}
                   </span>
                   <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted">
                     <TitleBadge title={look.title} />

@@ -1809,3 +1809,37 @@ html[data-frame] .h-dvh {
     transform: none;
   }
 }
+
+/* Answer reactions: a right answer settles in with a small lift, a wrong one gives a short,
+   soft shake; the result icon pops in. Under reduced motion only the colours change. */
+@keyframes react-correct {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.025); }
+  100% { transform: scale(1); }
+}
+@keyframes react-wrong {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-5px); }
+  45% { transform: translateX(4px); }
+  70% { transform: translateX(-2px); }
+}
+@keyframes react-pop {
+  0% { transform: scale(0.4); opacity: 0; }
+  70% { transform: scale(1.08); opacity: 1; }
+  100% { transform: scale(1); }
+}
+.react-correct { animation: react-correct var(--dur-screen) var(--ease-emphasized); }
+.react-wrong { animation: react-wrong 320ms var(--ease-out); }
+.react-pop { animation: react-pop var(--dur-panel) var(--ease-emphasized) both; }
+
+/* After the turn: flat again, the front out of the way, the answer crisp. */
+.flip-card[data-settled="true"] {
+  transform: none;
+  transition: none;
+}
+.flip-card[data-settled="true"] .flip-back {
+  transform: none;
+}
+.flip-card[data-settled="true"] .flip-front {
+  visibility: hidden;
+}

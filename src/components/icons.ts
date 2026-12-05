@@ -124,3 +124,4 @@ export { SidebarSimpleIcon as PanelLeft } from '@phosphor-icons/react/dist/csr/S
 export { ArrowUpRightIcon as ArrowUpRight } from '@phosphor-icons/react/dist/csr/ArrowUpRight'
 export { ArrowDownRightIcon as ArrowDownRight } from '@phosphor-icons/react/dist/csr/ArrowDownRight'
 export { ChartLineUpIcon as ChartLine } from '@phosphor-icons/react/dist/csr/ChartLineUp'
+export { CheckCircleIcon as CheckCircle } from '@phosphor-icons/react/dist/csr/CheckCircle'

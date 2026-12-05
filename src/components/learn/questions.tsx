@@ -43,14 +43,23 @@ export function Flashcard({
   isNew,
   progress,
   onRate,
+  skin,
 }: {
   word: StudyWord
   isNew: boolean
   progress: ProgressRow | undefined
   onRate: (grade: Grade) => void
+  /** A card back from the shop, worn by both faces. */
+  skin?: string
 }) {
   const { t, i18n } = useTranslation()
   const [flipped, setFlipped] = useState(false)
+  // Once the turn is over the card lies flat again, so the answer's text is drawn sharp
+  // (text turned 180° in 3D comes out soft in browsers).
+  const [settled, setSettled] = useState(false)
+  useEffect(() => {
+    if (flipped && window.matchMedia('(prefers-reduced-motion: reduce)').matches) setSettled(true)
+  }, [flipped])
   const now = useMemo(() => new Date(), [])
   const preview = useMemo(() => previewDue(progress, now), [progress, now])
 
@@ -64,9 +73,9 @@ export function Flashcard({
   return (
     <div className="flex flex-col gap-5">
       <div className="flip-scene">
-        <div className="flip-card" data-flipped={flipped}>
+        <div className="flip-card" data-flipped={flipped} data-settled={settled} onTransitionEnd={(event) => event.target === event.currentTarget && flipped && setSettled(true)}>
           <section
-            className="flip-face flex min-h-72 flex-col items-center justify-center gap-3 rounded-card border border-line bg-surface px-6 py-10 text-center shadow-[var(--shadow-card)]"
+            className={cx('glass ring-gradient flip-face flip-front flex min-h-80 flex-col items-center justify-center gap-3 rounded-card px-6 py-12 text-center sm:px-10', skin)}
             aria-hidden={flipped}
           >
             {isNew && <Badge tone="accent">{t('learn.newWord')}</Badge>}
@@ -80,7 +89,7 @@ export function Flashcard({
             </button>
           </section>
           <section
-            className="flip-face flip-back flex min-h-72 flex-col items-center justify-center gap-3 rounded-card border border-line bg-elevated px-6 py-8 text-center shadow-[var(--shadow-card)]"
+            className={cx('glass flip-face flip-back flex min-h-80 flex-col items-center justify-center gap-3 rounded-card bg-elevated px-6 py-10 text-center sm:px-10', skin)}
             aria-hidden={!flipped}
             aria-live="polite"
           >

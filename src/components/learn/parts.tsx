@@ -69,10 +69,10 @@ export function OptionButton({
       onClick={onClick}
       disabled={disabled}
       className={cx(
-        'flex min-h-14 w-full items-center gap-3 rounded-control border px-4 py-3 text-left font-medium transition-all',
+        'flex min-h-14 w-full items-center gap-3 rounded-control border px-4 py-3 text-left font-medium transition-[transform,border-color,background-color,opacity] duration-(--dur-hover) ease-(--ease-out) active:scale-[0.99]',
         state === 'idle' && 'border-line bg-surface hover:-translate-y-0.5 hover:border-accent/50 hover:bg-surface-hover',
-        state === 'correct' && 'border-success bg-success/15 text-fg',
-        state === 'wrong' && 'border-danger bg-danger/12 text-fg',
+        state === 'correct' && 'react-correct border-success bg-success/15 text-fg',
+        state === 'wrong' && 'react-wrong border-danger bg-danger/12 text-fg',
         state === 'dim' && 'border-line bg-surface opacity-50',
       )}
     >

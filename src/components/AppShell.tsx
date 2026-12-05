@@ -253,7 +253,7 @@ function Sidebar() {
             <span className="min-w-0 flex-1">
               <span className="flex min-w-0 items-center gap-1">
                 <DisplayName name={viewer.name} color={equipped.nameColor} className="truncate text-sm font-semibold" />
-                {viewer.verified && <VerifiedBadge />}
+                {viewer.verified && <VerifiedBadge badge={viewer.badge} />}
               </span>
               <span className="block text-xs text-muted">{t('common.level', { level: viewer.level })}</span>
             </span>

@@ -47,7 +47,7 @@ export function PersonName({ user }: { user: PublicCard }) {
   return (
     <span className="flex min-w-0 items-center gap-1.5">
       <DisplayName name={user.display_name} color={look.nameColor} className="truncate font-semibold" />
-      {user.verified && <VerifiedBadge />}
+      {user.verified && <VerifiedBadge badge={user.badge} />}
       <RoleBadge role={user.role} />
       <span className="shrink-0 rounded-full bg-surface px-1.5 text-xs font-bold text-muted tabular-nums">{levelFromXp(user.xp).level}</span>
     </span>
@@ -167,7 +167,7 @@ export function UserCardModal({
               <div className="min-w-0 pb-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <DisplayName name={user.display_name} color={look.nameColor} className="font-display text-lg font-semibold" />
-                  {user.verified && <VerifiedBadge />}
+                  {user.verified && <VerifiedBadge badge={user.badge} />}
                   <RoleBadge role={user.role} />
                 </div>
                 <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted">

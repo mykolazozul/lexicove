@@ -35,6 +35,7 @@ export function useViewer() {
     streak,
     memberSince: profile?.created_at ?? null,
     verified: profile?.verified ?? false,
+    badge: profile?.verified_badge ?? null,
     dailyGoal: profile?.daily_goal ?? localGoal,
     /** When the double-XP boost ends, if one is running. */
     boostUntil: boostUntil && boostUntil.getTime() > Date.now() ? boostUntil : null,
