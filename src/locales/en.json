@@ -1387,6 +1387,21 @@
     "vsPrevious": "Compared with the period before",
     "profileLink": "Charts for the week, month and year, skills, vocabulary"
   },
+  "chests": {
+    "title": "Chests",
+    "tiers": {
+      "wood": "Wooden chest",
+      "silver": "Silver chest",
+      "gold": "Golden chest",
+      "legend": "Legendary case"
+    },
+    "boosts": "boosts",
+    "short": "Not enough coins",
+    "note": "Coins come back a little under the price on average; items make up the rest. If you own every item of that rarity, you get coins instead.",
+    "opening": "Opening…",
+    "inInventory": "It's in your inventory: put it on in the shop.",
+    "done": "Great"
+  },
   "legal": {
     "updated": "Updated {{date}}",
     "contact": "Questions and data requests:",

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Check, Coins, Lock, Sparkles } from '../components/icons'
 import { Banner, DisplayName, ItemPreview, TitleBadge, UserAvatar } from '../components/cosmetics'
 import { BadgeButton } from '../components/BadgePicker'
+import { ShopChests } from '../components/chests/ShopChests'
 import { Modal } from '../components/Modal'
 import { Card, Reveal } from '../components/ui'
 import { useSound } from '../lib/cosmetics'
@@ -145,6 +146,12 @@ export function ShopPage() {
           </ul>
         </Card>
       </Reveal>
+
+      {!viewer.isGuest && (
+        <Reveal delay={0.04}>
+          <ShopChests />
+        </Reveal>
+      )}
 
       <Reveal delay={0.05}>
         <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0" role="tablist">

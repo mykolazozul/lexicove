@@ -1474,6 +1474,21 @@
     "vsPrevious": "Comparado con el periodo anterior",
     "profileLink": "Gráficos de la semana, el mes y el año, habilidades, vocabulario"
   },
+  "chests": {
+    "title": "Cofres",
+    "tiers": {
+      "wood": "Cofre de madera",
+      "silver": "Cofre de plata",
+      "gold": "Cofre de oro",
+      "legend": "Caja legendaria"
+    },
+    "boosts": "potenciadores",
+    "short": "No tienes monedas suficientes",
+    "note": "De media vuelven algo menos monedas que el precio; los objetos completan el resto. Si ya tienes todos los objetos de esa rareza, recibes monedas.",
+    "opening": "Abriendo…",
+    "inInventory": "Ya está en tu inventario: póntelo en la tienda.",
+    "done": "Genial"
+  },
   "legal": {
     "updated": "Actualizado el {{date}}",
     "contact": "Preguntas y solicitudes sobre datos:",

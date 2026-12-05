@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { AnimatePresence, motion } from 'motion/react'
 import { BookOpenCheck, Check, CheckCheck, Coins, Gift, Layers, ListChecks, Sparkles, Target, type LucideIcon } from '../icons'
 import { Confetti } from '../Confetti'
+import { ChestArt, Coin, CoinBurst, CountUp } from '../chests/Chest'
 import { Card, IconChip, ProgressBar } from '../ui'
 import { useSound } from '../../lib/cosmetics'
 import { cx } from '../../lib/cx'
@@ -145,6 +146,7 @@ export function ChestCard() {
   const openChest = useEconomy((s) => s.openChest)
   const [opening, setOpening] = useState(false)
   const [reward, setReward] = useState<ChestReward | null>(null)
+  const [burst, setBurst] = useState(0)
 
   const openedToday = stats?.last_chest_day === localToday()
 
@@ -154,6 +156,7 @@ export function ChestCard() {
       // A short shake before the lid comes off.
       const [result] = await Promise.all([openChest(), new Promise((resolve) => setTimeout(resolve, 700))])
       setReward(result)
+      setBurst((n) => n + 1)
       sound('coin')
     } catch (error) {
       toast(t(`shop.errors.${error instanceof EconomyError ? error.code : 'unknown'}`, { defaultValue: t('shop.errors.unknown') }), 'error')
@@ -171,24 +174,34 @@ export function ChestCard() {
         <h3 className="font-display text-lg font-semibold">{t('chest.title')}</h3>
       </div>
 
-      {reward && (reward.coins >= 40 || reward.streak_freeze) && <Confetti pieces={50} />}
-      <div className="relative my-4 grid flex-1 place-items-center">
-        <AnimatePresence mode="wait">
-          {reward ? (
-            <motion.div key="reward" initial={{ scale: 0.4, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 380, damping: 18 }}>
-              <div className="font-display text-4xl font-semibold text-coin tabular-nums">+{reward.coins} 🪙</div>
-              {reward.streak_freeze && <div className="mt-2 text-sm font-semibold text-accent-2">+1 🧊 {t('shop.items.streak_freeze')}</div>}
-            </motion.div>
-          ) : (
-            <motion.span
-              key="chest"
-              className={cx('text-7xl select-none', !openedToday && !viewer.isGuest && 'chest-ready', openedToday && 'opacity-40 grayscale')}
-              animate={opening ? { rotate: [0, -12, 12, -10, 10, 0], scale: [1, 1.1, 1.1, 1.15, 1.15, 1.2] } : undefined}
-              transition={{ duration: 0.7 }}
-              aria-hidden="true"
+      {reward && (reward.coins >= 40 || reward.streak_freeze) && <Confetti pieces={40} />}
+      {/* The chest: it bobs while waiting, shakes when tapped, the lid flies up and coins burst out. */}
+      <div className="relative my-3 grid flex-1 place-items-center">
+        <CoinBurst run={burst} count={Math.min(24, 8 + Math.round((reward?.coins ?? 0) / 4))} />
+        <button
+          type="button"
+          onClick={() => !viewer.isGuest && !openedToday && !reward && !opening && mineLoaded && void open()}
+          disabled={viewer.isGuest || openedToday || Boolean(reward) || opening || !mineLoaded}
+          aria-label={t('chest.open')}
+          className={cx('relative w-36 rounded-card outline-offset-4 sm:w-40', !openedToday && !reward && !viewer.isGuest && 'chest-ready cursor-pointer')}
+        >
+          <ChestArt tier="wood" open={Boolean(reward)} shaking={opening} dim={openedToday && !reward} />
+        </button>
+        <AnimatePresence>
+          {reward && (
+            <motion.div
+              key="reward"
+              className="mt-2"
+              initial={{ y: 12, opacity: 0, scale: 0.9 }}
+              animate={{ y: 0, opacity: 1, scale: 1 }}
+              transition={{ delay: 0.35, duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
             >
-              🎁
-            </motion.span>
+              <div className="flex items-center justify-center gap-2 font-display text-4xl font-semibold text-coin">
+                +<CountUp to={reward.coins} />
+                <Coin size={30} />
+              </div>
+              {reward.streak_freeze && <div className="mt-1 text-sm font-semibold text-accent-2">+1 🧊 {t('shop.items.streak_freeze')}</div>}
+            </motion.div>
           )}
         </AnimatePresence>
       </div>
