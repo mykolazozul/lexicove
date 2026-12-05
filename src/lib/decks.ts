@@ -1,4 +1,4 @@
-// Ready-made word lists from A1 to B2. The words live in the database (deck_words), so duels can
+// Ready-made word lists from A1 to C2. The words live in the database (deck_words), so duels can
 // draw on the same pool; adding a deck copies its words into the user's own list on the server.
 
 import type { ChipTone } from '../components/ui'
@@ -9,6 +9,8 @@ export const DECKS = [
   { id: 'a2', emoji: '🌿', tone: 'accent-2' },
   { id: 'b1', emoji: '🌳', tone: 'accent' },
   { id: 'b2', emoji: '🏔️', tone: 'fire' },
+  { id: 'c1', emoji: '🚀', tone: 'xp' },
+  { id: 'c2', emoji: '👑', tone: 'coin' },
 ] as const satisfies ReadonlyArray<{ id: string; emoji: string; tone: ChipTone }>
 
 export type DeckId = (typeof DECKS)[number]['id']

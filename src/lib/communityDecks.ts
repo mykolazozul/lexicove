@@ -5,7 +5,7 @@
 import type { PublicCard } from './community'
 import { supabase } from './supabase'
 
-export const DECK_LEVELS = ['a1', 'a2', 'b1', 'b2', 'c1', 'mixed'] as const
+export const DECK_LEVELS = ['a1', 'a2', 'b1', 'b2', 'c1', 'c2', 'mixed'] as const
 export type DeckLevel = (typeof DECK_LEVELS)[number]
 export type DeckSort = 'top' | 'new' | 'mine'
 

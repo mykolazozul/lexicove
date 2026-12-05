@@ -214,6 +214,8 @@
     "ratingChange": "Puntuación {{change}}",
     "rematch": "Revancha",
     "levels": {
+      "c1": "C1 · Avanzado",
+      "c2": "C2 · Maestría",
       "mix": "Todos los niveles",
       "a1": "A1 · Principiante",
       "a2": "A2 · Elemental",
@@ -958,6 +960,8 @@
       "title": "Barajas iniciales",
       "text": "Conjuntos preparados de 40 palabras con traducción, pronunciación y ejemplos. Elige tu nivel y empieza una lección.",
       "levels": {
+        "c1": {"name":"C1 · Avanzado","text":"Salud, dinero, tecnología, trabajo y expresiones para un nivel seguro."},
+        "c2": {"name":"C2 · Maestría","text":"Palabras raras y cultas: matices finos y expresiones de nativos."},
         "a1": {
           "name": "A1 · Principiante",
           "text": "Comida, animales, casa, la hora y tus primeros phrasal verbs."
@@ -2065,6 +2069,7 @@
       "mine": "Mías"
     },
     "levels": {
+      "c2": "C2, maestría",
       "all": "Todos los niveles",
       "a1": "A1, principiante",
       "a2": "A2, elemental",
@@ -2074,6 +2079,7 @@
       "mixed": "Mixto"
     },
     "levelsShort": {
+      "c2": "C2",
       "a1": "A1",
       "a2": "A2",
       "b1": "B1",

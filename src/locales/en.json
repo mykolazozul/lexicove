@@ -213,6 +213,8 @@
     "ratingChange": "Rating {{change}}",
     "rematch": "Rematch",
     "levels": {
+      "c1": "C1 · Advanced",
+      "c2": "C2 · Proficient",
       "mix": "All levels",
       "a1": "A1 · Beginner",
       "a2": "A2 · Elementary",
@@ -895,6 +897,8 @@
       "title": "Starter decks",
       "text": "Prepared sets of 40 words with translations, pronunciation and examples. Pick your level and start a lesson.",
       "levels": {
+        "c1": {"name":"C1 · Advanced","text":"Health, money, tech, work and set phrases for a confident level."},
+        "c2": {"name":"C2 · Proficient","text":"Rare, bookish words: fine shades of meaning and native expressions."},
         "a1": { "name": "A1 · Beginner", "text": "Food, animals, home, time and your first phrasal verbs." },
         "a2": { "name": "A2 · Elementary", "text": "Travel, work, feelings and everyday phrasal verbs." },
         "b1": { "name": "B1 · Intermediate", "text": "Careers, character, trips and handy phrasal verbs." },
@@ -1930,6 +1934,7 @@
       "mine": "Mine"
     },
     "levels": {
+      "c2": "C2, proficient",
       "all": "All levels",
       "a1": "A1, beginner",
       "a2": "A2, elementary",
@@ -1939,6 +1944,7 @@
       "mixed": "Mixed"
     },
     "levelsShort": {
+      "c2": "C2",
       "a1": "A1",
       "a2": "A2",
       "b1": "B1",

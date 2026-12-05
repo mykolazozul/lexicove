@@ -5,8 +5,8 @@
 import { CommunityError, type PublicCard } from './community'
 import { supabase } from './supabase'
 
-export type DuelLevel = 'mix' | 'a1' | 'a2' | 'b1' | 'b2'
-export const DUEL_LEVELS: DuelLevel[] = ['mix', 'a1', 'a2', 'b1', 'b2']
+export type DuelLevel = 'mix' | 'a1' | 'a2' | 'b1' | 'b2' | 'c1' | 'c2'
+export const DUEL_LEVELS: DuelLevel[] = ['mix', 'a1', 'a2', 'b1', 'b2', 'c1', 'c2']
 export const STAKES = [0, 10, 25, 50, 100] as const
 export const QUESTIONS = 10
 export const SECONDS_PER_QUESTION = 15

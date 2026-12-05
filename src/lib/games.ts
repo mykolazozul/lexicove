@@ -73,8 +73,8 @@ export function playable(game: GameMeta, words: readonly GameWord[]): GameWord[]
 
 // ---------- the word pool ----------
 
-export type DeckLevel = 'mix' | 'a1' | 'a2' | 'b1' | 'b2'
-export const DECK_LEVELS: DeckLevel[] = ['mix', 'a1', 'a2', 'b1', 'b2']
+export type DeckLevel = 'mix' | 'a1' | 'a2' | 'b1' | 'b2' | 'c1' | 'c2'
+export const DECK_LEVELS: DeckLevel[] = ['mix', 'a1', 'a2', 'b1', 'b2', 'c1', 'c2']
 
 let deckCache: GameWord[] | null = null
 
