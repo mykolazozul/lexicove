@@ -16,6 +16,12 @@ import {
   Sparkles,
   Swords,
   X,
+  ChartLine,
+  Users,
+  BellRing,
+  ShoppingBag,
+  Share,
+  Cards,
 } from '../components/icons'
 import { Logo } from '../components/Logo'
 import { ReaderDemo } from '../components/about/ReaderDemo'
@@ -95,6 +101,7 @@ export function AboutPage() {
         <Hero cta={start} onCtaVisible={(visible) => setHeroGone(!visible)} />
         <Tagline />
         <Features />
+        <MoreFeatures />
         <HowItWorks />
         <Faq />
         <FinalCta cta={start} />
@@ -149,6 +156,7 @@ function Hero({ cta, onCtaVisible }: { cta: { to: string; label: string }; onCta
     { icon: <Sparkles className="size-3.5 text-accent" />, text: 'Gemini' },
     { icon: <Layers className="size-3.5 text-success" />, text: t('about.hero.chips.sync') },
     { icon: <Monitor className="size-3.5 text-muted" />, text: t('about.hero.chips.devices') },
+    { icon: <Users className="size-3.5 text-fire" />, text: t('about.hero.chips.friends') },
   ]
   return (
     <section className="mx-auto grid max-w-6xl items-center gap-10 px-4 pt-28 pb-20 sm:gap-12 sm:px-6 sm:pt-32 sm:pb-24 lg:grid-cols-[1.05fr_1fr] lg:pt-40">
@@ -264,6 +272,39 @@ function Features() {
               {row.mock}
             </Rise>
           </div>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+/** The rest of what Lexicove does, in a compact grid under the big feature rows. */
+function MoreFeatures() {
+  const { t } = useTranslation()
+  const items: Array<{ id: 'stats' | 'friends' | 'push' | 'shop' | 'share' | 'decks'; icon: ReactNode }> = [
+    { id: 'stats', icon: <ChartLine className="size-5" /> },
+    { id: 'friends', icon: <Users className="size-5" /> },
+    { id: 'push', icon: <BellRing className="size-5" /> },
+    { id: 'shop', icon: <ShoppingBag className="size-5" /> },
+    { id: 'share', icon: <Share className="size-5" /> },
+    { id: 'decks', icon: <Cards className="size-5" /> },
+  ]
+  return (
+    <section className="mx-auto max-w-6xl px-4 pb-8 sm:px-6">
+      <Rise>
+        <h2 className="text-center font-display text-2xl font-semibold tracking-tight sm:text-3xl">{t('about.more.title')}</h2>
+      </Rise>
+      <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {items.map((item, i) => (
+          <Rise key={item.id} delay={0.04 * i}>
+            <div className="glass flex h-full gap-4 rounded-card p-5">
+              <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-accent/15 text-accent">{item.icon}</span>
+              <div>
+                <h3 className="font-semibold">{t(`about.more.${item.id}.title`)}</h3>
+                <p className="mt-1 text-sm text-pretty text-muted">{t(`about.more.${item.id}.text`)}</p>
+              </div>
+            </div>
+          </Rise>
         ))}
       </div>
     </section>

@@ -2285,6 +2285,7 @@
     "comeBack": "El siguiente en {{time}}"
   },
   "about": {
+    "more": {"title":"También en Lexicove","stats":{"title":"Estadísticas","text":"Respuestas, minutos y precisión por semana, mes y año, habilidades y vocabulario."},"friends":{"title":"Amigos","text":"Quién está en línea, perfiles con logros, barajas y récords, chat."},"push":{"title":"Avisos","text":"La palabra del día, recordatorios de racha, invitaciones a jugar y récords superados."},"shop":{"title":"Tienda","text":"Avatares dibujados, marcos, banners, temas y colores de nombre con las monedas que ganas."},"share":{"title":"Enlaces","text":"Comparte una cita, un lugar del libro o el libro entero: tu amigo lo abre en su cuenta."},"decks":{"title":"Barajas de la comunidad","text":"Conjuntos de palabras de otros estudiantes: añádelos con un toque."}},
     "title": "Lexicove — palabras en inglés de tus libros y tablas",
     "nav": {
       "features": "Funciones",
@@ -2300,6 +2301,7 @@
       "proof": "Gratis y de código abierto. Sin anuncios.",
       "secondary": "Ver cómo funciona",
       "chips": {
+        "friends": "Juegos con amigos",
         "books": "Libros, PDF y fotos",
         "sync": "Sincronización al instante",
         "devices": "Móvil y ordenador"
@@ -2373,7 +2375,7 @@
       "title": "Todo para tus palabras en un solo lugar",
       "reader": {
         "title": "Un lector que traduce con un toque",
-        "text": "EPUB, MOBI, FB2, PDF, DOCX, TXT o fotos de páginas. Toca una palabra o selecciona una frase: su traducción en esta misma oración, ejemplos y pronunciación. Los PDF se pueden leer como páginas impresas."
+        "text": "EPUB, MOBI, FB2, PDF, DOCX, TXT o fotos de páginas. Toca una palabra o selecciona una frase: la traducción en esa misma oración, una pista para expresiones fijas («deal with»), ejemplos, pronunciación. La palabra va a tu tabla con la oración del libro. Los libros se guardan en la nube, se pueden descargar al dispositivo y una cita o un lugar se comparten con un amigo por enlace."
       },
       "table": {
         "title": "Tu tabla de palabras: en Lexicove o en Notion",
@@ -2381,15 +2383,15 @@
       },
       "learn": {
         "title": "Repetición espaciada y juegos",
-        "text": "Lecciones cortas, tests, escritura, escucha y juegos. Una palabra vuelve justo cuando empieza a olvidarse."
+        "text": "Lecciones cortas: tarjetas que se giran, tests, escritura, escucha y pronunciación en voz alta. Una palabra vuelve justo cuando empieza a olvidarse. Y 15 juegos de palabras, de Verdadero o falso al crucigrama y Arma la frase."
       },
       "play": {
         "title": "Rachas, ligas y duelos",
-        "text": "Una meta diaria, una racha, experiencia y monedas. Ligas semanales y duelos 1 contra 1 con amigos."
+        "text": "Meta diaria, racha, XP, monedas y logros. Amigos en línea y sus perfiles, ligas semanales, duelos 1 contra 1 y cualquier juego juntos: hasta 6 jugadores, para ganar o en equipo hacia una meta. Avisos cuando te invitan a jugar o superan tu récord."
       },
       "focus": {
         "title": "Como una app: en el móvil y en el ordenador",
-        "text": "Añade Lexicove a la pantalla de inicio del móvil: se abre como una app propia, a pantalla completa, sin la barra del navegador. Hay un modo enfoque sin distracciones y, en Windows, macOS y Linux, una pequeña tarjeta de palabra aparece sobre tu trabajo."
+        "text": "Modo concentración: paneles que colocas a tu gusto, tu tabla de palabras, temporizador, música, un juego y YouTube con subtítulos, desde donde la palabra se añade con su momento del vídeo. En el móvil Lexicove se instala como una app propia; en Windows, macOS y Linux una tarjeta aparece sobre tu trabajo."
       }
     },
     "how": {

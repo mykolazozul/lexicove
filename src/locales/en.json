@@ -2150,6 +2150,7 @@
     "comeBack": "Next one in {{time}}"
   },
   "about": {
+    "more": {"title":"Also in Lexicove","stats":{"title":"Statistics","text":"Answers, minutes and accuracy for the week, month and year, skills and vocabulary."},"friends":{"title":"Friends","text":"Who is online now, profiles with achievements, decks and records, chat."},"push":{"title":"Notifications","text":"The word of the day, streak reminders, game invites and beaten records."},"shop":{"title":"Shop","text":"Drawn avatars, frames, banners, themes and name colours for the coins you earn."},"share":{"title":"Links","text":"Share a quote, a place in a book or the book itself: a friend opens it on their side."},"decks":{"title":"Community decks","text":"Ready word sets from other learners: add one with a tap."}},
     "title": "Lexicove — English words from your books and tables",
     "nav": {
       "features": "Features",
@@ -2165,6 +2166,7 @@
       "proof": "Free and open source. No ads.",
       "secondary": "See how it works",
       "chips": {
+        "friends": "Games with friends",
         "books": "Books, PDFs and photos",
         "sync": "Instant sync",
         "devices": "Phone and computer"
@@ -2238,7 +2240,7 @@
       "title": "Everything for your words in one place",
       "reader": {
         "title": "A reader that translates with one tap",
-        "text": "EPUB, MOBI, FB2, PDF, DOCX, TXT or photos of pages. Tap a word or select a phrase: its translation in this very sentence, examples, pronunciation. PDFs can be read as printed pages."
+        "text": "EPUB, MOBI, FB2, PDF, DOCX, TXT or photos of pages. Tap a word or select a phrase: the translation in this very sentence, a hint for set phrases (“deal with”), examples, pronunciation. The word goes to your table with the sentence from the book. Books are kept in the cloud, can be downloaded to a device, and a quote or a place can be shared with a friend by link."
       },
       "table": {
         "title": "Your word table: in Lexicove or in Notion",
@@ -2246,15 +2248,15 @@
       },
       "learn": {
         "title": "Spaced repetition and games",
-        "text": "Short lessons, quizzes, writing, listening and games. A word comes back just as it starts to fade."
+        "text": "Short lessons: flashcards that turn, quizzes, typing, listening and speaking aloud. A word comes back just as it starts to fade. And 15 word games, from True or false to a crossword and Build the sentence."
       },
       "play": {
         "title": "Streaks, leagues and duels",
-        "text": "A daily goal, a streak, XP and coins. Weekly leagues and 1 on 1 duels with friends."
+        "text": "A daily goal, a streak flame, XP, coins and achievements. Friends shown online and their profiles, weekly leagues, 1-on-1 duels and any game together: up to 6 players, to win or as a team towards one goal. Alerts when you’re invited to play or your record is beaten."
       },
       "focus": {
         "title": "Like an app: on your phone and computer",
-        "text": "Add Lexicove to your phone's home screen: it opens as an app of its own, full screen, without the browser bar. There is a focus mode with nothing else on screen, and on Windows, macOS and Linux a small word card shows up over your work."
+        "text": "Focus mode: panels you arrange freely, your word table, a timer, music, a game and YouTube with captions, where a word is added along with its moment in the video. On a phone Lexicove installs as an app of its own; on Windows, macOS and Linux a word card pops up over your work."
       }
     },
     "how": {
