@@ -91,7 +91,7 @@ export function AiKeyCard() {
         <label className="relative min-w-0 flex-1">
           <KeyRound className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-subtle" />
           <input
-            className="input h-10 w-full pl-9 text-sm"
+            className="input h-10 w-full pl-9 text-base sm:text-sm"
             type="password"
             autoComplete="off"
             spellCheck={false}

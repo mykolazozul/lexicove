@@ -2134,7 +2134,12 @@
     "updateOffline": "No se pudieron buscar actualizaciones"
   },
   "errors": {
-    "generic": "Algo salió mal. Inténtalo de nuevo."
+    "generic": "Algo salió mal. Inténtalo de nuevo.",
+    "required": "Completa este campo",
+    "badEmail": "Revisa la dirección de correo",
+    "tooShort_one": "Al menos {{count}} carácter",
+    "tooShort_other": "Al menos {{count}} caracteres",
+    "checkField": "Revisa este campo"
   },
   "shop": {
     "title": "Tienda",

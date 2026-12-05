@@ -499,7 +499,7 @@ export function WordSheet({
                     {c}
                   </button>
                 ))}
-                <input value={category} onChange={(e) => setCategory(e.target.value)} maxLength={100} aria-label={t('words.fields.category')} className="input h-7 min-w-24 flex-1 px-2 text-xs" />
+                <input value={category} onChange={(e) => setCategory(e.target.value)} maxLength={100} aria-label={t('words.fields.category')} className="input h-8 min-w-24 flex-1 px-2 text-base sm:h-7 sm:text-xs" />
               </div>
             </section>
           )}

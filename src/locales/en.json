@@ -1999,7 +1999,12 @@
     "updateOffline": "Could not check for updates"
   },
   "errors": {
-    "generic": "Something went wrong. Please try again."
+    "generic": "Something went wrong. Please try again.",
+    "required": "Fill in this field",
+    "badEmail": "Check the email address",
+    "tooShort_one": "At least {{count}} character",
+    "tooShort_other": "At least {{count}} characters",
+    "checkField": "Check this field"
   },
   "shop": {
     "title": "Shop",

@@ -690,7 +690,7 @@ function ContextMenu({
                   onClose()
                 }}
               >
-                <input name="title" autoFocus defaultValue={panel.title ?? t(`focus.panels.${panel.kind}`)} className="input h-9 w-full text-sm" maxLength={40} />
+                <input name="title" autoFocus defaultValue={panel.title ?? t(`focus.panels.${panel.kind}`)} className="input h-9 w-full text-base sm:text-sm" maxLength={40} />
               </form>
             ) : (
               <MenuLabel>{panel.title || t(`focus.panels.${panel.kind}`)}</MenuLabel>

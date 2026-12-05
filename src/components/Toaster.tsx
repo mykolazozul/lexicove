@@ -7,7 +7,7 @@ export function Toaster() {
   const dismiss = useToasts((s) => s.dismiss)
 
   return (
-    <div className="pointer-events-none fixed inset-x-4 bottom-24 z-50 mx-auto flex max-w-md flex-col gap-2 lg:bottom-8" aria-live="polite">
+    <div className="pointer-events-none fixed inset-x-4 bottom-24 z-[100] mx-auto flex max-w-md flex-col gap-2 lg:bottom-8" aria-live="polite">
       <AnimatePresence initial={false}>
         {toasts.map((toast) => (
           <motion.button

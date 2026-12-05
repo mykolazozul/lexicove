@@ -459,7 +459,7 @@ function BottomBar() {
                   >
                     <Icon className={cx('size-5', isActive && 'text-accent')} strokeWidth={isActive ? 2.4 : 2} />
                   </span>
-                  <span className="max-w-full truncate px-0.5">{t(`nav.${key}`)}</span>
+                  <span className="max-w-full truncate text-[11px] tracking-tight min-[400px]:px-0.5 min-[400px]:text-xs min-[400px]:tracking-normal">{t(`nav.${key}`)}</span>
                 </>
                 )
               }}

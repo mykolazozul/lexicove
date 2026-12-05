@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import '@fontsource-variable/manrope'
 import './styles/index.css'
 import './lib/i18n'
+import { installFormHints } from './lib/formHints'
 import { App } from './App'
 import { isTauri } from './lib/platform'
 import { reloadOnce } from './lib/reload'
@@ -11,6 +12,8 @@ import { reloadOnce } from './lib/reload'
 window.addEventListener('vite:preloadError', (event) => {
   if (reloadOnce()) event.preventDefault()
 })
+
+installFormHints()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
