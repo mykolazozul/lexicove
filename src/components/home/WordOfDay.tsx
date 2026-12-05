@@ -8,6 +8,7 @@ import { supabase } from '../../lib/supabase'
 import { useViewer } from '../../lib/viewer'
 import { useLibrary } from '../../stores/library'
 import { Card, IconChip } from '../ui'
+import { deckTranslation } from '../../lib/target'
 
 type DayWord = {
   source: 'mine' | 'deck'
@@ -37,7 +38,9 @@ export function WordOfDayCard() {
     let alive = true
     void supabase.rpc('word_of_the_day').then(({ data }) => {
       if (alive && data) {
-        setWord(data as DayWord)
+        // A deck word comes with a Spanish translation too, for a Spanish interface.
+        const day = data as DayWord & { translation_es?: string }
+        setWord(day.translation_es && deckTranslation() === 'es' ? { ...day, translation: day.translation_es } : day)
         void prepareSpeech((data as DayWord).word)
       }
     })

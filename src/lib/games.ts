@@ -6,7 +6,7 @@ import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { makeCloze, shuffle, type StudyWord } from './study'
 import { supabase } from './supabase'
-import { LANG_INFO, lettersOnly, targetLang } from './target'
+import { deckTranslation, LANG_INFO, lettersOnly, targetLang } from './target'
 
 export type GameId = 'pairs' | 'speed' | 'rain' | 'balloons' | 'wordle' | 'crossword' | 'search' | 'anagrams' | 'truefalse' | 'memory' | 'listen' | 'context' | 'gaps' | 'translate' | 'sentence' | 'odd'
 
@@ -90,23 +90,28 @@ let deckCache: GameWord[] | null = null
 export async function loadDeckWords(level: DeckLevel): Promise<GameWord[]> {
   if (!deckCache) {
     if (!supabase) return []
-    const { data, error } = await supabase.from('deck_words').select('id, deck, word, translation, pronunciation, example, category, lang').order('deck').order('sort')
+    const { data, error } = await supabase.from('deck_words').select('id, deck, word, translation, translation_es, pronunciation, example, category, lang').order('deck').order('sort')
     if (error) throw error
     deckCache = (data ?? []).map((row) => ({
       id: `deck-${row.id}`,
       word: row.word as string,
       translation: row.translation as string,
+      translation_es: (row.translation_es as string) ?? '',
       pronunciation: row.pronunciation as string,
       examples: row.example as string,
       explanation: '',
       category: row.category as string,
       deck: row.deck as string,
       lang: row.lang as string,
-    })) as Array<GameWord & { deck: string; lang: string }>
+    })) as Array<GameWord & { deck: string; lang: string; translation_es: string }>
   }
   // Only the decks of the language being learnt.
   const lang = targetLang()
-  const mine = (deckCache as Array<GameWord & { deck: string; lang: string }>).filter((word) => word.lang === lang)
+  // Spanish speakers get the English decks with Spanish translations.
+  const spanish = deckTranslation() === 'es'
+  const mine = (deckCache as Array<GameWord & { deck: string; lang: string; translation_es: string }>)
+    .filter((word) => word.lang === lang)
+    .map((word) => (spanish && word.translation_es ? { ...word, translation: word.translation_es } : word))
   return level === 'mix' ? mine : mine.filter((word) => word.deck === level)
 }
 

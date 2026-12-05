@@ -1,5 +1,6 @@
 // The language being learnt. Words, decks, games and the voice follow it; the interface language
 // (i18n) is separate. Existing words and Notion are English.
+import i18n from './i18n'
 import { useSettings } from '../stores/settings'
 
 export type TargetLang = 'en' | 'es' | 'de'
@@ -46,4 +47,9 @@ export function lettersOnly(text: string, lang: TargetLang = targetLang()): bool
 export function keepLetters(raw: string, lang: TargetLang = targetLang()): string {
   const set = new Set(alphabet(lang))
   return [...raw.toUpperCase()].filter((ch) => set.has(ch)).join('')
+}
+
+/** The language starter-deck translations come in: Spanish for a Spanish interface, else Ukrainian. */
+export function deckTranslation(): 'es' | 'uk' {
+  return i18n.language.startsWith('es') ? 'es' : 'uk'
 }
