@@ -1690,7 +1690,8 @@
     "zoomIn": "Збільшити",
     "zoomFit": "Вмістити в екран",
     "photoElsewhere": "Фото цієї сторінки зберігається лише на пристрої, де його додали.",
-    "saveEdit": "Зберегти"
+    "saveEdit": "Зберегти",
+    "phraseHint": "Може, «{{phrase}}»?"
   },
   "appBanner": {
     "desktop": {

@@ -11,7 +11,7 @@ import { ConfirmHost } from './components/Confirm'
 import { TitleBar } from './components/TitleBar'
 import { LogoMark } from './components/Logo'
 import { syncAccountLocale } from './lib/accountLocale'
-import { pageOf, track } from './lib/analytics'
+import { pageOf, track, watchLocaleUse } from './lib/analytics'
 import i18n from './lib/i18n'
 import { completeDesktopSignIn, onDesktopOpenLink, onDesktopSignInLink, startDesktopSignIn } from './lib/desktopSignIn'
 import { importFresh } from './lib/reload'
@@ -139,6 +139,7 @@ export function App() {
   useEffect(() => init(), [init])
   useEffect(() => syncAccountLocale(), [])
   useEffect(() => warmPages(), [])
+  useEffect(() => watchLocaleUse(), [])
   // Best scores in games follow the account across devices (once someone is signed in).
   const signedInId = useAuth((s) => s.session?.user.id)
   useEffect(() => {

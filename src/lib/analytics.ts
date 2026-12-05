@@ -14,6 +14,7 @@ export type AnalyticsEvent =
   | 'notion_connected'
   | 'notion_synced'
   | 'source_linked'
+  | 'locale_used'
 
 const KNOWN_PAGES = ['/', '/learn', '/words', '/reader', '/focus', '/games', '/shop', '/community', '/decks', '/profile', '/settings', '/admin', '/welcome', '/about', '/privacy', '/terms', '/rules']
 
@@ -55,4 +56,31 @@ export function track(name: AnalyticsEvent, path?: string): void {
     .then(({ error }) => {
       if (error && import.meta.env.DEV) console.warn('analytics', error.message)
     })
+}
+
+/**
+ * A language counts in the admin's statistics once someone has used it for two minutes: trying a
+ * language for a moment in Settings doesn't. Once per language per visit.
+ */
+const usedLocales = new Set<string>()
+let localeTimer: ReturnType<typeof setTimeout> | undefined
+export function watchLocaleUse(): () => void {
+  const start = () => {
+    clearTimeout(localeTimer)
+    const locale = useSettings.getState().locale
+    if (usedLocales.has(locale)) return
+    localeTimer = setTimeout(() => {
+      if (useSettings.getState().locale !== locale) return
+      usedLocales.add(locale)
+      track('locale_used')
+    }, 2 * 60 * 1000)
+  }
+  start()
+  const stop = useSettings.subscribe((state, previous) => {
+    if (state.locale !== previous.locale) start()
+  })
+  return () => {
+    clearTimeout(localeTimer)
+    stop()
+  }
 }

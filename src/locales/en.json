@@ -1628,7 +1628,8 @@
     "zoomIn": "Zoom in",
     "zoomFit": "Fit to screen",
     "photoElsewhere": "The photo of this page is kept only on the device it was added on.",
-    "saveEdit": "Save"
+    "saveEdit": "Save",
+    "phraseHint": "Maybe “{{phrase}}”?"
   },
   "appBanner": {
     "desktop": {

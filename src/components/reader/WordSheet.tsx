@@ -22,7 +22,7 @@ import { toast } from '../../stores/toast'
  * What was tapped or selected: a word (proper when it looks like a name), a phrase, or a whole
  * passage (more than six words) that is only translated.
  */
-export type Tapped = { word: string; sentence: string; page?: string; proper?: boolean; passage?: boolean }
+export type Tapped = { word: string; sentence: string; page?: string; proper?: boolean; passage?: boolean; phrase?: string }
 
 /** A word (or phrase) of the user's table that is this one in another form, if any. */
 export function findTwin(words: readonly Word[], forms: string[]): Word | undefined {
@@ -307,6 +307,17 @@ export function WordSheet({
               )}
               {smartResult?.level && <span className="rounded-full bg-accent/15 px-2 py-0.5 text-[11px] font-bold text-accent">{smartResult.level}</span>}
             </div>
+            {tapped.phrase && (
+              // The word may belong to a phrase ("deal with"): one tap looks the phrase up instead.
+              <button
+                type="button"
+                onPointerDown={(e) => e.stopPropagation()}
+                onClick={() => onLookup(tapped.phrase!)}
+                className="mt-1 inline-flex items-center gap-1 rounded-full border border-accent/40 bg-accent/10 px-2.5 py-0.5 text-xs font-semibold text-accent hover:bg-accent/20"
+              >
+                {t('reader.phraseHint', { phrase: tapped.phrase })}
+              </button>
+            )}
             <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-subtle">
               {fast?.pronunciation && <span>{fast.pronunciation}</span>}
               {smartResult?.partOfSpeech && <span>{smartResult.partOfSpeech}</span>}

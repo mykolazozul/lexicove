@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { baseForms, cleanOcr, looksLikeName, neighbour, partOfSpeech, sentenceAt, wordAt } from './text'
+import { baseForms, cleanOcr, looksLikeName, neighbour, partOfSpeech, phraseAfter, sentenceAt, wordAt } from './text'
 
 const page = 'I keep going so that I may create new encounters. Every day, I come across all kinds of books. Not everything is a winner.'
 
@@ -84,5 +84,13 @@ describe('partOfSpeech', () => {
     expect(partOfSpeech('They had to deal with the change.', 'change')).toBe('noun')
     expect(partOfSpeech('Change happens.', 'change')).toBeUndefined()
     expect(partOfSpeech('', 'change')).toBeUndefined()
+  })
+})
+
+describe('phraseAfter', () => {
+  it('offers the word with the little word after it', () => {
+    expect(phraseAfter('An Amazing Way to Deal with Change', 22, 'Deal')).toBe('deal with')
+    expect(phraseAfter('They looked forward to it', 11, 'looked')).toBe('looked forward')
+    expect(phraseAfter('A big house', 5, 'big')).toBeUndefined()
   })
 })

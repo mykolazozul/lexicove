@@ -482,13 +482,14 @@ function MessageRow({
             </p>
           )}
           {message.image_url && !deleted && (
-            <button type="button" className="mt-1.5 block overflow-hidden rounded-control border border-line" onClick={() => setViewing(true)} aria-label={t('community.chat.openPhoto')}>
-              <img src={message.image_url} alt="" loading="lazy" className="max-h-72 w-auto max-w-full object-contain" />
+            <button type="button" className="mt-1.5 inline-block max-w-full overflow-hidden rounded-control border border-line align-top" onClick={() => setViewing(true)} aria-label={t('community.chat.openPhoto')}>
+              {/* The whole photo, never cut: it shrinks to fit the bubble and keeps its shape. */}
+              <img src={message.image_url} alt="" loading="lazy" className="block h-auto max-h-72 w-auto max-w-full object-contain" />
             </button>
           )}
           {viewing && message.image_url && (
             <Modal open onClose={() => setViewing(false)} title={t('community.chat.photo')} wide>
-              <img src={message.image_url} alt="" className="mx-auto max-h-[70dvh] w-auto rounded-control" />
+              <img src={message.image_url} alt="" className="mx-auto block h-auto max-h-[72dvh] w-auto max-w-full rounded-control object-contain" />
             </Modal>
           )}
           {message.hidden && !deleted && (

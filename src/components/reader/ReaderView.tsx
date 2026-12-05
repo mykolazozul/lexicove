@@ -7,7 +7,7 @@ import { toast } from '../../stores/toast'
 import { WordSheet, type Tapped } from './WordSheet'
 import { normalize } from '../../lib/dictionary'
 import type { Book } from '../../lib/reader/parse'
-import { baseForms, isCommon, looksLikeName, neighbour, sentenceAt, wordAt } from '../../lib/reader/text'
+import { baseForms, isCommon, looksLikeName, phraseAfter, neighbour, sentenceAt, wordAt } from '../../lib/reader/text'
 import { speak } from '../../lib/speech'
 import { useLibrary } from '../../stores/library'
 import { useReader, useReaderLook, type ReaderDoc, type ReaderTheme } from '../../stores/reader'
@@ -207,6 +207,7 @@ export function ReaderView({
       page,
       proper: words === 1 && looksLikeName(all, start, text),
       passage: words > 6,
+      phrase: words === 1 ? phraseAfter(all, end, text) : undefined,
     })
     setSpot({ block: Number(block.dataset.block), start, end })
   }
@@ -321,6 +322,7 @@ export function ReaderView({
       page: current?.title,
       proper: count === 1 && looksLikeName(context, at, text),
       passage: count > 6,
+      phrase: count === 1 ? phraseAfter(context, at + text.length, text) : undefined,
     })
   }
 
@@ -468,7 +470,8 @@ export function ReaderView({
             onStep={{ prev: stepTo(-1), next: stepTo(1) }}
             onLookup={(word) => {
               setSpot(null)
-              setTapped({ word, sentence: '', page: tapped.page })
+              // A phrase from the same sentence keeps the sentence (its translation depends on it).
+              setTapped({ word, sentence: word.includes(' ') && tapped.sentence.toLowerCase().includes(word.toLowerCase()) ? tapped.sentence : '', page: tapped.page })
             }}
           />
         )}

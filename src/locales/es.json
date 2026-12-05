@@ -1753,7 +1753,8 @@
     "zoomIn": "Ampliar",
     "zoomFit": "Ajustar a la pantalla",
     "photoElsewhere": "La foto de esta página solo se guarda en el dispositivo donde se añadió.",
-    "saveEdit": "Guardar"
+    "saveEdit": "Guardar",
+    "phraseHint": "¿Quizá «{{phrase}}»?"
   },
   "appBanner": {
     "desktop": {

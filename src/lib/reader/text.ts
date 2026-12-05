@@ -165,6 +165,19 @@ export function looksLikeName(text: string, start: number, word: string): boolea
   return !/[.!?…:]$/.test(before)
 }
 
+const PARTICLES = new Set(['with', 'up', 'out', 'off', 'on', 'in', 'over', 'through', 'back', 'down', 'away', 'about', 'for', 'into', 'after', 'across', 'along', 'around', 'apart', 'forward', 'ahead', 'by', 'from', 'of', 'to'])
+
+/**
+ * "deal" followed by "with", "look" by "forward": the phrase the word is likely part of, for the
+ * card to offer ("deal with?"), or undefined.
+ */
+export function phraseAfter(text: string, end: number, word: string): string | undefined {
+  if (word.includes(' ')) return undefined
+  const next = text.slice(end).match(/^[\s]+([A-Za-z]+)/)?.[1]
+  if (!next || !PARTICLES.has(next.toLowerCase())) return undefined
+  return `${word.toLowerCase()} ${next.toLowerCase()}`
+}
+
 const VERB_BEFORE = new Set(['to', 'will', 'would', 'can', 'could', 'shall', 'should', 'must', 'may', 'might', "don't", "doesn't", "didn't", "won't", "can't", 'not', 'i', 'we', 'they', 'you'])
 const NOUN_BEFORE = new Set(['a', 'an', 'the', 'my', 'your', 'his', 'her', 'its', 'our', 'their', 'this', 'that', 'these', 'those', 'some', 'any', 'no', 'every', 'each'])
 
