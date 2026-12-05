@@ -6,6 +6,7 @@ import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { makeCloze, shuffle, type StudyWord } from './study'
 import { supabase } from './supabase'
+import { LANG_INFO, lettersOnly, targetLang } from './target'
 
 export type GameId = 'pairs' | 'speed' | 'rain' | 'balloons' | 'wordle' | 'crossword' | 'search' | 'anagrams' | 'truefalse' | 'memory' | 'listen' | 'context' | 'gaps' | 'translate' | 'sentence' | 'odd'
 
@@ -61,7 +62,7 @@ export function letterWords(words: readonly GameWord[], [min, max]: [number, num
   const seen = new Set<string>()
   return words.filter((word) => {
     const text = word.word.trim().toUpperCase()
-    if (!/^[A-Z]+$/.test(text) || text.length < min || text.length > max || seen.has(text) || !word.translation.trim()) return false
+    if (!lettersOnly(text) || text.length < min || text.length > max || seen.has(text) || !word.translation.trim()) return false
     seen.add(text)
     return true
   })
@@ -89,7 +90,7 @@ let deckCache: GameWord[] | null = null
 export async function loadDeckWords(level: DeckLevel): Promise<GameWord[]> {
   if (!deckCache) {
     if (!supabase) return []
-    const { data, error } = await supabase.from('deck_words').select('id, deck, word, translation, pronunciation, example, category').order('deck').order('sort')
+    const { data, error } = await supabase.from('deck_words').select('id, deck, word, translation, pronunciation, example, category, lang').order('deck').order('sort')
     if (error) throw error
     deckCache = (data ?? []).map((row) => ({
       id: `deck-${row.id}`,
@@ -100,9 +101,13 @@ export async function loadDeckWords(level: DeckLevel): Promise<GameWord[]> {
       explanation: '',
       category: row.category as string,
       deck: row.deck as string,
-    })) as Array<GameWord & { deck: string }>
+      lang: row.lang as string,
+    })) as Array<GameWord & { deck: string; lang: string }>
   }
-  return level === 'mix' ? deckCache : (deckCache as Array<GameWord & { deck: string }>).filter((word) => word.deck === level)
+  // Only the decks of the language being learnt.
+  const lang = targetLang()
+  const mine = (deckCache as Array<GameWord & { deck: string; lang: string }>).filter((word) => word.lang === lang)
+  return level === 'mix' ? mine : mine.filter((word) => word.deck === level)
 }
 
 // ---------- settings and best scores ----------
@@ -211,7 +216,7 @@ export function buildCrossword(words: ReadonlyArray<{ word: string; clue: string
   let best: Array<Omit<CrosswordEntry, 'number'>> = []
   const pool = words
     .map((w) => ({ word: w.word.trim().toUpperCase(), clue: w.clue }))
-    .filter((w, i, all) => /^[A-Z]{3,12}$/.test(w.word) && all.findIndex((o) => o.word === w.word) === i)
+    .filter((w, i, all) => lettersOnly(w.word) && w.word.length >= 3 && w.word.length <= 12 && all.findIndex((o) => o.word === w.word) === i)
 
   for (let attempt = 0; attempt < 25 && best.length < max; attempt++) {
     const order = shuffle(pool, random)
@@ -318,7 +323,7 @@ export function buildWordSearch(words: ReadonlyArray<{ word: string; clue: strin
   const grid: Array<Array<string | null>> = Array.from({ length: size }, () => Array.from({ length: size }, () => null))
   const placed: SearchWord[] = []
   const pool = shuffle(
-    words.map((w) => ({ word: w.word.trim().toUpperCase(), clue: w.clue })).filter((w) => /^[A-Z]+$/.test(w.word) && w.word.length >= 3 && w.word.length <= size),
+    words.map((w) => ({ word: w.word.trim().toUpperCase(), clue: w.clue })).filter((w) => lettersOnly(w.word) && w.word.length >= 3 && w.word.length <= size),
     random,
   )
 
@@ -340,7 +345,7 @@ export function buildWordSearch(words: ReadonlyArray<{ word: string; clue: strin
     }
   }
 
-  const alphabet = 'ABCDEFGHIJKLMNOPRSTUVWY'
+  const alphabet = 'ABCDEFGHIJKLMNOPRSTUVWY' + LANG_INFO[targetLang()].extra
   const filled = grid.map((row) => row.map((letter) => letter ?? alphabet[Math.floor(random() * alphabet.length)]!))
   return { size, grid: filled, words: placed }
 }

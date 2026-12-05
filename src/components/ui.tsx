@@ -513,9 +513,10 @@ export function SectionTitle({ children, action }: { children: ReactNode; action
 }
 
 /** Fades and lifts children in, one after another. */
-export function Reveal({ children, delay = 0, className }: { children: ReactNode; delay?: number; className?: string }) {
+export function Reveal({ children, delay = 0, className, id }: { children: ReactNode; delay?: number; className?: string; id?: string }) {
   return (
     <motion.div
+      id={id}
       className={className}
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}

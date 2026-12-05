@@ -519,6 +519,7 @@
     }
   },
   "settings": {
+    "target": {"title":"El idioma que aprendes","hint":"Tus palabras, mazos, juegos y la voz lo siguen. Notion y el lector siguen en inglés."},
     "friendAlerts": "Avisos de amigos",
     "friendAlertsHint": "Cuando un amigo se conecta o supera tu récord en un juego",
     "ai": {
@@ -796,7 +797,8 @@
     "lesson": {
       "title": "Lección de hoy",
       "text": "Para repasar: {{due}}, palabras nuevas: {{fresh}}. Los modos se alternan solos.",
-      "start": "Empezar la lección"
+      "start": "Empezar la lección",
+      "quick": "Rápido · 2 min"
     },
     "stats": {
       "due": "Para repasar",
@@ -964,7 +966,7 @@
     "decks": {
       "button": "Barajas",
       "title": "Barajas iniciales",
-      "text": "Conjuntos preparados de 40 palabras con traducción, pronunciación y ejemplos. Elige tu nivel y empieza una lección.",
+      "text": "Conjuntos preparados de palabras con traducción, pronunciación y ejemplos. Elige tu nivel y empieza una lección.",
       "levels": {
         "c1": {"name":"C1 · Avanzado","text":"Salud, dinero, tecnología, trabajo y expresiones para un nivel seguro."},
         "c2": {"name":"C2 · Maestría","text":"Palabras raras y cultas: matices finos y expresiones de nativos."},

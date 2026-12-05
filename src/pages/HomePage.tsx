@@ -24,6 +24,13 @@ function greetingKey(hour: number) {
 
 export function HomePage() {
   const { t, i18n } = useTranslation()
+
+  // The "Word of the day" shortcut on the installed app's icon opens /#word.
+  useEffect(() => {
+    if (window.location.hash !== '#word') return
+    const timer = setTimeout(() => document.getElementById('word')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 500)
+    return () => clearTimeout(timer)
+  }, [])
   const viewer = useViewer()
   const dailyGoal = viewer.dailyGoal
   const summary = useStudy((s) => s.summary)
@@ -179,7 +186,7 @@ export function HomePage() {
             </Card>
           </Reveal>
 
-          <Reveal delay={0.14}>
+          <Reveal delay={0.14} id="word" className="scroll-mt-20">
             <WordOfDayCard />
           </Reveal>
 

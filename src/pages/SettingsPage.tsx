@@ -39,6 +39,7 @@ import { useLibrary } from '../stores/library'
 import { useProfile, type PushTopic } from '../stores/profile'
 import { toast } from '../stores/toast'
 import { DAILY_GOALS, DARK_THEMES, LIGHT_THEMES, SHOP_THEMES, UI_STYLES, useSettings, type ThemeChoice, type UiStyle } from '../stores/settings'
+import { LANG_INFO, TARGET_LANGS } from '../lib/target'
 
 const THEME_GROUPS: Array<{ key: 'dark' | 'light'; themes: readonly ThemeChoice[] }> = [
   { key: 'dark', themes: DARK_THEMES },
@@ -52,7 +53,7 @@ export function SettingsPage() {
   const signOut = useAuth((s) => s.signOut)
   const friendAlerts = useSettings((s) => s.friendAlerts)
   const setFriendAlerts = useSettings((s) => s.setFriendAlerts)
-  const { theme, setTheme, uiStyle, setUiStyle, analytics, setAnalytics, sounds, setSounds, chestSounds, setChestSounds, vibration, setVibration, locale, setLocale, translateTo, setTranslateTo, setDailyGoal, timeFormat, setTimeFormat } =
+  const { theme, setTheme, uiStyle, setUiStyle, analytics, setAnalytics, sounds, setSounds, target, setTarget, chestSounds, setChestSounds, vibration, setVibration, locale, setLocale, translateTo, setTranslateTo, setDailyGoal, timeFormat, setTimeFormat } =
     useSettings()
   const saveDailyGoal = useProfile((s) => s.setDailyGoal)
   const owned = useOwnedThemes()
@@ -176,6 +177,26 @@ export function SettingsPage() {
             options={LOCALES.map((code) => ({ value: code, label: LOCALE_NAMES[code] }))}
             className="w-full sm:w-80"
           />
+          <h3 className="mt-5 mb-1 text-sm font-semibold text-muted">{t('settings.target.title')}</h3>
+          <p className="type-caption mb-2.5">{t('settings.target.hint')}</p>
+          <div role="radiogroup" aria-label={t('settings.target.title')} className="grid grid-cols-3 gap-2 sm:w-[30rem]">
+            {TARGET_LANGS.map((code) => (
+              <button
+                key={code}
+                type="button"
+                role="radio"
+                aria-checked={target === code}
+                onClick={() => setTarget(code)}
+                className={cx(
+                  'lift flex flex-col items-center gap-1 rounded-control border px-2 py-3 text-sm font-semibold',
+                  target === code ? 'border-accent bg-accent/12 ring-2 ring-accent/25' : 'border-line bg-surface text-muted hover:text-fg',
+                )}
+              >
+                <span className="text-2xl" aria-hidden="true">{LANG_INFO[code].flag}</span>
+                {LANG_INFO[code].name}
+              </button>
+            ))}
+          </div>
           <h3 className="mt-5 mb-1 text-sm font-semibold text-muted">{t('settings.translateTo.title')}</h3>
           <Card className="flex flex-col gap-3">
             <div className="flex items-center justify-between gap-4">

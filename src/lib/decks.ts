@@ -3,6 +3,7 @@
 
 import type { ChipTone } from '../components/ui'
 import { supabase } from './supabase'
+import { targetLang } from './target'
 
 export const DECKS = [
   { id: 'a1', emoji: '🌱', tone: 'success' },
@@ -22,14 +23,14 @@ function client() {
 }
 
 export async function fetchDecks(): Promise<DeckInfo[]> {
-  const { data, error } = await client().rpc('starter_decks')
+  const { data, error } = await client().rpc('starter_decks', { p_lang: targetLang() })
   if (error) throw error
   return (data ?? []) as DeckInfo[]
 }
 
 /** Adds the deck's words the user doesn't have yet and says how many that was. */
 export async function addDeck(deck: DeckId, toNotion: boolean): Promise<number> {
-  const { data, error } = await client().rpc('add_starter_deck', { p_deck: deck, p_to_notion: toNotion })
+  const { data, error } = await client().rpc('add_starter_deck', { p_deck: deck, p_to_notion: toNotion, p_lang: targetLang() })
   if (error) throw error
   return data as number
 }

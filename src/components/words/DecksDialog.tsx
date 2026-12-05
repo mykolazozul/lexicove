@@ -5,6 +5,7 @@ import { addDeck, DECKS, fetchDecks, type DeckId, type DeckInfo } from '../../li
 import { useLibrary } from '../../stores/library'
 import { Modal } from '../Modal'
 import { Checkbox, IconChip, ProgressBar } from '../ui'
+import { targetLang } from '../../lib/target'
 
 /** Picks a starter deck and copies its words into the user's list. */
 export function DecksDialog({
@@ -19,7 +20,8 @@ export function DecksDialog({
 }) {
   const { t } = useTranslation()
   const { sources, load } = useLibrary()
-  const hasNotion = sources.some((source) => source.kind === 'words')
+  // The linked Notion table holds English words, so other languages stay in Lexicove.
+  const hasNotion = targetLang() === 'en' && sources.some((source) => source.kind === 'words')
   const [decks, setDecks] = useState<DeckInfo[] | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState<DeckId | null>(null)
@@ -61,7 +63,7 @@ export function DecksDialog({
       )}
 
       <ul className="mt-4 grid gap-3 sm:grid-cols-2">
-        {DECKS.map(({ id, emoji, tone }) => {
+        {DECKS.filter(({ id }) => !decks || decks.some((deck) => deck.deck === id)).map(({ id, emoji, tone }) => {
           const info = decks?.find((deck) => deck.deck === id)
           const left = info ? info.count - info.added : 0
           return (
@@ -77,7 +79,8 @@ export function DecksDialog({
                   </p>
                 </div>
               </div>
-              <p className="mt-3 text-sm text-muted">{t(`words.decks.levels.${id}.text`)}</p>
+              {/* The topic notes describe the English decks. */}
+              {targetLang() === 'en' && <p className="mt-3 text-sm text-muted">{t(`words.decks.levels.${id}.text`)}</p>}
               {info && (
                 <>
                   <p className="mt-2 line-clamp-1 text-sm text-fg/80">{info.sample.join(' · ')} …</p>

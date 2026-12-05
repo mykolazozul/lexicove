@@ -57,7 +57,7 @@ export function WordOfDayCard() {
     if (!word) return
     setSaving('busy')
     try {
-      await saveWord({
+      await saveWord({ lang: 'en', 
         word: word.word,
         translation: word.translation,
         pronunciation: word.pronunciation,

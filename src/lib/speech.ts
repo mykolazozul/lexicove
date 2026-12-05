@@ -1,3 +1,4 @@
+import { LANG_INFO, targetLang, type TargetLang } from './target'
 import { isTauri } from './platform'
 import { recorded, rememberAudio } from './recordings'
 
@@ -28,6 +29,18 @@ if (canSpeak) {
 /** Kept until it has been spoken: Safari can drop an utterance nothing holds on to. */
 let speaking: SpeechSynthesisUtterance | null = null
 
+/** The device's best voice for a language other than English. */
+function voiceForLang(lang: TargetLang): SpeechSynthesisVoice | null {
+  const tag = LANG_INFO[lang].speech.toLowerCase()
+  const all = window.speechSynthesis.getVoices().filter((v) => v.lang.toLowerCase().replace('_', '-').startsWith(lang))
+  return (
+    all.find((v) => v.lang.toLowerCase().replace('_', '-') === tag && /natural|neural|google/i.test(v.name)) ??
+    all.find((v) => v.lang.toLowerCase().replace('_', '-') === tag) ??
+    all[0] ??
+    null
+  )
+}
+
 /** A voice for British or American English, if the device has one. */
 function voiceFor(accent: 'us' | 'gb'): SpeechSynthesisVoice | null {
   if (accent === 'us') return voice
@@ -43,6 +56,8 @@ const asked = new Set<string>()
 
 /** Finds a word's recording ahead of time, so a tap can play it at once. */
 export async function prepareSpeech(text: string): Promise<void> {
+  // The recordings are an English dictionary's.
+  if (targetLang() !== 'en') return
   const word = text.trim().toLowerCase()
   if (!/^[a-z][a-z'-]{0,40}$/.test(word) || recorded.has(word) || asked.has(word)) return
   asked.add(word)
@@ -60,8 +75,15 @@ export async function prepareSpeech(text: string): Promise<void> {
 
 let playing: HTMLAudioElement | null = null
 
-export function speak(text: string, { rate = 0.95, accent = 'us' }: { rate?: number; accent?: 'us' | 'gb' } = {}): void {
+export function speak(
+  text: string,
+  { rate = 0.95, accent = 'us', lang = targetLang() }: { rate?: number; accent?: 'us' | 'gb'; lang?: TargetLang } = {},
+): void {
   if (!text.trim()) return
+  if (lang !== 'en') {
+    speakWithVoice(text, rate, accent, lang)
+    return
+  }
   // A recorded word plays as a sound, started right in the tap (phones allow it then).
   const url = recorded.get(text.trim().toLowerCase())
   if (url) {
@@ -79,7 +101,7 @@ export function speak(text: string, { rate = 0.95, accent = 'us' }: { rate?: num
   speakWithVoice(text, rate, accent)
 }
 
-function speakWithVoice(text: string, rate: number, accent: 'us' | 'gb'): void {
+function speakWithVoice(text: string, rate: number, accent: 'us' | 'gb', lang: TargetLang = 'en'): void {
   if (!canSpeak) return
   const synth = window.speechSynthesis
   // iPhone: play as media, so the voice is heard with the ring switch on silent too (Safari 17+).
@@ -93,8 +115,8 @@ function speakWithVoice(text: string, rate: number, accent: 'us' | 'gb'): void {
   if (synth.speaking || synth.pending) synth.cancel()
   if (!voice) pickVoice()
   const utterance = new SpeechSynthesisUtterance(text)
-  utterance.lang = accent === 'gb' ? 'en-GB' : 'en-US'
-  const chosen = voiceFor(accent)
+  utterance.lang = lang !== 'en' ? LANG_INFO[lang].speech : accent === 'gb' ? 'en-GB' : 'en-US'
+  const chosen = lang !== 'en' ? voiceForLang(lang) : voiceFor(accent)
   if (chosen) utterance.voice = chosen
   utterance.rate = rate
   utterance.onend = utterance.onerror = () => {
@@ -158,7 +180,7 @@ export function listen(timeoutMs = 8000, onPhase: (phase: ListenPhase) => void =
   }
   if (!Recognizer) return { result: Promise.reject(new SpeechError('unsupported')), stop: () => {} }
   const recognition = new Recognizer()
-  recognition.lang = 'en-US'
+  recognition.lang = LANG_INFO[targetLang()].speech
   recognition.interimResults = false
   recognition.continuous = false
   recognition.maxAlternatives = 5

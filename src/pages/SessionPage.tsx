@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Link, Navigate, useNavigate, useParams } from 'react-router'
+import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { AnimatePresence, motion } from 'motion/react'
 import { ArrowRight, Check, CircleCheck, CircleX, Coins, RotateCcw, Sparkles, Timer, Trophy, Volume2, X } from '../components/icons'
 import { MODES, NEW_PER_LESSON, SESSION_SIZE } from '../app/modes'
+
+const QUICK_SIZE = 6
 import { BuilderQuestion, ChoiceQuestion, Flashcard, SpeakQuestion, TypeQuestion, type QuestionResult } from '../components/learn/questions'
 import { SpeakButtons } from '../components/learn/parts'
 import { Confetti } from '../components/Confetti'
@@ -73,6 +75,7 @@ function buildSteps(
   words: StudyWord[],
   rules: Rule[],
   progress: ReturnType<typeof useStudy.getState>['progress'],
+  quick = false,
 ): Step[] {
   if (mode === 'rules') {
     const usable = rules.filter((rule) => rule.explanation.trim())
@@ -93,8 +96,9 @@ function buildSteps(
   const abilities = { speech: canSpeak, recognition: canRecognize, categories: categories.size }
   const eligible = mode === 'mix' ? words : words.filter((w) => modesFor(w, abilities).includes(mode))
   const queue = buildQueue(eligible, progress, {
-    size: SESSION_SIZE,
-    newLimit: mode === 'mix' ? NEW_PER_LESSON : SESSION_SIZE,
+    // A quick review (from the home-screen shortcut): six cards, at most one new, about two minutes.
+    size: quick ? QUICK_SIZE : SESSION_SIZE,
+    newLimit: quick ? 1 : mode === 'mix' ? NEW_PER_LESSON : SESSION_SIZE,
     practice: true,
   })
 
@@ -151,6 +155,8 @@ function buildSteps(
 
 export function SessionPage() {
   const { mode: rawMode } = useParams()
+  const [params] = useSearchParams()
+  const quick = params.get('quick') === '1'
   const mode = (VALID_MODES.has(rawMode ?? '') ? rawMode : null) as Mode | null
   const { t } = useTranslation()
   const navigate = useNavigate()
@@ -185,7 +191,7 @@ export function SessionPage() {
 
   const start = useCallback(() => {
     if (!mode) return
-    setSteps(buildSteps(mode, words, rules, useStudy.getState().progress))
+    setSteps(buildSteps(mode, words, rules, useStudy.getState().progress, quick))
     setIndex(0)
     setResult(null)
     setOutcomes([])

@@ -1,7 +1,7 @@
 import { useEffect, useMemo } from 'react'
 import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { ArrowRight, BookOpen, Flame, Layers, Lock } from '../components/icons'
+import { ArrowRight, BookOpen, Flame, Layers, Lock, Timer } from '../components/icons'
 import { MODES } from '../app/modes'
 import { GamesCard } from '../components/GamesCard'
 import { GuestNotice } from '../components/GuestNotice'
@@ -88,6 +88,10 @@ export function LearnPage() {
                 <Link to="/learn/mix" className="btn btn-primary">
                   {t('learn.lesson.start')}
                   <ArrowRight className="size-4" />
+                </Link>
+                <Link to="/learn/mix?quick=1" className="btn btn-secondary">
+                  <Timer className="size-4" />
+                  {t('learn.lesson.quick')}
                 </Link>
                 <span className="inline-flex items-center gap-1.5 text-sm text-muted">
                   <Flame className="size-4 text-fire" />

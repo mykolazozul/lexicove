@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { motion } from 'motion/react'
@@ -40,6 +40,16 @@ export function AppShell() {
   const { pathname } = useLocation()
 
   const resetLibrary = useLibrary((s) => s.reset)
+
+  // Switching the language being learnt brings that language's words in.
+  const target = useSettings((s) => s.target)
+  const firstTarget = useRef(target)
+  useEffect(() => {
+    if (firstTarget.current === target) return
+    firstTarget.current = target
+    const library = useLibrary.getState()
+    if (library.loaded) void library.load()
+  }, [target])
   const resetStudy = useStudy((s) => s.reset)
   const refreshSummary = useStudy((s) => s.refreshSummary)
   const loadCatalog = useEconomy((s) => s.loadCatalog)

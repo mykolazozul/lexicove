@@ -506,6 +506,7 @@
     }
   },
   "settings": {
+    "target": {"title":"The language you learn","hint":"Your words, decks, games and the voice follow it. Notion and the reader stay English."},
     "friendAlerts": "Friend alerts",
     "friendAlertsHint": "When a friend comes online or beats your record in a game",
     "ai": {
@@ -774,7 +775,8 @@
     "lesson": {
       "title": "Today's lesson",
       "text": "To review: {{due}}, new words: {{fresh}}. The modes rotate on their own.",
-      "start": "Start the lesson"
+      "start": "Start the lesson",
+      "quick": "Quick · 2 min"
     },
     "stats": {
       "due": "To review",
@@ -901,7 +903,7 @@
     "decks": {
       "button": "Decks",
       "title": "Starter decks",
-      "text": "Prepared sets of 40 words with translations, pronunciation and examples. Pick your level and start a lesson.",
+      "text": "Prepared sets of words with translations, pronunciation and examples. Pick your level and start a lesson.",
       "levels": {
         "c1": {"name":"C1 · Advanced","text":"Health, money, tech, work and set phrases for a confident level."},
         "c2": {"name":"C2 · Proficient","text":"Rare, bookish words: fine shades of meaning and native expressions."},

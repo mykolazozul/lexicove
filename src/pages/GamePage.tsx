@@ -10,6 +10,7 @@ import { importFresh } from '../lib/reload'
 import { useViewer } from '../lib/viewer'
 import { useLibrary } from '../stores/library'
 import { useStudy } from '../stores/study'
+import { useTargetLang } from '../lib/target'
 import { useProfile } from '../stores/profile'
 import { gameReward, type GameReward } from '../lib/gameBests'
 import { PlayWithFriends } from '../components/games/PlayWithFriends'
@@ -50,6 +51,7 @@ function useGameWords(meta: GameMeta): { words: GameWord[] | null; fromDeck: boo
   const viewer = useViewer()
   const { loaded, load, words: library } = useLibrary()
   const { source, level } = useGames()
+  const target = useTargetLang()
   const [deck, setDeck] = useState<GameWord[] | null>(null)
 
   useEffect(() => {
@@ -76,7 +78,7 @@ function useGameWords(meta: GameMeta): { words: GameWord[] | null; fromDeck: boo
     loadDeckWords(level)
       .then((words) => setDeck(playable(meta, words)))
       .catch(() => setDeck([]))
-  }, [useMine, waitingForLibrary, level, meta])
+  }, [useMine, waitingForLibrary, level, meta, target])
 
   if (useMine) return { words: mine, fromDeck: false }
   if (waitingForLibrary) return { words: null, fromDeck: false }

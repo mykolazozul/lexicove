@@ -217,7 +217,7 @@ export function WordSheet({
       const sameKey = (c: string) => c.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '')
       const wanted = category.trim().slice(0, 100)
       const existing = words.find((w) => w.category && sameKey(w.category) === sameKey(wanted))?.category
-      await saveWord({
+      await saveWord({ lang: 'en', 
         word: headword,
         translation: (translationEdit ?? joinTranslations([found, ...(smartResult?.alternatives ?? [])])).trim().slice(0, 300),
         pronunciation: tidyPronunciation(fast?.pronunciation),
@@ -243,7 +243,7 @@ export function WordSheet({
     try {
       const { word, translation: tr, pronunciation, explanation, category: cat } = twin
       const all = [twin.examples.trim(), bookLine].filter(Boolean).join('\n').slice(0, 2000)
-      await saveWord({ word, translation: tr, pronunciation, examples: all, explanation, category: cat }, twin)
+      await saveWord({ lang: 'en',  word, translation: tr, pronunciation, examples: all, explanation, category: cat }, twin)
       requestSync()
       setDone('example')
       toast(t('reader.exampleAdded'), 'ok', '📌')

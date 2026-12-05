@@ -5,6 +5,7 @@ import { Card } from '../ui'
 import { GameBar } from './QuizGames'
 import { useSound } from '../../lib/cosmetics'
 import { cx } from '../../lib/cx'
+import { keepLetters } from '../../lib/target'
 import { buildCrossword, type Crossword as Puzzle, type CrosswordEntry, type Direction } from '../../lib/games'
 import type { GameProps } from '../../pages/GamePage'
 
@@ -108,7 +109,7 @@ export function Crossword({ words, onFinish, shared }: GameProps & { shared?: Sh
   }
 
   function type(cell: string, raw: string) {
-    const letter = raw.toUpperCase().replace(/[^A-Z]/g, '').slice(-1)
+    const letter = keepLetters(raw).slice(-1)
     setChecked(false)
     if (shared) shared.onLetter(cell, letter)
     else setValues((v) => ({ ...v, [cell]: letter }))

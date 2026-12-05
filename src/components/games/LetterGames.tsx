@@ -8,6 +8,7 @@ import { cx } from '../../lib/cx'
 import { scramble, wordleMarks, type GameWord, type Mark } from '../../lib/games'
 import { missed } from '../../lib/gameMisses'
 import { shuffle } from '../../lib/study'
+import { LANG_INFO, lettersOnly, useTargetLang } from '../../lib/target'
 import type { GameProps } from '../../pages/GamePage'
 
 const ROWS = ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM']
@@ -19,7 +20,7 @@ function useTyping(onKey: (key: string) => void) {
   useEffect(() => {
     const listener = (event: KeyboardEvent) => {
       if (event.ctrlKey || event.metaKey || event.altKey) return
-      if (/^[a-z]$/i.test(event.key)) handler.current(event.key.toUpperCase())
+      if (event.key.length === 1 && lettersOnly(event.key.toUpperCase())) handler.current(event.key.toUpperCase())
       else if (event.key === 'Enter') handler.current('ENTER')
       else if (event.key === 'Backspace') handler.current('BACK')
     }
@@ -43,9 +44,12 @@ function Keyboard({
 }) {
   const { t } = useTranslation()
   const special = 'grid h-11 shrink-0 place-items-center rounded-md bg-elevated px-2.5 ring-1 ring-line hover:ring-accent'
+  // Spanish and German get a fourth row with their own letters.
+  const extra = LANG_INFO[useTargetLang()].extra
+  const rows = extra ? [...ROWS, extra] : ROWS
   return (
     <div className="flex flex-col items-center gap-1.5 select-none">
-      {ROWS.map((row, index) => (
+      {rows.map((row, index) => (
         <div key={row} className="flex w-full justify-center gap-1">
           {index === 2 && withEnter && (
             <button type="button" className={special} onClick={() => onKey('ENTER')} aria-label={t('games.enter')}>

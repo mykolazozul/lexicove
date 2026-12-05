@@ -114,6 +114,12 @@ export default defineConfig({
         start_url: '/',
         scope: '/',
         categories: ['education', 'games'],
+        // Long-press the installed app's icon (Android, Windows, macOS) for these.
+        shortcuts: [
+          { name: 'Quick review · 2 min', short_name: 'Quick review', url: '/learn/mix?quick=1', icons: [{ src: 'pwa-192x192.png', sizes: '192x192' }] },
+          { name: 'Word of the day', short_name: 'Word of the day', url: '/#word', icons: [{ src: 'pwa-192x192.png', sizes: '192x192' }] },
+          { name: 'Games', short_name: 'Games', url: '/games', icons: [{ src: 'pwa-192x192.png', sizes: '192x192' }] },
+        ],
         // Lets the website see that it is installed already (src/lib/install.ts).
         related_applications: [{ platform: 'webapp', url: 'https://lexicove.vercel.app/manifest.webmanifest' }],
       },

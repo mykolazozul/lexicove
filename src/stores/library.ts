@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import { track } from '../lib/analytics'
 import { notionCall, type NotionStatus, type SyncSummary } from '../lib/notion'
 import { supabase } from '../lib/supabase'
+import { targetLang, type TargetLang } from '../lib/target'
 
 export type Word = {
   id: string
@@ -16,6 +17,7 @@ export type Word = {
   added_on: string | null
   needs_push: boolean
   created_at: string
+  lang?: string
 }
 
 export type Rule = {
@@ -42,11 +44,13 @@ export type Source = {
 
 export type WordInput = Pick<Word, 'word' | 'translation' | 'pronunciation' | 'examples' | 'explanation' | 'category'> & {
   added_on?: string | null
+  /** The word's language; the one being learnt when left out (the reader always saves English). */
+  lang?: TargetLang
 }
 export type RuleInput = Pick<Rule, 'rule' | 'topic' | 'explanation' | 'examples'> & { added_on?: string | null }
 
 const WORD_COLUMNS =
-  'id, source_id, notion_page_id, word, translation, pronunciation, examples, explanation, category, added_on, needs_push, created_at'
+  'id, source_id, notion_page_id, word, translation, pronunciation, examples, explanation, category, added_on, needs_push, created_at, lang'
 const RULE_COLUMNS = 'id, source_id, notion_page_id, rule, topic, explanation, examples, added_on, needs_push, created_at'
 
 type LibraryState = {
@@ -79,10 +83,10 @@ function client() {
 async function fetchAll<T>(table: 'words' | 'rules', columns: string): Promise<T[]> {
   const rows: T[] = []
   for (let from = 0; ; from += 1000) {
-    const { data, error } = await client()
-      .from(table)
-      .select(columns)
-      .is('deleted_at', null)
+    let query = client().from(table).select(columns).is('deleted_at', null)
+    // Words are those of the language being learnt; rules (grammar notes) are all shown.
+    if (table === 'words') query = query.eq('lang', targetLang())
+    const { data, error } = await query
       .order('created_at', { ascending: false })
       .range(from, from + 999)
     if (error) throw error
@@ -169,10 +173,12 @@ export const useLibrary = create<LibraryState>()((set, get) => ({
         .eq('id', existing.id)
       if (error) throw error
     } else {
-      // New words go to the linked Notion table when there is one.
+      // New words go to the linked Notion table when there is one (it holds English words).
+      const lang = input.lang ?? targetLang()
+      const notion = lang === 'en' ? source : null
       const { error } = await client()
         .from('words')
-        .insert({ ...input, added_on: input.added_on ?? today(), source_id: source?.id ?? null, needs_push: source !== null })
+        .insert({ ...input, lang, added_on: input.added_on ?? today(), source_id: notion?.id ?? null, needs_push: notion !== null })
       if (error) throw error
     }
     track('word_saved')
@@ -264,6 +270,11 @@ function applyChange<K extends 'words' | 'rules'>(key: K, columns: string, chang
   if (!id) return
   const rest = list.filter((item) => item.id !== id)
   if (change.eventType === 'DELETE' || change.new.deleted_at) {
+    if (rest.length !== list.length) useLibrary.setState({ [key]: rest } as Partial<LibraryState>)
+    return
+  }
+  // A word of another language (added in another tab, or by the reader) isn't shown here.
+  if (key === 'words' && change.new.lang && change.new.lang !== targetLang()) {
     if (rest.length !== list.length) useLibrary.setState({ [key]: rest } as Partial<LibraryState>)
     return
   }
