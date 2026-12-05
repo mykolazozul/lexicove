@@ -4,7 +4,7 @@
 // - MyMemory (api.mymemory.translated.net): a translation.
 
 import type { TranslateTo } from './locale'
-import { rememberAudio } from './speech'
+import { rememberAudio } from './recordings'
 
 export type WordHint = { pronunciation: string; explanation: string; example: string }
 

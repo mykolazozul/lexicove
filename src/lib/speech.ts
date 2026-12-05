@@ -1,4 +1,5 @@
 import { isTauri } from './platform'
+import { recorded, rememberAudio } from './recordings'
 
 // Text-to-speech and speech recognition from the browser itself: free, no server involved.
 // Voice quality depends on the device. Recognition exists in Chrome, Edge and Safari; it is
@@ -38,12 +39,7 @@ function voiceFor(accent: 'us' | 'gb'): SpeechSynthesisVoice | null {
  * Recorded pronunciations of single words (dictionaryapi.dev), by word. A recording plays on every
  * phone; the browser's own voice is silent in some (iPhone home-screen apps, in-app browsers).
  */
-const recorded = new Map<string, string>()
 const asked = new Set<string>()
-
-export function rememberAudio(word: string, url: string): void {
-  if (url) recorded.set(word.trim().toLowerCase(), url.startsWith('//') ? `https:${url}` : url)
-}
 
 /** Finds a word's recording ahead of time, so a tap can play it at once. */
 export async function prepareSpeech(text: string): Promise<void> {
