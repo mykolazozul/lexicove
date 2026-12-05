@@ -311,6 +311,10 @@
     }
   },
   "games": {
+    "gaps": {"masked":"The word with missing letters","placeholder":"Type the word","hint":"Open a letter"},
+    "translate": {"placeholder":"In English","skip":"Skip"},
+    "sentence": {"with":"A sentence with “{{word}}”","reset":"Start over"},
+    "check": "Check",
     "reward": {
       "first": "first game of the day",
       "best": "new best",
@@ -319,7 +323,7 @@
       "none": "No reward this time: too soon after the last game, or no right answers."
     },
     "title": "Games",
-    "subtitle": "Twelve word games for speed, listening, logic and memory. Pin your favourites; best scores stay on this device.",
+    "subtitle": "Fifteen word games for speed, listening, logic and memory. Pin your favourites; best scores stay with your account.",
     "cardTitle": "Word games",
     "cardText": "Memory, Wordle, a crossword, word rain and more, on your own words or the starter decks.",
     "cardCta": "Play",
@@ -355,6 +359,9 @@
     "enter": "Enter",
     "erase": "Erase",
     "items": {
+      "gaps": {"name":"Missing letters","short":"Fill in the missing letters","rules":"A few letters of the word are hidden, its translation beside it. Type the whole word and press Enter. +2 without a hint, +1 with one. 75 seconds in all."},
+      "translate": {"name":"Speed translation","short":"See the translation, type the word","rules":"A translation is shown: type the English word. One typo still counts. How many in a minute?"},
+      "sentence": {"name":"Build the sentence","short":"Put an example back together","rules":"An example of the word is cut into pieces: tap them in order to build the sentence. +1 for each one right. 90 seconds in all."},
       "pairs": {
         "name": "Match the pairs",
         "short": "Match words with their translations, fast.",
@@ -1275,6 +1282,25 @@
     "friendsOnly": "Only friends see achievements, records and who is online. Add them as a friend to see more."
   },
   "rooms": {
+    "pickGame": "Play together",
+    "whichGame": "Which game",
+    "modeTitle": "How to play",
+    "whoTitle": "Who · up to {{count}} friends",
+    "modes": {"versus":"Who's best","coop":"Team goal","versusHint":"Everyone plays the same words; the best score wins 10 coins.","coopHint":"Everyone's points add up to one team goal. Reach it together and each player gets 10 coins."},
+    "playTogether": "Play together",
+    "inviteMore": "Call more in",
+    "invited_one": "Invite sent",
+    "invited_other": "Invites sent",
+    "sendInvites_one": "Invite {{count}} friend",
+    "sendInvites_other": "Invite {{count}} friends",
+    "roomLeft_one": "Room for {{count}} more player.",
+    "roomLeft_other": "Room for {{count}} more players.",
+    "coopRules": "Team goal: {{goal}} together. Reach it and each player gets 10 coins.",
+    "coopRulesTime": "Team goal: an average of {{goal}} or less. Make it and each player gets 10 coins.",
+    "teamScore": "Team score",
+    "teamTime": "Team's average time",
+    "coopWon": "The team reached the goal! 🤝",
+    "coopLost": "Not quite there this time",
     "withFriends": "With friends",
     "pickTitle": "Play with friends",
     "pickText": "Pick up to three friends. Everyone gets the same words and plays at the same time; scores come in live.",
@@ -2260,6 +2286,14 @@
     "secret": "Secret achievement",
     "secretHint": "You’ll find out how once you get it.",
     "items": {
+      "games_10": {"title":"Warmed up","text":"Play 10 games."},
+      "games_100": {"title":"Keen player","text":"Play 100 games."},
+      "games_all": {"title":"Tried them all","text":"Play 12 different games."},
+      "records_10": {"title":"Record breaker","text":"Set 10 personal bests."},
+      "room_win_1": {"title":"Best of the bunch","text":"Win a game with friends."},
+      "room_win_10": {"title":"Room ruler","text":"Win 10 games with friends."},
+      "room_full": {"title":"Full house","text":"Finish a game that had 4 players or more."},
+      "coop_win": {"title":"Team play","text":"Reach a co-op goal with friends."},
       "first_answer": {
         "title": "First step",
         "text": "Give your first answer."

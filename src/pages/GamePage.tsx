@@ -28,6 +28,9 @@ export const GAME_COMPONENTS: Record<GameId, ComponentType<GameProps>> = {
   memory: lazy(importFresh(() => import('../components/games/NewGames').then((m) => ({ default: m.MemoryGame })))),
   listen: lazy(importFresh(() => import('../components/games/NewGames').then((m) => ({ default: m.ListenGame })))),
   context: lazy(importFresh(() => import('../components/games/NewGames').then((m) => ({ default: m.ContextGame })))),
+  gaps: lazy(importFresh(() => import('../components/games/MoreGames').then((m) => ({ default: m.GapsGame })))),
+  translate: lazy(importFresh(() => import('../components/games/MoreGames').then((m) => ({ default: m.TranslateGame })))),
+  sentence: lazy(importFresh(() => import('../components/games/MoreGames').then((m) => ({ default: m.SentenceGame })))),
 }
 
 export function GamePage() {

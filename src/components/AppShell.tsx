@@ -342,16 +342,17 @@ function TopBar() {
 
   return (
     <header className="pt-safe sticky top-0 z-20 border-b border-line/60 bg-bg/60 backdrop-blur-2xl backdrop-saturate-150">
-      <div className="flex h-16 w-full items-center justify-between gap-3 px-4 sm:px-6 lg:h-20 lg:px-10">
+      <div className="flex h-16 w-full items-center justify-between gap-2 px-4 sm:gap-3 sm:px-6 lg:h-20 lg:px-10">
         <Link to="/" className="lg:hidden">
           <Logo compact />
         </Link>
         <h1 className="hidden font-display text-xl font-semibold lg:block">{key ? t(`nav.${key}`) : ''}</h1>
 
-        <div className="flex items-center gap-1.5 sm:gap-2">
+        {/* On a phone everything fits between equal margins: tighter gaps and 36px buttons. */}
+        <div className="flex min-w-0 items-center gap-1 sm:gap-2">
           {viewer.boostUntil && <BoostPill until={viewer.boostUntil} />}
           {/* Streak, coins and level in one capsule: lighter than three separate pills. */}
-          <div className="flex h-10 items-center rounded-full border border-line bg-surface text-sm font-bold tabular-nums">
+          <div className="flex h-9 items-center rounded-full border border-line bg-surface text-sm font-bold tabular-nums sm:h-10">
             <Stat icon={Flame} value={viewer.streak} label={t('common.streak')} tone={viewer.streak > 0 ? 'text-fire' : 'text-subtle'} />
             <span className="h-5 w-px bg-line" aria-hidden="true" />
             <Stat icon={Coins} value={viewer.coins} label={t('common.coins')} tone="text-coin" to="/shop" />
@@ -364,7 +365,7 @@ function TopBar() {
             state={{ from: pathname }}
             aria-label={t('focus.title')}
             title={t('focus.title')}
-            className="grid size-10 place-items-center rounded-full text-accent transition-colors duration-300 hover:bg-surface lg:hidden"
+            className="grid size-9 place-items-center rounded-full text-accent transition-colors duration-300 hover:bg-surface sm:size-10 lg:hidden"
           >
             <Target className="size-5" />
           </Link>
@@ -372,12 +373,12 @@ function TopBar() {
             to="/settings"
             aria-label={t('nav.settings')}
             title={t('nav.settings')}
-            className="grid size-10 place-items-center rounded-full text-muted transition-colors duration-300 hover:bg-surface hover:text-fg lg:hidden"
+            className="grid size-9 place-items-center rounded-full text-muted transition-colors duration-300 hover:bg-surface hover:text-fg sm:size-10 lg:hidden"
           >
             <Settings className="size-5" />
           </Link>
           <span className="mx-0.5 hidden h-6 w-px bg-line sm:block" aria-hidden="true" />
-          <Link to="/profile" aria-label={t('nav.profile')} title={t('nav.profile')} className="rounded-full transition-transform duration-300 hover:scale-105">
+          <Link to="/profile" aria-label={t('nav.profile')} title={t('nav.profile')} className="shrink-0 rounded-full transition-transform duration-300 hover:scale-105">
             <UserAvatar name={viewer.name} url={viewer.avatarUrl} size={36} avatar={equipped.avatar} frame={equipped.frame} />
           </Link>
         </div>

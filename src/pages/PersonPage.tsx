@@ -5,6 +5,7 @@ import { ArrowLeft, Lock, MessageCircle, Swords, UserCheck, UserPlus } from '../
 import { AchievementTile } from '../components/AchievementTile'
 import { Banner, DisplayName, TitleBadge, UserAvatar, VerifiedBadge } from '../components/cosmetics'
 import { ChallengeModal } from '../components/community/DuelsView'
+import { PlayTogetherButton } from '../components/games/PlayWithFriends'
 import { errorText, RoleBadge } from '../components/community/People'
 import { relativeTime } from '../components/words/NotionPanel'
 import { Card, Reveal, SectionTitle } from '../components/ui'
@@ -151,6 +152,7 @@ export function PersonPage() {
                       <MessageCircle className="size-4" />
                       {t('friends.message')}
                     </button>
+                    <PlayTogetherButton friendId={user.id} />
                     <button type="button" className="btn btn-secondary" onClick={() => setChallenge(true)}>
                       <Swords className="size-4" />
                       {t('duels.challenge')}

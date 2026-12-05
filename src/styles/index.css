@@ -1885,3 +1885,14 @@ body:has([data-dragging="true"]) .focus-drift {
   box-shadow: 0 0 0 3px color-mix(in oklab, var(--danger) 26%, transparent), 0 8px 28px -10px color-mix(in oklab, var(--danger) 50%, transparent);
   animation: react-wrong 320ms var(--ease-out);
 }
+
+/* iPhone zooms the whole page in when a field under 16px is tapped, and the zoom stays as
+   you move between pages. Fields there are 16px at least, so the scale never changes by itself. */
+@supports (-webkit-touch-callout: none) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  textarea,
+  select,
+  [contenteditable="true"] {
+    font-size: max(16px, 1em) !important;
+  }
+}

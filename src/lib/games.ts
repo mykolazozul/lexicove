@@ -7,7 +7,7 @@ import { persist } from 'zustand/middleware'
 import { makeCloze, shuffle, type StudyWord } from './study'
 import { supabase } from './supabase'
 
-export type GameId = 'pairs' | 'speed' | 'rain' | 'balloons' | 'wordle' | 'crossword' | 'search' | 'anagrams' | 'truefalse' | 'memory' | 'listen' | 'context'
+export type GameId = 'pairs' | 'speed' | 'rain' | 'balloons' | 'wordle' | 'crossword' | 'search' | 'anagrams' | 'truefalse' | 'memory' | 'listen' | 'context' | 'gaps' | 'translate' | 'sentence'
 
 export type GameMeta = {
   id: GameId
@@ -37,6 +37,9 @@ export const GAMES: GameMeta[] = [
   { id: 'memory', emoji: '🃏', better: 'lower', needs: 6 },
   { id: 'listen', emoji: '🎧', better: 'higher', needs: 4, voice: true },
   { id: 'context', emoji: '📝', better: 'higher', needs: 4, examples: true },
+  { id: 'gaps', emoji: '🧷', better: 'higher', needs: 4, letters: [3, 12] },
+  { id: 'translate', emoji: '⌨️', better: 'higher', needs: 4 },
+  { id: 'sentence', emoji: '🧱', better: 'higher', needs: 3, examples: true },
 ]
 
 export function gameMeta(id: string): GameMeta | undefined {

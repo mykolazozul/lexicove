@@ -1,13 +1,14 @@
 import { Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { Check, Clock, Crown, Loader2, LogOut, Play, RotateCcw, X } from '../components/icons'
+import { Check, Clock, Crown, Loader2, LogOut, Play, RotateCcw, UserPlus, Users, X } from '../components/icons'
+import { InviteMoreModal } from '../components/games/PlayWithFriends'
 import { Confetti } from '../components/Confetti'
 import { PersonName, PersonAvatar } from '../components/community/People'
 import { Card } from '../components/ui'
 import { cx } from '../lib/cx'
 import { formatScore, gameMeta } from '../lib/games'
-import { pickRoomWords, RoomError, rooms, type Room, type RoomPlayer } from '../lib/rooms'
+import { pickRoomWords, ROOM_MAX, RoomError, rooms, type Room, type RoomPlayer } from '../lib/rooms'
 import { useProfile } from '../stores/profile'
 import { toast } from '../stores/toast'
 import { GAME_COMPONENTS } from './GamePage'
@@ -23,6 +24,7 @@ export function RoomPage() {
   const [room, setRoom] = useState<Room | null | undefined>(undefined)
   const [busy, setBusy] = useState(false)
   const [played, setPlayed] = useState<number | null>(null)
+  const [inviting, setInviting] = useState(false)
   const loading = useRef(false)
 
   const load = useCallback(async () => {
@@ -102,7 +104,9 @@ export function RoomPage() {
         </span>
         <div className="min-w-0 flex-1">
           <h1 className="font-display text-xl font-semibold">{t(`games.items.${meta.id}.name`)}</h1>
-          <p className="text-sm text-muted">{t('rooms.subtitle', { count: joined.length })}</p>
+          <p className="text-sm text-muted">
+            {t('rooms.subtitle', { count: joined.length })} · {t(`rooms.modes.${room.mode}`)}
+          </p>
         </div>
         {(room.status === 'lobby' || (room.status === 'playing' && !iFinished)) && (
           <button
@@ -144,6 +148,12 @@ export function RoomPage() {
             </div>
           ) : isHost ? (
             <div className="flex flex-col items-center gap-2 text-center">
+              {room.players.filter((p) => p.state === 'joined' || p.state === 'invited').length < ROOM_MAX && (
+                <button type="button" className="btn btn-secondary mb-1" onClick={() => setInviting(true)}>
+                  <UserPlus className="size-4" />
+                  {t('rooms.inviteMore')}
+                </button>
+              )}
               <button type="button" className="btn btn-primary h-12 px-6" disabled={busy || joined.length < 2} onClick={() => void act(() => rooms.start(room.id))}>
                 <Play className="size-5" />
                 {t('rooms.start')}
@@ -156,12 +166,16 @@ export function RoomPage() {
               {t('rooms.waitingHost')}
             </p>
           )}
-          <p className="text-center text-xs text-subtle">{t('rooms.rules', { count: room.words.length })}</p>
+          <p className="text-center text-xs text-subtle">
+            {room.mode === 'coop' ? t(meta.better === 'lower' ? 'rooms.coopRulesTime' : 'rooms.coopRules', { count: room.words.length, goal: formatScore(meta, room.coop_goal * (meta.better === 'lower' ? 1 : Math.max(joined.length, 1)), t) }) : t('rooms.rules', { count: room.words.length })}
+          </p>
+          <InviteMoreModal open={inviting} onClose={() => setInviting(false)} roomId={room.id} inRoom={room.players.filter((p) => p.state === 'joined' || p.state === 'invited').map((p) => p.user.id)} />
         </Card>
       )}
 
       {room.status === 'playing' && mine?.state === 'joined' && (
         <>
+          {room.mode === 'coop' && <TeamGoal room={room} meta={meta} />}
           <Scoreboard room={room} meta={meta} />
           {!iFinished ? (
             <Suspense fallback={<Loader2 className="mx-auto size-8 animate-spin text-accent" />}>
@@ -185,11 +199,18 @@ export function RoomPage() {
 
       {room.status === 'done' && (
         <Card glow className="flex flex-col gap-4">
-          {room.winner === room.me && <Confetti />}
+          {(room.mode === 'coop' ? room.coop_won : room.winner === room.me) && <Confetti />}
           <h2 className="text-center font-display text-2xl font-semibold">
-            {room.winner === room.me ? t('rooms.youWon') : room.winner ? t('rooms.won', { name: room.players.find((p) => p.user.id === room.winner)?.user.display_name }) : t('rooms.over')}
+            {room.mode === 'coop'
+              ? t(room.coop_won ? 'rooms.coopWon' : 'rooms.coopLost')
+              : room.winner === room.me
+                ? t('rooms.youWon')
+                : room.winner
+                  ? t('rooms.won', { name: room.players.find((p) => p.user.id === room.winner)?.user.display_name })
+                  : t('rooms.over')}
           </h2>
-          {room.winner === room.me && <p className="text-center text-sm font-semibold text-coin">+10 🪙</p>}
+          {room.mode === 'coop' && <TeamGoal room={room} meta={meta} />}
+          {(room.mode === 'coop' ? room.coop_won : room.winner === room.me) && <p className="text-center text-sm font-semibold text-coin">+10 🪙</p>}
           <ol className="flex flex-col gap-2">
             {ranked.map(({ player, place }) => (
               <li
@@ -238,6 +259,33 @@ function StateBadge({ player }: { player: RoomPlayer }) {
       {player.state === 'invited' && <Clock className="size-3" />}
       {t(`rooms.states.${player.state}`)}
     </span>
+  )
+}
+
+/** Co-op: the team's score against the goal, filling as players finish. */
+function TeamGoal({ room, meta }: { room: Room; meta: NonNullable<ReturnType<typeof gameMeta>> }) {
+  const { t } = useTranslation()
+  const finished = room.players.filter((p) => p.state === 'joined' && p.score !== null)
+  const lower = meta.better === 'lower'
+  const players = Math.max(room.players.filter((p) => p.state === 'joined').length, 1)
+  const goal = room.status === 'done' && room.coop_goal ? room.coop_goal : room.coop_goal * (lower ? 1 : players)
+  const team = room.coop_score ?? (lower ? (finished.length ? finished.reduce((a, p) => a + (p.score ?? 0), 0) / finished.length : 0) : finished.reduce((a, p) => a + (p.score ?? 0), 0))
+  const share = lower ? (team > 0 ? Math.min(1, goal / team) : 0) : Math.min(1, team / Math.max(goal, 1))
+  return (
+    <div className="rounded-control border border-line bg-surface p-3" aria-live="polite">
+      <div className="flex items-center justify-between gap-3 text-sm">
+        <span className="inline-flex items-center gap-1.5 font-semibold">
+          <Users className="size-4 text-accent" />
+          {t(lower ? 'rooms.teamTime' : 'rooms.teamScore')}
+        </span>
+        <span className="font-display font-semibold tabular-nums">
+          {formatScore(meta, Math.round(team), t)} / {formatScore(meta, goal, t)}
+        </span>
+      </div>
+      <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-line">
+        <div className={cx('h-full rounded-full transition-[width] duration-(--dur-screen) ease-(--ease-emphasized)', share >= 1 ? 'bg-success' : 'bg-gradient-accent')} style={{ width: `${share * 100}%` }} />
+      </div>
+    </div>
   )
 }
 

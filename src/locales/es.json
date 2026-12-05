@@ -312,6 +312,10 @@
     }
   },
   "games": {
+    "gaps": {"masked":"La palabra con letras que faltan","placeholder":"Escribe la palabra","hint":"Abrir una letra"},
+    "translate": {"placeholder":"En inglés","skip":"Saltar"},
+    "sentence": {"with":"Una frase con «{{word}}»","reset":"Empezar de nuevo"},
+    "check": "Comprobar",
     "reward": {
       "first": "primera partida del día",
       "best": "nuevo récord",
@@ -320,7 +324,7 @@
       "none": "Esta vez sin premio: demasiado pronto tras la última partida o sin respuestas correctas."
     },
     "title": "Juegos",
-    "subtitle": "Doce juegos de palabras de velocidad, escucha, lógica y memoria. Fija tus favoritos; los récords se guardan en este dispositivo.",
+    "subtitle": "Quince juegos de palabras de velocidad, escucha, lógica y memoria. Fija tus favoritos; los récords se guardan en tu cuenta.",
     "cardTitle": "Juegos de palabras",
     "cardText": "Memoria, Wordle, un crucigrama, lluvia de palabras y más, con tus palabras o con las barajas iniciales.",
     "cardCta": "Jugar",
@@ -356,6 +360,9 @@
     "enter": "Intro",
     "erase": "Borrar",
     "items": {
+      "gaps": {"name":"Letras que faltan","short":"Completa las letras que faltan","rules":"Faltan algunas letras de la palabra y al lado está su traducción. Escribe la palabra entera y pulsa Enter. +2 sin pista, +1 con pista. 75 segundos en total."},
+      "translate": {"name":"Traducción rápida","short":"Ves la traducción, escribes la palabra","rules":"Se muestra una traducción: escribe la palabra en inglés. Una errata cuenta igual. ¿Cuántas en un minuto?"},
+      "sentence": {"name":"Arma la frase","short":"Vuelve a montar un ejemplo","rules":"Un ejemplo de la palabra está cortado en trozos: tócalos en orden para armar la frase. +1 por cada una bien. 90 segundos en total."},
       "pairs": {
         "name": "Empareja",
         "short": "Une palabras con sus traducciones, rápido.",
@@ -1356,6 +1363,28 @@
     "friendsOnly": "Solo los amigos ven los logros, los récords y quién está en línea. Añádelo como amigo para ver más."
   },
   "rooms": {
+    "pickGame": "Jugar juntos",
+    "whichGame": "Qué juego",
+    "modeTitle": "Cómo jugar",
+    "whoTitle": "Con quién · hasta {{count}} amigos",
+    "modes": {"versus":"Quién es mejor","coop":"Meta en equipo","versusHint":"Todos juegan las mismas palabras; el mejor resultado gana 10 monedas.","coopHint":"Los puntos de todos suman una meta de equipo. Si la alcanzan juntos, cada uno gana 10 monedas."},
+    "playTogether": "Jugar juntos",
+    "inviteMore": "Invitar a más",
+    "invited_one": "Invitación enviada",
+    "invited_many": "Invitaciones enviadas",
+    "invited_other": "Invitaciones enviadas",
+    "sendInvites_one": "Invitar a {{count}} amigo",
+    "sendInvites_many": "Invitar a {{count}} amigos",
+    "sendInvites_other": "Invitar a {{count}} amigos",
+    "roomLeft_one": "Hay sitio para {{count}} jugador más.",
+    "roomLeft_many": "Hay sitio para {{count}} jugadores más.",
+    "roomLeft_other": "Hay sitio para {{count}} jugadores más.",
+    "coopRules": "Meta del equipo: {{goal}} entre todos. Si la alcanzan, cada uno gana 10 monedas.",
+    "coopRulesTime": "Meta del equipo: una media de {{goal}} o menos. Si lo logran, cada uno gana 10 monedas.",
+    "teamScore": "Puntos del equipo",
+    "teamTime": "Tiempo medio del equipo",
+    "coopWon": "¡El equipo alcanzó la meta! 🤝",
+    "coopLost": "Esta vez no se llegó",
     "withFriends": "Con amigos",
     "pickTitle": "Jugar con amigos",
     "pickText": "Elige hasta tres amigos. Todos reciben las mismas palabras y juegan a la vez; los resultados llegan en directo.",
@@ -2392,6 +2421,14 @@
     "secret": "Logro secreto",
     "secretHint": "Sabrás cómo conseguirlo cuando lo tengas.",
     "items": {
+      "games_10": {"title":"En calor","text":"Juega 10 partidas."},
+      "games_100": {"title":"Jugador entusiasta","text":"Juega 100 partidas."},
+      "games_all": {"title":"Lo probé todo","text":"Juega 12 juegos distintos."},
+      "records_10": {"title":"Rompe récords","text":"Consigue 10 récords personales."},
+      "room_win_1": {"title":"El mejor del grupo","text":"Gana una partida con amigos."},
+      "room_win_10": {"title":"Rey de la sala","text":"Gana 10 partidas con amigos."},
+      "room_full": {"title":"Casa llena","text":"Termina una partida con 4 jugadores o más."},
+      "coop_win": {"title":"Juego en equipo","text":"Alcanza una meta cooperativa con amigos."},
       "first_answer": {
         "title": "Primer paso",
         "text": "Da tu primera respuesta."

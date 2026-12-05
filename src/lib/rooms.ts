@@ -8,7 +8,17 @@ import { supabase } from './supabase'
 
 export type RoomPlayer = { user: PublicCard; state: 'invited' | 'joined' | 'declined' | 'left'; score: number | null; finished_at: string | null }
 
+/** Versus: the best score wins. Co-op: everyone's score goes to one goal. */
+export type RoomMode = 'versus' | 'coop'
+
+/** Six players in a room at most: the host and five friends. */
+export const ROOM_MAX = 6
+
 export type Room = {
+  mode: RoomMode
+  coop_goal: number
+  coop_score: number | null
+  coop_won: boolean | null
   id: string
   host: string
   game: GameId
@@ -33,7 +43,7 @@ async function call<T>(name: string, args?: Record<string, unknown>): Promise<T>
   if (!supabase) throw new RoomError('offline')
   const { data, error } = await supabase.rpc(name, args)
   if (error) {
-    const known = ['not_friends', 'room_gone', 'need_players', 'too_fast', 'bad_words', 'forbidden'].find((code) => error.message.includes(code))
+    const known = ['not_friends', 'room_gone', 'need_players', 'too_fast', 'bad_words', 'forbidden', 'bad_players'].find((code) => error.message.includes(code))
     throw new RoomError(known ?? 'unknown')
   }
   return data as T
@@ -43,6 +53,7 @@ async function call<T>(name: string, args?: Record<string, unknown>): Promise<T>
 export function roomPool(meta: GameMeta): number {
   if (meta.id === 'wordle') return 1
   if (meta.id === 'crossword' || meta.id === 'search') return 8
+  if (meta.id === 'sentence') return 8
   return 12
 }
 
@@ -67,7 +78,10 @@ export function pickRoomWords(meta: GameMeta, words: readonly GameWord[]): GameW
 }
 
 export const rooms = {
-  create: (game: GameId, words: GameWord[], friends: string[]) => call<string>('game_room_create', { p_game: game, p_words: words, p_friends: friends }),
+  create: (game: GameId, words: GameWord[], friends: string[], mode: RoomMode = 'versus') =>
+    call<string>('game_room_create', { p_game: game, p_words: words, p_friends: friends, p_mode: mode }),
+  /** More friends into a room still in the lobby (six players at most). */
+  invite: (id: string, friends: string[]) => call<void>('game_room_invite', { p_room: id, p_friends: friends }),
   respond: (id: string, accept: boolean) => call<void>('game_room_respond', { p_room: id, p_accept: accept }),
   start: (id: string) => call<void>('game_room_start', { p_room: id }),
   finish: (id: string, score: number) => call<void>('game_room_finish', { p_room: id, p_score: score }),

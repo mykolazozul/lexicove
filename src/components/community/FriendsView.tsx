@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { AtSign, Check, Copy, MessageCircle, Pencil, Swords, UserPlus, UserRound, X } from '../icons'
 import { Card, SectionTitle } from '../ui'
 import { ChallengeModal } from './DuelsView'
+import { PlayTogetherButton } from '../games/PlayWithFriends'
 import { errorText, StreakFlame, UserCardModal, UserLine, WeekXp } from './People'
 import { community, type FriendEntry, type PublicCard } from '../../lib/community'
 import { NameError, useProfile } from '../../stores/profile'
@@ -115,6 +116,7 @@ export function FriendsView({ onMessage }: { onMessage: (userId: string) => void
                   <WeekXp value={entry.week_xp} />
                   <StreakFlame value={entry.streak} />
                 </span>
+                <PlayTogetherButton friendId={entry.user.id} compact />
                 <button type="button" className="btn btn-secondary h-9 px-3" onClick={() => setChallenge(entry.user)} aria-label={t('duels.challenge')}>
                   <Swords className="size-4" />
                 </button>
