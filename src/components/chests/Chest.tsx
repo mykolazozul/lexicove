@@ -184,7 +184,10 @@ export function ChestArt({ tier = 'wood', open = false, shaking = false, dim = f
         transition={{ type: 'spring', stiffness: 220, damping: 15 }}
       >
         {/* lid side */}
-        <path d="M128 64 L148 56 L148 42 C148 30 142 24 130 22 L128 22 Z" fill={`url(#ws${id})`} />
+        {[0.2, 0.4, 0.6, 0.8, 1].map((k) => (
+          <path key={k} transform={`translate(${20 * k} ${-8 * k})`} d="M16 64 V44 C16 26 38 16 72 16 C106 16 130 26 130 44 V64 Z" fill={`url(#ws${id})`} />
+        ))}
+        <path transform="translate(20 -8)" d="M16 46 C16 28 38 18 72 18 C106 18 130 28 130 46" stroke="#fff" strokeOpacity="0.12" strokeWidth="1" fill="none" />
         {/* lid front: a barrel top */}
         <path d="M16 64 V44 C16 26 38 16 72 16 C106 16 130 26 130 44 V64 Z" fill={`url(#wf${id})`} />
         {[28, 40, 52].map((y, k) => grain(30, 116, y, 10 + k))}

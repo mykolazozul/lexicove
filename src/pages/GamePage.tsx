@@ -1,13 +1,14 @@
-import { lazy, Suspense, useEffect, useState, type ComponentType } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useState, type ComponentType } from 'react'
 import { Link, Navigate, useParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { ArrowLeft, Loader2, Play, RotateCcw, Trophy } from '../components/icons'
 import { Confetti } from '../components/Confetti'
 import { Card } from '../components/ui'
-import { formatScore, gameMeta, loadDeckWords, playable, useGames, type GameId, type GameMeta, type GameWord } from '../lib/games'
+import { favourWeak, formatScore, gameMeta, loadDeckWords, playable, useGames, type GameId, type GameMeta, type GameWord } from '../lib/games'
 import { importFresh } from '../lib/reload'
 import { useViewer } from '../lib/viewer'
 import { useLibrary } from '../stores/library'
+import { useStudy } from '../stores/study'
 import { useProfile } from '../stores/profile'
 import { gameReward, type GameReward } from '../lib/gameBests'
 import { PlayWithFriends } from '../components/games/PlayWithFriends'
@@ -53,7 +54,18 @@ function useGameWords(meta: GameMeta): { words: GameWord[] | null; fromDeck: boo
     if (!viewer.isGuest && !loaded) void load()
   }, [viewer.isGuest, loaded, load])
 
-  const mine = !viewer.isGuest && source === 'mine' ? playable(meta, library) : []
+  const progress = useStudy((s) => s.progress)
+  const progressLoaded = useStudy((s) => s.progressLoaded)
+  const loadProgress = useStudy((s) => s.loadProgress)
+  useEffect(() => {
+    if (!viewer.isGuest && !progressLoaded) void loadProgress()
+  }, [viewer.isGuest, progressLoaded, loadProgress])
+
+  // The player's own words, leaning on the ones they keep forgetting.
+  const mine = useMemo(
+    () => (!viewer.isGuest && source === 'mine' ? favourWeak(playable(meta, library), progress, Math.max(30, meta.needs * 3)) : []),
+    [viewer.isGuest, source, meta, library, progress],
+  )
   const useMine = mine.length >= meta.needs
   const waitingForLibrary = !viewer.isGuest && source === 'mine' && !loaded
 

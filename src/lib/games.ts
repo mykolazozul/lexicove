@@ -348,3 +348,34 @@ export function lineBetween(from: [number, number], to: [number, number]): Array
   const length = Math.max(rows, cols) + 1
   return Array.from({ length }, (_, i) => [from[0] + dr * i, from[1] + dc * i])
 }
+
+/** How much a word needs practice: forgotten often, due or overdue, hard, still being relearnt. */
+export function weakness(progress: ProgressLike | undefined, now: number): number {
+  if (!progress) return 1 // not studied yet: a little more than a word already known well
+  let score = progress.lapses * 3 + progress.difficulty / 2
+  if (Date.parse(progress.due) <= now) score += 3
+  if (progress.state === 3) score += 2
+  if (progress.stability > 30) score -= 2
+  return score
+}
+
+export type ProgressLike = { lapses: number; difficulty: number; due: string; state: number; stability: number }
+
+/**
+ * The words for a game, leaning on the ones that need practice: about 60% of the pool are the
+ * weakest by weakness(), the rest drawn at random so a game never feels like a punishment.
+ * A small library is returned as it is.
+ */
+export function favourWeak<T extends { id: string }>(words: readonly T[], progress: ReadonlyMap<string, ProgressLike>, size = 30, now = Date.now(), random = Math.random): T[] {
+  if (words.length <= size) return [...words]
+  const ranked = [...words].sort((a, b) => weakness(progress.get(b.id), now) - weakness(progress.get(a.id), now))
+  const weak = ranked.slice(0, Math.ceil(size * 0.6))
+  const rest = ranked.slice(weak.length)
+  for (let i = rest.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1))
+    const swap = rest[i]!
+    rest[i] = rest[j]!
+    rest[j] = swap
+  }
+  return [...weak, ...rest.slice(0, size - weak.length)]
+}
