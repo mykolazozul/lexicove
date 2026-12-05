@@ -3,6 +3,7 @@
     "tagline": "Aprende inglés con tus propias tablas de Notion"
   },
   "nav": {
+    "stats": "Estadísticas",
     "fold": "Plegar el panel",
     "unfold": "Desplegar el panel",
     "main": "Menú principal",
@@ -1377,6 +1378,41 @@
       "forbidden": "Solo el anfitrión puede empezar la partida.",
       "unknown": "Algo salió mal. Inténtalo de nuevo."
     }
+  },
+  "stats": {
+    "overline": "Tu progreso",
+    "title": "Estadísticas",
+    "guest": "Las estadísticas aparecen al registrarte: se cuentan a partir de tus respuestas.",
+    "period": "Periodo",
+    "week": "Semana",
+    "month": "Mes",
+    "year": "Año",
+    "measure": "Mostrar",
+    "answers": "Respuestas",
+    "accuracy": "Precisión",
+    "minutes": "Minutos de estudio",
+    "minutesShort": "Minutos",
+    "activeDays": "Días con estudio",
+    "newWords": "Palabras nuevas",
+    "byDay": "Por día",
+    "byMonth": "Por mes",
+    "skills": "Habilidades: precisión por modo",
+    "empty": "Aún no hay respuestas en este periodo.",
+    "vocabulary": "Vocabulario",
+    "vocabularyText": "palabras en estudio",
+    "vocab": {
+      "mature": "Sólidas",
+      "matureHint": "las recuerdas tres semanas o más",
+      "young": "Aprendidas",
+      "youngHint": "ya las sabes, aún se asientan",
+      "learning": "Aprendiendo",
+      "learningHint": "nuevas y las que se olvidaron"
+    },
+    "same": "igual que antes",
+    "new": "nuevo",
+    "vsShort": "vs. antes",
+    "vsPrevious": "Comparado con el periodo anterior",
+    "profileLink": "Gráficos de la semana, el mes y el año, habilidades, vocabulario"
   },
   "legal": {
     "updated": "Actualizado el {{date}}",

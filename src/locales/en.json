@@ -3,6 +3,7 @@
     "tagline": "Learn English from your own Notion tables"
   },
   "nav": {
+    "stats": "Statistics",
     "fold": "Fold the sidebar",
     "unfold": "Unfold the sidebar",
     "main": "Main menu",
@@ -1294,6 +1295,41 @@
       "forbidden": "Only the host can start the game.",
       "unknown": "Something went wrong. Try again."
     }
+  },
+  "stats": {
+    "overline": "Your progress",
+    "title": "Statistics",
+    "guest": "Statistics appear once you sign up: they're counted from your answers.",
+    "period": "Period",
+    "week": "Week",
+    "month": "Month",
+    "year": "Year",
+    "measure": "Show",
+    "answers": "Answers",
+    "accuracy": "Accuracy",
+    "minutes": "Minutes studied",
+    "minutesShort": "Minutes",
+    "activeDays": "Days with study",
+    "newWords": "New words",
+    "byDay": "By day",
+    "byMonth": "By month",
+    "skills": "Skills: accuracy by mode",
+    "empty": "No answers in this period yet.",
+    "vocabulary": "Vocabulary",
+    "vocabularyText": "words in study",
+    "vocab": {
+      "mature": "Solid",
+      "matureHint": "remembered for three weeks or more",
+      "young": "Learnt",
+      "youngHint": "you know them, still settling",
+      "learning": "Learning",
+      "learningHint": "new ones and ones that slipped"
+    },
+    "same": "same as before",
+    "new": "new",
+    "vsShort": "vs before",
+    "vsPrevious": "Compared with the period before",
+    "profileLink": "Charts for the week, month and year, skills, vocabulary"
   },
   "legal": {
     "updated": "Updated {{date}}",

@@ -121,3 +121,6 @@ export { SkipBackIcon as SkipBack } from '@phosphor-icons/react/dist/csr/SkipBac
 export { TextTIcon as Type } from '@phosphor-icons/react/dist/csr/TextT'
 export { BookOpenTextIcon as BookText } from '@phosphor-icons/react/dist/csr/BookOpenText'
 export { SidebarSimpleIcon as PanelLeft } from '@phosphor-icons/react/dist/csr/SidebarSimple'
+export { ArrowUpRightIcon as ArrowUpRight } from '@phosphor-icons/react/dist/csr/ArrowUpRight'
+export { ArrowDownRightIcon as ArrowDownRight } from '@phosphor-icons/react/dist/csr/ArrowDownRight'
+export { ChartLineUpIcon as ChartLine } from '@phosphor-icons/react/dist/csr/ChartLineUp'

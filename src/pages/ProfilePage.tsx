@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { Brush, Flame, ListChecks, Sparkles, Target, Trophy, UserPlus } from '../components/icons'
-import { ActivityCalendar, BarList, ColumnChart, formatNumber } from '../components/charts'
+import { Brush, ChartLine, ChevronRight, Flame, ListChecks, Sparkles, Target, Trophy, UserPlus } from '../components/icons'
+import { formatNumber } from '../components/charts'
 import { Banner, DisplayName, TitleBadge, UserAvatar, VerifiedBadge } from '../components/cosmetics'
 import { Badge, Card, IconChip, ProgressBar, Reveal, SectionTitle, Segmented } from '../components/ui'
 import { cx } from '../lib/cx'
@@ -17,14 +17,13 @@ export function ProfilePage() {
   const viewer = useViewer()
   const equipped = useEquipped()
   const { stats, achievements, unlocked, loadMine } = useEconomy()
-  const { summary, insights, loadInsights } = useStudy()
+  const { summary } = useStudy()
   const [filter, setFilter] = useState<'all' | 'done' | 'open'>('all')
 
   useEffect(() => {
     if (viewer.isGuest) return
     void loadMine()
-    void loadInsights()
-  }, [viewer.isGuest, loadMine, loadInsights])
+  }, [viewer.isGuest, loadMine])
 
   const accuracy = summary && summary.accuracy_30d.total > 0 ? Math.round((summary.accuracy_30d.correct / summary.accuracy_30d.total) * 100) : null
   const tiles = [
@@ -127,94 +126,18 @@ export function ProfilePage() {
       )}
 
       {!viewer.isGuest && (
-        <>
-          <Reveal delay={0.1}>
-            <section>
-              <SectionTitle>{t('profile.activity.title')}</SectionTitle>
-              <Card>
-                <p className="mb-4 text-sm text-muted">
-                  {t('profile.activity.summary', {
-                    answers: formatNumber((summary?.activity ?? []).reduce((sum, entry) => sum + entry.count, 0)),
-                    days: (summary?.activity ?? []).length,
-                  })}
-                </p>
-                <ActivityCalendar
-                  days={summary?.activity ?? []}
-                  locale={i18n.language}
-                  caption={t('profile.activity.title')}
-                  lowLabel={t('profile.activity.less')}
-                  highLabel={t('profile.activity.more')}
-                />
-              </Card>
-            </section>
-          </Reveal>
-
-          <div className="grid gap-10 lg:grid-cols-2 lg:gap-6">
-            <Reveal delay={0.12}>
-              <section className="h-full">
-                <SectionTitle>{t('profile.insights.categories')}</SectionTitle>
-                <Card className="h-full">
-                  {insights && insights.categories.length > 0 ? (
-                    <BarList
-                      caption={t('profile.insights.categories')}
-                      max={100}
-                      format={(value) => `${value}%`}
-                      items={insights.categories.map((category) => ({
-                        label: `${category.name} · ${formatNumber(category.total)}`,
-                        value: Math.round((category.correct / Math.max(category.total, 1)) * 100),
-                      }))}
-                    />
-                  ) : (
-                    <p className="text-sm text-muted">{t('profile.insights.empty')}</p>
-                  )}
-                </Card>
-              </section>
-            </Reveal>
-            <Reveal delay={0.14}>
-              <section className="h-full">
-                <SectionTitle>{t('profile.insights.forecast')}</SectionTitle>
-                <Card className="h-full">
-                  <ColumnChart
-                    caption={t('profile.insights.forecast')}
-                    height={180}
-                    points={(insights?.forecast ?? []).map((entry, index) => {
-                      const date = new Date(`${entry.day}T12:00:00`)
-                      return {
-                        label: index === 0 ? t('profile.insights.today') : date.toLocaleDateString(i18n.language, { weekday: 'short' }),
-                        hint: date.toLocaleDateString(i18n.language, { weekday: 'long', day: 'numeric', month: 'long' }),
-                        value: entry.count,
-                      }
-                    })}
-                  />
-                  <p className="mt-3 text-xs text-subtle">{t('profile.insights.forecastHint')}</p>
-                </Card>
-              </section>
-            </Reveal>
-          </div>
-
-          {insights && insights.hardest.length > 0 && (
-            <Reveal delay={0.16}>
-              <section>
-                <SectionTitle action={<Link to="/learn/cards" className="text-sm font-semibold text-accent">{t('profile.insights.practice')}</Link>}>
-                  {t('profile.insights.hardest')}
-                </SectionTitle>
-                <Card padding="p-0" className="overflow-hidden">
-                  <ul className="divide-y divide-line">
-                    {insights.hardest.map((word, index) => (
-                      <li key={`${word.word}-${index}`} className="flex items-center gap-3 px-5 py-3">
-                        <div className="min-w-0 flex-1">
-                          <div className="truncate font-medium">{word.word}</div>
-                          {word.translation && <div className="truncate text-sm text-muted">{word.translation}</div>}
-                        </div>
-                        <span className="shrink-0 text-xs text-subtle">{t('profile.insights.lapses', { count: word.lapses })}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </Card>
-              </section>
-            </Reveal>
-          )}
-        </>
+        <Reveal delay={0.1}>
+          <Link to="/stats" className="glass lift flex items-center gap-4 rounded-card p-5">
+            <IconChip tone="accent">
+              <ChartLine className="size-5" />
+            </IconChip>
+            <span className="min-w-0 flex-1">
+              <span className="type-heading block">{t('stats.title')}</span>
+              <span className="type-caption block">{t('stats.profileLink')}</span>
+            </span>
+            <ChevronRight className="size-5 text-subtle" />
+          </Link>
+        </Reveal>
       )}
 
       <Reveal delay={0.18}>

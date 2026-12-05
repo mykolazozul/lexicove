@@ -1,6 +1,7 @@
 import {
   BookOpen,
   BookText,
+  ChartLine,
   Gamepad2,
   GraduationCap,
   House,
@@ -11,7 +12,7 @@ import {
   type LucideIcon,
 } from '../components/icons'
 
-export type NavKey = 'home' | 'learn' | 'words' | 'reader' | 'focus' | 'games' | 'shop' | 'community' | 'profile'
+export type NavKey = 'home' | 'learn' | 'words' | 'reader' | 'focus' | 'games' | 'stats' | 'shop' | 'community' | 'profile'
 
 export type NavItem = {
   key: NavKey
@@ -32,6 +33,8 @@ export const NAV: NavItem[] = [
   // Focus mode (F8): on phones it opens from the button in the top bar.
   { key: 'focus', to: '/focus', icon: Target, inBottomBar: false },
   { key: 'games', to: '/games', icon: Gamepad2, inBottomBar: true },
+  // On phones Statistics opens from the profile.
+  { key: 'stats', to: '/stats', icon: ChartLine, inBottomBar: false },
   // On phones the shop opens from the Coins pill in the top bar.
   { key: 'shop', to: '/shop', icon: ShoppingBag, inBottomBar: false },
   { key: 'community', to: '/community', icon: Users, inBottomBar: true, also: ['/decks'] },
