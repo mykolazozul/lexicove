@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { BellRing, Check, ChevronRight, Clock, Coins, Download, ExternalLink, Keyboard, Lock, LogIn, LogOut, Monitor, Moon, Power, RefreshCw, Shield, Sparkles, Swords, Target, Users, Vibrate, Volume2, type LucideIcon } from '../components/icons'
+import { BellRing, Check, ChevronRight, Clock, Coins, Download, ExternalLink, Gift, Keyboard, Lock, LogIn, LogOut, Monitor, Moon, Power, RefreshCw, Shield, Sparkles, Swords, Target, Users, Vibrate, Volume2, type LucideIcon } from '../components/icons'
 import { isAdmin } from '../lib/admin'
 import { siGithub } from 'simple-icons'
 import { DisplayNameCard, UsernameCard } from '../components/community/FriendsView'
@@ -52,7 +52,7 @@ export function SettingsPage() {
   const signOut = useAuth((s) => s.signOut)
   const friendAlerts = useSettings((s) => s.friendAlerts)
   const setFriendAlerts = useSettings((s) => s.setFriendAlerts)
-  const { theme, setTheme, uiStyle, setUiStyle, analytics, setAnalytics, sounds, setSounds, vibration, setVibration, locale, setLocale, translateTo, setTranslateTo, setDailyGoal, timeFormat, setTimeFormat } =
+  const { theme, setTheme, uiStyle, setUiStyle, analytics, setAnalytics, sounds, setSounds, chestSounds, setChestSounds, vibration, setVibration, locale, setLocale, translateTo, setTranslateTo, setDailyGoal, timeFormat, setTimeFormat } =
     useSettings()
   const saveDailyGoal = useProfile((s) => s.setDailyGoal)
   const owned = useOwnedThemes()
@@ -131,6 +131,14 @@ export function SettingsPage() {
                 <p className="mt-0.5 text-sm text-muted">{t('settings.soundsHint')}</p>
               </div>
               <Switch checked={sounds} onChange={setSounds} label={t('settings.sounds')} />
+            </div>
+            <div className="flex items-center gap-4 border-t border-line pt-5">
+              <Gift className="size-5 shrink-0 text-muted" />
+              <div className="min-w-0 flex-1">
+                <div className="font-semibold">{t('settings.chestSounds')}</div>
+                <p className="mt-0.5 text-sm text-muted">{t('settings.chestSoundsHint')}</p>
+              </div>
+              <Switch checked={chestSounds} onChange={setChestSounds} label={t('settings.chestSounds')} />
             </div>
             {canVibrate && (
               <div className="flex items-center gap-4 border-t border-line pt-5">

@@ -6,6 +6,7 @@ import { TimerBar, useCountdown } from './QuizGames'
 import { useSound } from '../../lib/cosmetics'
 import { cx } from '../../lib/cx'
 import type { GameWord } from '../../lib/games'
+import { missed } from '../../lib/gameMisses'
 import { checkTyped, makeCloze, shuffle } from '../../lib/study'
 import type { GameProps } from '../../pages/GamePage'
 
@@ -61,6 +62,7 @@ export function GapsGame({ words, onFinish }: GameProps) {
     if (right !== null || left === 0 || !value.trim()) return
     const ok = checkTyped(value, card.word.word) === 'exact'
     sound(ok ? 'correct' : 'wrong')
+    if (!ok) missed(card.word)
     if (ok) {
       scoreRef.current += hinted ? 1 : 2
       setScore(scoreRef.current)
@@ -141,6 +143,7 @@ export function TranslateGame({ words, onFinish }: GameProps) {
     if (right !== null || left === 0 || !value.trim()) return
     const ok = checkTyped(value, word.word) !== 'wrong'
     sound(ok ? 'correct' : 'wrong')
+    if (!ok) missed(word)
     if (ok) {
       scoreRef.current += 1
       setScore(scoreRef.current)
@@ -239,6 +242,7 @@ export function SentenceGame({ words, onFinish }: GameProps) {
     const built = nextChosen.map((i) => card.tiles[i]!.text).join(' ')
     const ok = built === card.parts.join(' ')
     sound(ok ? 'correct' : 'wrong')
+    if (!ok) missed(card.word)
     if (ok) {
       scoreRef.current += 1
       setScore(scoreRef.current)

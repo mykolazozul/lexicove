@@ -7,6 +7,7 @@ import { BookOpenCheck, Check, CheckCheck, Coins, Gift, Layers, ListChecks, Spar
 import { Confetti } from '../Confetti'
 import { ChestArt, Coin, CoinBurst, CountUp } from '../chests/Chest'
 import { Card, IconChip, ProgressBar } from '../ui'
+import { useChestSound } from '../../lib/chestSounds'
 import { useSound } from '../../lib/cosmetics'
 import { cx } from '../../lib/cx'
 import { useViewer } from '../../lib/viewer'
@@ -141,6 +142,7 @@ export function ChestCard() {
   const { t } = useTranslation()
   const viewer = useViewer()
   const sound = useSound()
+  const chestSound = useChestSound()
   const stats = useEconomy((s) => s.stats)
   const mineLoaded = useEconomy((s) => s.mineLoaded)
   const openChest = useEconomy((s) => s.openChest)
@@ -152,11 +154,14 @@ export function ChestCard() {
 
   async function open() {
     setOpening(true)
+    chestSound('shake')
     try {
       // A short shake before the lid comes off.
       const [result] = await Promise.all([openChest(), new Promise((resolve) => setTimeout(resolve, 700))])
+      chestSound('unlock')
       setReward(result)
       setBurst((n) => n + 1)
+      setTimeout(() => chestSound('coins'), 180)
       sound('coin')
     } catch (error) {
       toast(t(`shop.errors.${error instanceof EconomyError ? error.code : 'unknown'}`, { defaultValue: t('shop.errors.unknown') }), 'error')

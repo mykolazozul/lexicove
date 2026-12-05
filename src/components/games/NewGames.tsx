@@ -8,6 +8,7 @@ import { cx } from '../../lib/cx'
 import { canSpeak, speak } from '../../lib/speech'
 import { makeCloze, pickDistractors, shuffle } from '../../lib/study'
 import type { GameWord } from '../../lib/games'
+import { missed } from '../../lib/gameMisses'
 import type { GameProps } from '../../pages/GamePage'
 
 // Three games built on what learners say works best: recalling a word yourself (Memory),
@@ -133,6 +134,7 @@ export function ListenGame({ words, onFinish }: GameProps) {
     setPicked(i)
     const right = i === question.answer
     sound(right ? 'correct' : 'wrong')
+    if (!right) missed(question.word)
     if (right) {
       scoreRef.value += 1
       setScore(scoreRef.value)
@@ -144,7 +146,7 @@ export function ListenGame({ words, onFinish }: GameProps) {
   }
 
   useKeys(['1', '2', '3', '4'], choose)
-  useKeys([' '], () => speak(question.word.word, { rate: 0.8 }))
+  useKeys([' '], () => speak(question.word.word, { rate: 0.6 }))
 
   if (!canSpeak) return <Card className="text-center text-sm text-muted">{t('games.listen.noVoice')}</Card>
 
@@ -154,7 +156,7 @@ export function ListenGame({ words, onFinish }: GameProps) {
       <Card glow className="flex flex-col items-center gap-5">
         <button
           type="button"
-          onClick={() => speak(question.word.word, { rate: 0.8 })}
+          onClick={() => speak(question.word.word, { rate: 0.6 })}
           aria-label={t('games.listen.again')}
           className="grid size-20 place-items-center rounded-full bg-accent text-on-accent shadow-[var(--shadow-accent)] transition-transform hover:scale-105 active:scale-95"
         >
@@ -214,6 +216,7 @@ export function ContextGame({ words, onFinish }: GameProps) {
     setPicked(i)
     const right = i === question.answer
     sound(right ? 'correct' : 'wrong')
+    if (!right) missed(question.word)
     if (right) {
       scoreRef.value += 1
       setScore(scoreRef.value)

@@ -33,6 +33,8 @@ type SettingsState = {
   analytics: boolean
   /** Short sounds for answers, coins and level-ups (src/lib/sounds.ts). */
   sounds: boolean
+  /** Creaks, ticks and coin jingles when a chest opens (src/lib/chestSounds.ts). */
+  chestSounds: boolean
   /** Toasts when a friend comes online or beats your record (src/lib/friendPulse.ts). */
   friendAlerts: boolean
   /** Desktop sidebar folded to icons (Ctrl+ or the button at its foot). */
@@ -61,6 +63,7 @@ type SettingsState = {
   setAppleStyle: (appleStyle: boolean) => void
   setAnalytics: (analytics: boolean) => void
   setSounds: (sounds: boolean) => void
+  setChestSounds: (chestSounds: boolean) => void
   setFriendAlerts: (friendAlerts: boolean) => void
   setSidebarFolded: (sidebarFolded: boolean) => void
   setVibration: (vibration: boolean) => void
@@ -84,6 +87,7 @@ export const useSettings = create<SettingsState>()(
       appleStyle: true,
       analytics: true,
       sounds: true,
+      chestSounds: true,
       friendAlerts: true,
       sidebarFolded: false,
       vibration: true,
@@ -101,6 +105,7 @@ export const useSettings = create<SettingsState>()(
       setAppleStyle: (appleStyle) => set({ appleStyle }),
       setAnalytics: (analytics) => set({ analytics }),
       setSounds: (sounds) => set({ sounds }),
+      setChestSounds: (chestSounds) => set({ chestSounds }),
       setFriendAlerts: (friendAlerts) => set({ friendAlerts }),
       setSidebarFolded: (sidebarFolded) => set({ sidebarFolded }),
       setVibration: (vibration) => set({ vibration }),
@@ -116,12 +121,13 @@ export const useSettings = create<SettingsState>()(
     }),
     {
       name: 'lexicove-settings',
-      partialize: ({ theme, uiStyle, appleStyle, analytics, sounds, vibration, timeFormat, locale, translateTo, dailyGoal, onboarded, cardEvery, quiet, quietHours, hotkey }) => ({
+      partialize: ({ theme, uiStyle, appleStyle, analytics, sounds, chestSounds, vibration, timeFormat, locale, translateTo, dailyGoal, onboarded, cardEvery, quiet, quietHours, hotkey }) => ({
         theme,
         uiStyle,
         appleStyle,
         analytics,
         sounds,
+        chestSounds,
         vibration,
         timeFormat,
         locale,

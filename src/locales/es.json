@@ -346,6 +346,8 @@
     "newBest": "¡Nuevo récord!",
     "start": "Empezar",
     "again": "Jugar otra vez",
+    "replayMisses": "Repetir errores · {{count}}",
+    "missedWords": "Palabras para repasar",
     "fromMine_one": "Se juega con tus palabras ({{count}})",
     "fromMine_other": "Se juega con tus palabras ({{count}})",
     "fromDeck_one": "Palabras de las barajas iniciales ({{count}})",
@@ -609,6 +611,8 @@
     "dailyGoalHint": "Respuestas al día. Cumplirla da +25 Monedas y +50 XP.",
     "sounds": "Sonidos",
     "soundsHint": "Avisos cortos para respuestas, Monedas y niveles nuevos. El conjunto de sonidos se cambia en la tienda.",
+    "chestSounds": "Sonidos de cofres",
+    "chestSoundsHint": "Un crujido, el clic de la cerradura, el tictac de la ruleta y monedas tintineando al abrir un cofre.",
     "vibration": "Vibración",
     "vibrationHint": "Un pequeño zumbido para las respuestas correctas e incorrectas en lecciones y juegos.",
     "password": {

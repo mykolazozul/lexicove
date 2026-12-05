@@ -6,6 +6,7 @@ import { useSound } from '../../lib/cosmetics'
 import { cx } from '../../lib/cx'
 import { normalize, pickDistractors, shuffle } from '../../lib/study'
 import type { GameWord } from '../../lib/games'
+import { missed } from '../../lib/gameMisses'
 import type { GameProps } from '../../pages/GamePage'
 
 /** Seconds since the game started, ticking. */
@@ -88,6 +89,8 @@ export function MatchPairs({ words, onFinish }: GameProps) {
     setPicked({})
     if (next.left !== next.right) {
       sound('wrong')
+      missed(board.pairs.find((w) => w.id === next.left))
+      missed(board.pairs.find((w) => w.id === next.right))
       setMistakes((n) => n + 1)
       setWrong({ left: next.left, right: next.right })
       setTimeout(() => setWrong(null), 450)
@@ -171,6 +174,7 @@ export function SpeedRound({ words, onFinish }: GameProps) {
     setPicked(i)
     const right = i === question.answer
     sound(right ? 'correct' : 'wrong')
+    if (!right) missed(question.word)
     if (right) {
       scoreRef.current += 1
       setScore(scoreRef.current)
@@ -243,6 +247,7 @@ export function TrueOrFalse({ words, onFinish }: GameProps) {
     if (verdict || left === 0) return
     const right = saysTrue === card.truth
     sound(right ? 'correct' : 'wrong')
+    if (!right) missed(card.word)
     scoreRef.current += right ? 1 : -1
     setScore(scoreRef.current)
     setVerdict(right ? 'right' : 'wrong')

@@ -8,6 +8,7 @@ import { Modal } from '../Modal'
 import { Card, SectionTitle } from '../ui'
 import { ChestArt, Coin, CoinBurst, CountUp, type ChestTier } from './Chest'
 import { cx } from '../../lib/cx'
+import { useChestSound } from '../../lib/chestSounds'
 import { useSound } from '../../lib/cosmetics'
 import { supabase } from '../../lib/supabase'
 import { useViewer } from '../../lib/viewer'
@@ -100,6 +101,7 @@ function ChestOpening({ chest, onClose }: { chest: ChestKind; onClose: () => voi
   const viewer = useViewer()
   const equipped = useEquipped()
   const sound = useSound()
+  const chestSound = useChestSound()
   const reduce = useReducedMotion()
   const items = useEconomy((s) => s.items)
   const loadMine = useEconomy((s) => s.loadMine)
@@ -136,10 +138,13 @@ function ChestOpening({ chest, onClose }: { chest: ChestKind; onClose: () => voi
     return list
   }, [prize]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  const prizeRef = useRef<Prize | null>(null)
+  prizeRef.current = prize
   const asked = useRef(false)
   useEffect(() => {
     if (asked.current) return
     asked.current = true
+    chestSound('shake')
     void (async () => {
       const started = Date.now()
       const { data, error } = supabase ? await supabase.rpc('open_shop_chest', { p_chest: chest.id }) : { data: null, error: new Error('offline') }
@@ -150,6 +155,7 @@ function ChestOpening({ chest, onClose }: { chest: ChestKind; onClose: () => voi
       }
       // Let the shake play out before the lid comes off.
       await new Promise((r) => setTimeout(r, Math.max(0, 800 - (Date.now() - started))))
+      chestSound('unlock')
       setPrize(data as Prize)
       setPhase('reel')
       void useProfile.getState().refresh()
@@ -168,12 +174,24 @@ function ChestOpening({ chest, onClose }: { chest: ChestKind; onClose: () => voi
       setPhase('done')
       return
     }
+    let passed = 0
     const controls = animate(x, target, {
       duration: 4.6,
       ease: [0.12, 0.85, 0.18, 1],
+      // A tick each time a tile passes the marker, like a wheel's pawl.
+      onUpdate: (at) => {
+        const tile = Math.floor(-at / TILE)
+        if (tile > passed) {
+          passed = tile
+          chestSound('tick')
+        }
+      },
       onComplete: () => {
         setPhase('done')
         setRun((n) => n + 1)
+        const p = prizeRef.current
+        if (p?.prize === 'coins') chestSound('coins')
+        chestSound(p && (p.rarity === 'epic' || p.rarity === 'legendary') ? 'epic' : 'win')
         sound('coin')
       },
     })

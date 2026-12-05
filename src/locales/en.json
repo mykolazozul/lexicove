@@ -345,6 +345,8 @@
     "newBest": "New best!",
     "start": "Start",
     "again": "Play again",
+    "replayMisses": "Replay mistakes · {{count}}",
+    "missedWords": "Words to go over",
     "fromMine_one": "Played on your words ({{count}})",
     "fromMine_other": "Played on your words ({{count}})",
     "fromDeck_one": "Words from the starter decks ({{count}})",
@@ -596,6 +598,8 @@
     "dailyGoalHint": "Answers per day. Reaching it pays +25 Coins and +50 XP.",
     "sounds": "Sounds",
     "soundsHint": "Short cues for answers, Coins and new levels. The sound set can be changed in the shop.",
+    "chestSounds": "Chest sounds",
+    "chestSoundsHint": "A creak, a click of the lock, the reel ticking and coins jingling when a chest opens.",
     "vibration": "Vibration",
     "vibrationHint": "A short buzz for right and wrong answers in lessons and games.",
     "password": {

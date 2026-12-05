@@ -1,10 +1,11 @@
 import { lazy, Suspense, useEffect, useMemo, useState, type ComponentType } from 'react'
 import { Link, Navigate, useParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { ArrowLeft, Loader2, Play, RotateCcw, Trophy } from '../components/icons'
+import { ArrowLeft, Loader2, Play, RotateCcw, Target, Trophy } from '../components/icons'
 import { Confetti } from '../components/Confetti'
 import { Card } from '../components/ui'
 import { favourWeak, formatScore, gameMeta, loadDeckWords, playable, useGames, type GameId, type GameMeta, type GameWord } from '../lib/games'
+import { clearMisses, takeMisses } from '../lib/gameMisses'
 import { importFresh } from '../lib/reload'
 import { useViewer } from '../lib/viewer'
 import { useLibrary } from '../stores/library'
@@ -93,21 +94,28 @@ export function GameShell({ meta, embedded = false }: { meta: GameMeta; embedded
   const [result, setResult] = useState<{ score: number; newBest: boolean } | null>(null)
   const [reward, setReward] = useState<GameReward | null>(null)
   const Game = GAME_COMPONENTS[meta.id]
+  // Words missed in the last game, and the pool of a replay of just those (padded up to what the game needs).
+  const [misses, setMisses] = useState<GameWord[]>([])
+  const [replay, setReplay] = useState<GameWord[] | null>(null)
+  const playing = replay ?? words
 
-  function start() {
+  function start(only: GameWord[] | null = null) {
+    setReplay(only)
+    clearMisses()
     setResult(null)
     setRound((n) => n + 1)
     setPhase('play')
   }
 
   function finish(score: number) {
+    setMisses(takeMisses())
     setResult({ score, newBest: record(meta.id, score) })
     setReward(null)
     setPhase('over')
     // XP and coins are worked out on the server: a right answer is worth 1 XP, the first game of
     // the day and a new best pay coins.
     if (!viewer.isGuest) {
-      const correct = meta.better === 'lower' ? (words?.length ?? 0) : Math.round(score)
+      const correct = meta.better === 'lower' ? (playing?.length ?? 0) : Math.round(score)
       void gameReward(meta.id, score, correct).then((r) => {
         setReward(r)
         if (r && (r.xp > 0 || r.coins > 0)) void useProfile.getState().refresh()
@@ -147,7 +155,7 @@ export function GameShell({ meta, embedded = false }: { meta: GameMeta; embedded
           ) : enough ? (
             <>
               <div className="flex flex-wrap justify-center gap-2">
-                <button type="button" className="btn btn-primary h-12 px-6" onClick={start}>
+                <button type="button" className="btn btn-primary h-12 px-6" onClick={() => start()}>
                   <Play className="size-5" />
                   {t('games.start')}
                 </button>
@@ -161,7 +169,7 @@ export function GameShell({ meta, embedded = false }: { meta: GameMeta; embedded
         </Card>
       )}
 
-      {phase === 'play' && words && (
+      {phase === 'play' && playing && (
         <Suspense
           fallback={
             <div className="grid min-h-60 place-items-center">
@@ -169,7 +177,7 @@ export function GameShell({ meta, embedded = false }: { meta: GameMeta; embedded
             </div>
           }
         >
-          <Game key={round} words={words} onFinish={finish} />
+          <Game key={round} words={playing} onFinish={finish} />
         </Suspense>
       )}
 
@@ -195,8 +203,34 @@ export function GameShell({ meta, embedded = false }: { meta: GameMeta; embedded
             </div>
           )}
           {reward && reward.xp === 0 && reward.coins === 0 && <p className="text-xs text-subtle">{t('games.reward.none')}</p>}
+          {misses.length > 0 && (
+            <div className="flex max-w-md flex-col items-center gap-2">
+              <p className="text-xs font-semibold tracking-wide text-subtle uppercase">{t('games.missedWords')}</p>
+              <div className="flex flex-wrap justify-center gap-1.5">
+                {misses.slice(0, 10).map((w) => (
+                  <span key={w.id} className="rounded-full border border-line bg-surface px-3 py-1 text-sm">
+                    <span className="font-semibold">{w.word}</span> <span className="text-muted">· {w.translation}</span>
+                  </span>
+                ))}
+                {misses.length > 10 && <span className="px-2 py-1 text-sm text-muted">+{misses.length - 10}</span>}
+              </div>
+            </div>
+          )}
           <div className="flex flex-wrap justify-center gap-2">
-            <button type="button" className="btn btn-primary" onClick={start}>
+            {misses.length > 0 && words && (
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => {
+                  const ids = new Set(misses.map((w) => w.id))
+                  start([...misses, ...words.filter((w) => !ids.has(w.id))].slice(0, Math.max(misses.length, meta.needs)))
+                }}
+              >
+                <Target className="size-4" />
+                {t('games.replayMisses', { count: misses.length })}
+              </button>
+            )}
+            <button type="button" className={misses.length > 0 ? 'btn btn-secondary' : 'btn btn-primary'} onClick={() => start()}>
               <RotateCcw className="size-4" />
               {t('games.again')}
             </button>

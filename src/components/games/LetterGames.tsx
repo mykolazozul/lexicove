@@ -6,6 +6,7 @@ import { GameBar } from './QuizGames'
 import { useSound } from '../../lib/cosmetics'
 import { cx } from '../../lib/cx'
 import { scramble, wordleMarks, type GameWord, type Mark } from '../../lib/games'
+import { missed } from '../../lib/gameMisses'
 import { shuffle } from '../../lib/study'
 import type { GameProps } from '../../pages/GamePage'
 
@@ -138,6 +139,7 @@ function AnagramRound({ word, onDone }: { word: GameWord; onDone: (points: numbe
       setTimeout(() => onDone(10 + Math.max(0, Math.round(5 - seconds / 3))), 600)
     } else {
       sound('wrong')
+      missed(word)
       setState('wrong')
       setTimeout(() => {
         setAnswer([])
@@ -163,6 +165,7 @@ function AnagramRound({ word, onDone }: { word: GameWord; onDone: (points: numbe
   })
 
   function skip() {
+    missed(word)
     setState('skipped')
     setTimeout(() => onDone(0), 1100)
   }
@@ -249,6 +252,9 @@ function BalloonsRound({ word, onSolved, onLost }: { word: GameWord; onSolved: (
   const misses = [...guessed].filter((letter) => !target.includes(letter)).length
   const solved = target.split('').every((letter) => guessed.has(letter))
   const lost = misses >= BALLOONS
+  useEffect(() => {
+    if (lost) missed(word)
+  }, [lost, word])
 
   useEffect(() => {
     if (solved) {
@@ -396,6 +402,9 @@ function WordleRound({ word, onWin, onLose }: { word: GameWord; onWin: () => voi
   const [shake, setShake] = useState(false)
   const won = rows.at(-1) === answer
   const lost = !won && rows.length >= TRIES
+  useEffect(() => {
+    if (lost) missed(word)
+  }, [lost, word])
 
   useEffect(() => {
     if (won) {

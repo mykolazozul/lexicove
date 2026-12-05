@@ -8,6 +8,7 @@ import { useSound } from "../../lib/cosmetics";
 import { cx } from "../../lib/cx";
 import { checkTyped, normalize, shuffle } from "../../lib/study";
 import type { GameWord } from "../../lib/games";
+import { missed as noteMiss } from "../../lib/gameMisses";
 import type { GameProps } from "../../pages/GamePage";
 
 type Drop = { id: number; word: GameWord; left: number; seconds: number };
@@ -74,6 +75,7 @@ export function WordRain({ words, onFinish }: GameProps) {
   function landed(drop: Drop) {
     if (over.current || !dropsRef.current.some((d) => d.id === drop.id)) return;
     sound("wrong");
+    noteMiss(drop.word);
     setDrops((list) => list.filter((d) => d.id !== drop.id));
     setMissed((list) => [drop.word, ...list]);
     livesRef.current -= 1;

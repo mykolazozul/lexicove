@@ -25,7 +25,7 @@ export function SpeakButtons({ text, slow = false, auto = false }: { text: strin
       {slow && (
         <button
           type="button"
-          onClick={() => speak(text, { rate: 0.6 })}
+          onClick={() => speak(text, { rate: 0.55 })}
           aria-label={t('learn.listenSlow')}
           title={t('learn.listenSlow')}
           className="grid size-11 place-items-center rounded-full bg-surface text-muted transition-transform hover:scale-105 hover:text-fg active:scale-95"

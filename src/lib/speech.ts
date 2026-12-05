@@ -64,9 +64,12 @@ export function speak(text: string, { rate = 0.95, accent = 'us' }: { rate?: num
   if (!text.trim()) return
   // A recorded word plays as a sound, started right in the tap (phones allow it then).
   const url = recorded.get(text.trim().toLowerCase())
-  if (url && rate >= 0.8) {
+  if (url) {
     playing?.pause()
     const audio = new Audio(url)
+    // A slower ask slows the recording too, keeping the voice's pitch (rate 0.95 is normal speed).
+    audio.playbackRate = Math.min(1, Math.max(0.5, rate / 0.95))
+    audio.preservesPitch = true
     playing = audio
     audio.play().catch(() => speakWithVoice(text, rate, accent))
     return
