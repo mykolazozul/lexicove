@@ -263,24 +263,25 @@ export function TrueOrFalse({ words, onFinish }: GameProps) {
         glow
         className={cx(
           'relative flex flex-col items-center gap-3 py-10 text-center transition-colors',
-          verdict === 'right' && 'is-right',
-          verdict === 'wrong' && 'is-wrong',
         )}
       >
         <p lang="en" className="font-display text-3xl font-semibold break-words sm:text-4xl">
           {card.word.word}
         </p>
         <p className="text-sm text-subtle">=</p>
-        <p lang="uk" className="text-xl font-semibold break-words">
+        <p
+          lang="uk"
+          className={cx('rounded-control border border-transparent px-5 py-1.5 text-xl font-semibold break-words', verdict === 'right' && 'is-right', verdict === 'wrong' && 'is-wrong')}
+        >
           {card.shown}
         </p>
         {verdict && (
           <span
-            className={cx('react-pop absolute top-3 right-3 grid size-10 place-items-center rounded-full text-white', verdict === 'right' ? 'bg-success' : 'bg-danger')}
+            className={cx('react-pop absolute top-3 right-3 grid size-8 place-items-center rounded-full text-white', verdict === 'right' ? 'bg-success' : 'bg-danger')}
             aria-live="assertive"
             aria-label={t(verdict === 'right' ? 'games.truefalse.right' : 'games.truefalse.wrong')}
           >
-            {verdict === 'right' ? <Check className="size-6" strokeWidth={3} /> : <X className="size-6" strokeWidth={3} />}
+            {verdict === 'right' ? <Check className="size-5" strokeWidth={3} /> : <X className="size-5" strokeWidth={3} />}
           </span>
         )}
         {verdict === 'wrong' && !card.truth && <p className="text-sm text-muted">{t('games.truefalse.actually', { translation: card.word.translation })}</p>}
