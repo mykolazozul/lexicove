@@ -70,10 +70,24 @@ export function AppShell() {
     })
   }, [userId, loadProfile, clearProfile, resetLibrary, resetStudy, resetEconomy, loadMine, applyStreakFreeze, refreshSummary])
 
+  // Friends coming online and beating my records show up as toasts.
+  useEffect(() => {
+    if (!userId) return
+    let stop: (() => void) | undefined
+    let cancelled = false
+    void import('../lib/friendPulse').then((m) => {
+      if (!cancelled) stop = m.startFriendPulse()
+    })
+    return () => {
+      cancelled = true
+      stop?.()
+    }
+  }, [userId])
+
   // Friends see you as online while the app is open in front of you.
   useEffect(() => {
     if (!userId) return
-    // A ping every 45 seconds while the app is in front; a goodbye when it's hidden or closed,
+    // A ping every 20 seconds while the app is in front; a goodbye when it's hidden or closed,
     // so friends see you go offline at once instead of minutes later.
     const ping = () => {
       if (document.visibilityState === 'visible') void community.touch().catch(() => {})
@@ -81,7 +95,7 @@ export function AppShell() {
     }
     const bye = () => void community.leave().catch(() => {})
     ping()
-    const timer = setInterval(() => document.visibilityState === 'visible' && ping(), 45_000)
+    const timer = setInterval(() => document.visibilityState === 'visible' && ping(), 20_000)
     document.addEventListener('visibilitychange', ping)
     window.addEventListener('pagehide', bye)
     return () => {

@@ -286,6 +286,13 @@
     }
   },
   "games": {
+    "reward": {
+      "first": "first game of the day",
+      "best": "new best",
+      "all": "all 12 games this week",
+      "tired": "after 10 games a day, half the XP",
+      "none": "No reward this time: too soon after the last game, or no right answers."
+    },
     "title": "Games",
     "subtitle": "Twelve word games for speed, listening, logic and memory. Pin your favourites; best scores stay on this device.",
     "cardTitle": "Word games",
@@ -457,6 +464,8 @@
     }
   },
   "settings": {
+    "friendAlerts": "Friend alerts",
+    "friendAlertsHint": "When a friend comes online or beats your record in a game",
     "ai": {
       "title": "Smart translation (Gemini)",
       "hint": "The reader translates a word for its very sentence and gives examples. It needs your free Google AI Studio key.",
@@ -2512,6 +2521,8 @@
     }
   },
   "friends": {
+    "cameOnline": "{{name}} is online now",
+    "beatRecord": "{{name}} beat your record in {{game}}: {{score}}",
     "onlineNow_one": "{{count}} online",
     "onlineNow_other": "{{count}} online",
     "sent": "Friend request sent",

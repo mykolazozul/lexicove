@@ -33,6 +33,8 @@ type SettingsState = {
   analytics: boolean
   /** Short sounds for answers, coins and level-ups (src/lib/sounds.ts). */
   sounds: boolean
+  /** Toasts when a friend comes online or beats your record (src/lib/friendPulse.ts). */
+  friendAlerts: boolean
   /** A short buzz for right and wrong answers on phones that can (src/lib/cosmetics.ts). */
   vibration: boolean
   /** 19:00 or 7:00 PM; "auto" follows the device (src/lib/time.ts). */
@@ -57,6 +59,7 @@ type SettingsState = {
   setAppleStyle: (appleStyle: boolean) => void
   setAnalytics: (analytics: boolean) => void
   setSounds: (sounds: boolean) => void
+  setFriendAlerts: (friendAlerts: boolean) => void
   setVibration: (vibration: boolean) => void
   setTimeFormat: (timeFormat: TimeFormat) => void
   setLocale: (locale: Locale) => void
@@ -78,6 +81,7 @@ export const useSettings = create<SettingsState>()(
       appleStyle: true,
       analytics: true,
       sounds: true,
+      friendAlerts: true,
       vibration: true,
       timeFormat: 'auto',
       locale: detectLocale(),
@@ -93,6 +97,7 @@ export const useSettings = create<SettingsState>()(
       setAppleStyle: (appleStyle) => set({ appleStyle }),
       setAnalytics: (analytics) => set({ analytics }),
       setSounds: (sounds) => set({ sounds }),
+      setFriendAlerts: (friendAlerts) => set({ friendAlerts }),
       setVibration: (vibration) => set({ vibration }),
       setTimeFormat: (timeFormat) => set({ timeFormat }),
       setLocale: (locale) => set({ locale }),

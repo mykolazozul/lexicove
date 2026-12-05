@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { BellRing, Check, ChevronRight, Clock, Coins, Download, ExternalLink, Keyboard, Lock, LogIn, LogOut, Monitor, Moon, Power, RefreshCw, Shield, Sparkles, Swords, Target, Vibrate, Volume2, type LucideIcon } from '../components/icons'
+import { BellRing, Check, ChevronRight, Clock, Coins, Download, ExternalLink, Keyboard, Lock, LogIn, LogOut, Monitor, Moon, Power, RefreshCw, Shield, Sparkles, Swords, Target, Users, Vibrate, Volume2, type LucideIcon } from '../components/icons'
 import { isAdmin } from '../lib/admin'
 import { siGithub } from 'simple-icons'
 import { DisplayNameCard, UsernameCard } from '../components/community/FriendsView'
@@ -50,6 +50,8 @@ export function SettingsPage() {
   const navigate = useNavigate()
   const viewer = useViewer()
   const signOut = useAuth((s) => s.signOut)
+  const friendAlerts = useSettings((s) => s.friendAlerts)
+  const setFriendAlerts = useSettings((s) => s.setFriendAlerts)
   const { theme, setTheme, uiStyle, setUiStyle, analytics, setAnalytics, sounds, setSounds, vibration, setVibration, locale, setLocale, translateTo, setTranslateTo, setDailyGoal, timeFormat, setTimeFormat } =
     useSettings()
   const saveDailyGoal = useProfile((s) => s.setDailyGoal)
@@ -138,6 +140,16 @@ export function SettingsPage() {
                   <p className="mt-0.5 text-sm text-muted">{t('settings.vibrationHint')}</p>
                 </div>
                 <Switch checked={vibration} onChange={setVibration} label={t('settings.vibration')} />
+              </div>
+            )}
+            {!viewer.isGuest && (
+              <div className="flex items-center gap-4 border-t border-line pt-5">
+                <Users className="size-5 shrink-0 text-muted" />
+                <div className="min-w-0 flex-1">
+                  <div className="font-semibold">{t('settings.friendAlerts')}</div>
+                  <p className="mt-0.5 text-sm text-muted">{t('settings.friendAlertsHint')}</p>
+                </div>
+                <Switch checked={friendAlerts} onChange={setFriendAlerts} label={t('settings.friendAlerts')} />
               </div>
             )}
             {!viewer.isGuest && <ReminderSetting />}

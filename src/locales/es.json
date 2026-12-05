@@ -286,6 +286,13 @@
     }
   },
   "games": {
+    "reward": {
+      "first": "primera partida del día",
+      "best": "nuevo récord",
+      "all": "los 12 juegos esta semana",
+      "tired": "tras 10 partidas al día, la mitad de XP",
+      "none": "Esta vez sin premio: demasiado pronto tras la última partida o sin respuestas correctas."
+    },
     "title": "Juegos",
     "subtitle": "Doce juegos de palabras de velocidad, escucha, lógica y memoria. Fija tus favoritos; los récords se guardan en este dispositivo.",
     "cardTitle": "Juegos de palabras",
@@ -469,6 +476,8 @@
     }
   },
   "settings": {
+    "friendAlerts": "Avisos de amigos",
+    "friendAlertsHint": "Cuando un amigo se conecta o supera tu récord en un juego",
     "ai": {
       "title": "Traducción inteligente (Gemini)",
       "hint": "El lector traduce la palabra para esa misma frase y da ejemplos. Necesita tu clave gratuita de Google AI Studio.",
@@ -2652,6 +2661,8 @@
     }
   },
   "friends": {
+    "cameOnline": "{{name}} está en línea",
+    "beatRecord": "{{name}} superó tu récord en {{game}}: {{score}}",
     "onlineNow_one": "{{count}} en línea",
     "onlineNow_many": "{{count}} en línea",
     "onlineNow_other": "{{count}} en línea",

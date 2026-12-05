@@ -8,11 +8,13 @@ import { formatScore, gameMeta, loadDeckWords, playable, useGames, type GameId, 
 import { importFresh } from '../lib/reload'
 import { useViewer } from '../lib/viewer'
 import { useLibrary } from '../stores/library'
+import { useProfile } from '../stores/profile'
+import { gameReward, type GameReward } from '../lib/gameBests'
 
 export type GameProps = { words: GameWord[]; onFinish: (score: number) => void }
 
 // Each game loads on its own, so opening one doesn't download all nine.
-const GAME_COMPONENTS: Record<GameId, ComponentType<GameProps>> = {
+export const GAME_COMPONENTS: Record<GameId, ComponentType<GameProps>> = {
   pairs: lazy(importFresh(() => import('../components/games/QuizGames').then((m) => ({ default: m.MatchPairs })))),
   speed: lazy(importFresh(() => import('../components/games/QuizGames').then((m) => ({ default: m.SpeedRound })))),
   truefalse: lazy(importFresh(() => import('../components/games/QuizGames').then((m) => ({ default: m.TrueOrFalse })))),
@@ -71,7 +73,9 @@ export function GameShell({ meta, embedded = false }: { meta: GameMeta; embedded
   const record = useGames((s) => s.record)
   const [phase, setPhase] = useState<'intro' | 'play' | 'over'>('intro')
   const [round, setRound] = useState(0)
+  const viewer = useViewer()
   const [result, setResult] = useState<{ score: number; newBest: boolean } | null>(null)
+  const [reward, setReward] = useState<GameReward | null>(null)
   const Game = GAME_COMPONENTS[meta.id]
 
   function start() {
@@ -82,7 +86,17 @@ export function GameShell({ meta, embedded = false }: { meta: GameMeta; embedded
 
   function finish(score: number) {
     setResult({ score, newBest: record(meta.id, score) })
+    setReward(null)
     setPhase('over')
+    // XP and coins are worked out on the server: a right answer is worth 1 XP, the first game of
+    // the day and a new best pay coins.
+    if (!viewer.isGuest) {
+      const correct = meta.better === 'lower' ? (words?.length ?? 0) : Math.round(score)
+      void gameReward(meta.id, score, correct).then((r) => {
+        setReward(r)
+        if (r && (r.xp > 0 || r.coins > 0)) void useProfile.getState().refresh()
+      })
+    }
   }
 
   const enough = words !== null && words.length >= meta.needs
@@ -150,6 +164,18 @@ export function GameShell({ meta, embedded = false }: { meta: GameMeta; embedded
           <p className="text-muted">
             {result.newBest ? t('games.newBest') : best !== undefined ? t('games.best', { score: formatScore(meta, best, t) }) : ''}
           </p>
+          {reward && (reward.xp > 0 || reward.coins > 0) && (
+            <div className="flex flex-col items-center gap-1.5">
+              <div className="flex items-center gap-2 font-display text-lg font-semibold tabular-nums">
+                {reward.xp > 0 && <span className="rounded-full bg-accent/12 px-3 py-1 text-accent">+{reward.xp} XP</span>}
+                {reward.coins > 0 && <span className="rounded-full bg-coin/15 px-3 py-1 text-coin">+{reward.coins} 🪙</span>}
+              </div>
+              <p className="text-xs text-subtle">
+                {[reward.first && t('games.reward.first'), reward.best && reward.coins > 0 && t('games.reward.best'), reward.all && t('games.reward.all'), reward.tired && t('games.reward.tired')].filter(Boolean).join(' · ')}
+              </p>
+            </div>
+          )}
+          {reward && reward.xp === 0 && reward.coins === 0 && <p className="text-xs text-subtle">{t('games.reward.none')}</p>}
           <div className="flex flex-wrap justify-center gap-2">
             <button type="button" className="btn btn-primary" onClick={start}>
               <RotateCcw className="size-4" />
