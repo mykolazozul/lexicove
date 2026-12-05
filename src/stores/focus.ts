@@ -23,6 +23,8 @@ export type Panel = {
   title?: string
   noTitle?: boolean
   bare?: boolean
+  /** Always above the panels that aren't pinned. */
+  pinned?: boolean
 }
 
 export const GRID_COLS = 24
@@ -152,6 +154,8 @@ type FocusState = {
   setColumns: (kind: 'words' | 'rules', columns: string[]) => void
   movePanel: (kind: PanelKind, place: Partial<Omit<Panel, 'kind'>>) => void
   raise: (kind: PanelKind) => void
+  /** Two panels trade places and sizes (a panel dropped in place of another). */
+  swapPanels: (a: PanelKind, b: PanelKind, aFrom: Pick<Panel, 'x' | 'y' | 'w' | 'h'>) => void
   togglePanel: (kind: PanelKind) => void
   usePreset: (preset: Preset) => void
   setLook: (look: Partial<FocusLook>) => void
@@ -191,6 +195,16 @@ export const useFocus = create<FocusState>()(
         const panel = get().panels.find((p) => p.kind === kind)
         if (panel && panel.z !== top) set({ panels: get().panels.map((p) => (p.kind === kind ? { ...p, z: top + 1 } : p)) })
       },
+      swapPanels: (a, b, aFrom) => {
+        const target = get().panels.find((p) => p.kind === b)
+        if (!target) return
+        const top = Math.max(...get().panels.map((p) => p.z))
+        set({
+          panels: get().panels.map((p) =>
+            p.kind === a ? { ...p, x: target.x, y: target.y, w: target.w, h: target.h, z: top + 1 } : p.kind === b ? { ...p, ...aFrom } : p,
+          ),
+        })
+      },
       togglePanel: (kind) => {
         const panels = get().panels
         const top = Math.max(...panels.map((p) => p.z))
@@ -207,7 +221,7 @@ export const useFocus = create<FocusState>()(
       },
       // A layout moves the panels but keeps the names and touches the user gave them.
       usePreset: (preset) => {
-        const touches = new Map(get().panels.map((p) => [p.kind, { title: p.title, noTitle: p.noTitle, bare: p.bare }]))
+        const touches = new Map(get().panels.map((p) => [p.kind, { title: p.title, noTitle: p.noTitle, bare: p.bare, pinned: p.pinned }]))
         set({ panels: panelsOf(preset).map((p) => ({ ...p, ...touches.get(p.kind) })) })
       },
       setLook: (look) => set({ look: { ...get().look, ...look } }),

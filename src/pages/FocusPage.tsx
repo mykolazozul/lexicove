@@ -12,6 +12,7 @@ import {
   EyeOff,
   Gamepad2,
   Grip,
+  Pin,
   Headphones,
   Layers,
   LayoutGrid,
@@ -309,10 +310,17 @@ function useWide(): boolean {
 
 type DragHandle = (event: ReactPointerEvent, mode: 'move' | 'resize') => void
 
-/** The panels on a grid of cells; in arrange mode they move by their title and size by a corner. */
+/**
+ * The panels on a grid of cells. They move by their title and size by the corner at any time (in
+ * arrange mode the whole panel is a handle); a panel lies on top of others where it is dropped, or,
+ * dropped on the middle of another, the two trade places.
+ */
 function Grid({ panels, arranging, gap, top, children }: { panels: Panel[]; arranging: boolean; gap: number; top: number; children: (panel: Panel, drag: DragHandle | null) => ReactNode }) {
   const box = useRef<HTMLDivElement>(null)
-  const { movePanel, raise } = useFocus()
+  const { t } = useTranslation()
+  const { movePanel, raise, swapPanels } = useFocus()
+  // The panel a drag would trade places with, lit while the pointer is over its middle.
+  const [swapWith, setSwapWith] = useState<PanelKind | null>(null)
 
   const startDrag = (panel: Panel): DragHandle => (event, mode) => {
     const area = box.current?.getBoundingClientRect()
@@ -325,13 +333,26 @@ function Grid({ panels, arranging, gap, top, children }: { panels: Panel[]; arra
     const start = { ...panel }
     const target = event.currentTarget as HTMLElement
     target.setPointerCapture(event.pointerId)
+    let swapTarget: PanelKind | null = null
     const move = (e: PointerEvent) => {
       const dx = Math.round((e.clientX - from.x) / cellW)
       const dy = Math.round((e.clientY - from.y) / cellH)
       if (mode === 'move') movePanel(panel.kind, { x: start.x + dx, y: start.y + dy })
       else movePanel(panel.kind, { w: start.w + dx, h: start.h + dy })
+      if (mode !== 'move') return
+      // The pointer over the middle half of another panel: dropping there trades places.
+      const cx = (e.clientX - area.left) / cellW
+      const cy = (e.clientY - area.top) / cellH
+      const under = [...panels]
+        .filter((p) => p.kind !== panel.kind)
+        .sort((a, b) => b.z - a.z)
+        .find((p) => cx > p.x + p.w * 0.25 && cx < p.x + p.w * 0.75 && cy > p.y + p.h * 0.25 && cy < p.y + p.h * 0.75)
+      swapTarget = under?.kind ?? null
+      setSwapWith(swapTarget)
     }
     const up = () => {
+      if (swapTarget) swapPanels(panel.kind, swapTarget, { x: start.x, y: start.y, w: start.w, h: start.h })
+      setSwapWith(null)
       target.removeEventListener('pointermove', move)
       target.removeEventListener('pointerup', up)
       target.removeEventListener('pointercancel', up)
@@ -375,10 +396,17 @@ function Grid({ panels, arranging, gap, top, children }: { panels: Panel[]; arra
               width: `${(panel.w / GRID_COLS) * 100}%`,
               height: `${(panel.h / GRID_ROWS) * 100}%`,
               padding: gap / 2,
-              zIndex: panel.z,
+              zIndex: panel.z + (panel.pinned ? 1000 : 0),
             }}
           >
-            {children(panel, arranging ? startDrag(panel) : null)}
+            {children(panel, startDrag(panel))}
+            {swapWith === panel.kind && (
+              <div className="pointer-events-none absolute inset-0 z-30 grid place-items-center" style={{ padding: gap / 2 }}>
+                <div className="grid size-full place-items-center border-2 border-dashed border-accent bg-accent/15 text-sm font-semibold text-accent" style={{ borderRadius: 'var(--panel-radius)' }}>
+                  {t('focus.swap')}
+                </div>
+              </div>
+            )}
           </motion.div>
         ))}
       </AnimatePresence>
@@ -402,9 +430,10 @@ function PanelFrame({ panel, arranging, titles, dragHandle, scale, children }: {
       {title && (
         <div
           onPointerDown={dragHandle ? (e) => dragHandle(e, 'move') : undefined}
-          className={`flex h-9 shrink-0 items-center gap-2 border-b border-line/50 px-3 text-xs font-semibold text-muted select-none ${arranging ? 'cursor-grab bg-accent/10 active:cursor-grabbing' : ''}`}
+          className={`flex h-9 shrink-0 items-center gap-2 border-b border-line/50 px-3 text-xs font-semibold text-muted select-none ${dragHandle ? 'cursor-grab active:cursor-grabbing' : ''} ${arranging ? 'bg-accent/10' : ''}`}
         >
           {arranging ? <Grip className="size-4" /> : <Icon className="size-3.5" />}
+          {panel.pinned && !arranging && <Pin className="size-3 text-accent" aria-label={t('focus.menu.pinned')} />}
           <span className="flex-1 truncate">{panel.title || t(`focus.panels.${panel.kind}`)}</span>
           {arranging && (
             <button type="button" onPointerDown={(e) => e.stopPropagation()} onClick={() => togglePanel(panel.kind)} aria-label={t('focus.hide')} className="rounded-md p-0.5 hover:bg-surface hover:text-fg">
@@ -416,6 +445,15 @@ function PanelFrame({ panel, arranging, titles, dragHandle, scale, children }: {
       <div className="relative min-h-0 flex-1" style={panel.kind === 'youtube' || panel.kind === 'music' ? undefined : { zoom: scale / 100 }}>
         {children}
       </div>
+      {!arranging && dragHandle && (
+        // Sizing at any time: a small corner that shows when the pointer is on the panel.
+        <div
+          onPointerDown={(e) => dragHandle(e, 'resize')}
+          className="absolute right-0 bottom-0 z-20 size-4 cursor-nwse-resize opacity-0 transition-opacity duration-300 group-hover/panel:opacity-70"
+          aria-label={t('focus.resize')}
+          style={{ background: 'linear-gradient(135deg, transparent 55%, var(--accent) 55%)', borderBottomRightRadius: 'var(--panel-radius)' }}
+        />
+      )}
       {arranging && (
         <>
           {/* While arranging, the content can't take clicks: only moving and sizing. */}
@@ -558,6 +596,7 @@ function ContextMenu({
             <MenuItem icon={panel.noTitle ? Eye : EyeOff} label={t(panel.noTitle ? 'focus.menu.showTitle' : 'focus.menu.hideTitle')} onClick={act(() => movePanel(panel.kind, { noTitle: !panel.noTitle }))} />
             <MenuItem icon={Layers} label={t(panel.bare ? 'focus.menu.frame' : 'focus.menu.bare')} onClick={act(() => movePanel(panel.kind, { bare: !panel.bare }))} />
             <MenuItem icon={Layers} label={t('focus.menu.front')} onClick={act(() => raise(panel.kind))} />
+            <MenuItem icon={Pin} label={t(panel.pinned ? 'focus.menu.unpin' : 'focus.menu.pin')} onClick={act(() => movePanel(panel.kind, { pinned: !panel.pinned }))} />
             {panel.kind === 'entry' && (
               <div className="my-1 flex flex-wrap gap-1 px-2">
                 {ENTRY_PARTS.map((part) => {

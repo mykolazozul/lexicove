@@ -1584,7 +1584,10 @@
       "window": "En ventana",
       "reset": "Restablecer todo",
       "resetTitle": "¿Restablecer el modo enfoque?",
-      "resetText": "Los paneles, sus nombres y el aspecto vuelven al inicio. Las palabras, notas y tu texto se quedan."
+      "resetText": "Los paneles, sus nombres y el aspecto vuelven al inicio. Las palabras, notas y tu texto se quedan.",
+      "pin": "Siempre encima",
+      "unpin": "No siempre encima",
+      "pinned": "Siempre encima"
     },
     "parts": {
       "kind": "Palabra/regla",
@@ -1612,7 +1615,8 @@
       "toLater": "Ver más tarde",
       "unlater": "Quitar de Ver más tarde",
       "forget": "Quitar"
-    }
+    },
+    "swap": "Intercambiar"
   },
   "reader": {
     "title": "Lector",

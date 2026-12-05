@@ -1459,7 +1459,10 @@
       "window": "In a window",
       "reset": "Reset everything",
       "resetTitle": "Reset focus mode?",
-      "resetText": "Panels, their names and the look go back to the start. Words, notes and your text stay."
+      "resetText": "Panels, their names and the look go back to the start. Words, notes and your text stay.",
+      "pin": "Always on top",
+      "unpin": "Not always on top",
+      "pinned": "Always on top"
     },
     "parts": {
       "kind": "Word/rule",
@@ -1487,7 +1490,8 @@
       "toLater": "Watch later",
       "unlater": "Remove from Watch later",
       "forget": "Remove"
-    }
+    },
+    "swap": "Swap places"
   },
   "reader": {
     "title": "Reader",
