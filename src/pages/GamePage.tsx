@@ -10,6 +10,7 @@ import { useViewer } from '../lib/viewer'
 import { useLibrary } from '../stores/library'
 import { useProfile } from '../stores/profile'
 import { gameReward, type GameReward } from '../lib/gameBests'
+import { PlayWithFriends } from '../components/games/PlayWithFriends'
 
 export type GameProps = { words: GameWord[]; onFinish: (score: number) => void }
 
@@ -130,10 +131,13 @@ export function GameShell({ meta, embedded = false }: { meta: GameMeta; embedded
             <Loader2 className="size-6 animate-spin text-accent" />
           ) : enough ? (
             <>
-              <button type="button" className="btn btn-primary h-12 px-6" onClick={start}>
-                <Play className="size-5" />
-                {t('games.start')}
-              </button>
+              <div className="flex flex-wrap justify-center gap-2">
+                <button type="button" className="btn btn-primary h-12 px-6" onClick={start}>
+                  <Play className="size-5" />
+                  {t('games.start')}
+                </button>
+                {!viewer.isGuest && !embedded && <PlayWithFriends meta={meta} words={words} />}
+              </div>
               <p className="text-xs text-subtle">{fromDeck ? t('games.fromDeck', { count: words.length }) : t('games.fromMine', { count: words.length })}</p>
             </>
           ) : (

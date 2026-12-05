@@ -30,6 +30,7 @@ import { Toaster } from './Toaster'
 import { ProgressBar } from './ui'
 
 // Duel invites need the community code, so they load after the first screen.
+const RoomInvites = lazy(importFresh(() => import('./games/RoomInvites').then((module) => ({ default: module.RoomInvites }))))
 const DuelInvites = lazy(importFresh(() => import('./community/DuelInvites').then((module) => ({ default: module.DuelInvites }))))
 
 export function AppShell() {
@@ -166,6 +167,7 @@ export function AppShell() {
       {userId && (
         <Suspense fallback={null}>
           <DuelInvites />
+          <RoomInvites />
         </Suspense>
       )}
     </div>
@@ -176,7 +178,8 @@ function currentKey(pathname: string): NavKey | 'settings' | 'admin' | null {
   if (pathname === '/') return 'home'
   if (pathname.startsWith('/settings')) return 'settings'
   if (pathname.startsWith('/admin')) return 'admin'
-  if (pathname.startsWith('/decks')) return 'community'
+  if (pathname.startsWith('/decks') || pathname.startsWith('/people/')) return 'community'
+  if (pathname.startsWith('/play/')) return 'games'
   return NAV.find((item) => item.to !== '/' && pathname.startsWith(item.to))?.key ?? null
 }
 
