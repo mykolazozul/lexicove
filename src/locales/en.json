@@ -2005,6 +2005,18 @@
       "legendary": "Legendary"
     },
     "items": {
+      "avatar_art_fox": "Fox",
+      "avatar_art_cat": "Cat",
+      "avatar_art_panda": "Panda",
+      "avatar_art_penguin": "Penguin",
+      "avatar_art_bunny": "Bunny",
+      "avatar_art_frog": "Frog",
+      "avatar_art_owl": "Owl",
+      "avatar_art_bear": "Bear",
+      "avatar_art_robot": "Robot",
+      "avatar_art_astronaut": "Astronaut",
+      "avatar_art_octopus": "Octopus",
+      "avatar_art_dragon": "Dragon",
       "avatar_fox": "Fox",
       "avatar_panda": "Panda",
       "avatar_cat": "Cat",

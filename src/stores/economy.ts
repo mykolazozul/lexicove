@@ -11,6 +11,8 @@ export type ShopItem = {
   price: number
   rarity: Rarity
   data: {
+    /** A drawn avatar (src/components/avatars/Art.tsx). */
+    art?: string
     emoji?: string
     from?: string
     to?: string

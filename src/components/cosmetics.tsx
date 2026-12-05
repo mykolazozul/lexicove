@@ -6,6 +6,18 @@ import { play, type Pack } from '../lib/sounds'
 import type { Equipped, ShopItem } from '../stores/economy'
 import type { Theme } from '../stores/settings'
 import { Avatar } from './ui'
+import { AVATAR_ART } from './avatars/Art'
+
+/** A drawn avatar from the shop (src/components/avatars/Art.tsx), still: no idle animation. */
+function ArtAvatar({ art, size }: { art: string; size: number }) {
+  const Art = AVATAR_ART[art]
+  if (!Art) return null
+  return (
+    <span className="block shrink-0 overflow-hidden rounded-full" style={{ width: size, height: size }} aria-hidden="true">
+      <Art />
+    </span>
+  )
+}
 
 /** An emoji avatar from the shop on its own gradient, with the item's idle animation. */
 function EmojiAvatar({ item, size }: { item: ShopItem; size: number }) {
@@ -39,7 +51,13 @@ export function UserAvatar({
 }) {
   const ring = frame?.data.style ? Math.max(2, Math.round(size * 0.055)) : 0
   const inner = size - ring * 2
-  const picture = avatar?.data.emoji ? <EmojiAvatar item={avatar} size={inner} /> : <Avatar name={name} url={url} size={inner} />
+  const picture = avatar?.data.art && AVATAR_ART[avatar.data.art] ? (
+    <ArtAvatar art={avatar.data.art} size={inner} />
+  ) : avatar?.data.emoji ? (
+    <EmojiAvatar item={avatar} size={inner} />
+  ) : (
+    <Avatar name={name} url={url} size={inner} />
+  )
   if (!ring) return picture
   return (
     <span className={cx('frame shrink-0', `frame-${frame!.data.style}`)} style={{ width: size, height: size, padding: ring }}>

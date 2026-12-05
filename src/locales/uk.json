@@ -2101,6 +2101,18 @@
       "legendary": "Легендарне"
     },
     "items": {
+      "avatar_art_fox": "Лис",
+      "avatar_art_cat": "Кіт",
+      "avatar_art_panda": "Панда",
+      "avatar_art_penguin": "Пінгвін",
+      "avatar_art_bunny": "Кролик",
+      "avatar_art_frog": "Жабка",
+      "avatar_art_owl": "Сова",
+      "avatar_art_bear": "Ведмідь",
+      "avatar_art_robot": "Робот",
+      "avatar_art_astronaut": "Астронавт",
+      "avatar_art_octopus": "Восьминіг",
+      "avatar_art_dragon": "Дракон",
       "avatar_fox": "Лис",
       "avatar_panda": "Панда",
       "avatar_cat": "Кіт",

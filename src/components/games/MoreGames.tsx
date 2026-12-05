@@ -18,21 +18,6 @@ function useDeck<T>(items: readonly T[]) {
   }, [items])
 }
 
-/** A short check or cross that pops in over the card after an answer. */
-function Verdict({ right }: { right: boolean | null }) {
-  const { t } = useTranslation()
-  if (right === null) return null
-  return (
-    <span
-      className={cx('react-pop absolute top-1/2 right-2 grid size-7 -translate-y-1/2 place-items-center rounded-full text-sm font-bold text-white', right ? 'bg-success' : 'bg-danger')}
-      aria-live="assertive"
-      aria-label={t(right ? 'games.truefalse.right' : 'games.truefalse.wrong')}
-    >
-      {right ? '✓' : '✕'}
-    </span>
-  )
-}
-
 // ---------- Missing letters ----------
 
 const GAPS_SECONDS = 75
@@ -97,11 +82,10 @@ export function GapsGame({ words, onFinish }: GameProps) {
       <Card glow className="flex flex-col items-center gap-4 py-8 text-center">
         <p
           lang="en"
-          className={cx('relative rounded-control border border-transparent px-10 py-2 font-display text-3xl font-semibold tracking-[0.18em] break-all sm:text-4xl', right === true && 'is-right', right === false && 'is-wrong')}
+          className={cx('relative rounded-control border border-transparent px-5 py-2 font-display text-3xl font-semibold tracking-[0.18em] break-all sm:text-4xl', right === true && 'is-right', right === false && 'is-wrong')}
           aria-label={t('games.gaps.masked')}
         >
           {right === false ? card.word.word : card.mask.join('')}
-          <Verdict right={right} />
         </p>
         <p lang="uk" className="text-lg text-muted">{card.word.translation}</p>
         <form onSubmit={submit} className="flex w-full max-w-sm gap-2">
@@ -176,7 +160,6 @@ export function TranslateGame({ words, onFinish }: GameProps) {
           </p>
         )}
         <form onSubmit={submit} className="flex w-full max-w-sm gap-2">
-          <span className="relative flex-1">
           <input
             className={cx('input text-center text-lg', right === true && 'is-right', right === false && 'is-wrong')}
             lang="en"
@@ -189,8 +172,6 @@ export function TranslateGame({ words, onFinish }: GameProps) {
             placeholder={t('games.translate.placeholder')}
             aria-label={t('games.translate.placeholder')}
           />
-          <Verdict right={right} />
-          </span>
           <button type="submit" className="btn btn-primary px-4" aria-label={t('games.check')}>
             <ArrowRight className="size-5" />
           </button>
@@ -277,10 +258,9 @@ export function SentenceGame({ words, onFinish }: GameProps) {
         </p>
         <p
           lang="en"
-          className={cx('relative min-h-16 rounded-control border border-dashed border-line px-10 py-3 text-center font-display text-xl leading-relaxed font-semibold', right === true && 'is-right border-solid', right === false && 'is-wrong border-solid')}
+          className={cx('relative min-h-16 rounded-control border border-dashed border-line px-4 py-3 text-center font-display text-xl leading-relaxed font-semibold', right === true && 'is-right border-solid', right === false && 'is-wrong border-solid')}
         >
           {right === false ? card.parts.join(' ') : chosen.map((i) => card.tiles[i]!.text).join(' ') || <span className="text-subtle">…</span>}
-          <Verdict right={right} />
         </p>
         <div className="flex flex-wrap justify-center gap-2">
           {card.tiles.map((tile, i) => (

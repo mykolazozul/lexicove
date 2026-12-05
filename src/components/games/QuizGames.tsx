@@ -275,15 +275,6 @@ export function TrueOrFalse({ words, onFinish }: GameProps) {
         >
           {card.shown}
         </p>
-        {verdict && (
-          <span
-            className={cx('react-pop absolute top-3 right-3 grid size-8 place-items-center rounded-full text-white', verdict === 'right' ? 'bg-success' : 'bg-danger')}
-            aria-live="assertive"
-            aria-label={t(verdict === 'right' ? 'games.truefalse.right' : 'games.truefalse.wrong')}
-          >
-            {verdict === 'right' ? <Check className="size-5" strokeWidth={3} /> : <X className="size-5" strokeWidth={3} />}
-          </span>
-        )}
         {verdict === 'wrong' && !card.truth && <p className="text-sm text-muted">{t('games.truefalse.actually', { translation: card.word.translation })}</p>}
       </Card>
       <div className="grid grid-cols-2 gap-3">

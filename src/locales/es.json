@@ -2140,6 +2140,18 @@
       "legendary": "Legendario"
     },
     "items": {
+      "avatar_art_fox": "Zorro",
+      "avatar_art_cat": "Gato",
+      "avatar_art_panda": "Panda",
+      "avatar_art_penguin": "Pingüino",
+      "avatar_art_bunny": "Conejo",
+      "avatar_art_frog": "Rana",
+      "avatar_art_owl": "Búho",
+      "avatar_art_bear": "Oso",
+      "avatar_art_robot": "Robot",
+      "avatar_art_astronaut": "Astronauta",
+      "avatar_art_octopus": "Pulpo",
+      "avatar_art_dragon": "Dragón",
       "avatar_fox": "Zorro",
       "avatar_panda": "Panda",
       "avatar_cat": "Gato",
