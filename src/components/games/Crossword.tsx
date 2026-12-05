@@ -25,6 +25,12 @@ export type SharedGrid = {
   onLetter: (cell: string, letter: string) => void
   /** Null when the clue is mine to read, otherwise the name of who holds it. */
   holder: (entry: CrosswordEntry) => string | null
+  /** A clue someone showed me: readable, with who gave it. */
+  revealed?: (entry: CrosswordEntry) => boolean
+  /** Ask the holder of a clue for help. */
+  onAsk?: (entry: CrosswordEntry) => void
+  /** The colour of whoever typed each square. */
+  colors?: Record<string, string>
 }
 
 /** Clues are the translations; fill in the English words. The time is the score, plus 15 seconds a hint. */
@@ -145,24 +151,30 @@ export function Crossword({ words, onFinish, shared }: GameProps & { shared?: Sh
       .filter((entry) => entry.dir === dir)
       .sort((a, b) => a.number - b.number)
       .map((entry) => (
-        <li key={`${dir}-${entry.number}`}>
+        <li key={`${dir}-${entry.number}`} className="flex items-start gap-1">
           <button
             type="button"
             onClick={() => setActive({ cell: key(entry.row, entry.col), dir })}
             className={cx(
-              'w-full rounded-md px-2 py-1 text-left text-sm transition-colors',
+              'min-w-0 flex-1 rounded-md px-2 py-1 text-left text-sm transition-colors',
               current === entry ? 'bg-accent/15 text-fg' : 'text-muted hover:text-fg',
               cellsOf(entry).every((cell) => values[cell] === cells.get(cell)?.letter) && 'line-through opacity-60',
             )}
           >
             <span className="font-bold">{entry.number}.</span>{' '}
-            {shared?.holder(entry) ? (
+            {shared?.holder(entry) && !shared.revealed?.(entry) ? (
               <span className="italic text-subtle">🔒 {t('rooms.duo.held', { name: shared.holder(entry) })}</span>
             ) : (
               <span lang="uk">{entry.clue}</span>
             )}{' '}
             ({entry.word.length})
+            {shared?.holder(entry) && shared.revealed?.(entry) && <span className="ml-1 text-xs text-subtle">· {shared.holder(entry)}</span>}
           </button>
+          {shared?.onAsk && shared.holder(entry) && !shared.revealed?.(entry) && !cellsOf(entry).every((cell) => values[cell] === cells.get(cell)?.letter) && (
+            <button type="button" onClick={() => shared.onAsk!(entry)} className="btn btn-ghost h-7 shrink-0 px-2 text-xs text-accent">
+              {t('rooms.duo.ask')}
+            </button>
+          )}
         </li>
       ))
 
@@ -217,6 +229,7 @@ export function Crossword({ words, onFinish, shared }: GameProps & { shared?: Sh
                     autoCapitalize="characters"
                     spellCheck={false}
                     aria-label={t('games.crossword.cell', { number: current?.number ?? '' })}
+                    style={shared?.colors?.[cell] && !solved ? { boxShadow: `inset 0 -3px 0 0 ${shared.colors[cell]}` } : undefined}
                     className={cx(
                       'size-full rounded-[3px] border text-center font-display text-sm font-bold uppercase caret-transparent outline-none sm:text-lg',
                       solved ? 'is-right' : wrong ? 'is-wrong text-danger' : active?.cell === cell ? 'border-accent bg-accent/25' : currentCells.has(cell) ? 'border-accent/50 bg-accent/10' : 'border-line bg-surface',

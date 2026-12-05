@@ -93,7 +93,7 @@ export function RoomPage() {
   async function again() {
     const friends = joined.map((p) => p.user.id).filter((uid) => uid !== room!.me)
     await act(async () => {
-      const next = await rooms.create(meta.id, pickRoomWords(meta, room!.words), friends, room!.mode)
+      const next = await rooms.create(meta.id, pickRoomWords(meta, room!.words, room!.words.length), friends, room!.mode)
       navigate(`/play/${next}`)
     })
   }

@@ -120,7 +120,9 @@ export function RoomSetupModal({
       const play = mode === 'race' ? gameMeta('speed')! : chosen
       const pool = words && play.id === game?.id ? words : await wordsFor(play)
       if (pool.length < Math.max(play.needs, mode === 'race' ? 4 : 0)) throw new RoomError('bad_words')
-      const id = await rooms.create(play.id, pickRoomWords(play, pool), picked, mode)
+      // A shared crossword for three or more gets a bigger grid (12 words instead of 8).
+      const size = mode === 'duo' && picked.length >= 2 ? 16 : undefined
+      const id = await rooms.create(play.id, pickRoomWords(play, pool, size), picked, mode)
       onClose()
       navigate(`/play/${id}`)
     } catch (error) {
@@ -193,7 +195,7 @@ export function RoomSetupModal({
               </button>
             ))}
           </div>
-          <p className="type-caption mt-2">{t(`rooms.modes.${mode}Hint`)}</p>
+          <p className="type-caption mt-2">{t(`rooms.modes.${mode}Hint`)}{mode === 'duo' && ` ${t('rooms.duo.hint3')}`}</p>
         </section>
 
         <section>
