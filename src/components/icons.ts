@@ -120,3 +120,4 @@ export { ArrowClockwiseIcon as RotateCw } from '@phosphor-icons/react/dist/csr/A
 export { SkipBackIcon as SkipBack } from '@phosphor-icons/react/dist/csr/SkipBack'
 export { TextTIcon as Type } from '@phosphor-icons/react/dist/csr/TextT'
 export { BookOpenTextIcon as BookText } from '@phosphor-icons/react/dist/csr/BookOpenText'
+export { SidebarSimpleIcon as PanelLeft } from '@phosphor-icons/react/dist/csr/SidebarSimple'

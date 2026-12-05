@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useState, type ComponentType, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { MotionConfig } from 'motion/react'
 import { AlertTriangle, Check, Loader2 } from './components/icons'
 import { checkForUpdateNow } from './lib/desktop'
 import { isTauri } from './lib/platform'
@@ -193,12 +194,13 @@ export function App() {
     return router.subscribe((state) => track('page_view', pageOf(state.location.pathname)))
   }, [ready])
 
+  // Every motion animation follows the system "reduce motion" setting.
   return (
-    <>
+    <MotionConfig reducedMotion="user">
       <RouterProvider router={router} />
       <ConfirmHost />
       <TitleBar />
-    </>
+    </MotionConfig>
   )
 }
 

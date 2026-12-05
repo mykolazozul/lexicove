@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { motion } from 'motion/react'
-import { Coins, Flame, Settings, Shield, Sparkles, Target, Zap, type LucideIcon } from './icons'
+import { Coins, Flame, PanelLeft, Settings, Shield, Sparkles, Target, Zap, type LucideIcon } from './icons'
 import { isAdmin } from '../lib/admin'
 import { NAV, type NavKey } from '../app/nav'
 import { community } from '../lib/community'
@@ -138,6 +138,20 @@ export function AppShell() {
     })
   }, [])
 
+  // Ctrl+\ (Cmd+\ on a Mac) folds the desktop sidebar to icons and back.
+  const folded = useSettings((s) => s.sidebarFolded)
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === '\\' && (event.ctrlKey || event.metaKey) && !event.altKey) {
+        event.preventDefault()
+        const { sidebarFolded, setSidebarFolded } = useSettings.getState()
+        setSidebarFolded(!sidebarFolded)
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
+
   useEffect(() => {
     window.scrollTo({ top: 0 })
     // Desktop app without a system frame: the body is what scrolls (TitleBar.tsx).
@@ -145,7 +159,11 @@ export function AppShell() {
   }, [pathname])
 
   return (
-    <div className="min-h-dvh lg:pl-68">
+    <div
+      className="app-frame min-h-dvh lg:pl-(--sidebar-w)"
+      data-sidebar={folded ? 'folded' : 'open'}
+      style={{ '--sidebar-w': folded ? '5rem' : '17rem' } as React.CSSProperties}
+    >
       <div className="aurora" aria-hidden="true" />
       <div className="grain" aria-hidden="true" />
       <Sidebar />
@@ -187,26 +205,48 @@ function Sidebar() {
   const { t } = useTranslation()
   const viewer = useViewer()
   const equipped = useEquipped()
+  const folded = useSettings((s) => s.sidebarFolded)
+  const setFolded = useSettings((s) => s.setSidebarFolded)
 
   return (
-    <aside className="fixed top-(--titlebar) bottom-0 left-0 z-30 hidden w-68 flex-col border-r border-line bg-bg/55 px-4 py-6 backdrop-blur-2xl lg:flex">
-      <Link to="/" className="mb-8 px-3">
-        <Logo />
+    <aside
+      className={cx(
+        'app-sidebar fixed top-(--titlebar) bottom-0 left-0 z-30 hidden w-(--sidebar-w) flex-col overflow-hidden border-r border-line bg-bg/55 py-6 backdrop-blur-2xl lg:flex',
+        folded ? 'px-3' : 'px-4',
+      )}
+    >
+      <Link to="/" className={cx('mb-8', folded ? 'px-1.5' : 'px-3')} aria-label="Lexicove">
+        <Logo compact={folded} />
       </Link>
 
       <nav aria-label={t('nav.main')} className="flex flex-1 flex-col gap-1 overflow-y-auto">
         {NAV.map((item) => (
           <SidebarLink key={item.key} to={item.to} icon={item.icon} label={t(`nav.${item.key}`)} />
         ))}
-        <PinnedGames />
+        {!folded && <PinnedGames />}
       </nav>
 
       <div className="flex flex-col gap-1">
         {isAdmin(viewer.role) && <SidebarLink to="/admin" icon={Shield} label={t('nav.admin')} />}
         <SidebarLink to="/settings" icon={Settings} label={t('nav.settings')} />
+        <button
+          type="button"
+          onClick={() => setFolded(!folded)}
+          aria-pressed={folded}
+          title={`${t(folded ? 'nav.unfold' : 'nav.fold')} (Ctrl+\\)`}
+          className="group relative flex items-center gap-3 rounded-control px-3 py-2.5 text-sm font-medium text-muted transition-colors hover:bg-surface hover:text-fg"
+        >
+          <PanelLeft className="relative size-5 shrink-0" strokeWidth={2} />
+          <span className="sidebar-label relative truncate">{t(folded ? 'nav.unfold' : 'nav.fold')}</span>
+        </button>
+        {folded ? (
+          <Link to="/profile" className="mt-3 grid place-items-center" title={viewer.name}>
+            <UserAvatar name={viewer.name} url={viewer.avatarUrl} size={40} avatar={equipped.avatar} frame={equipped.frame} />
+          </Link>
+        ) : (
         <Link
           to="/profile"
-          className="glass ring-gradient mt-3 flex flex-col gap-3 rounded-card p-3.5 transition-transform hover:-translate-y-0.5"
+          className="glass ring-gradient lift mt-3 flex flex-col gap-3 rounded-card p-3.5"
         >
           <span className="flex items-center gap-3">
             <UserAvatar name={viewer.name} url={viewer.avatarUrl} size={40} avatar={equipped.avatar} frame={equipped.frame} />
@@ -224,6 +264,7 @@ function Sidebar() {
           </span>
           <ProgressBar value={viewer.intoLevel} max={viewer.needed} className="h-1.5" />
         </Link>
+        )}
       </div>
     </aside>
   )
@@ -264,9 +305,11 @@ function SidebarLink({ to, icon: Icon, label }: { to: string; icon: LucideIcon; 
     <NavLink
       to={to}
       end={to === '/'}
+      title={label}
+      aria-label={label}
       className={({ isActive }) =>
         cx(
-          'group relative flex items-center gap-3 rounded-control px-3 py-2.5 text-sm font-medium transition-colors',
+          'group relative flex items-center gap-3 rounded-control px-3 py-2.5 text-sm font-medium transition-colors duration-(--dur-hover)',
           isActive ? 'text-fg' : 'text-muted hover:bg-surface hover:text-fg',
         )
       }
@@ -282,8 +325,8 @@ function SidebarLink({ to, icon: Icon, label }: { to: string; icon: LucideIcon; 
               <span className="bg-gradient-accent absolute top-2.5 bottom-2.5 -left-px w-[3px] rounded-full shadow-[0_0_12px_var(--accent)]" />
             </motion.span>
           )}
-          <Icon className={cx('relative size-5', isActive && 'text-accent')} strokeWidth={2} />
-          <span className="relative">{label}</span>
+          <Icon className={cx('relative size-5 shrink-0', isActive && 'text-accent')} strokeWidth={2} />
+          <span className="sidebar-label relative truncate">{label}</span>
         </>
       )}
     </NavLink>

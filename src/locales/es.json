@@ -3,6 +3,8 @@
     "tagline": "Aprende inglés con tus propias tablas de Notion"
   },
   "nav": {
+    "fold": "Plegar el panel",
+    "unfold": "Desplegar el panel",
     "main": "Menú principal",
     "home": "Inicio",
     "learn": "Aprender",

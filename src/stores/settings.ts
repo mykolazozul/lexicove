@@ -35,6 +35,8 @@ type SettingsState = {
   sounds: boolean
   /** Toasts when a friend comes online or beats your record (src/lib/friendPulse.ts). */
   friendAlerts: boolean
+  /** Desktop sidebar folded to icons (Ctrl+ or the button at its foot). */
+  sidebarFolded: boolean
   /** A short buzz for right and wrong answers on phones that can (src/lib/cosmetics.ts). */
   vibration: boolean
   /** 19:00 or 7:00 PM; "auto" follows the device (src/lib/time.ts). */
@@ -60,6 +62,7 @@ type SettingsState = {
   setAnalytics: (analytics: boolean) => void
   setSounds: (sounds: boolean) => void
   setFriendAlerts: (friendAlerts: boolean) => void
+  setSidebarFolded: (sidebarFolded: boolean) => void
   setVibration: (vibration: boolean) => void
   setTimeFormat: (timeFormat: TimeFormat) => void
   setLocale: (locale: Locale) => void
@@ -82,6 +85,7 @@ export const useSettings = create<SettingsState>()(
       analytics: true,
       sounds: true,
       friendAlerts: true,
+      sidebarFolded: false,
       vibration: true,
       timeFormat: 'auto',
       locale: detectLocale(),
@@ -98,6 +102,7 @@ export const useSettings = create<SettingsState>()(
       setAnalytics: (analytics) => set({ analytics }),
       setSounds: (sounds) => set({ sounds }),
       setFriendAlerts: (friendAlerts) => set({ friendAlerts }),
+      setSidebarFolded: (sidebarFolded) => set({ sidebarFolded }),
       setVibration: (vibration) => set({ vibration }),
       setTimeFormat: (timeFormat) => set({ timeFormat }),
       setLocale: (locale) => set({ locale }),

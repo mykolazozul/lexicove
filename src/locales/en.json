@@ -3,6 +3,8 @@
     "tagline": "Learn English from your own Notion tables"
   },
   "nav": {
+    "fold": "Fold the sidebar",
+    "unfold": "Unfold the sidebar",
     "main": "Main menu",
     "home": "Home",
     "learn": "Learn",

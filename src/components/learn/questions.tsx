@@ -59,49 +59,70 @@ export function Flashcard({
     else if (flipped && ['1', '2', '3', '4'].includes(key)) onRate(GRADES[Number(key) - 1]!.grade)
   })
 
+  // One card, two faces: the word on the front, the answer on the back, turned in
+  // perspective (src/styles/index.css .flip-card). Space or Enter turns it, 1–4 rate it.
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-col items-center gap-3 text-center">
-        {isNew && <Badge tone="accent">{t('learn.newWord')}</Badge>}
-        <div className="font-display text-4xl leading-tight font-semibold tracking-tight break-words sm:text-5xl">{word.word}</div>
-        {word.pronunciation && <div className="text-muted">{word.pronunciation}</div>}
-        <SpeakButtons text={word.word} auto />
-      </div>
-
-      <AnimatePresence mode="wait">
-        {flipped ? (
-          <motion.div
-            key="back"
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="flex flex-col gap-4 border-t border-line pt-6 text-center"
+    <div className="flex flex-col gap-5">
+      <div className="flip-scene">
+        <div className="flip-card" data-flipped={flipped}>
+          <section
+            className="flip-face flex min-h-72 flex-col items-center justify-center gap-3 rounded-card border border-line bg-surface px-6 py-10 text-center shadow-[var(--shadow-card)]"
+            aria-hidden={flipped}
           >
-            <div className="text-2xl font-semibold">{word.translation || '—'}</div>
-            {word.category && <div className="mx-auto"><Badge>{word.category}</Badge></div>}
-            {word.examples && <p className="whitespace-pre-line text-muted"><Linked text={word.examples} /></p>}
-            {word.explanation && <p className="whitespace-pre-line text-sm text-subtle">{word.explanation}</p>}
-            <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
-              {GRADES.map(({ grade, key, className }, index) => (
-                <button
-                  key={key}
-                  type="button"
-                  onClick={() => onRate(grade)}
-                  className={cx('flex flex-col items-center gap-0.5 rounded-control border bg-surface px-3 py-2.5 transition-colors', className)}
-                >
-                  <span className="font-semibold">{t(`learn.grades.${key}`)}</span>
-                  <span className="text-xs text-muted">
-                    {formatInterval(now, preview[grade], i18n.language)} · {index + 1}
-                  </span>
-                </button>
-              ))}
-            </div>
-          </motion.div>
-        ) : (
-          <motion.div key="front" exit={{ opacity: 0 }} className="flex justify-center">
-            <button type="button" className="btn btn-primary" onClick={() => setFlipped(true)}>
+            {isNew && <Badge tone="accent">{t('learn.newWord')}</Badge>}
+            <h2 lang="en" className="type-word">{word.word}</h2>
+            {word.pronunciation && <p className="type-phonetic">{word.pronunciation}</p>}
+            <SpeakButtons text={word.word} auto />
+            <button type="button" className="btn btn-primary mt-4" onClick={() => setFlipped(true)} tabIndex={flipped ? -1 : 0}>
               <Eye className="size-4" />
               {t('learn.show')}
+              <span className="kbd ml-1 border-white/25 bg-white/15 text-current">Space</span>
             </button>
+          </section>
+          <section
+            className="flip-face flip-back flex min-h-72 flex-col items-center justify-center gap-3 rounded-card border border-line bg-elevated px-6 py-8 text-center shadow-[var(--shadow-card)]"
+            aria-hidden={!flipped}
+            aria-live="polite"
+          >
+            <p className="type-overline" lang="en">
+              {word.word}
+              {word.pronunciation ? <span className="type-phonetic ml-2 normal-case tracking-normal">{word.pronunciation}</span> : null}
+            </p>
+            <p className="type-translation">{word.translation || '—'}</p>
+            {word.category && <Badge>{word.category}</Badge>}
+            {word.examples && (
+              <p lang="en" className="type-example mt-1 whitespace-pre-line">
+                <Linked text={word.examples} />
+              </p>
+            )}
+            {word.explanation && <p className="type-caption max-w-[52ch] whitespace-pre-line">{word.explanation}</p>}
+          </section>
+        </div>
+      </div>
+
+      <AnimatePresence initial={false}>
+        {flipped && (
+          <motion.div
+            key="grades"
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.22, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
+            className="grid grid-cols-2 gap-2 sm:grid-cols-4"
+          >
+            {GRADES.map(({ grade, key, className }, index) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => onRate(grade)}
+                className={cx('lift flex flex-col items-center gap-1 rounded-control border bg-surface px-3 py-3', className)}
+              >
+                <span className="font-semibold">{t(`learn.grades.${key}`)}</span>
+                <span className="flex items-center gap-1.5 text-xs text-muted">
+                  {formatInterval(now, preview[grade], i18n.language)}
+                  <span className="kbd">{index + 1}</span>
+                </span>
+              </button>
+            ))}
           </motion.div>
         )}
       </AnimatePresence>

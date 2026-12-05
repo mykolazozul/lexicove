@@ -176,7 +176,7 @@ function WordCard() {
             </button>
           )}
         </div>
-        {item.word.pronunciation && <span className="text-xs text-subtle">{item.word.pronunciation}</span>}
+        {item.word.pronunciation && <span className="text-xs text-subtle [font-family:var(--font-phonetic)]">{item.word.pronunciation}</span>}
         {revealed && (
           <p lang="uk" className="mt-2 font-semibold">
             {item.word.translation}

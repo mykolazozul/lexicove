@@ -1579,3 +1579,233 @@ html[data-frame] .h-dvh {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
+
+/* ---------- Design system: motion, type roles, depth (one place for every screen) ---------- */
+
+/* Motion: five durations and three curves. Small things answer fast, big things travel
+   longer; nothing bounces. Components below use these instead of their own numbers. */
+:root {
+  --dur-micro: 120ms; /* press, toggle, check */
+  --dur-hover: 180ms; /* hover, focus */
+  --dur-enter: 220ms; /* a small element appearing */
+  --dur-panel: 260ms; /* tabs, panels, the sidebar */
+  --dur-screen: 380ms; /* a card flipping, a screen changing */
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-emphasized: cubic-bezier(0.2, 0, 0, 1);
+  /* Fonts that carry the IPA (ə, ʃ, ŋ, ˈ) whole, so a transcription never mixes glyphs. */
+  --font-phonetic: "Charis SIL", "Doulos SIL", "Gentium Plus", "Noto Sans", "Segoe UI", "Lucida Grande", system-ui, sans-serif;
+  --measure: 65ch;
+}
+
+@layer components {
+  /* Type roles. Six sizes in total; weight and tracking do the rest. */
+  .type-display {
+    font-family: var(--app-font-display);
+    font-size: clamp(2.25rem, 1.6rem + 2.6vw, 3.5rem);
+    line-height: 1.04;
+    font-weight: 650;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+  .type-title {
+    font-family: var(--app-font-display);
+    font-size: clamp(1.5rem, 1.25rem + 1vw, 2rem);
+    line-height: 1.15;
+    font-weight: 650;
+    letter-spacing: -0.022em;
+    text-wrap: balance;
+  }
+  .type-heading {
+    font-family: var(--app-font-display);
+    font-size: 1.125rem;
+    line-height: 1.35;
+    font-weight: 600;
+    letter-spacing: -0.012em;
+  }
+  .type-body {
+    font-size: 1rem;
+    line-height: 1.6;
+    max-width: var(--measure);
+    text-wrap: pretty;
+  }
+  .type-caption {
+    font-size: 0.8125rem;
+    line-height: 1.45;
+    color: var(--muted);
+  }
+  .type-overline {
+    font-size: 0.6875rem;
+    line-height: 1.2;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--subtle);
+  }
+
+  /* Learning material: the word leads, the sound and part of speech sit just under it in a
+     quieter voice, the translation answers it, the example reads like a sentence. */
+  .type-word {
+    font-family: var(--app-font-display);
+    font-size: clamp(2.5rem, 1.9rem + 2.4vw, 3.75rem);
+    line-height: 1.02;
+    font-weight: 650;
+    letter-spacing: -0.035em;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
+  .type-phonetic {
+    font-family: var(--font-phonetic);
+    font-size: 1.0625rem;
+    letter-spacing: 0.01em;
+    color: var(--muted);
+    font-variant-ligatures: none;
+  }
+  .type-translation {
+    font-family: var(--app-font-display);
+    font-size: clamp(1.5rem, 1.3rem + 0.8vw, 1.875rem);
+    line-height: 1.2;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+  .type-example {
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    color: color-mix(in oklab, var(--fg) 78%, var(--bg));
+    max-width: 52ch;
+    margin-inline: auto;
+    text-wrap: pretty;
+  }
+
+  /* Interactive surfaces rise a little under the pointer and settle when pressed. */
+  .lift {
+    transition:
+      transform var(--dur-hover) var(--ease-out),
+      box-shadow var(--dur-hover) var(--ease-out),
+      border-color var(--dur-hover) var(--ease-out),
+      background-color var(--dur-hover) var(--ease-out);
+  }
+  @media (hover: hover) {
+    .lift:hover {
+      transform: translateY(-2px);
+    }
+  }
+  .lift:active {
+    transform: translateY(0) scale(0.995);
+    transition-duration: var(--dur-micro);
+  }
+
+  /* Keyboard hint chips (1, 2, Space…) next to the actions they trigger. */
+  .kbd {
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.25rem;
+    height: 1.25rem;
+    padding: 0 0.3rem;
+    border-radius: 0.375rem;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    font-size: 0.6875rem;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* The flashcard: two faces on one card turned in perspective. */
+  .flip-scene {
+    perspective: 1400px;
+  }
+  .flip-card {
+    position: relative;
+    display: grid;
+    transform-style: preserve-3d;
+    transition: transform var(--dur-screen) var(--ease-emphasized);
+  }
+  .flip-card[data-flipped="true"] {
+    transform: rotateY(180deg);
+  }
+  .flip-face {
+    grid-area: 1 / 1;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+  .flip-back {
+    transform: rotateY(180deg);
+  }
+}
+
+/* Buttons and fields take their timing from the tokens. */
+@layer components {
+  .btn {
+    transition:
+      transform var(--dur-micro) var(--ease-out),
+      box-shadow var(--dur-hover) var(--ease-out),
+      background-color var(--dur-hover) var(--ease-out),
+      border-color var(--dur-hover) var(--ease-out),
+      color var(--dur-hover) var(--ease-out),
+      opacity var(--dur-hover) var(--ease-out),
+      filter var(--dur-hover) var(--ease-out);
+  }
+  .btn:not(:disabled):active {
+    transform: translateY(var(--press-y, 1px)) scale(0.985);
+  }
+  .input {
+    transition:
+      border-color var(--dur-hover) var(--ease-out),
+      box-shadow var(--dur-hover) var(--ease-out),
+      background-color var(--dur-hover) var(--ease-out);
+  }
+  .input:hover:not(:focus):not(:disabled) {
+    border-color: color-mix(in oklab, var(--fg) 18%, var(--line));
+  }
+  .input[aria-invalid="true"] {
+    border-color: var(--danger);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--danger) 18%, transparent);
+  }
+}
+
+/* A focus ring that follows the element's own corners and never jumps the layout. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    transition: outline-offset var(--dur-micro) var(--ease-out);
+  }
+  :is(.btn, .rounded-control, .rounded-card):focus-visible {
+    outline-offset: 3px;
+  }
+}
+
+/* Desktop sidebar: full or folded to icons, sliding between the two. */
+.app-sidebar,
+.app-frame {
+  transition:
+    width var(--dur-panel) var(--ease-in-out),
+    padding var(--dur-panel) var(--ease-in-out);
+}
+.sidebar-label {
+  transition: opacity var(--dur-enter) var(--ease-out);
+}
+[data-sidebar="folded"] .sidebar-label {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* People who ask for less motion get state changes without the travel. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .flip-card {
+    transition: none;
+  }
+  .lift:hover {
+    transform: none;
+  }
+}

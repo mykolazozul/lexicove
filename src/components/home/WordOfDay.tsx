@@ -92,7 +92,7 @@ export function WordOfDayCard() {
           <div lang="en" className="font-display text-3xl font-semibold tracking-tight break-words sm:text-4xl">
             {word.word}
           </div>
-          {word.pronunciation && <div className="mt-1 text-sm text-subtle">{word.pronunciation}</div>}
+          {word.pronunciation && <div className="mt-1 text-sm text-subtle [font-family:var(--font-phonetic)]">{word.pronunciation}</div>}
         </div>
         {canSpeak && (
           <button

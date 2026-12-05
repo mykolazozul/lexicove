@@ -407,7 +407,7 @@ function DeckModal({ id, onClose, onChanged }: { id: string | null; onClose: () 
                 <li key={index} className="flex items-baseline gap-3 px-3 py-2 text-sm">
                   <span lang="en" className="min-w-0 flex-1 font-semibold break-words">
                     {word.word}
-                    {word.pronunciation && <span className="ml-2 text-xs font-normal text-subtle">{word.pronunciation}</span>}
+                    {word.pronunciation && <span className="ml-2 text-xs font-normal text-subtle [font-family:var(--font-phonetic)]">{word.pronunciation}</span>}
                   </span>
                   <span lang="uk" className="min-w-0 flex-1 text-right text-muted break-words">
                     {word.translation}

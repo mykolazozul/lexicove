@@ -333,7 +333,7 @@ export function WordSheet({
               </button>
             )}
             <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-subtle">
-              {fast?.pronunciation && <span>{fast.pronunciation}</span>}
+              {fast?.pronunciation && <span className="[font-family:var(--font-phonetic)]">{fast.pronunciation}</span>}
               {smartResult?.partOfSpeech && <span>{smartResult.partOfSpeech}</span>}
               {normalize(lemma) !== normalize(tapped.word) && (
                 <button type="button" onPointerDown={(e) => e.stopPropagation()} onClick={() => setAsWritten((v) => !v)} className="rounded-full border border-line px-2 py-0.5 hover:text-fg">

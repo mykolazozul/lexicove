@@ -288,7 +288,7 @@ function ItemRow({ item, onOpen }: { item: Word | Rule; onOpen: () => void }) {
       <div className="min-w-0 flex-1">
         <div className="flex items-baseline gap-2">
           <span className="truncate font-semibold">{title}</span>
-          {isWord && item.pronunciation && <span className="truncate text-sm text-subtle">{item.pronunciation}</span>}
+          {isWord && item.pronunciation && <span className="truncate text-sm text-subtle [font-family:var(--font-phonetic)]">{item.pronunciation}</span>}
         </div>
         {subtitle && <p className="mt-0.5 line-clamp-1 text-sm text-muted">{subtitle}</p>}
       </div>
