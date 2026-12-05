@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { useNavigate } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { AtSign, Check, Copy, MessageCircle, Pencil, Swords, UserPlus, UserRound, X } from '../icons'
 import { Card, SectionTitle } from '../ui'
@@ -7,6 +8,7 @@ import { errorText, StreakFlame, UserCardModal, UserLine, WeekXp } from './Peopl
 import { community, type FriendEntry, type PublicCard } from '../../lib/community'
 import { NameError, useProfile } from '../../stores/profile'
 import { toast } from '../../stores/toast'
+import { relativeTime } from '../words/NotionPanel'
 
 const USERNAME = /^[A-Za-z0-9_]{3,24}$/
 
@@ -18,9 +20,23 @@ export function FriendsView({ onMessage }: { onMessage: (userId: string) => void
   const [card, setCard] = useState<string | null>(null)
   const [challenge, setChallenge] = useState<PublicCard | null>(null)
 
+  const navigate = useNavigate()
   const load = useCallback(() => community.friends().then(setFriends).catch((error) => toast(errorText(t, error), 'error')), [t])
+  // Who's online follows along: the list refreshes every 20 seconds while it's on screen.
+  const [, tick] = useState(0)
   useEffect(() => {
     void load()
+    const timer = setInterval(() => {
+      if (document.visibilityState !== 'visible') return
+      void community.friends().then(setFriends).catch(() => {})
+      tick((n) => n + 1)
+    }, 20_000)
+    const back = () => document.visibilityState === 'visible' && void load()
+    document.addEventListener('visibilitychange', back)
+    return () => {
+      clearInterval(timer)
+      document.removeEventListener('visibilitychange', back)
+    }
   }, [load])
 
   async function act(action: () => Promise<unknown>, done?: string) {
@@ -52,32 +68,10 @@ export function FriendsView({ onMessage }: { onMessage: (userId: string) => void
   const incoming = friends?.filter((f) => f.status === 'incoming') ?? []
   const outgoing = friends?.filter((f) => f.status === 'outgoing') ?? []
   const accepted = friends?.filter((f) => f.status === 'friend') ?? []
+  const onlineCount = accepted.filter((f) => f.online).length
 
   return (
     <div className="flex flex-col gap-6">
-      <UsernameCard />
-
-      <Card>
-        <h3 className="font-display font-semibold">{t('friends.addTitle')}</h3>
-        <p className="mt-1 text-sm text-muted">{t('friends.addText')}</p>
-        <form
-          className="mt-4 flex gap-2"
-          onSubmit={(event) => {
-            event.preventDefault()
-            void add()
-          }}
-        >
-          <label className="relative flex-1">
-            <AtSign className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-subtle" />
-            <input className="input pl-10" value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t('friends.placeholder')} autoComplete="off" />
-          </label>
-          <button type="submit" className="btn btn-primary" disabled={busy || !search.trim()}>
-            <UserPlus className="size-4" />
-            <span className="hidden sm:inline">{t('friends.add')}</span>
-          </button>
-        </form>
-      </Card>
-
       {incoming.length > 0 && (
         <section>
           <SectionTitle>{t('friends.incoming', { count: incoming.length })}</SectionTitle>
@@ -99,7 +93,10 @@ export function FriendsView({ onMessage }: { onMessage: (userId: string) => void
       )}
 
       <section>
-        <SectionTitle>{t('friends.list', { count: accepted.length })}</SectionTitle>
+        <SectionTitle>
+          {t('friends.list', { count: accepted.length })}
+          {onlineCount > 0 && <span className="ml-2 text-xs font-semibold text-success">● {t('friends.onlineNow', { count: onlineCount })}</span>}
+        </SectionTitle>
         {friends === null ? (
           <div className="h-32 animate-pulse rounded-card bg-surface" />
         ) : accepted.length === 0 ? (
@@ -111,8 +108,8 @@ export function FriendsView({ onMessage }: { onMessage: (userId: string) => void
                 <UserLine
                   user={entry.user}
                   online={entry.online}
-                  onClick={() => setCard(entry.user.id)}
-                  subtitle={entry.online ? t('community.online') : entry.last_seen_at ? t('friends.seen', { date: new Date(entry.last_seen_at).toLocaleDateString(i18n.language, { day: 'numeric', month: 'long' }) }) : undefined}
+                  onClick={() => navigate(`/people/${entry.user.id}`)}
+                  subtitle={entry.online ? t('community.online') : entry.last_seen_at ? t('person.seen', { when: relativeTime(entry.last_seen_at, i18n.language) }) : undefined}
                 />
                 <span className="hidden flex-col items-end gap-0.5 sm:flex">
                   <WeekXp value={entry.week_xp} />
@@ -145,6 +142,30 @@ export function FriendsView({ onMessage }: { onMessage: (userId: string) => void
           </Card>
         </section>
       )}
+
+      <Card>
+        <h3 className="font-display font-semibold">{t('friends.addTitle')}</h3>
+        <p className="mt-1 text-sm text-muted">{t('friends.addText')}</p>
+        <form
+          className="mt-4 flex gap-2"
+          onSubmit={(event) => {
+            event.preventDefault()
+            void add()
+          }}
+        >
+          <label className="relative flex-1">
+            <AtSign className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-subtle" />
+            <input className="input pl-10" value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t('friends.placeholder')} autoComplete="off" />
+          </label>
+          <button type="submit" className="btn btn-primary" disabled={busy || !search.trim()}>
+            <UserPlus className="size-4" />
+            <span className="hidden sm:inline">{t('friends.add')}</span>
+          </button>
+        </form>
+      </Card>
+
+      <UsernameCard />
+
 
       {challenge && <ChallengeModal friend={challenge} onClose={() => setChallenge(null)} />}
 

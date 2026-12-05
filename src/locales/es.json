@@ -1292,6 +1292,20 @@
       "failed": "No se pudo añadir el libro. Inténtalo de nuevo."
     }
   },
+  "person": {
+    "back": "Atrás",
+    "open": "Perfil completo",
+    "gone": "Ese perfil no existe.",
+    "seen": "visto {{when}}",
+    "answers": "Respuestas",
+    "rating": "Rating de duelos",
+    "duelRecord": "{{wins}} victorias · {{losses}} derrotas",
+    "achievements": "Logros · {{count}} de {{total}}",
+    "noAchievements": "Aún no tiene logros.",
+    "records": "Récords en juegos",
+    "noRecords": "Aún no ha jugado.",
+    "friendsOnly": "Solo los amigos ven los logros, los récords y quién está en línea. Añádelo como amigo para ver más."
+  },
   "legal": {
     "updated": "Actualizado el {{date}}",
     "contact": "Preguntas y solicitudes sobre datos:",
@@ -2391,6 +2405,7 @@
     "guestTitle": "La comunidad necesita una cuenta",
     "guestText": "El chat, los amigos y las ligas semanales se abren al registrarte. Es gratis.",
     "tabs": {
+      "compete": "Competir",
       "chat": "Chat",
       "duels": "Duelos",
       "decks": "Barajas",
@@ -2616,6 +2631,7 @@
     },
     "title": "Liga {{tier}}",
     "subtitle": "Al final de la semana, los {{promote}} primeros suben de liga.",
+    "smallGroup": "Por ahora el grupo es demasiado pequeño para que alguien suba. Cuanta más gente, mejor.",
     "notJoined": "Da tu primera respuesta esta semana para unirte a un grupo de hasta 30 jugadores.",
     "endsIn": "La semana termina en {{time}}",
     "prizes": "Premios: 1.º +{{first}}, 2.º +{{second}}, 3.º +{{third}} Monedas",
@@ -2636,6 +2652,9 @@
     }
   },
   "friends": {
+    "onlineNow_one": "{{count}} en línea",
+    "onlineNow_many": "{{count}} en línea",
+    "onlineNow_other": "{{count}} en línea",
     "sent": "Solicitud de amistad enviada",
     "accepted": "¡Ya sois amigos! 🤝",
     "already": "Ya hay una solicitud",

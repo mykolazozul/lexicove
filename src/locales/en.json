@@ -1215,6 +1215,20 @@
       "failed": "The book couldn't be added. Try again."
     }
   },
+  "person": {
+    "back": "Back",
+    "open": "Full profile",
+    "gone": "There's no such profile.",
+    "seen": "seen {{when}}",
+    "answers": "Answers",
+    "rating": "Duel rating",
+    "duelRecord": "{{wins}} wins · {{losses}} losses",
+    "achievements": "Achievements · {{count}} of {{total}}",
+    "noAchievements": "No achievements yet.",
+    "records": "Game records",
+    "noRecords": "Hasn't played any games yet.",
+    "friendsOnly": "Only friends see achievements, records and who is online. Add them as a friend to see more."
+  },
   "legal": {
     "updated": "Updated {{date}}",
     "contact": "Questions and data requests:",
@@ -2251,6 +2265,7 @@
     "guestTitle": "The community needs an account",
     "guestText": "Chat, friends and weekly leagues open once you sign up. It’s free.",
     "tabs": {
+      "compete": "Compete",
       "chat": "Chat",
       "duels": "Duels",
       "decks": "Decks",
@@ -2476,6 +2491,7 @@
     },
     "title": "{{tier}} league",
     "subtitle": "At the end of the week the top {{promote}} move up a league.",
+    "smallGroup": "The group is still too small for anyone to move up. The more people, the more fun.",
     "notJoined": "Give your first answer this week to join a group of up to 30 players.",
     "endsIn": "Week ends in {{time}}",
     "prizes": "Prizes: 1st +{{first}}, 2nd +{{second}}, 3rd +{{third}} Coins",
@@ -2496,6 +2512,8 @@
     }
   },
   "friends": {
+    "onlineNow_one": "{{count}} online",
+    "onlineNow_other": "{{count}} online",
     "sent": "Friend request sent",
     "accepted": "You’re friends now! 🤝",
     "already": "There’s already a request",

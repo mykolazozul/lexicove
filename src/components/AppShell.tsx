@@ -73,15 +73,21 @@ export function AppShell() {
   // Friends see you as online while the app is open in front of you.
   useEffect(() => {
     if (!userId) return
+    // A ping every 45 seconds while the app is in front; a goodbye when it's hidden or closed,
+    // so friends see you go offline at once instead of minutes later.
     const ping = () => {
       if (document.visibilityState === 'visible') void community.touch().catch(() => {})
+      else void community.leave().catch(() => {})
     }
+    const bye = () => void community.leave().catch(() => {})
     ping()
-    const timer = setInterval(ping, 120_000)
+    const timer = setInterval(() => document.visibilityState === 'visible' && ping(), 45_000)
     document.addEventListener('visibilitychange', ping)
+    window.addEventListener('pagehide', bye)
     return () => {
       clearInterval(timer)
       document.removeEventListener('visibilitychange', ping)
+      window.removeEventListener('pagehide', bye)
     }
   }, [userId])
 

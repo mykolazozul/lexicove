@@ -201,6 +201,9 @@ export function UserCardModal({
             </Link>
           ) : (
             <div className="flex flex-wrap gap-2">
+              <Link to={`/people/${user.id}`} className="btn btn-secondary" onClick={onClose}>
+                {t('person.open')}
+              </Link>
               {profile.friendship === null && (
                 <button type="button" className="btn btn-primary" disabled={busy || viewer.isGuest} onClick={() => act(() => community.addFriend({ id: user.id }), t('friends.sent'))}>
                   <UserPlus className="size-4" />

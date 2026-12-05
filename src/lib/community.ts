@@ -73,6 +73,12 @@ export type PublicProfile = {
   league_tier: number
   friendship: 'friend' | 'incoming' | 'outgoing' | null
   me: boolean
+  /** Only for friends (and yourself); null for everyone else. */
+  online?: boolean | null
+  last_seen_at?: string | null
+  unlocked?: Array<{ id: string; at: string }> | null
+  games?: Partial<Record<string, number>> | null
+  duels?: { rating: number; best: number; wins: number; losses: number } | null
 }
 
 export type Report = {
@@ -211,6 +217,7 @@ export const community = {
   profile: (userId: string) => rpc<PublicProfile | null>('public_profile', { p_user: userId }),
   league: () => rpc<League>('league_standings'),
   touch: () => rpc<void>('touch_presence'),
+  leave: () => rpc<void>('presence_leave'),
 
   modReports: () => rpc<Report[]>('mod_reports'),
   modSanctions: () => rpc<Sanction[]>('mod_sanctions'),

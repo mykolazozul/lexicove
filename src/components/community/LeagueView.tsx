@@ -52,7 +52,7 @@ export function LeagueView({ onMessage }: { onMessage: (userId: string) => void 
           <div className="min-w-0 flex-1">
             <h3 className="font-display text-xl font-semibold">{t('league.title', { tier: t(`league.tiers.${tier}`) })}</h3>
             <p className="mt-1 text-sm text-muted">
-              {league.joined ? t('league.subtitle', { promote: league.promote }) : t('league.notJoined')}
+              {!league.joined ? t('league.notJoined') : league.promote > 0 ? t('league.subtitle', { promote: league.promote }) : t('league.smallGroup')}
             </p>
           </div>
           <div className="flex shrink-0 flex-col items-start gap-1 sm:items-end">

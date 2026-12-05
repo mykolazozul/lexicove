@@ -48,6 +48,7 @@ const LearnPage = page(() => import('./pages/LearnPage'), 'LearnPage')
 const SessionPage = page(() => import('./pages/SessionPage'), 'SessionPage')
 const ShopPage = page(() => import('./pages/ShopPage'), 'ShopPage')
 const ProfilePage = page(() => import('./pages/ProfilePage'), 'ProfilePage')
+const PersonPage = page(() => import('./pages/PersonPage'), 'PersonPage')
 const SettingsPage = page(() => import('./pages/SettingsPage'), 'SettingsPage')
 const CommunityPage = page(() => import('./pages/CommunityPage'), 'CommunityPage')
 const DecksPage = page(() => import('./pages/DecksPage'), 'DecksPage')
@@ -129,6 +130,7 @@ const router = createBrowserRouter([
       { path: 'decks', element: <Lazy><DecksPage /></Lazy> },
       { path: 'duel/:id', element: <Lazy><DuelPage /></Lazy> },
       { path: 'profile', element: <Lazy><ProfilePage /></Lazy> },
+      { path: 'people/:id', element: <Lazy><PersonPage /></Lazy> },
       { path: 'settings', element: <Lazy><SettingsPage /></Lazy> },
       { path: 'admin', element: <Lazy><AdminPage /></Lazy> },
       { path: '*', element: <NotFoundPage /> },

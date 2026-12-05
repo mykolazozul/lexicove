@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { Brush, CalendarDays, Coins, Flame, ListChecks, Sparkles, Target, Trophy, UserPlus } from '../components/icons'
+import { Brush, Flame, ListChecks, Sparkles, Target, Trophy, UserPlus } from '../components/icons'
 import { ActivityCalendar, BarList, ColumnChart, formatNumber } from '../components/charts'
 import { Banner, DisplayName, TitleBadge, UserAvatar, VerifiedBadge } from '../components/cosmetics'
 import { Badge, Card, IconChip, ProgressBar, Reveal, SectionTitle, Segmented } from '../components/ui'
@@ -10,6 +10,7 @@ import { useViewer } from '../lib/viewer'
 import { useEconomy, useEquipped, type Achievement, type UserStats } from '../stores/economy'
 import { useLibrary } from '../stores/library'
 import { useStudy } from '../stores/study'
+import { AchievementTile } from '../components/AchievementTile'
 
 export function ProfilePage() {
   const { t, i18n } = useTranslation()
@@ -278,47 +279,3 @@ function metricValue(achievement: Achievement, stats: UserStats | null, level: n
   }
 }
 
-function AchievementTile({ achievement, unlockedAt, current }: { achievement: Achievement; unlockedAt?: string; current: number | null }) {
-  const { t, i18n } = useTranslation()
-  const done = Boolean(unlockedAt)
-  const secret = achievement.hidden && !done
-
-  return (
-    <li>
-      <Card padding="p-4" className={cx('flex h-full gap-3.5', `rarity-${achievement.rarity}`, !done && 'opacity-80')}>
-        <span
-          className={cx('grid size-12 shrink-0 place-items-center rounded-control text-2xl', !done && 'grayscale')}
-          style={{ background: done ? 'color-mix(in oklab, var(--rarity) 18%, transparent)' : 'var(--surface)', boxShadow: done ? 'inset 0 0 0 1px color-mix(in oklab, var(--rarity) 45%, transparent)' : undefined }}
-          aria-hidden="true"
-        >
-          {secret ? '❔' : achievement.icon}
-        </span>
-        <div className="min-w-0 flex-1">
-          <div className="flex items-baseline justify-between gap-2">
-            <span className="truncate font-semibold">{secret ? t('achievements.secret') : t(`achievements.items.${achievement.id}.title`)}</span>
-            <span className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-coin">
-              <Coins className="size-3.5" />
-              {achievement.reward}
-            </span>
-          </div>
-          <p className="mt-0.5 text-sm text-muted">
-            {secret ? t('achievements.secretHint') : t(`achievements.items.${achievement.id}.text`, { count: achievement.threshold })}
-          </p>
-          {done ? (
-            <p className="mt-2 inline-flex items-center gap-1 text-xs text-success">
-              <CalendarDays className="size-3.5" />
-              {new Date(unlockedAt!).toLocaleDateString(i18n.language, { day: 'numeric', month: 'long', year: 'numeric' })}
-            </p>
-          ) : current !== null && !secret && achievement.threshold > 1 ? (
-            <div className="mt-2 flex items-center gap-2">
-              <ProgressBar value={current} max={achievement.threshold} className="h-1.5 flex-1" />
-              <span className="text-xs text-subtle tabular-nums">
-                {formatNumber(Math.min(current, achievement.threshold))}/{formatNumber(achievement.threshold)}
-              </span>
-            </div>
-          ) : null}
-        </div>
-      </Card>
-    </li>
-  )
-}
