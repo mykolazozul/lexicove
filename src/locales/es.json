@@ -1302,6 +1302,18 @@
     }
   },
   "person": {
+    "decks_one": "Barajas · {{count}}",
+    "decks_many": "Barajas · {{count}}",
+    "decks_other": "Barajas · {{count}}",
+    "deckWords_one": "{{count}} palabra",
+    "deckWords_many": "{{count}} palabras",
+    "deckWords_other": "{{count}} palabras",
+    "taken": "también tuyo",
+    "books_one": "Libros compartidos · {{count}}",
+    "books_many": "Libros compartidos · {{count}}",
+    "books_other": "Libros compartidos · {{count}}",
+    "bookCloud": "Puedes añadirlo a tu estante",
+    "bookDevice": "Solo la cita",
     "back": "Atrás",
     "open": "Perfil completo",
     "gone": "Ese perfil no existe.",

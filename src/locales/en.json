@@ -1225,6 +1225,15 @@
     }
   },
   "person": {
+    "decks_one": "Decks · {{count}}",
+    "decks_other": "Decks · {{count}}",
+    "deckWords_one": "{{count}} word",
+    "deckWords_other": "{{count}} words",
+    "taken": "yours too",
+    "books_one": "Books shared · {{count}}",
+    "books_other": "Books shared · {{count}}",
+    "bookCloud": "Can go on your shelf",
+    "bookDevice": "Quote only",
     "back": "Back",
     "open": "Full profile",
     "gone": "There's no such profile.",

@@ -41,7 +41,8 @@ export function DecksView() {
   const [more, setMore] = useState(false)
   const [loadingMore, setLoadingMore] = useState(false)
   const [failed, setFailed] = useState(false)
-  const [openId, setOpenId] = useState<string | null>(null)
+  // /decks?deck=<id> (from a friend's page) opens that deck straight away.
+  const [openId, setOpenId] = useState<string | null>(() => new URLSearchParams(window.location.search).get('deck'))
   const [publishing, setPublishing] = useState(false)
 
   // Search after a short pause in typing.

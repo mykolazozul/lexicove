@@ -79,6 +79,8 @@ export type PublicProfile = {
   unlocked?: Array<{ id: string; at: string }> | null
   games?: Partial<Record<string, number>> | null
   duels?: { rating: number; best: number; wins: number; losses: number } | null
+  decks?: Array<{ id: string; title: string; level: string | null; words: number; likes: number; copied: boolean }> | null
+  books?: Array<{ token: string; title: string; author: string | null; kind: string; cloud: boolean; at: string }> | null
 }
 
 export type Report = {

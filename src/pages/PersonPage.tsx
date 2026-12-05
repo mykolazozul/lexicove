@@ -191,6 +191,44 @@ export function PersonPage() {
             )}
           </section>
 
+          {(profile.decks?.length ?? 0) > 0 && (
+            <section>
+              <SectionTitle>{t('person.decks', { count: profile.decks!.length })}</SectionTitle>
+              <Card padding="p-0" className="divide-y divide-line overflow-hidden">
+                {profile.decks!.map((deck) => (
+                  <Link key={deck.id} to={`/decks?deck=${deck.id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-surface">
+                    <span className="text-xl" aria-hidden="true">🗂️</span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate font-semibold">{deck.title}</span>
+                      <span className="block text-xs text-muted">
+                        {t('person.deckWords', { count: deck.words })}
+                        {deck.level ? ` · ${deck.level.toUpperCase()}` : ''} · ♥ {deck.likes}
+                      </span>
+                    </span>
+                    {deck.copied && <span className="rounded-full bg-success/12 px-2 py-0.5 text-xs font-semibold text-success">{t('person.taken')}</span>}
+                  </Link>
+                ))}
+              </Card>
+            </section>
+          )}
+
+          {(profile.books?.length ?? 0) > 0 && (
+            <section>
+              <SectionTitle>{t('person.books', { count: profile.books!.length })}</SectionTitle>
+              <Card padding="p-0" className="divide-y divide-line overflow-hidden">
+                {profile.books!.map((book) => (
+                  <Link key={book.token} to={`/s/${book.token}`} className="flex items-center gap-3 px-4 py-3 hover:bg-surface">
+                    <span className="text-xl" aria-hidden="true">{book.kind === 'pdf' ? '📄' : book.kind === 'photos' ? '📷' : '📘'}</span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate font-semibold">{book.title}</span>
+                      <span className="block truncate text-xs text-muted">{book.author || (book.cloud ? t('person.bookCloud') : t('person.bookDevice'))}</span>
+                    </span>
+                  </Link>
+                ))}
+              </Card>
+            </section>
+          )}
+
           <section>
             <SectionTitle>{t('person.records')}</SectionTitle>
             {records.length === 0 ? (
