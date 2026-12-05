@@ -1491,7 +1491,8 @@
       "unlater": "Remove from Watch later",
       "forget": "Remove"
     },
-    "swap": "Swap places"
+    "swap": "Swap places",
+    "fullscreenPhone": "On iPhone a site can't go full screen. Add Lexicove to the home screen (Share → Add to Home Screen): it opens without the browser bar there."
   },
   "reader": {
     "title": "Reader",

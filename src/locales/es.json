@@ -1616,7 +1616,8 @@
       "unlater": "Quitar de Ver más tarde",
       "forget": "Quitar"
     },
-    "swap": "Intercambiar"
+    "swap": "Intercambiar",
+    "fullscreenPhone": "En iPhone un sitio no puede ir a pantalla completa. Añade Lexicove a la pantalla de inicio (Compartir → Añadir a pantalla de inicio): así se abre sin la barra del navegador."
   },
   "reader": {
     "title": "Lector",

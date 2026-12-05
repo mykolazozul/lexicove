@@ -118,7 +118,9 @@ export function FocusPage() {
   const toggleFull = () => {
     if (isTauri) setFull((f) => !f)
     else if (document.fullscreenElement) void document.exitFullscreen().catch(() => {})
-    else void document.documentElement.requestFullscreen?.().catch(() => {})
+    else if (document.fullscreenEnabled && document.documentElement.requestFullscreen) void document.documentElement.requestFullscreen().catch(() => {})
+    // iPhone Safari lets no page go full screen; added to the home screen, Lexicove opens without the browser's bars.
+    else toast(t('focus.fullscreenPhone'), 'ok', '📱')
   }
 
   const shown = panels.filter((p) => p.on)
@@ -164,9 +166,11 @@ export function FocusPage() {
           )}
         </Grid>
       ) : (
-        <div className="relative flex flex-1 flex-col gap-3 overflow-y-auto p-3">
+        <div className="relative flex min-h-0 flex-1 touch-pan-y flex-col gap-3 overflow-y-auto overscroll-contain p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
           {shown.map((panel) => (
-            <div key={panel.kind} data-panel={panel.kind} className={['table', 'youtube', 'music', 'game'].includes(panel.kind) ? 'h-[70dvh] shrink-0' : 'shrink-0'}>
+            // On a phone the panels stand one under another, each with a height of its own (the clock
+            // and the timer size their numbers by it).
+            <div key={panel.kind} data-panel={panel.kind} className={`shrink-0 ${PHONE_HEIGHTS[panel.kind] ?? ''}`}>
               <PanelFrame panel={panel} arranging={false} titles dragHandle={null} scale={look.scale}>
                 <PanelBody kind={panel.kind} guest={viewer.isGuest} covered={covered} />
               </PanelFrame>
@@ -227,6 +231,18 @@ function rootStyle(look: FocusLook): CSSProperties {
 }
 
 /** Slow drifting light over the picture backdrops; a plain colour stays perfectly still. */
+const PHONE_HEIGHTS: Partial<Record<PanelKind, string>> = {
+  table: 'h-[70dvh]',
+  youtube: 'h-[70dvh]',
+  music: 'h-[60dvh]',
+  game: 'h-[70dvh]',
+  book: 'h-[70dvh]',
+  notes: 'h-64',
+  timer: 'h-80',
+  clock: 'h-44',
+  text: 'h-36',
+}
+
 function Backdrop({ look }: { look: FocusLook }) {
   if (look.backdrop === 'color' || look.backdrop === 'solid') return null
   return (
