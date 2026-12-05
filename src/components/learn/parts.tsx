@@ -2,15 +2,15 @@ import { useEffect, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Snail, Volume2 } from '../icons'
 import { cx } from '../../lib/cx'
-import { canSpeak, speak } from '../../lib/speech'
+import { prepareSpeech, speak } from '../../lib/speech'
 
 /** Speaker button; `slow` adds a second, slower one for listening practice. */
 export function SpeakButtons({ text, slow = false, auto = false }: { text: string; slow?: boolean; auto?: boolean }) {
   const { t } = useTranslation()
   useEffect(() => {
+    void prepareSpeech(text)
     if (auto) speak(text)
   }, [auto, text])
-  if (!canSpeak) return null
   return (
     <span className="inline-flex gap-2">
       <button

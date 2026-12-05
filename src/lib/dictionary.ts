@@ -4,12 +4,13 @@
 // - MyMemory (api.mymemory.translated.net): a translation.
 
 import type { TranslateTo } from './locale'
+import { rememberAudio } from './speech'
 
 export type WordHint = { pronunciation: string; explanation: string; example: string }
 
 type Entry = {
   phonetic?: string
-  phonetics?: Array<{ text?: string }>
+  phonetics?: Array<{ text?: string; audio?: string }>
   meanings?: Array<{ partOfSpeech?: string; definitions?: Array<{ definition?: string; example?: string }> }>
 }
 
@@ -27,6 +28,9 @@ export async function lookUp(word: string, pos?: string): Promise<WordHint | nul
   const entry = entries[0]
   if (!entry) return null
   const pronunciation = entry.phonetic ?? entry.phonetics?.find((p) => p.text)?.text ?? ''
+  const audio = entries.flatMap((e) => e.phonetics ?? []).map((p) => p.audio ?? '').filter(Boolean)
+  const recording = audio.find((a) => /-us\.mp3$/.test(a)) ?? audio[0]
+  if (recording) rememberAudio(term, recording)
   const meanings = entries.flatMap((e) => e.meanings ?? []).filter((m) => m.definitions?.length)
   const main = [...meanings].sort((a, b) => (b.definitions?.length ?? 0) - (a.definitions?.length ?? 0))[0]
   const meaning = (pos && meanings.find((m) => m.partOfSpeech === pos)) || main || entry.meanings?.[0]

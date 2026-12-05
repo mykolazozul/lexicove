@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { ArrowRight, BookmarkPlus, Check, Eye, Loader2, Sparkles, Volume2 } from '../icons'
-import { canSpeak, speak } from '../../lib/speech'
+import { canSpeak, prepareSpeech, speak } from '../../lib/speech'
 import { makeCloze, sentencesOf } from '../../lib/study'
 import { supabase } from '../../lib/supabase'
 import { useViewer } from '../../lib/viewer'
@@ -36,7 +36,10 @@ export function WordOfDayCard() {
     if (!supabase) return
     let alive = true
     void supabase.rpc('word_of_the_day').then(({ data }) => {
-      if (alive && data) setWord(data as DayWord)
+      if (alive && data) {
+        setWord(data as DayWord)
+        void prepareSpeech((data as DayWord).word)
+      }
     })
     return () => {
       alive = false

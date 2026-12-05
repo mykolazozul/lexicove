@@ -34,8 +34,54 @@ function voiceFor(accent: 'us' | 'gb'): SpeechSynthesisVoice | null {
   return british.find((v) => /natural|neural|google|daniel|serena|sonia|libby/i.test(v.name)) ?? british[0] ?? null
 }
 
+/**
+ * Recorded pronunciations of single words (dictionaryapi.dev), by word. A recording plays on every
+ * phone; the browser's own voice is silent in some (iPhone home-screen apps, in-app browsers).
+ */
+const recorded = new Map<string, string>()
+const asked = new Set<string>()
+
+export function rememberAudio(word: string, url: string): void {
+  if (url) recorded.set(word.trim().toLowerCase(), url.startsWith('//') ? `https:${url}` : url)
+}
+
+/** Finds a word's recording ahead of time, so a tap can play it at once. */
+export async function prepareSpeech(text: string): Promise<void> {
+  const word = text.trim().toLowerCase()
+  if (!/^[a-z][a-z'-]{0,40}$/.test(word) || recorded.has(word) || asked.has(word)) return
+  asked.add(word)
+  try {
+    const response = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(word)}`)
+    if (!response.ok) return
+    const entries = (await response.json()) as Array<{ phonetics?: Array<{ audio?: string }> }>
+    const audios = entries.flatMap((e) => e.phonetics ?? []).map((p) => p.audio ?? '').filter(Boolean)
+    const url = audios.find((a) => /-us\.mp3$/.test(a)) ?? audios.find((a) => /-uk\.mp3$/.test(a)) ?? audios[0]
+    if (url) rememberAudio(word, url)
+  } catch {
+    // No recording: the device's voice will do.
+  }
+}
+
+let playing: HTMLAudioElement | null = null
+
 export function speak(text: string, { rate = 0.95, accent = 'us' }: { rate?: number; accent?: 'us' | 'gb' } = {}): void {
-  if (!canSpeak || !text.trim()) return
+  if (!text.trim()) return
+  // A recorded word plays as a sound, started right in the tap (phones allow it then).
+  const url = recorded.get(text.trim().toLowerCase())
+  if (url && rate >= 0.8) {
+    playing?.pause()
+    const audio = new Audio(url)
+    playing = audio
+    audio.play().catch(() => speakWithVoice(text, rate, accent))
+    return
+  }
+  // Not known yet: look it up for next time.
+  void prepareSpeech(text)
+  speakWithVoice(text, rate, accent)
+}
+
+function speakWithVoice(text: string, rate: number, accent: 'us' | 'gb'): void {
+  if (!canSpeak) return
   const synth = window.speechSynthesis
   // iPhone: play as media, so the voice is heard with the ring switch on silent too (Safari 17+).
   try {
@@ -56,8 +102,9 @@ export function speak(text: string, { rate = 0.95, accent = 'us' }: { rate?: num
     if (speaking === utterance) speaking = null
   }
   speaking = utterance
-  // Safari sometimes leaves the voice paused after the page was in the background.
-  synth.resume()
+  // Safari sometimes leaves the voice paused after the page was in the background (and resuming
+  // when nothing is paused breaks the next phrase there).
+  if (synth.paused) synth.resume()
   synth.speak(utterance)
 }
 

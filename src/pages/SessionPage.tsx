@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { AnimatePresence, motion } from 'motion/react'
-import { ArrowRight, Check, CircleCheck, CircleX, Coins, RotateCcw, Sparkles, Timer, Trophy, X } from '../components/icons'
+import { ArrowRight, Check, CircleCheck, CircleX, Coins, RotateCcw, Sparkles, Timer, Trophy, Volume2, X } from '../components/icons'
 import { MODES, NEW_PER_LESSON, SESSION_SIZE } from '../app/modes'
 import { BuilderQuestion, ChoiceQuestion, Flashcard, SpeakQuestion, TypeQuestion, type QuestionResult } from '../components/learn/questions'
 import { SpeakButtons } from '../components/learn/parts'
@@ -10,7 +10,7 @@ import { Confetti } from '../components/Confetti'
 import { Card, ProgressBar } from '../components/ui'
 import { cx } from '../lib/cx'
 import { isTauri } from '../lib/platform'
-import { canRecognize, canSpeak } from '../lib/speech'
+import { canRecognize, canSpeak, speak } from '../lib/speech'
 import { Rating, type Grade } from '../lib/srs'
 import {
   buildQueue,
@@ -464,8 +464,18 @@ function Feedback({ step, result, onNext }: { step: Step; result: QuestionResult
             <p className="mt-0.5 text-sm break-words text-muted">{t('learn.feedback.answer', { answer: result.expected })}</p>
           )}
           {word && (
-            <p className="mt-1 text-sm break-words text-subtle">
-              <span className="font-medium text-fg">{word.word}</span>
+            <p className="mt-1 flex flex-wrap items-center gap-x-1.5 text-sm break-words text-subtle">
+              {/* The word can be heard after every question, whatever the mode. */}
+              <button
+                type="button"
+                onClick={() => speak(word.word)}
+                aria-label={t('learn.listen')}
+                title={t('learn.listen')}
+                className="inline-grid size-7 shrink-0 place-items-center rounded-full bg-accent/12 text-accent transition-transform hover:scale-105 active:scale-95"
+              >
+                <Volume2 className="size-3.5" />
+              </button>
+              <span lang="en" className="font-medium text-fg">{word.word}</span>
               {word.translation && ` — ${word.translation}`}
             </p>
           )}
