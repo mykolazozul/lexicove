@@ -5,7 +5,7 @@ import { Card } from '../ui'
 import { GameBar } from './QuizGames'
 import { useSound } from '../../lib/cosmetics'
 import { cx } from '../../lib/cx'
-import { buildCrossword, type CrosswordEntry, type Direction } from '../../lib/games'
+import { buildCrossword, type Crossword as Puzzle, type CrosswordEntry, type Direction } from '../../lib/games'
 import type { GameProps } from '../../pages/GamePage'
 
 const HINT_SECONDS = 15
@@ -15,14 +15,28 @@ function cellsOf(entry: CrosswordEntry): string[] {
   return Array.from({ length: entry.word.length }, (_, i) => (entry.dir === 'across' ? key(entry.row, entry.col + i) : key(entry.row + i, entry.col)))
 }
 
+/**
+ * A crossword played together (Puzzle for two): the grid is the same on every screen, letters come
+ * from the room, and a clue held by someone else shows only whose it is.
+ */
+export type SharedGrid = {
+  puzzle: Puzzle | null
+  values: Record<string, string>
+  onLetter: (cell: string, letter: string) => void
+  /** Null when the clue is mine to read, otherwise the name of who holds it. */
+  holder: (entry: CrosswordEntry) => string | null
+}
+
 /** Clues are the translations; fill in the English words. The time is the score, plus 15 seconds a hint. */
-export function Crossword({ words, onFinish }: GameProps) {
+export function Crossword({ words, onFinish, shared }: GameProps & { shared?: SharedGrid }) {
   const { t } = useTranslation()
   const sound = useSound()
-  const puzzle = useMemo(() => buildCrossword(words.map((w) => ({ word: w.word, clue: w.translation })), 8), [words])
+  const built = useMemo(() => (shared ? null : buildCrossword(words.map((w) => ({ word: w.word, clue: w.translation })), 8)), [words, shared])
+  const puzzle = shared ? shared.puzzle : built
   const started = useRef(Date.now())
   const [seconds, setSeconds] = useState(0)
-  const [values, setValues] = useState<Record<string, string>>({})
+  const [localValues, setValues] = useState<Record<string, string>>({})
+  const values = shared ? shared.values : localValues
   const [active, setActive] = useState<{ cell: string; dir: Direction } | null>(() =>
     puzzle ? { cell: key(puzzle.entries[0]!.row, puzzle.entries[0]!.col), dir: puzzle.entries[0]!.dir } : null,
   )
@@ -55,6 +69,7 @@ export function Crossword({ words, onFinish }: GameProps) {
     if (!solved || finished.current) return
     finished.current = true
     sound('level')
+    if (shared) return // the room ends a shared puzzle itself
     setTimeout(() => onFinish(Math.round((Date.now() - started.current) / 1000) + hints * HINT_SECONDS), 700)
   }, [solved, hints, onFinish, sound])
 
@@ -89,7 +104,8 @@ export function Crossword({ words, onFinish }: GameProps) {
   function type(cell: string, raw: string) {
     const letter = raw.toUpperCase().replace(/[^A-Z]/g, '').slice(-1)
     setChecked(false)
-    setValues((v) => ({ ...v, [cell]: letter }))
+    if (shared) shared.onLetter(cell, letter)
+    else setValues((v) => ({ ...v, [cell]: letter }))
     if (letter) step(cell, 1)
   }
 
@@ -101,7 +117,10 @@ export function Crossword({ words, onFinish }: GameProps) {
       ArrowDown: [1, 0, 'down'],
       ArrowUp: [-1, 0, 'down'],
     }
-    if (event.key === 'Backspace' && !values[cell]) {
+    if (event.key === 'Backspace' && shared && values[cell]) {
+      event.preventDefault()
+      shared.onLetter(cell, '')
+    } else if (event.key === 'Backspace' && !values[cell]) {
       event.preventDefault()
       step(cell, -1)
     } else if (moves[event.key]) {
@@ -136,7 +155,13 @@ export function Crossword({ words, onFinish }: GameProps) {
               cellsOf(entry).every((cell) => values[cell] === cells.get(cell)?.letter) && 'line-through opacity-60',
             )}
           >
-            <span className="font-bold">{entry.number}.</span> <span lang="uk">{entry.clue}</span> ({entry.word.length})
+            <span className="font-bold">{entry.number}.</span>{' '}
+            {shared?.holder(entry) ? (
+              <span className="italic text-subtle">🔒 {t('rooms.duo.held', { name: shared.holder(entry) })}</span>
+            ) : (
+              <span lang="uk">{entry.clue}</span>
+            )}{' '}
+            ({entry.word.length})
           </button>
         </li>
       ))
@@ -149,10 +174,10 @@ export function Crossword({ words, onFinish }: GameProps) {
           {t('games.seconds', { count: seconds + hints * HINT_SECONDS })}
         </span>
         <span className="ml-auto flex gap-2">
-          <button type="button" className="btn btn-ghost h-9 px-3 text-sm" onClick={hint}>
+          {!shared && <button type="button" className="btn btn-ghost h-9 px-3 text-sm" onClick={hint}>
             <Lightbulb className="size-4 text-coin" />
             {t('games.crossword.hint')}
-          </button>
+          </button>}
           <button type="button" className="btn btn-secondary h-9 px-3 text-sm" onClick={() => setChecked(true)}>
             <CheckCheck className="size-4" />
             {t('games.crossword.check')}

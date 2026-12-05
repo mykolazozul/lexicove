@@ -111,5 +111,10 @@
   },
   "teamChest": {
     "how": "Cuenta todo el XP que tú y tus amigos ganan esta semana. La siguiente, cada uno abre el cofre que alcanzó el equipo: 200 XP madera, 800 plata, 2000 oro, 5000 legendario."
+  },
+  "rooms": {
+    "duo": {
+      "rules": "Un crucigrama en directo para todos. Las pistas se reparten entre ustedes; 20 minutos para resolverlo juntos."
+    }
   }
 }

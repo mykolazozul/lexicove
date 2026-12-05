@@ -8,14 +8,29 @@ import { supabase } from './supabase'
 
 export type RoomPlayer = { user: PublicCard; state: 'invited' | 'joined' | 'declined' | 'left'; score: number | null; finished_at: string | null }
 
-/** Versus: the best score wins. Co-op: everyone's score goes to one goal. Race: the same word for all, first right answer scores. */
-export type RoomMode = 'versus' | 'coop' | 'race'
+/**
+ * Versus: the best score wins. Co-op: everyone's score goes to one goal. Race: the same word for
+ * all, first right answer scores. Duo: one crossword shared live, each player holding some clues.
+ */
+export type RoomMode = 'versus' | 'coop' | 'race' | 'duo'
 
 /** One question of a race, as the server keeps it. */
 export type RaceRow = { q: number; opens_at: string; closed_at: string | null; winner: string | null; wrong: string[] }
 
 /** Seconds a race question stays open before anyone may skip it. */
 export const RACE_SECONDS = 12
+
+/** A small seeded random, so every player builds the same options for a question. */
+export function seeded(seed: string): () => number {
+  let h = 2166136261
+  for (const ch of seed) h = Math.imul(h ^ ch.charCodeAt(0), 16777619)
+  return () => {
+    h = Math.imul(h ^ (h >>> 15), 2246822507)
+    h = Math.imul(h ^ (h >>> 13), 3266489909)
+    h ^= h >>> 16
+    return (h >>> 0) / 4294967296
+  }
+}
 
 /** Six players in a room at most: the host and five friends. */
 export const ROOM_MAX = 6
@@ -98,6 +113,24 @@ export const rooms = {
   raceState: (id: string) => call<RaceRow[] | null>('game_race_state', { p_room: id }),
   raceAnswer: (id: string, q: number, answer: string) => call<{ right: boolean | null }>('game_race_answer', { p_room: id, p_q: q, p_answer: answer }),
   raceSkip: (id: string, q: number) => call<void>('game_race_skip', { p_room: id, p_q: q }),
+  duoLayout: (id: string, cells: Record<string, string>) => call<void>('duo_layout', { p_room: id, p_cells: cells }),
+  duoType: (id: string, cell: string, letter: string) => call<{ solved: boolean }>('duo_type', { p_room: id, p_cell: cell, p_letter: letter }),
+  async duoCells(id: string): Promise<Record<string, string>> {
+    if (!supabase) return {}
+    const { data, error } = await supabase.from('game_room_cells').select('cell, letter').eq('room', id)
+    if (error) throw new RoomError('unknown')
+    return Object.fromEntries((data ?? []).map((row) => [row.cell as string, row.letter as string]))
+  },
+
+  /** Calls back whenever anyone types a letter into the shared crossword. */
+  watchCells(id: string, onChange: () => void): () => void {
+    if (!supabase) return () => {}
+    const channel = supabase
+      .channel(`cells:${id}`)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'game_room_cells', filter: `room=eq.${id}` }, onChange)
+      .subscribe()
+    return () => void supabase?.removeChannel(channel)
+  },
 
   /** Calls back whenever a race question opens or closes. */
   watchRace(id: string, onChange: () => void): () => void {

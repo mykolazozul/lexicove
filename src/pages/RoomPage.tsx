@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Check, Clock, Crown, Loader2, LogOut, Play, RotateCcw, UserPlus, Users, X } from '../components/icons'
 import { InviteMoreModal } from '../components/games/PlayWithFriends'
 import { RaceBoard } from '../components/games/RaceBoard'
+import { DuoBoard } from '../components/games/DuoBoard'
 import { Confetti } from '../components/Confetti'
 import { PersonName, PersonAvatar } from '../components/community/People'
 import { Card } from '../components/ui'
@@ -168,15 +169,16 @@ export function RoomPage() {
             </p>
           )}
           <p className="text-center text-xs text-subtle">
-            {room.mode === 'race' ? t('rooms.race.rules', { count: Math.min(10, room.words.length) }) : room.mode === 'coop' ? t(meta.better === 'lower' ? 'rooms.coopRulesTime' : 'rooms.coopRules', { count: room.words.length, goal: formatScore(meta, room.coop_goal * (meta.better === 'lower' ? 1 : Math.max(joined.length, 1)), t) }) : t('rooms.rules', { count: room.words.length })}
+            {room.mode === 'race' ? t('rooms.race.rules', { count: Math.min(10, room.words.length) }) : room.mode === 'duo' ? t('rooms.duo.rules') : room.mode === 'coop' ? t(meta.better === 'lower' ? 'rooms.coopRulesTime' : 'rooms.coopRules', { count: room.words.length, goal: formatScore(meta, room.coop_goal * (meta.better === 'lower' ? 1 : Math.max(joined.length, 1)), t) }) : t('rooms.rules', { count: room.words.length })}
           </p>
           <InviteMoreModal open={inviting} onClose={() => setInviting(false)} roomId={room.id} inRoom={room.players.filter((p) => p.state === 'joined' || p.state === 'invited').map((p) => p.user.id)} />
         </Card>
       )}
 
       {room.status === 'playing' && mine?.state === 'joined' && room.mode === 'race' && <RaceBoard room={room} />}
+      {room.status === 'playing' && mine?.state === 'joined' && room.mode === 'duo' && <DuoBoard room={room} />}
 
-      {room.status === 'playing' && mine?.state === 'joined' && room.mode !== 'race' && (
+      {room.status === 'playing' && mine?.state === 'joined' && room.mode !== 'race' && room.mode !== 'duo' && (
         <>
           {room.mode === 'coop' && <TeamGoal room={room} meta={meta} />}
           <Scoreboard room={room} meta={meta} />
@@ -202,9 +204,9 @@ export function RoomPage() {
 
       {room.status === 'done' && (
         <Card glow className="flex flex-col gap-4">
-          {(room.mode === 'coop' ? room.coop_won : room.winner === room.me) && <Confetti />}
+          {(room.mode === 'coop' || room.mode === 'duo' ? room.coop_won : room.winner === room.me) && <Confetti />}
           <h2 className="text-center font-display text-2xl font-semibold">
-            {room.mode === 'coop'
+            {room.mode === 'coop' || room.mode === 'duo'
               ? t(room.coop_won ? 'rooms.coopWon' : 'rooms.coopLost')
               : room.winner === room.me
                 ? t('rooms.youWon')
@@ -213,7 +215,7 @@ export function RoomPage() {
                   : t('rooms.over')}
           </h2>
           {room.mode === 'coop' && <TeamGoal room={room} meta={meta} />}
-          {(room.mode === 'coop' ? room.coop_won : room.winner === room.me) && <p className="text-center text-sm font-semibold text-coin">+10 🪙</p>}
+          {(room.mode === 'coop' || room.mode === 'duo' ? room.coop_won : room.winner === room.me) && <p className="text-center text-sm font-semibold text-coin">+10 🪙</p>}
           <ol className="flex flex-col gap-2">
             {ranked.map(({ player, place }) => (
               <li

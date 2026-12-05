@@ -1,10 +1,9 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { Check, Gamepad2, Loader2, Swords, Users, Zap } from '../icons'
+import { Check, Gamepad2, Loader2, Puzzle, Swords, Users, Zap } from '../icons'
 import { Modal } from '../Modal'
 import { PersonAvatar, PersonName } from '../community/People'
-import { Segmented } from '../ui'
 import { community, type FriendEntry } from '../../lib/community'
 import { cx } from '../../lib/cx'
 import { GAMES, gameMeta, loadDeckWords, playable, type GameMeta, type GameWord } from '../../lib/games'
@@ -106,6 +105,13 @@ export function RoomSetupModal({
     setMode('versus')
   }, [open]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  const modes: Array<{ value: RoomMode; icon: typeof Swords }> = [
+    { value: 'versus', icon: Swords },
+    { value: 'coop', icon: Users },
+    { value: 'race', icon: Zap },
+    ...(chosen?.id === 'crossword' ? [{ value: 'duo' as const, icon: Puzzle }] : []),
+  ]
+
   async function create() {
     if (!chosen) return
     setBusy(true)
@@ -147,7 +153,10 @@ export function RoomSetupModal({
                   type="button"
                   role="radio"
                   aria-checked={chosen?.id === g.id}
-                  onClick={() => setChosen(g)}
+                  onClick={() => {
+                    setChosen(g)
+                    if (mode === 'duo' && g.id !== 'crossword') setMode('versus')
+                  }}
                   className={cx(
                     'lift flex flex-col items-center gap-1 rounded-control border px-1.5 py-2.5 text-center',
                     chosen?.id === g.id ? 'border-accent bg-accent/12 ring-2 ring-accent/25' : 'border-line bg-surface hover:bg-surface-hover',
@@ -165,16 +174,25 @@ export function RoomSetupModal({
 
         <section>
           <p className="type-overline mb-2">{t('rooms.modeTitle')}</p>
-          <Segmented
-            label={t('rooms.modeTitle')}
-            value={mode}
-            onChange={setMode}
-            options={[
-              { value: 'versus', label: <span className="inline-flex items-center gap-1.5"><Swords className="size-4" />{t('rooms.modes.versus')}</span> },
-              { value: 'coop', label: <span className="inline-flex items-center gap-1.5"><Users className="size-4" />{t('rooms.modes.coop')}</span> },
-              { value: 'race', label: <span className="inline-flex items-center gap-1.5"><Zap className="size-4" />{t('rooms.modes.race')}</span> },
-            ]}
-          />
+          {/* Up to four ways to play: a 2×2 grid on a phone, one row from a tablet up. */}
+          <div role="radiogroup" aria-label={t('rooms.modeTitle')} className={cx('grid grid-cols-2 gap-2', modes.length > 3 ? 'sm:grid-cols-4' : 'sm:grid-cols-3')}>
+            {modes.map(({ value, icon: Icon }) => (
+              <button
+                key={value}
+                type="button"
+                role="radio"
+                aria-checked={mode === value}
+                onClick={() => setMode(value)}
+                className={cx(
+                  'flex min-h-11 items-center justify-center gap-1.5 rounded-control border px-2 py-2 text-sm font-semibold transition-colors',
+                  mode === value ? 'border-accent bg-accent/12 text-fg ring-2 ring-accent/25' : 'border-line bg-surface text-muted hover:text-fg',
+                )}
+              >
+                <Icon className="size-4 shrink-0" />
+                <span className="truncate">{t(`rooms.modes.${value}`)}</span>
+              </button>
+            ))}
+          </div>
           <p className="type-caption mt-2">{t(`rooms.modes.${mode}Hint`)}</p>
         </section>
 

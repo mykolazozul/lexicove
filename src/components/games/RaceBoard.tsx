@@ -5,19 +5,7 @@ import { Card } from '../ui'
 import { PersonAvatar } from '../community/People'
 import { useSound } from '../../lib/cosmetics'
 import { cx } from '../../lib/cx'
-import { RACE_SECONDS, rooms, type RaceRow, type Room } from '../../lib/rooms'
-
-/** A small seeded random, so every player builds the same options for a question. */
-function seeded(seed: string): () => number {
-  let h = 2166136261
-  for (const ch of seed) h = Math.imul(h ^ ch.charCodeAt(0), 16777619)
-  return () => {
-    h = Math.imul(h ^ (h >>> 15), 2246822507)
-    h = Math.imul(h ^ (h >>> 13), 3266489909)
-    h ^= h >>> 16
-    return (h >>> 0) / 4294967296
-  }
-}
+import { RACE_SECONDS, rooms, seeded, type RaceRow, type Room } from '../../lib/rooms'
 
 /** The word of question q and four translations to pick from, the same on every screen. */
 export function raceQuestion(room: Pick<Room, 'id' | 'words'>, q: number): { word: string; options: string[] } {
