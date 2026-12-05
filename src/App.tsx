@@ -139,6 +139,14 @@ export function App() {
   useEffect(() => init(), [init])
   useEffect(() => syncAccountLocale(), [])
   useEffect(() => warmPages(), [])
+  // Best scores in games follow the account across devices (once someone is signed in).
+  const signedInId = useAuth((s) => s.session?.user.id)
+  useEffect(() => {
+    if (signedInId) void import('./lib/gameBests').then((m) => {
+      m.keepBestsSynced()
+      void m.syncBests()
+    })
+  }, [signedInId])
   // Desktop app: a sign-in finished in the browser comes back as lexicove://signin.
   useEffect(
     () =>

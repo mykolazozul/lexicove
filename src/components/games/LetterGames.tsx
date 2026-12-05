@@ -255,11 +255,8 @@ function BalloonsRound({ word, onSolved, onLost }: { word: GameWord; onSolved: (
       const timer = setTimeout(onSolved, 1100)
       return () => clearTimeout(timer)
     }
-    if (lost) {
-      const timer = setTimeout(onLost, 1800)
-      return () => clearTimeout(timer)
-    }
-  }, [solved, lost, onSolved, onLost])
+    // Lost: the word stays on screen with its translation until "Next", to be thought over.
+  }, [solved, onSolved])
 
   function guess(letter: string) {
     if (letter.length !== 1 || guessed.has(letter) || solved || lost) return
@@ -287,13 +284,27 @@ function BalloonsRound({ word, onSolved, onLost }: { word: GameWord; onSolved: (
           </span>
         ))}
       </div>
+      <p className="-mt-2 text-xs font-medium text-subtle">{t('games.balloons.letters', { count: target.replace(/[^p{L}]/gu, '').length })}</p>
       <Hint word={word} />
+      {lost && (
+        <div className="flex flex-col items-center gap-3 text-center">
+          <p className="text-base">
+            <span lang="en" className="font-display font-semibold">{word.word}</span>
+            {word.translation && <span className="text-muted"> — {word.translation}</span>}
+          </p>
+          <button type="button" className="btn btn-primary" onClick={onLost} autoFocus>
+            {t('games.balloons.next')}
+          </button>
+        </div>
+      )}
       <p className="text-sm text-muted" aria-live="polite">
         {solved ? t('games.balloons.away') : lost ? t('games.balloons.grounded') : t('games.balloons.left', { count: BALLOONS - misses })}
       </p>
-      <div className="w-full max-w-lg">
-        <Keyboard states={states} onKey={guess} lockUsed />
-      </div>
+      {!lost && (
+        <div className="w-full max-w-lg">
+          <Keyboard states={states} onKey={guess} lockUsed />
+        </div>
+      )}
     </Card>
   )
 }

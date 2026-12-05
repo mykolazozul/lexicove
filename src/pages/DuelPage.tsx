@@ -430,7 +430,9 @@ function Result({ state }: { state: DuelState }) {
   const navigate = useNavigate()
   const [busy, setBusy] = useState(false)
   const outcome = state.outcome ?? 'draw'
-  const pot = state.kind === 'friendly' && state.stake > 0 ? (outcome === 'win' ? state.stake * 2 : outcome === 'draw' ? state.stake : 0) : 0
+  // What the duel brought, net: a won friendly duel pays both stakes, but one of them was the
+  // winner's own, so the gain is the stake (a draw gives each their stake back: nothing gained).
+  const pot = state.kind === 'friendly' && state.stake > 0 && outcome === 'win' ? state.stake : 0
 
   async function rematch() {
     setBusy(true)

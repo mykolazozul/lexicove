@@ -406,7 +406,10 @@
       "left_one": "{{count}} balloon left",
       "left_other": "{{count}} balloons left",
       "away": "Up it goes! Next parcel.",
-      "grounded": "The parcel landed. Here is the word."
+      "grounded": "The parcel landed. Here is the word.",
+      "letters_one": "{{count}} letter",
+      "letters_other": "{{count}} letters",
+      "next": "Next"
     },
     "wordle": {
       "streak_one": "Streak: {{count}} word",
@@ -2203,7 +2206,7 @@
       "duel_win_1": { "title": "First win", "text": "Win your first duel against a real opponent." },
       "duel_win_10": { "title": "Duellist", "text": "Win 10 duels." },
       "duel_win_50": { "title": "Duel master", "text": "Win 50 duels." },
-      "rating_1200": { "title": "Rating 1200", "text": "Reach a rating of 1200 in ranked duels." },
+      "rating_1200": { "title": "Rating 400", "text": "Reach a rating of 400 in duels." },
       "tournament_win": { "title": "Champion of the week", "text": "Win a weekly tournament." },
       "early_bird": {
         "title": "Early bird",

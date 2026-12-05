@@ -406,7 +406,10 @@
       "left_one": "Queda {{count}} globo",
       "left_other": "Quedan {{count}} globos",
       "away": "¡Arriba! Siguiente paquete.",
-      "grounded": "El paquete aterrizó. Esta era la palabra."
+      "grounded": "El paquete aterrizó. Esta era la palabra.",
+      "letters_one": "{{count}} letra",
+      "letters_other": "{{count}} letras",
+      "next": "Siguiente"
     },
     "wordle": {
       "streak_one": "Racha: {{count}} palabra",
@@ -2338,8 +2341,8 @@
         "text": "Gana 50 duelos."
       },
       "rating_1200": {
-        "title": "Puntuación 1200",
-        "text": "Llega a 1200 de puntuación en duelos clasificatorios."
+        "title": "Puntuación 400",
+        "text": "Llega a 400 de puntuación en duelos."
       },
       "tournament_win": {
         "title": "Campeón de la semana",
