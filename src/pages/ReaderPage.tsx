@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { AnimatePresence, motion } from 'motion/react'
-import { ArrowLeft, BookText, Check, CloudOff, Download, ImagePlus, Loader2, Monitor, Palette, PenLine, Plus, Trash2, Upload, X } from '../components/icons'
+import { ArrowLeft, BookText, Check, CloudOff, Download, ImagePlus, Loader2, Monitor, Palette, PenLine, Plus, Share, Trash2, Upload, X } from '../components/icons'
+import { createShare, saveToDevice, sendLink } from '../lib/reader/share'
 import { confirmDialog } from '../components/Confirm'
 import { Field, Modal } from '../components/Modal'
 import { ReaderView } from '../components/reader/ReaderView'
@@ -136,8 +137,37 @@ export function ReaderPage() {
 
 function DocCard({ doc, here, onOpen }: { doc: ReaderDoc; here: boolean; onOpen: () => void }) {
   const { t } = useTranslation()
-  const { remove } = useReader()
+  const { remove, file } = useReader()
   const [renaming, setRenaming] = useState(false)
+  const [busy, setBusy] = useState<'save' | 'share' | null>(null)
+
+  /** The cloud book's file saved to this device (and kept here for reading offline). */
+  async function download() {
+    setBusy('save')
+    try {
+      const blob = await file(doc)
+      if (!blob) return toast(t('reader.elsewhere'), 'error')
+      saveToDevice(blob, doc.file_path?.split('/').pop()?.replace(/^[0-9a-f-]+/, doc.title.replace(/[\\/:*?"<>|]+/g, ' ').slice(0, 80)) ?? `${doc.title}.${doc.kind}`)
+      toast(t('reader.downloaded'), 'ok', '⬇️')
+    } catch {
+      toast(t('errors.generic'), 'error')
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  async function shareBook() {
+    setBusy('share')
+    try {
+      const url = await createShare(doc.id, '', 0, 0)
+      const sent = await sendLink(url, t('reader.share.bookText', { title: doc.title }))
+      if (sent === 'copied') toast(t('reader.share.copied'), 'ok', '🔗')
+    } catch {
+      toast(t('errors.generic'), 'error')
+    } finally {
+      setBusy(null)
+    }
+  }
   const elsewhere = doc.place === 'device' && !here && doc.kind !== 'photos'
   const share = Math.round((doc.progress.share ?? 0) * 100)
 
@@ -179,6 +209,14 @@ function DocCard({ doc, here, onOpen }: { doc: ReaderDoc; here: boolean; onOpen:
           <div className="h-full rounded-full bg-accent" style={{ width: `${share}%` }} />
         </div>
         <span className="w-9 text-right text-[11px] text-subtle tabular-nums">{share}%</span>
+        {doc.place === 'cloud' && doc.kind !== 'photos' && (
+          <button type="button" onClick={() => void download()} disabled={busy !== null} aria-label={t('reader.download')} title={t('reader.download')} className="rounded-md p-1 text-subtle hover:bg-surface hover:text-fg">
+            {busy === 'save' ? <Loader2 className="size-4 animate-spin" /> : <Download className="size-4" />}
+          </button>
+        )}
+        <button type="button" onClick={() => void shareBook()} disabled={busy !== null} aria-label={t('reader.share.book')} title={t('reader.share.book')} className="rounded-md p-1 text-subtle hover:bg-surface hover:text-fg">
+          {busy === 'share' ? <Loader2 className="size-4 animate-spin" /> : <Share className="size-4" />}
+        </button>
         <button type="button" onClick={() => setRenaming(true)} aria-label={t('focus.menu.rename')} className="rounded-md p-1 text-subtle hover:bg-surface hover:text-fg">
           <PenLine className="size-4" />
         </button>
@@ -398,9 +436,28 @@ export function ReadPage() {
           {doc?.author && <div className="truncate text-xs text-muted">{doc.author}</div>}
         </div>
         {doc && (
+          <>
+          <button
+            type="button"
+            onClick={async () => {
+              try {
+                const url = await createShare(doc.id, '', doc.progress.chapter ?? 0, doc.progress.block ?? 0)
+                const sent = await sendLink(url, t('reader.share.placeText', { title: doc.title }))
+                if (sent === 'copied') toast(t('reader.share.copied'), 'ok', '🔗')
+              } catch {
+                toast(t('errors.generic'), 'error')
+              }
+            }}
+            aria-label={t('reader.share.place')}
+            title={t('reader.share.place')}
+            className="grid size-9 shrink-0 place-items-center rounded-full text-fg/70 hover:bg-surface hover:text-fg"
+          >
+            <Share className="size-4" />
+          </button>
           <button type="button" onClick={() => setEditing(true)} aria-label={t('reader.editTitle')} title={t('reader.editTitle')} className="grid size-9 shrink-0 place-items-center rounded-full text-fg/70 hover:bg-surface hover:text-fg">
             <PenLine className="size-4" />
           </button>
+          </>
         )}
         {nav && nav.titles.length > 1 && (
           <Select

@@ -2,12 +2,13 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEven
 import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { motion } from 'motion/react'
-import { ArrowLeft, ArrowRight, BookMarked, Check, ChevronDown, Clock, Loader2, PenLine, Plus, Sparkles, Trash2, Volume2, X } from '../icons'
+import { ArrowLeft, ArrowRight, BookMarked, Check, ChevronDown, Clock, Loader2, PenLine, Plus, Sparkles, Share, Trash2, Volume2, X } from '../icons'
 import { confirmDialog } from '../Confirm'
 import { Checkbox } from '../ui'
 import { normalize, translate } from '../../lib/dictionary'
 import { countAdded, requestSync } from '../../lib/focusSync'
 import { momentLink } from '../../lib/videos'
+import { createShare, sendLink } from '../../lib/reader/share'
 import { quick, realExamples, smart, translateSentence, type Example, type Quick, type SmartAnswer } from '../../lib/reader/lookup'
 import { moreAbout, type MoreAboutWord } from '../../lib/reader/more'
 import { baseForms } from '../../lib/reader/text'
@@ -22,7 +23,8 @@ import { toast } from '../../stores/toast'
  * What was tapped or selected: a word (proper when it looks like a name), a phrase, or a whole
  * passage (more than six words) that is only translated.
  */
-export type Tapped = { word: string; sentence: string; page?: string; proper?: boolean; passage?: boolean; phrase?: string }
+/** `at`: where in the book (chapter and paragraph), for a link to it. */
+export type Tapped = { word: string; sentence: string; page?: string; proper?: boolean; passage?: boolean; phrase?: string; at?: { chapter: number; block: number } }
 
 /** A word (or phrase) of the user's table that is this one in another form, if any. */
 export function findTwin(words: readonly Word[], forms: string[]): Word | undefined {
@@ -247,6 +249,18 @@ export function WordSheet({
     else onClose()
   }
 
+  /** A link to this quote in the book, sent through the phone's share sheet or copied. */
+  async function shareQuote(quote: string) {
+    if (!doc) return
+    try {
+      const url = await createShare(doc.id, quote, tapped.at?.chapter ?? 0, tapped.at?.block ?? 0)
+      const sent = await sendLink(url, `«${quote.slice(0, 200)}» — ${doc.title}`)
+      if (sent === 'copied') toast(t('reader.share.copied'), 'ok', '🔗')
+    } catch {
+      toast(t('errors.generic'), 'error')
+    }
+  }
+
   async function later() {
     setBusy('later')
     try {
@@ -435,6 +449,12 @@ export function WordSheet({
                   {t('reader.translateSentence')}
                 </button>
               )}
+              {doc && (
+                <button type="button" onClick={() => void shareQuote(tapped.sentence)} disabled={busy !== null} className="mt-1.5 ml-3 inline-flex items-center gap-1 text-xs font-semibold text-accent hover:underline">
+                  <Share className="size-3" />
+                  {t('reader.share.quote')}
+                </button>
+              )}
             </div>
           </section>
           )}
@@ -533,7 +553,14 @@ export function WordSheet({
               {alreadyThere || done === 'example' ? t('reader.exampleThere') : t('reader.addExample')}
             </button>
           </div>
-        ) : tapped.passage ? null : (
+        ) : tapped.passage ? (
+          doc && (
+            <button type="button" className="btn btn-secondary h-11" disabled={busy !== null} onClick={() => void shareQuote(tapped.word)}>
+              <Share className="size-4" />
+              {t('reader.share.quote')}
+            </button>
+          )
+        ) : (
           <div className="flex flex-col gap-2">
           {tapped.proper && (
             <p className="rounded-lg border border-coin/50 bg-coin/15 px-3 py-1.5 text-xs text-fg">⚠ {t('reader.properWarning')}</p>

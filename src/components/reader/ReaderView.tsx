@@ -90,7 +90,12 @@ export function ReaderView({
   const words = useLibrary((s) => s.words)
   const [book, setBook] = useState<Book | null>(null)
   const [failed, setFailed] = useState<string | null>(null)
-  const [chapter, setChapter] = useState(() => doc.progress.chapter ?? 0)
+  // A shared link opens at its place (?at=chapter.paragraph), otherwise where the reading stopped.
+  const [startAt] = useState(() => {
+    const at = new URLSearchParams(window.location.search).get('at')?.match(/^(d+).(d+)$/)
+    return at ? { chapter: Number(at[1]), block: Number(at[2]) } : null
+  })
+  const [chapter, setChapter] = useState(() => startAt?.chapter ?? doc.progress.chapter ?? 0)
   const [tapped, setTapped] = useState<Tapped | null>(null)
   const [spot, setSpot] = useState<{ block: number; start: number; end: number } | null>(null)
   const [showPhoto, setShowPhoto] = useState(false)
@@ -127,7 +132,7 @@ export function ReaderView({
   useEffect(() => {
     if (!book || restored.current) return
     restored.current = true
-    const block = doc.progress.block ?? 0
+    const block = startAt?.block ?? doc.progress.block ?? 0
     if (block > 0) requestAnimationFrame(() => article.current?.querySelector(`[data-block="${block}"]`)?.scrollIntoView({ block: 'start' }))
   }, [book]) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -208,6 +213,7 @@ export function ReaderView({
       proper: words === 1 && looksLikeName(all, start, text),
       passage: words > 6,
       phrase: words === 1 ? phraseAfter(all, end, text) : undefined,
+      at: { chapter, block: Number(block.dataset.block) },
     })
     setSpot({ block: Number(block.dataset.block), start, end })
   }
@@ -323,6 +329,7 @@ export function ReaderView({
       proper: count === 1 && looksLikeName(context, at, text),
       passage: count > 6,
       phrase: count === 1 ? phraseAfter(context, at + text.length, text) : undefined,
+      at: { chapter, block: 0 },
     })
   }
 

@@ -1193,6 +1193,28 @@
       "other": "Other"
     }
   },
+  "share": {
+    "from": "Sent to you from Lexicove",
+    "fromName": "{{name}} shares this with you",
+    "book": "A book from a Lexicove shelf",
+    "place": "Chapter {{chapter}}",
+    "open": "Open the book here",
+    "addToShelf": "Add the book to my shelf",
+    "added": "The book is on your shelf",
+    "deviceOnly": "This book is only on its owner's device, so it can't be added. The quote is yours.",
+    "join": "Read in Lexicove",
+    "whatIs": "What is Lexicove?",
+    "openApp": "Open Lexicove",
+    "gone": "This link no longer works: the book was taken off the shelf.",
+    "errors": {
+      "quota": "Your cloud hasn't got room for this book.",
+      "too_many_docs": "Your shelf already has 200 books.",
+      "own_book": "It's your own book.",
+      "not_in_cloud": "This book is only on its owner's device.",
+      "not_found": "This link no longer works.",
+      "failed": "The book couldn't be added. Try again."
+    }
+  },
   "legal": {
     "updated": "Updated {{date}}",
     "contact": "Questions and data requests:",
@@ -1629,7 +1651,17 @@
     "zoomFit": "Fit to screen",
     "photoElsewhere": "The photo of this page is kept only on the device it was added on.",
     "saveEdit": "Save",
-    "phraseHint": "Maybe “{{phrase}}”?"
+    "phraseHint": "Maybe “{{phrase}}”?",
+    "download": "Download to this device",
+    "downloaded": "The book is saved on this device",
+    "share": {
+      "book": "Share the book",
+      "place": "Share this place",
+      "quote": "Share the quote",
+      "copied": "Link copied",
+      "bookText": "I'm reading “{{title}}” in Lexicove",
+      "placeText": "Here's where I am in “{{title}}”"
+    }
   },
   "appBanner": {
     "desktop": {

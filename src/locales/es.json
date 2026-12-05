@@ -1270,6 +1270,28 @@
       "other": "Otro"
     }
   },
+  "share": {
+    "from": "Te lo enviaron desde Lexicove",
+    "fromName": "{{name}} lo comparte contigo",
+    "book": "Un libro de un estante de Lexicove",
+    "place": "Capítulo {{chapter}}",
+    "open": "Abrir el libro aquí",
+    "addToShelf": "Añadir el libro a mi estante",
+    "added": "El libro está en tu estante",
+    "deviceOnly": "Este libro solo está en el dispositivo de su dueño, así que no se puede añadir. La cita es tuya.",
+    "join": "Leer en Lexicove",
+    "whatIs": "¿Qué es Lexicove?",
+    "openApp": "Abrir Lexicove",
+    "gone": "Este enlace ya no funciona: el libro se quitó del estante.",
+    "errors": {
+      "quota": "Tu nube no tiene espacio para este libro.",
+      "too_many_docs": "Tu estante ya tiene 200 libros.",
+      "own_book": "Es tu propio libro.",
+      "not_in_cloud": "Este libro solo está en el dispositivo de su dueño.",
+      "not_found": "Este enlace ya no funciona.",
+      "failed": "No se pudo añadir el libro. Inténtalo de nuevo."
+    }
+  },
   "legal": {
     "updated": "Actualizado el {{date}}",
     "contact": "Preguntas y solicitudes sobre datos:",
@@ -1754,7 +1776,17 @@
     "zoomFit": "Ajustar a la pantalla",
     "photoElsewhere": "La foto de esta página solo se guarda en el dispositivo donde se añadió.",
     "saveEdit": "Guardar",
-    "phraseHint": "¿Quizá «{{phrase}}»?"
+    "phraseHint": "¿Quizá «{{phrase}}»?",
+    "download": "Descargar en este dispositivo",
+    "downloaded": "El libro se guardó en este dispositivo",
+    "share": {
+      "book": "Compartir el libro",
+      "place": "Compartir este lugar",
+      "quote": "Compartir la cita",
+      "copied": "Enlace copiado",
+      "bookText": "Estoy leyendo «{{title}}» en Lexicove",
+      "placeText": "Aquí voy en «{{title}}»"
+    }
   },
   "appBanner": {
     "desktop": {
