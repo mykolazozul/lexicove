@@ -10,7 +10,7 @@ import { Badge } from '../ui'
 import { OptionButton, Prompt, SpeakButtons, type OptionState } from './parts'
 import { Linked } from '../Linked'
 
-export type QuestionResult = { correct: boolean; grade: Grade; expected?: string; note?: string }
+export type QuestionResult = { correct: boolean; grade: Grade; expected?: string; note?: string; /** The option picked, in a multiple-choice question. */ picked?: string }
 
 /** Number keys and Space/Enter for the active question; ignored while typing in a field. */
 function useKeys(handler: (key: string) => void, active = true) {
@@ -162,7 +162,7 @@ export function ChoiceQuestion({
     if (picked !== null) return
     setPicked(index)
     const correct = options[index] === answer
-    onResult({ correct, grade: gradeFor({ correct }), expected: answer })
+    onResult({ correct, grade: gradeFor({ correct }), expected: answer, picked: options[index] })
   }
 
   useKeys((key) => {

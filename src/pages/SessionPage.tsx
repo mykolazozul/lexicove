@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { AnimatePresence, motion } from 'motion/react'
 import { ArrowRight, Check, CircleCheck, CircleX, Coins, RotateCcw, Sparkles, Timer, Trophy, Volume2, X } from '../components/icons'
 import { MODES, NEW_PER_LESSON, SESSION_SIZE } from '../app/modes'
+import { useConfusions, wordByOption } from '../lib/confusions'
 
 const QUICK_SIZE = 6
 import { BuilderQuestion, ChoiceQuestion, Flashcard, SpeakQuestion, TypeQuestion, type QuestionResult } from '../components/learn/questions'
@@ -235,6 +236,11 @@ export function SessionPage() {
     if (!step) return
     setResult(value)
     record(step, value.grade, value.correct, value.expected)
+    // Another word's option picked: the two get counted as mixed up.
+    if (!value.correct && value.picked && step.mode !== 'rules' && 'word' in step) {
+      const other = wordByOption(value.picked, words)
+      if (other) useConfusions.getState().note(step.word, other)
+    }
   }
 
   function onRate(grade: Grade) {

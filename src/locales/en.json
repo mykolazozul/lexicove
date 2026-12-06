@@ -505,7 +505,11 @@
       "compete": { "title": "Compete", "text": "Weekly leagues, one on one duels and tournaments. Spend coins in the shop on avatars, frames and themes." }
     }
   },
+  "confusions": {"title":"Words you mix up","intro":"When you pick one word for another, Lexicove remembers the pair. Here they stand side by side, and a short drill sorts them out.","teaser_one":"“{{a}}” or “{{b}}”? A minute to tell them apart.","teaser_other":"“{{a}}” or “{{b}}”, and {{count}} pairs in all. A minute to tell them apart.","none":"No mixed-up pairs yet. When you pick one word for another twice in lessons or games, the pair appears here.","askPair":"Which word is it?","askArticle":"der, die or das?","result":"{{right}} of {{total}} right","done":"Done","practise":"Practise","practiseAll":"Practise all","count_one":"Mixed up {{count}} time","count_other":"Mixed up {{count}} times","forget":"Not a problem any more","articles":"Articles: der, die, das","articlesHint_one":"{{count}} noun from your words","articlesHint_other":"{{count}} nouns from your words"},
   "settings": {
+    "soundsAndAlerts": "Sounds and alerts",
+    "jump": "Settings sections",
+    "deleteAccount": {"title":"Delete my account","hint":"Your words, progress, books, coins and everything else, for good.","button":"Delete account","warning":"This can’t be undone. Your words in Lexicove, your progress, books in the cloud, coins, items, friends and messages are deleted. Your Notion table stays as it is.","type":"To confirm, type {{word}}","confirm":"Delete for good","done":"Your account is deleted"},
     "deckTr": {"title":"Translations in the decks","auto":"Usual","uk":"Українська","en":"English","es":"Español"},
     "target": {"title":"The language you learn","hint":"Your words, decks, games and the voice follow it. Notion and the reader stay English."},
     "friendAlerts": "Friend alerts",
@@ -526,7 +530,7 @@
       "removeText": "Smart translation stops until you add a key again.",
       "get": "Get a free key"
     },
-    "appearance": "Appearance",
+    "appearance": "Interface and look",
     "ui": {
       "title": "Interface",
       "sample": "Go",

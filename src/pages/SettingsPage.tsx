@@ -41,6 +41,8 @@ import { toast } from '../stores/toast'
 import { DAILY_GOALS, DARK_THEMES, LIGHT_THEMES, SHOP_THEMES, UI_STYLES, useSettings, type ThemeChoice, type UiStyle } from '../stores/settings'
 import { LANG_INFO, TARGET_LANGS } from '../lib/target'
 import { LangFlag } from '../components/LangFlag'
+import { Modal } from '../components/Modal'
+import { supabase } from '../lib/supabase'
 
 const THEME_GROUPS: Array<{ key: 'dark' | 'light'; themes: readonly ThemeChoice[] }> = [
   { key: 'dark', themes: DARK_THEMES },
@@ -67,8 +69,9 @@ export function SettingsPage() {
 
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-8">
+      <SettingsNav guest={viewer.isGuest} />
       <Reveal delay={0.00}>
-        <section>
+        <section id="account" className="scroll-mt-24">
           <SectionTitle>{t('settings.account')}</SectionTitle>
           {!viewer.isGuest && (
             <div className="mb-3 flex flex-col gap-3">
@@ -111,7 +114,7 @@ export function SettingsPage() {
       </Reveal>
 
       <Reveal delay={0.03}>
-        <section>
+        <section id="learning" className="scroll-mt-24">
           <SectionTitle>{t('settings.study')}</SectionTitle>
           <Card className="flex flex-col gap-5">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -126,58 +129,7 @@ export function SettingsPage() {
                 options={DAILY_GOALS.map((goal) => ({ value: String(goal), label: String(goal) }))}
               />
             </div>
-            <div className="flex items-center gap-4 border-t border-line pt-5">
-              <Volume2 className="size-5 shrink-0 text-muted" />
-              <div className="min-w-0 flex-1">
-                <div className="font-semibold">{t('settings.sounds')}</div>
-                <p className="mt-0.5 text-sm text-muted">{t('settings.soundsHint')}</p>
-              </div>
-              <Switch checked={sounds} onChange={setSounds} label={t('settings.sounds')} />
-            </div>
-            <div className="flex items-center gap-4 border-t border-line pt-5">
-              <Gift className="size-5 shrink-0 text-muted" />
-              <div className="min-w-0 flex-1">
-                <div className="font-semibold">{t('settings.chestSounds')}</div>
-                <p className="mt-0.5 text-sm text-muted">{t('settings.chestSoundsHint')}</p>
-              </div>
-              <Switch checked={chestSounds} onChange={setChestSounds} label={t('settings.chestSounds')} />
-            </div>
-            {canVibrate && (
-              <div className="flex items-center gap-4 border-t border-line pt-5">
-                <Vibrate className="size-5 shrink-0 text-muted" />
-                <div className="min-w-0 flex-1">
-                  <div className="font-semibold">{t('settings.vibration')}</div>
-                  <p className="mt-0.5 text-sm text-muted">{t('settings.vibrationHint')}</p>
-                </div>
-                <Switch checked={vibration} onChange={setVibration} label={t('settings.vibration')} />
-              </div>
-            )}
-            {!viewer.isGuest && (
-              <div className="flex items-center gap-4 border-t border-line pt-5">
-                <Users className="size-5 shrink-0 text-muted" />
-                <div className="min-w-0 flex-1">
-                  <div className="font-semibold">{t('settings.friendAlerts')}</div>
-                  <p className="mt-0.5 text-sm text-muted">{t('settings.friendAlertsHint')}</p>
-                </div>
-                <Switch checked={friendAlerts} onChange={setFriendAlerts} label={t('settings.friendAlerts')} />
-              </div>
-            )}
-            {!viewer.isGuest && <ReminderSetting />}
           </Card>
-        </section>
-      </Reveal>
-
-      <Reveal delay={0.06}>
-        <section>
-          <SectionTitle>{t('settings.languageAndTranslation')}</SectionTitle>
-          <h3 className="mb-2.5 text-sm font-semibold text-muted">{t('settings.language')}</h3>
-          <Select
-            label={t('settings.language')}
-            value={locale}
-            onChange={setLocale}
-            options={LOCALES.map((code) => ({ value: code, label: LOCALE_NAMES[code] }))}
-            className="w-full sm:w-80"
-          />
           <h3 className="mt-5 mb-1 text-sm font-semibold text-muted">{t('settings.target.title')}</h3>
           <p className="type-caption mb-2.5">{t('settings.target.hint')}</p>
           <div role="radiogroup" aria-label={t('settings.target.title')} className="grid grid-cols-3 gap-2 sm:w-[30rem]">
@@ -241,26 +193,89 @@ export function SettingsPage() {
               <AiKeyCard />
             </Card>
           )}
-          <h3 className="mt-5 mb-2.5 text-sm font-semibold text-muted">{t('settings.timeFormat.title')}</h3>
-          <Segmented
-            label={t('settings.timeFormat.title')}
-            value={timeFormat}
-            onChange={setTimeFormat}
-            options={[
-              { value: 'auto', label: t('settings.timeFormat.auto') },
-              { value: '24', label: t('settings.timeFormat.h24') },
-              { value: '12', label: t('settings.timeFormat.h12') },
-            ]}
-          />
-          <p className="mt-2 text-sm text-muted">{t('settings.timeFormat.example', { time: clockTime(19, 30, i18n.language) })}</p>
         </section>
       </Reveal>
 
-      {!viewer.isGuest && <NotionSettings />}
+      <Reveal delay={0.06}>
+        <section id="sounds" className="scroll-mt-24">
+          <SectionTitle>{t('settings.soundsAndAlerts')}</SectionTitle>
+          <Card className="flex flex-col gap-5 [&>*:first-child]:border-t-0 [&>*:first-child]:pt-0">
+            <div className="flex items-center gap-4 border-t border-line pt-5">
+              <Volume2 className="size-5 shrink-0 text-muted" />
+              <div className="min-w-0 flex-1">
+                <div className="font-semibold">{t('settings.sounds')}</div>
+                <p className="mt-0.5 text-sm text-muted">{t('settings.soundsHint')}</p>
+              </div>
+              <Switch checked={sounds} onChange={setSounds} label={t('settings.sounds')} />
+            </div>
+            <div className="flex items-center gap-4 border-t border-line pt-5">
+              <Gift className="size-5 shrink-0 text-muted" />
+              <div className="min-w-0 flex-1">
+                <div className="font-semibold">{t('settings.chestSounds')}</div>
+                <p className="mt-0.5 text-sm text-muted">{t('settings.chestSoundsHint')}</p>
+              </div>
+              <Switch checked={chestSounds} onChange={setChestSounds} label={t('settings.chestSounds')} />
+            </div>
+            {canVibrate && (
+              <div className="flex items-center gap-4 border-t border-line pt-5">
+                <Vibrate className="size-5 shrink-0 text-muted" />
+                <div className="min-w-0 flex-1">
+                  <div className="font-semibold">{t('settings.vibration')}</div>
+                  <p className="mt-0.5 text-sm text-muted">{t('settings.vibrationHint')}</p>
+                </div>
+                <Switch checked={vibration} onChange={setVibration} label={t('settings.vibration')} />
+              </div>
+            )}
+            {!viewer.isGuest && (
+              <div className="flex items-center gap-4 border-t border-line pt-5">
+                <Users className="size-5 shrink-0 text-muted" />
+                <div className="min-w-0 flex-1">
+                  <div className="font-semibold">{t('settings.friendAlerts')}</div>
+                  <p className="mt-0.5 text-sm text-muted">{t('settings.friendAlertsHint')}</p>
+                </div>
+                <Switch checked={friendAlerts} onChange={setFriendAlerts} label={t('settings.friendAlerts')} />
+              </div>
+            )}
+            {!viewer.isGuest && <ReminderSetting />}
+          </Card>
+        </section>
+      </Reveal>
+
+      {!viewer.isGuest && (
+        <div id="notion" className="scroll-mt-24">
+          <NotionSettings />
+        </div>
+      )}
 
       <Reveal delay={0.09}>
-        <section>
+        <section id="interface" className="scroll-mt-24">
           <SectionTitle>{t('settings.appearance')}</SectionTitle>
+          <div className="mb-7 grid gap-5 sm:grid-cols-2">
+            <div>
+            <h3 className="mb-2.5 text-sm font-semibold text-muted">{t('settings.language')}</h3>
+            <Select
+              label={t('settings.language')}
+              value={locale}
+              onChange={setLocale}
+              options={LOCALES.map((code) => ({ value: code, label: LOCALE_NAMES[code] }))}
+              className="w-full sm:w-80"
+            />
+              </div>
+            <div>
+            <h3 className="mb-2.5 text-sm font-semibold text-muted">{t('settings.timeFormat.title')}</h3>
+            <Segmented
+              label={t('settings.timeFormat.title')}
+              value={timeFormat}
+              onChange={setTimeFormat}
+              options={[
+                { value: 'auto', label: t('settings.timeFormat.auto') },
+                { value: '24', label: t('settings.timeFormat.h24') },
+                { value: '12', label: t('settings.timeFormat.h12') },
+              ]}
+            />
+            <p className="mt-2 text-sm text-muted">{t('settings.timeFormat.example', { time: clockTime(19, 30, i18n.language) })}</p>
+              </div>
+          </div>
           <div className="mb-7">
             <h3 className="mb-2.5 text-sm font-semibold text-muted">{t('settings.ui.title')}</h3>
             <div role="radiogroup" aria-label={t('settings.ui.title')} className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
@@ -303,11 +318,12 @@ export function SettingsPage() {
         </section>
       </Reveal>
 
-
-      {isTauri ? <DesktopSettings signedIn={!viewer.isGuest} /> : <DesktopDownload signedIn={!viewer.isGuest} />}
+      <div id="desktop" className="scroll-mt-24">
+        {isTauri ? <DesktopSettings signedIn={!viewer.isGuest} /> : <DesktopDownload signedIn={!viewer.isGuest} />}
+      </div>
 
       <Reveal delay={0.12}>
-        <section>
+        <section id="privacy" className="scroll-mt-24">
           <SectionTitle>{t('settings.privacy')}</SectionTitle>
           <Card className="flex items-center gap-4">
             <div className="min-w-0 flex-1">
@@ -321,6 +337,7 @@ export function SettingsPage() {
             </div>
             <Switch checked={analytics} onChange={setAnalytics} label={t('settings.analytics')} />
           </Card>
+          {!viewer.isGuest && <DeleteAccountCard />}
         </section>
       </Reveal>
 
@@ -800,3 +817,105 @@ function ThemeCard({
   )
 }
 
+
+/** Jump links to the sections of a long page; they scroll along at the top. */
+function SettingsNav({ guest }: { guest: boolean }) {
+  const { t } = useTranslation()
+  const links = [
+    ['account', t('settings.account')],
+    ['learning', t('settings.study')],
+    ['sounds', t('settings.soundsAndAlerts')],
+    ...(guest ? [] : [['notion', 'Notion']]),
+    ['interface', t('settings.appearance')],
+    ['desktop', t('settings.desktop.title')],
+    ['privacy', t('settings.privacy')],
+  ] as const
+  return (
+    <nav aria-label={t('settings.jump')} className="sticky top-14 z-20 -mx-1 flex gap-1.5 overflow-x-auto bg-bg/80 px-1 py-2 backdrop-blur [scrollbar-width:none] lg:top-2">
+      {links.map(([id, label]) => (
+        <a
+          key={id}
+          href={`#${id}`}
+          onClick={(event) => {
+            event.preventDefault()
+            document.getElementById(id)?.scrollIntoView({ block: 'start' })
+          }}
+          className="shrink-0 rounded-full border border-line bg-surface px-3 py-1.5 text-sm font-medium text-muted transition-colors hover:text-fg"
+        >
+          {label}
+        </a>
+      ))}
+    </nav>
+  )
+}
+
+/**
+ * Deleting the account: the words, progress, books and everything else go for good. Asks twice
+ * (the second time the person types their username), then removes the cloud books and the
+ * account on the server (delete_my_account) and signs out.
+ */
+function DeleteAccountCard() {
+  const { t } = useTranslation()
+  const navigate = useNavigate()
+  const [open, setOpen] = useState(false)
+  const [typed, setTyped] = useState('')
+  const [busy, setBusy] = useState(false)
+  const signOut = useAuth((st) => st.signOut)
+  const word = useProfile((st) => st.profile?.username) ?? 'delete'
+
+  async function remove() {
+    if (!supabase) return
+    setBusy(true)
+    try {
+      const { data: auth } = await supabase.auth.getUser()
+      const uid = auth.user?.id
+      if (uid) {
+        // The files of cloud books first: the database can't remove them itself.
+        const { data: files } = await supabase.storage.from('books').list(uid, { limit: 1000 })
+        if (files?.length) await supabase.storage.from('books').remove(files.map((f: { name: string }) => `${uid}/${f.name}`))
+      }
+      const { error } = await supabase.rpc('delete_my_account')
+      if (error) throw error
+      await signOut().catch(() => {})
+      localStorage.clear()
+      toast(t('settings.deleteAccount.done'), 'ok')
+      navigate('/welcome')
+    } catch {
+      toast(t('errors.generic'), 'error')
+      setBusy(false)
+    }
+  }
+
+  return (
+    <Card className="mt-3 flex flex-col gap-3 border-danger/30 sm:flex-row sm:items-center">
+      <div className="min-w-0 flex-1">
+        <div className="font-semibold">{t('settings.deleteAccount.title')}</div>
+        <p className="mt-0.5 text-sm text-muted">{t('settings.deleteAccount.hint')}</p>
+      </div>
+      <button type="button" className="btn btn-secondary shrink-0 text-danger" onClick={() => setOpen(true)}>
+        {t('settings.deleteAccount.button')}
+      </button>
+      <Modal
+        open={open}
+        onClose={() => (busy ? undefined : setOpen(false))}
+        title={t('settings.deleteAccount.title')}
+        footer={
+          <>
+            <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => setOpen(false)}>
+              {t('common.cancel')}
+            </button>
+            <button type="button" className="btn btn-primary bg-danger" disabled={busy || typed.trim() !== word} onClick={() => void remove()}>
+              {t('settings.deleteAccount.confirm')}
+            </button>
+          </>
+        }
+      >
+        <p className="text-sm text-muted">{t('settings.deleteAccount.warning')}</p>
+        <label className="mt-4 block text-sm font-medium">
+          {t('settings.deleteAccount.type', { word })}
+          <input className="input mt-1.5 h-10 w-full" value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" spellCheck={false} />
+        </label>
+      </Modal>
+    </Card>
+  )
+}

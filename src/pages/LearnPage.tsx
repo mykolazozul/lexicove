@@ -3,6 +3,8 @@ import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { ArrowRight, BookOpen, Flame, Layers, Lock, Timer } from '../components/icons'
 import { MODES } from '../app/modes'
+import { confusionsToStudy, useConfusions } from '../lib/confusions'
+import { useTargetLang } from '../lib/target'
 import { GamesCard } from '../components/GamesCard'
 import { GuestNotice } from '../components/GuestNotice'
 import { Card, IconChip, ProgressRing, Reveal } from '../components/ui'
@@ -20,6 +22,9 @@ export function LearnPage() {
   const { loaded, load, words, rules } = useLibrary()
   const { progress, progressLoaded, loadProgress, summary, streak, refreshSummary } = useStudy()
   const dailyGoal = useSettings((s) => s.dailyGoal)
+  const target = useTargetLang()
+  const confused = confusionsToStudy(useConfusions((s) => s.pairs), target)
+  const articles = target === 'de' && words.some((w) => / · (der|die|das)/.test(w.translation))
 
   useEffect(() => {
     if (viewer.isGuest) return
@@ -116,6 +121,23 @@ export function LearnPage() {
           }
         />
       </Reveal>
+
+      {(confused.length > 0 || articles) && (
+        <Reveal delay={0.08}>
+          <Link to="/learn/confusions" className="lift flex items-center gap-4 rounded-card border border-coin/40 bg-coin/8 p-4">
+            <span className="grid size-11 shrink-0 place-items-center rounded-control bg-coin/15 text-xl" aria-hidden="true">
+              🔀
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block font-semibold">{t('confusions.title')}</span>
+              <span className="block text-sm text-muted">
+                {confused.length > 0 ? t('confusions.teaser', { a: confused[0]!.a.word, b: confused[0]!.b.word, count: confused.length }) : t('confusions.articles')}
+              </span>
+            </span>
+            <ArrowRight className="size-4 shrink-0 text-muted" />
+          </Link>
+        </Reveal>
+      )}
 
       <Reveal delay={0.1}>
         <h2 className="mb-3 font-display text-sm font-semibold tracking-wide text-muted uppercase">{t('learn.modesTitle')}</h2>

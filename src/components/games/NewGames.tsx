@@ -9,6 +9,7 @@ import { canSpeak, speak } from '../../lib/speech'
 import { makeCloze, pickDistractors, shuffle } from '../../lib/study'
 import type { GameWord } from '../../lib/games'
 import { missed } from '../../lib/gameMisses'
+import { useConfusions, wordByOption } from '../../lib/confusions'
 import type { GameProps } from '../../pages/GamePage'
 
 // Three games built on what learners say works best: recalling a word yourself (Memory),
@@ -134,7 +135,11 @@ export function ListenGame({ words, onFinish }: GameProps) {
     setPicked(i)
     const right = i === question.answer
     sound(right ? 'correct' : 'wrong')
-    if (!right) missed(question.word)
+    if (!right) {
+      missed(question.word)
+      const other = wordByOption(question.options[i] ?? '', words)
+      if (other) useConfusions.getState().note(question.word, other)
+    }
     if (right) {
       scoreRef.value += 1
       setScore(scoreRef.value)
@@ -216,7 +221,11 @@ export function ContextGame({ words, onFinish }: GameProps) {
     setPicked(i)
     const right = i === question.answer
     sound(right ? 'correct' : 'wrong')
-    if (!right) missed(question.word)
+    if (!right) {
+      missed(question.word)
+      const other = wordByOption(question.options[i] ?? '', words)
+      if (other) useConfusions.getState().note(question.word, other)
+    }
     if (right) {
       scoreRef.value += 1
       setScore(scoreRef.value)

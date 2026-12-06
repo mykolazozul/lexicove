@@ -518,7 +518,11 @@
       }
     }
   },
+  "confusions": {"title":"Palabras que confundes","intro":"Cuando eliges una palabra por otra, Lexicove recuerda el par. Aquí están juntas, y un ejercicio corto te ayuda a distinguirlas.","teaser_one":"¿«{{a}}» o «{{b}}»? Un minuto para distinguirlas.","teaser_other":"¿«{{a}}» o «{{b}}»? y {{count}} pares en total. Un minuto para distinguirlas.","none":"Aún no hay pares que confundas. Cuando elijas dos veces una palabra por otra en lecciones o juegos, el par aparecerá aquí.","askPair":"¿Qué palabra es?","askArticle":"¿der, die o das?","result":"{{right}} de {{total}} bien","done":"Listo","practise":"Practicar","practiseAll":"Practicar todas","count_one":"Confundida {{count}} vez","count_other":"Confundidas {{count}} veces","forget":"Ya no las confundo","articles":"Artículos: der, die, das","articlesHint_one":"{{count}} sustantivo de tus palabras","articlesHint_other":"{{count}} sustantivos de tus palabras"},
   "settings": {
+    "soundsAndAlerts": "Sonidos y avisos",
+    "jump": "Secciones de ajustes",
+    "deleteAccount": {"title":"Eliminar mi cuenta","hint":"Tus palabras, progreso, libros, monedas y todo lo demás, para siempre.","button":"Eliminar cuenta","warning":"No se puede deshacer. Se eliminan tus palabras en Lexicove, tu progreso, los libros en la nube, las monedas, los objetos, los amigos y los mensajes. Tu tabla de Notion queda como está.","type":"Para confirmar, escribe {{word}}","confirm":"Eliminar para siempre","done":"Tu cuenta se ha eliminado"},
     "deckTr": {"title":"Traducción en los mazos","auto":"La habitual","uk":"Українська","en":"English","es":"Español"},
     "target": {"title":"El idioma que aprendes","hint":"Tus palabras, mazos, juegos y la voz lo siguen. Notion y el lector siguen en inglés."},
     "friendAlerts": "Avisos de amigos",
@@ -539,7 +543,7 @@
       "removeText": "La traducción inteligente se detiene hasta que añadas una clave de nuevo.",
       "get": "Conseguir una clave gratis"
     },
-    "appearance": "Apariencia",
+    "appearance": "Interfaz y aspecto",
     "ui": {
       "title": "Interfaz",
       "sample": "Ir",

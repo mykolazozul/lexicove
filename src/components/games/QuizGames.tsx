@@ -7,6 +7,7 @@ import { cx } from '../../lib/cx'
 import { normalize, pickDistractors, shuffle } from '../../lib/study'
 import type { GameWord } from '../../lib/games'
 import { missed } from '../../lib/gameMisses'
+import { useConfusions, wordByOption } from '../../lib/confusions'
 import type { GameProps } from '../../pages/GamePage'
 
 /** Seconds since the game started, ticking. */
@@ -91,6 +92,8 @@ export function MatchPairs({ words, onFinish }: GameProps) {
       sound('wrong')
       missed(board.pairs.find((w) => w.id === next.left))
       missed(board.pairs.find((w) => w.id === next.right))
+      const [l, r] = [board.pairs.find((w) => w.id === next.left), board.pairs.find((w) => w.id === next.right)]
+      if (l && r) useConfusions.getState().note(l, r)
       setMistakes((n) => n + 1)
       setWrong({ left: next.left, right: next.right })
       setTimeout(() => setWrong(null), 450)
@@ -174,7 +177,11 @@ export function SpeedRound({ words, onFinish }: GameProps) {
     setPicked(i)
     const right = i === question.answer
     sound(right ? 'correct' : 'wrong')
-    if (!right) missed(question.word)
+    if (!right) {
+      missed(question.word)
+      const other = wordByOption(question.options[i] ?? '', words)
+      if (other) useConfusions.getState().note(question.word, other)
+    }
     if (right) {
       scoreRef.current += 1
       setScore(scoreRef.current)
