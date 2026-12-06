@@ -13,7 +13,7 @@ import { Confetti } from '../components/Confetti'
 import { Card, ProgressBar } from '../components/ui'
 import { cx } from '../lib/cx'
 import { isTauri } from '../lib/platform'
-import { canRecognize, canSpeak, speak } from '../lib/speech'
+import { canRecognize, speak, speechReady } from '../lib/speech'
 import { Rating, type Grade } from '../lib/srs'
 import {
   buildQueue,
@@ -94,7 +94,8 @@ function buildSteps(
   }
 
   const categories = new Set(words.map((w) => w.category).filter(Boolean))
-  const abilities = { speech: canSpeak, recognition: canRecognize, categories: categories.size }
+  // Audio questions only where the device can really speak (it has a voice).
+  const abilities = { speech: speechReady(), recognition: canRecognize, categories: categories.size }
   const eligible = mode === 'mix' ? words : words.filter((w) => modesFor(w, abilities).includes(mode))
   const queue = buildQueue(eligible, progress, {
     // A quick review (from the home-screen shortcut): six cards, at most one new, about two minutes.

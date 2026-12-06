@@ -346,6 +346,7 @@
     "newBest": "New best!",
     "start": "Start",
     "again": "Play again",
+    "noVoice": "This game needs your device’s voice, and this browser has none. Open Lexicove in Chrome, Edge or Safari to play it.",
     "replayMisses": "Replay mistakes · {{count}}",
     "missedWords": "Words to go over",
     "fromMine_one": "Played on your words ({{count}})",
@@ -782,6 +783,7 @@
     "lesson": {
       "title": "Today's lesson",
       "text": "To review: {{due}}, new words: {{fresh}}. The modes rotate on their own.",
+      "ahead": "Everything is reviewed on time. The lesson goes over {{count}} words a little ahead of schedule.",
       "start": "Start the lesson",
       "quick": "Quick · 2 min"
     },

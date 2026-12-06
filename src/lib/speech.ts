@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { LANG_INFO, targetLang, type TargetLang } from './target'
 import { isTauri } from './platform'
 import { recorded, rememberAudio } from './recordings'
@@ -212,4 +213,28 @@ export function listen(timeoutMs = 8000, onPhase: (phase: ListenPhase) => void =
     recognition.start()
   })
   return { result, stop: () => recognition.abort() }
+}
+
+/**
+ * Whether the device can really speak: the API is there and has at least one voice (some
+ * browsers have speechSynthesis with no voices at all, so it would stay silent). Voices can load
+ * a moment late, so the hook checks again when they arrive.
+ */
+export function speechReady(): boolean {
+  return canSpeak && window.speechSynthesis.getVoices().length > 0
+}
+
+export function useSpeechReady(): boolean {
+  const [ready, setReady] = useState(speechReady)
+  useEffect(() => {
+    if (!canSpeak) return
+    const check = () => setReady(speechReady())
+    window.speechSynthesis.addEventListener?.('voiceschanged', check)
+    const timer = setTimeout(check, 800)
+    return () => {
+      window.speechSynthesis.removeEventListener?.('voiceschanged', check)
+      clearTimeout(timer)
+    }
+  }, [])
+  return ready
 }

@@ -7,6 +7,7 @@ import { Card } from '../components/ui'
 import { favourWeak, formatScore, gameMeta, loadDeckWords, playable, useGames, type GameId, type GameMeta, type GameWord } from '../lib/games'
 import { clearMisses, takeMisses } from '../lib/gameMisses'
 import { importFresh } from '../lib/reload'
+import { useSpeechReady } from '../lib/speech'
 import { useViewer } from '../lib/viewer'
 import { useLibrary } from '../stores/library'
 import { useStudy } from '../stores/study'
@@ -127,6 +128,9 @@ export function GameShell({ meta, embedded = false }: { meta: GameMeta; embedded
   }
 
   const enough = words !== null && words.length >= meta.needs
+  // A listening game needs a voice: without one it would start and stay silent.
+  const voiceReady = useSpeechReady()
+  const silent = Boolean(meta.voice) && !voiceReady
 
   return (
     <div className="flex w-full flex-col gap-5">
@@ -155,6 +159,8 @@ export function GameShell({ meta, embedded = false }: { meta: GameMeta; embedded
           )}
           {words === null ? (
             <Loader2 className="size-6 animate-spin text-accent" />
+          ) : silent ? (
+            <p className="max-w-sm rounded-control border border-line bg-surface px-4 py-3 text-sm text-muted">{t('games.noVoice')}</p>
           ) : enough ? (
             <>
               <div className="flex flex-wrap justify-center gap-2">

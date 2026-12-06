@@ -15,7 +15,11 @@ const SLIDES = [
   { key: 'compete', emoji: '⚔️' },
 ] as const
 
-/** Four short tips on the first visit; skipped or finished, they don't come back on this device. */
+/**
+ * Four short tips on the first visit; skipped or finished, they don't come back on this device.
+ * Someone signing in to an account older than a day knows the app already: no tips for them,
+ * even on a new device (and none until their profile has loaded and said so).
+ */
 export function Onboarding() {
   const { t } = useTranslation()
   const navigate = useNavigate()
@@ -43,7 +47,13 @@ export function Onboarding() {
     return () => window.removeEventListener('keydown', onKey)
   })
 
-  if (onboarded) return null
+  const returning = !viewer.isGuest && viewer.memberSince !== null && Date.now() - Date.parse(viewer.memberSince) > 24 * 3600_000
+  const waiting = !viewer.isGuest && viewer.memberSince === null
+  useEffect(() => {
+    if (returning && !onboarded) setOnboarded(true)
+  }, [returning, onboarded, setOnboarded])
+
+  if (onboarded || returning || waiting) return null
 
   return (
     <Modal

@@ -2,15 +2,15 @@ import { useEffect, useMemo } from 'react'
 import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { ArrowRight, BookOpen, Flame, Layers, Lock, Timer } from '../components/icons'
-import { MODES } from '../app/modes'
+import { MODES, NEW_PER_LESSON, SESSION_SIZE } from '../app/modes'
 import { confusionsToStudy, useConfusions } from '../lib/confusions'
 import { useTargetLang } from '../lib/target'
 import { GamesCard } from '../components/GamesCard'
 import { GuestNotice } from '../components/GuestNotice'
 import { Card, IconChip, ProgressRing, Reveal } from '../components/ui'
 import { cx } from '../lib/cx'
-import { canRecognize, canSpeak } from '../lib/speech'
-import { modesFor, type Mode } from '../lib/study'
+import { canRecognize, speechReady } from '../lib/speech'
+import { lessonMakeup, modesFor, type Mode } from '../lib/study'
 import { useViewer } from '../lib/viewer'
 import { useLibrary } from '../stores/library'
 import { useSettings } from '../stores/settings'
@@ -36,7 +36,7 @@ export function LearnPage() {
   const stats = useMemo(() => {
     const now = new Date()
     const categories = new Set(words.map((w) => w.category).filter(Boolean)).size
-    const abilities = { speech: canSpeak, recognition: canRecognize, categories }
+    const abilities = { speech: speechReady(), recognition: canRecognize, categories }
     const counts = new Map<Mode, number>()
     let due = 0
     let fresh = 0
@@ -48,7 +48,9 @@ export function LearnPage() {
     }
     counts.set('mix', words.length)
     counts.set('rules', rules.filter((r) => r.explanation.trim()).length >= 4 ? rules.length : 0)
-    return { due, fresh, counts }
+    // The lesson's own makeup (the same count SessionPage's queue uses).
+    const lesson = lessonMakeup(words, progress, { size: SESSION_SIZE, newLimit: NEW_PER_LESSON, now })
+    return { due, fresh, counts, lesson }
   }, [words, rules, progress])
 
   // Guests can't keep a review schedule (it lives in an account), but can try a lesson here.
@@ -105,7 +107,9 @@ export function LearnPage() {
             </ProgressRing>
             <div className="flex-1 text-center sm:text-left">
               <h2 className="font-display text-xl font-semibold">{t('learn.lesson.title')}</h2>
-              <p className="mt-1 text-muted">{t('learn.lesson.text', { due: stats.due, fresh: Math.min(stats.fresh, 5) })}</p>
+              <p className="mt-1 text-muted">{stats.lesson.due + stats.lesson.fresh > 0
+                  ? t('learn.lesson.text', { due: stats.lesson.due, fresh: stats.lesson.fresh })
+                  : t('learn.lesson.ahead', { count: stats.lesson.ahead })}</p>
               <div className="mt-4 flex flex-wrap items-center justify-center gap-3 sm:justify-start">
                 <Link to="/learn/mix" className="btn btn-primary">
                   {t('learn.lesson.start')}

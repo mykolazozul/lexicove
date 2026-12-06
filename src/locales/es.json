@@ -347,6 +347,7 @@
     "newBest": "¡Nuevo récord!",
     "start": "Empezar",
     "again": "Jugar otra vez",
+    "noVoice": "Este juego necesita la voz del dispositivo y este navegador no tiene ninguna. Abre Lexicove en Chrome, Edge o Safari para jugar.",
     "replayMisses": "Repetir errores · {{count}}",
     "missedWords": "Palabras para repasar",
     "fromMine_one": "Se juega con tus palabras ({{count}})",
@@ -804,6 +805,7 @@
     "lesson": {
       "title": "Lección de hoy",
       "text": "Para repasar: {{due}}, palabras nuevas: {{fresh}}. Los modos se alternan solos.",
+      "ahead": "Todo está repasado a tiempo. La lección repasa {{count}} palabras un poco antes de su fecha.",
       "start": "Empezar la lección",
       "quick": "Rápido · 2 min"
     },

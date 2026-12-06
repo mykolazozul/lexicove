@@ -269,3 +269,31 @@ export function streakFrom(days: readonly string[], today: string): number {
   }
   return streak
 }
+
+/**
+ * What a lesson of `size` cards will hold, counted the way buildQueue picks them: words due,
+ * new words (up to newLimit), and, when those don't fill it, words reviewed ahead of time. The
+ * Learn page shows these numbers, so they always match the lesson that starts.
+ */
+export function lessonMakeup(
+  words: readonly StudyWord[],
+  progress: ReadonlyMap<string, ProgressRow>,
+  options: { size: number; newLimit: number; now?: Date },
+): { due: number; fresh: number; ahead: number; total: number } {
+  const now = options.now ?? new Date()
+  let dueAll = 0
+  let freshAll = 0
+  let seen = 0
+  for (const word of words) {
+    const row = progress.get(word.id)
+    if (!row) freshAll++
+    else {
+      seen++
+      if (new Date(row.due) <= now) dueAll++
+    }
+  }
+  const due = Math.min(dueAll, options.size)
+  const fresh = Math.min(freshAll, Math.max(0, options.newLimit), options.size - due)
+  const ahead = Math.min(seen - dueAll, options.size - due - fresh)
+  return { due, fresh, ahead: Math.max(0, ahead), total: due + fresh + Math.max(0, ahead) }
+}
