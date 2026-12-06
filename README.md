@@ -46,7 +46,7 @@
   with coin stakes, one-click rematches, invites that pop up anywhere in the app, and a free
   weekly single-elimination tournament with prizes.
 
-- **Phase 6, games:** twelve word games (sixteen today) (pin favourites to the menu) on your own words or the starter decks (guests too): match the pairs, speed round, word rain, balloons (guess the word letter by letter), Wordle, crossword, word search, anagrams, true or false, memory, listen and pick, and context (fill the gap in a sentence), with best scores on the device.
+- **Phase 6, games:** twelve word games (seventeen today) (pin favourites to the menu) on your own words or the starter decks (guests too): match the pairs, speed round, word rain, balloons (guess the word letter by letter), Wordle, crossword, word search, anagrams, true or false, memory, listen and pick, and context (fill the gap in a sentence), with best scores on the device.
 
 - **Phase 7, desktop app:** a frame around the live site that updates itself from GitHub
   Releases, word cards over other windows, a hotkey that saves the highlighted word, a tray icon
@@ -58,9 +58,9 @@
 - **Your own words:** two-way sync with Notion, words added in the app, CSV/Excel import
 - **Learning:** spaced-repetition flashcards (FSRS), multiple choice, spelling, fill in the blank,
   sentence builder, listening, dictation, pronunciation with a microphone, grammar quizzes
-- **Games (16):** match pairs, speed round, word rain, balloons, Wordle, crossword, word search,
+- **Games (17):** match pairs, speed round, word rain, balloons, Wordle, crossword, word search,
   anagrams, true or false, memory, listen and pick, context, fill the gaps, translate, build the
-  sentence, odd one out; with friends: race and a crossword for two
+  sentence, odd one out, word family; with friends: race and a crossword for two
 - **Motivation:** XP and levels, streaks, daily goals, achievements, quests, detailed stats
 - **Economy:** coins earned only by learning, a shop with animated avatars, frames and themes
 - **Community:** chat rooms, friends, real-time duels, weekly leagues, clans, moderation tools

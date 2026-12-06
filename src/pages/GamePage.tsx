@@ -39,6 +39,7 @@ export const GAME_COMPONENTS: Record<GameId, ComponentType<GameProps>> = {
   gaps: lazy(importFresh(() => import('../components/games/MoreGames').then((m) => ({ default: m.GapsGame })))),
   translate: lazy(importFresh(() => import('../components/games/MoreGames').then((m) => ({ default: m.TranslateGame })))),
   sentence: lazy(importFresh(() => import('../components/games/MoreGames').then((m) => ({ default: m.SentenceGame })))),
+  family: lazy(importFresh(() => import('../components/games/FamilyGame').then((m) => ({ default: m.FamilyGame })))),
 }
 
 export function GamePage() {
@@ -179,9 +180,9 @@ export function GameShell({ meta, embedded = false }: { meta: GameMeta; embedded
                   <Play className="size-5" />
                   {t('games.start')}
                 </button>
-                {!viewer.isGuest && !embedded && <PlayWithFriends meta={meta} words={words} />}
+                {!viewer.isGuest && !embedded && !meta.ownList && <PlayWithFriends meta={meta} words={words} />}
               </div>
-              <p className="text-xs text-subtle">{fromDeck ? t('games.fromDeck', { count: words.length }) : t('games.fromMine', { count: words.length })}</p>
+              {!meta.ownList && <p className="text-xs text-subtle">{fromDeck ? t('games.fromDeck', { count: words.length }) : t('games.fromMine', { count: words.length })}</p>}
             </>
           ) : (
             <p className="max-w-sm text-sm text-muted">{t('games.notEnough')}</p>

@@ -149,7 +149,7 @@ export function RoomSetupModal({
           <section>
             <p className="type-overline mb-2">{t('rooms.whichGame')}</p>
             <div role="radiogroup" aria-label={t('rooms.whichGame')} className="grid grid-cols-3 gap-2 sm:grid-cols-5">
-              {GAMES.filter((g) => !g.voice).map((g) => (
+              {GAMES.filter((g) => !g.voice && !g.ownList).map((g) => (
                 <button
                   key={g.id}
                   type="button"

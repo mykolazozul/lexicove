@@ -5,6 +5,7 @@ import { Pin, Trophy } from '../components/icons'
 import { Card, Reveal, Segmented, Select } from '../components/ui'
 import { DECK_LEVELS, formatScore, GAMES, playable, useGames, type GameMeta } from '../lib/games'
 import { cx } from '../lib/cx'
+import { useTargetLang } from '../lib/target'
 import { useViewer } from '../lib/viewer'
 import { useLibrary } from '../stores/library'
 
@@ -15,7 +16,9 @@ export function GamesPage() {
   const { loaded, load, words } = useLibrary()
   const { source, setSource, level, setLevel, best, pinned, togglePin } = useGames()
   // Pinned games first, in the order they were pinned.
-  const ordered = [...pinned.map((id) => GAMES.find((game) => game.id === id)).filter((game): game is GameMeta => Boolean(game)), ...GAMES.filter((game) => !pinned.includes(game.id))]
+  // English-only games stay out of the list for Spanish or German.
+  const english = useTargetLang() === 'en'
+  const ordered = [...pinned.map((id) => GAMES.find((game) => game.id === id)).filter((game): game is GameMeta => Boolean(game)), ...GAMES.filter((game) => !pinned.includes(game.id))].filter((game) => english || !game.english)
 
   useEffect(() => {
     if (!viewer.isGuest && !loaded) void load()

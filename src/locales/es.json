@@ -360,7 +360,7 @@
       "none": "Esta vez sin premio: demasiado pronto tras la última partida o sin respuestas correctas."
     },
     "title": "Juegos",
-    "subtitle": "Dieciséis juegos de palabras de velocidad, escucha, lógica y memoria. Fija tus favoritos; los récords se guardan en tu cuenta.",
+    "subtitle": "Diecisiete juegos de palabras de velocidad, escucha, lógica y memoria. Fija tus favoritos; los récords se guardan en tu cuenta.",
     "cardTitle": "Juegos de palabras",
     "cardText": "Memoria, Wordle, un crucigrama, lluvia de palabras y más, con tus palabras o con las barajas iniciales.",
     "cardCta": "Jugar",
@@ -505,6 +505,11 @@
         "name": "Verdadero o falso",
         "short": "Un blitz: ¿la traducción es correcta?",
         "rules": "Durante un minuto, di si cada traducción es correcta. Acertar da +1 y fallar −1. Las teclas ← y → también sirven."
+      },
+      "family": {
+        "name": "Familia de palabras",
+        "short": "Forma palabras nuevas desde una raíz: help → helpful, helpless",
+        "rules": "Una raíz y lo que debe significar la palabra nueva: elige el prefijo o sufijo que la forma. Un punto por palabra, 60 segundos. Primero las familias de tus propias palabras."
       }
     },
     "truefalse": {
@@ -567,6 +572,25 @@
     "search": {
       "found": "{{found}} de {{total}} encontradas",
       "how": "Traza una línea sobre la palabra con el dedo, o toca su primera letra y luego la última."
+    },
+    "family": {
+      "make": "Forma una palabra con",
+      "englishOnly": "Familia de palabras es solo para inglés por ahora.",
+      "kinds": {
+        "ful": "lleno de ello, que lo tiene",
+        "less": "sin ello",
+        "state": "la cualidad o el estado (sustantivo)",
+        "person": "quien o lo que lo hace",
+        "act": "la acción o su resultado (sustantivo)",
+        "able": "se puede hacer",
+        "ly": "de esta manera (adverbio)",
+        "not": "no, lo contrario",
+        "re": "otra vez",
+        "mis": "mal, por error",
+        "make": "hacer o volverse así (verbo)",
+        "pre": "antes",
+        "over": "demasiado"
+      }
     }
   },
   "crash": {
@@ -2689,7 +2713,7 @@
       },
       "learn": {
         "title": "Repetición espaciada y juegos",
-        "text": "Lecciones cortas: tarjetas que se giran, tests, escritura, escucha y pronunciación en voz alta. Una palabra vuelve justo cuando empieza a olvidarse. Y 16 juegos de palabras, de Verdadero o falso al crucigrama y Arma la frase."
+        "text": "Lecciones cortas: tarjetas que se giran, tests, escritura, escucha y pronunciación en voz alta. Una palabra vuelve justo cuando empieza a olvidarse. Y 17 juegos de palabras, de Verdadero o falso al crucigrama y Arma la frase."
       },
       "play": {
         "title": "Rachas, ligas y duelos",

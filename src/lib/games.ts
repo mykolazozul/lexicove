@@ -8,7 +8,7 @@ import { makeCloze, shuffle, type StudyWord } from './study'
 import { supabase } from './supabase'
 import { deckTranslation, LANG_INFO, lettersOnly, targetLang } from './target'
 
-export type GameId = 'pairs' | 'speed' | 'rain' | 'balloons' | 'wordle' | 'crossword' | 'search' | 'anagrams' | 'truefalse' | 'memory' | 'listen' | 'context' | 'gaps' | 'translate' | 'sentence' | 'odd'
+export type GameId = 'pairs' | 'speed' | 'rain' | 'balloons' | 'wordle' | 'crossword' | 'search' | 'anagrams' | 'truefalse' | 'memory' | 'listen' | 'context' | 'gaps' | 'translate' | 'sentence' | 'odd' | 'family'
 
 export type GameMeta = {
   id: GameId
@@ -29,6 +29,10 @@ export type GameMeta = {
   seconds?: number
   /** The crossword can be small, usual or big. */
   sizes?: boolean
+  /** Plays from its own list, not the player's words (no choice of words before it starts). */
+  ownList?: boolean
+  /** Only when learning English. */
+  english?: boolean
 }
 
 export const GAMES: GameMeta[] = [
@@ -48,6 +52,7 @@ export const GAMES: GameMeta[] = [
   { id: 'translate', emoji: '⌨️', better: 'higher', needs: 4, seconds: 60 },
   { id: 'sentence', emoji: '🧱', better: 'higher', needs: 3, examples: true, seconds: 90 },
   { id: 'odd', emoji: '🧐', better: 'higher', needs: 4, topics: true, seconds: 60 },
+  { id: 'family', emoji: '🌳', better: 'higher', needs: 1, seconds: 60, ownList: true, english: true },
 ]
 
 export function gameMeta(id: string): GameMeta | undefined {

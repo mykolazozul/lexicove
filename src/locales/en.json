@@ -359,7 +359,7 @@
       "none": "No reward this time: too soon after the last game, or no right answers."
     },
     "title": "Games",
-    "subtitle": "Sixteen word games for speed, listening, logic and memory. Pin your favourites; best scores stay with your account.",
+    "subtitle": "Seventeen word games for speed, listening, logic and memory. Pin your favourites; best scores stay with your account.",
     "cardTitle": "Word games",
     "cardText": "Memory, Wordle, a crossword, word rain and more, on your own words or the starter decks.",
     "cardCta": "Play",
@@ -504,6 +504,11 @@
         "name": "True or false",
         "short": "A blitz: is the translation right?",
         "rules": "For a minute, say whether each translation is right. A right call is +1, a wrong one −1. The ← and → keys work too."
+      },
+      "family": {
+        "name": "Word family",
+        "short": "Build new words from a root: help → helpful, helpless",
+        "rules": "A root and what the new word should mean: pick the prefix or suffix that makes it. One point a word, 60 seconds. Families of your own words come first."
       }
     },
     "truefalse": {
@@ -566,6 +571,25 @@
     "search": {
       "found": "{{found}} of {{total}} found",
       "how": "Draw a line across a word with your finger, or tap its first letter and then its last."
+    },
+    "family": {
+      "make": "Make a word from",
+      "englishOnly": "Word family is for English for now.",
+      "kinds": {
+        "ful": "full of it, having it",
+        "less": "without it",
+        "state": "the quality or state (noun)",
+        "person": "a person or thing that does it",
+        "act": "the act or its result (noun)",
+        "able": "can be done",
+        "ly": "in this way (adverb)",
+        "not": "not, the opposite",
+        "re": "again",
+        "mis": "wrongly",
+        "make": "make or become so (verb)",
+        "pre": "before",
+        "over": "too much"
+      }
     }
   },
   "crash": {
@@ -2679,7 +2703,7 @@
       },
       "learn": {
         "title": "Spaced repetition and games",
-        "text": "Short lessons: flashcards that turn, quizzes, typing, listening and speaking aloud. A word comes back just as it starts to fade. And 16 word games, from True or false to a crossword and Build the sentence."
+        "text": "Short lessons: flashcards that turn, quizzes, typing, listening and speaking aloud. A word comes back just as it starts to fade. And 17 word games, from True or false to a crossword and Build the sentence."
       },
       "play": {
         "title": "Streaks, leagues and duels",

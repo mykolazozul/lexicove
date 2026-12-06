@@ -153,19 +153,20 @@ export function ProfilePage() {
         <Reveal delay={0.08}>
           <section>
             <SectionTitle>{t('profile.showcase')}</SectionTitle>
-            <ul className="grid gap-4 sm:grid-cols-3">
+            {/* Compact: a row each, the badge beside its name. */}
+            <ul className="grid gap-2 sm:grid-cols-3">
               {showcase.map((a) => (
-                <li key={a.id} className={cx('glass flex flex-col items-center gap-3 rounded-card px-5 py-6 text-center', `rarity-${a.rarity}`)}>
+                <li key={a.id} className={cx('glass flex items-center gap-3 rounded-card px-3 py-2.5', `rarity-${a.rarity}`)}>
                   <span
-                    className="grid size-20 place-items-center rounded-full text-4xl"
-                    style={{ background: 'radial-gradient(circle at 35% 30%, color-mix(in oklab, var(--rarity) 45%, transparent), color-mix(in oklab, var(--rarity) 12%, transparent))', boxShadow: '0 0 0 1px color-mix(in oklab, var(--rarity) 50%, transparent), 0 12px 32px -12px color-mix(in oklab, var(--rarity) 60%, transparent)' }}
+                    className="grid size-10 shrink-0 place-items-center rounded-full text-xl"
+                    style={{ background: 'radial-gradient(circle at 35% 30%, color-mix(in oklab, var(--rarity) 45%, transparent), color-mix(in oklab, var(--rarity) 12%, transparent))', boxShadow: '0 0 0 1px color-mix(in oklab, var(--rarity) 50%, transparent), 0 6px 16px -8px color-mix(in oklab, var(--rarity) 60%, transparent)' }}
                     aria-hidden="true"
                   >
                     {a.icon}
                   </span>
-                  <div>
-                    <div className="font-semibold">{t(`achievements.items.${a.id}.title`)}</div>
-                    <div className="type-overline mt-1" style={{ color: 'var(--rarity)' }}>
+                  <div className="min-w-0">
+                    <div className="truncate text-sm font-semibold">{t(`achievements.items.${a.id}.title`)}</div>
+                    <div className="type-overline mt-0.5" style={{ color: 'var(--rarity)' }}>
                       {t(`shop.rarity.${a.rarity}`, { defaultValue: a.rarity })}
                     </div>
                   </div>

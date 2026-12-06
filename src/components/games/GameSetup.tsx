@@ -66,6 +66,7 @@ export function GameSetup({
 
   return (
     <div className="flex w-full max-w-lg flex-col gap-4 text-left">
+      {!meta.ownList && (
       <div>
         <p className="mb-2 text-xs font-semibold tracking-wide text-subtle uppercase">{t('games.setup.words')}</p>
         <div role="radiogroup" aria-label={t('games.setup.words')} className="flex flex-wrap gap-1.5">
@@ -90,6 +91,7 @@ export function GameSetup({
           </button>
         </div>
       </div>
+      )}
 
       {meta.seconds && (
         <div>
