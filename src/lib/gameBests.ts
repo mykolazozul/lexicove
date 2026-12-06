@@ -63,8 +63,8 @@ export function keepBestsSynced(): void {
 export type GameReward = { xp: number; coins: number; best: boolean; first: boolean; all: boolean; tired: boolean }
 
 /** What a finished game earned (worked out on the server), or null when it couldn't be asked. */
-export async function gameReward(game: GameId, score: number, correct: number): Promise<GameReward | null> {
+export async function gameReward(game: GameId, score: number, correct: number, ranked = true): Promise<GameReward | null> {
   if (!supabase || !(await signedIn())) return null
-  const { data, error } = await supabase.rpc('game_reward', { p_game: game, p_score: score, p_correct: correct })
+  const { data, error } = await supabase.rpc('game_reward', { p_game: game, p_score: score, p_correct: correct, p_ranked: ranked })
   return error ? null : (data as GameReward)
 }

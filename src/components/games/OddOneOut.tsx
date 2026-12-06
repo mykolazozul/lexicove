@@ -19,12 +19,12 @@ function topicName(category: string | undefined): string {
  * Four words, three from one topic: tap the one that doesn't belong. Knowing what a word means
  * matters here, not just its translation. After each tap the topics show for a moment.
  */
-export function OddOneOut({ words, onFinish }: GameProps) {
+export function OddOneOut({ words, onFinish, options }: GameProps) {
   const { t } = useTranslation()
   const sound = useSound()
   const [score, setScore] = useState(0)
   const scoreRef = useRef(0)
-  const left = useCountdown(ODD_SECONDS, () => onFinish(scoreRef.current))
+  const left = useCountdown(options?.seconds ?? ODD_SECONDS, () => onFinish(scoreRef.current))
   const next = useCallback((): OddRound => oddRound(words) ?? { words: words.slice(0, 4), odd: 0 }, [words])
   const [round, setRound] = useState(next)
   const [picked, setPicked] = useState<number | null>(null)
@@ -51,7 +51,7 @@ export function OddOneOut({ words, onFinish }: GameProps) {
 
   return (
     <div className="flex flex-col gap-4">
-      <TimerBar left={left} total={ODD_SECONDS} score={score} />
+      <TimerBar left={left} total={options?.seconds ?? ODD_SECONDS} score={score} />
       <Card glow className="flex flex-col gap-4">
         <p className="text-center text-sm text-muted">{t('games.odd.ask')}</p>
         <div className="grid grid-cols-2 gap-2.5">

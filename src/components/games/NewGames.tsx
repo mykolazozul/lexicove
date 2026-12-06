@@ -106,13 +106,13 @@ export function MemoryGame({ words, onFinish }: GameProps) {
 const LISTEN_SECONDS = 60
 
 /** The word is spoken, not shown: pick its translation. Keys 1 to 4, space to hear it again. */
-export function ListenGame({ words, onFinish }: GameProps) {
+export function ListenGame({ words, onFinish, options }: GameProps) {
   const { t } = useTranslation()
   const sound = useSound()
   const [score, setScore] = useState(0)
   const [finished, setFinished] = useState(false)
   const scoreRef = useMemo(() => ({ value: 0 }), [])
-  const left = useCountdown(LISTEN_SECONDS, () => {
+  const left = useCountdown(options?.seconds ?? LISTEN_SECONDS, () => {
     setFinished(true)
     onFinish(scoreRef.value)
   })
@@ -157,7 +157,7 @@ export function ListenGame({ words, onFinish }: GameProps) {
 
   return (
     <div className="flex flex-col gap-4">
-      <TimerBar left={left} total={LISTEN_SECONDS} score={score} />
+      <TimerBar left={left} total={options?.seconds ?? LISTEN_SECONDS} score={score} />
       <Card glow className="flex flex-col items-center gap-5">
         <button
           type="button"
@@ -200,11 +200,11 @@ export function ListenGame({ words, onFinish }: GameProps) {
 const CONTEXT_SECONDS = 60
 
 /** A sentence from the words' own examples with one gap: which word fits? Keys 1 to 4. */
-export function ContextGame({ words, onFinish }: GameProps) {
+export function ContextGame({ words, onFinish, options }: GameProps) {
   const sound = useSound()
   const [score, setScore] = useState(0)
   const scoreRef = useMemo(() => ({ value: 0 }), [])
-  const left = useCountdown(CONTEXT_SECONDS, () => onFinish(scoreRef.value))
+  const left = useCountdown(options?.seconds ?? CONTEXT_SECONDS, () => onFinish(scoreRef.value))
   const deck = useMemo(() => ({ list: [] as GameWord[] }), [])
   const next = useCallback(() => {
     if (deck.list.length === 0) deck.list = shuffle(words)
@@ -240,7 +240,7 @@ export function ContextGame({ words, onFinish }: GameProps) {
 
   return (
     <div className="flex flex-col gap-4">
-      <TimerBar left={left} total={CONTEXT_SECONDS} score={score} />
+      <TimerBar left={left} total={options?.seconds ?? CONTEXT_SECONDS} score={score} />
       <Card glow className="flex flex-col gap-5">
         <p lang="en" className="text-center font-display text-xl leading-relaxed font-semibold break-words sm:text-2xl">
           {question.cloze.before}

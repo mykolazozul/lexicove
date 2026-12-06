@@ -25,25 +25,29 @@ export type GameMeta = {
   voice?: boolean
   /** Needs words sorted into topics (the category column). */
   topics?: boolean
+  /** A timed game's usual length in seconds; others can be picked before it starts. */
+  seconds?: number
+  /** The crossword can be small, usual or big. */
+  sizes?: boolean
 }
 
 export const GAMES: GameMeta[] = [
   { id: 'pairs', emoji: '🧩', better: 'lower', needs: 6 },
-  { id: 'speed', emoji: '⚡', better: 'higher', needs: 4 },
+  { id: 'speed', emoji: '⚡', better: 'higher', needs: 4, seconds: 60 },
   { id: 'rain', emoji: '🌧️', better: 'higher', needs: 6 },
   { id: 'balloons', emoji: '🎈', better: 'higher', needs: 3, letters: [3, 12] },
   { id: 'wordle', emoji: '🟩', better: 'higher', needs: 1, letters: [5, 5] },
-  { id: 'crossword', emoji: '✏️', better: 'lower', needs: 6, letters: [3, 10] },
+  { id: 'crossword', emoji: '✏️', better: 'lower', needs: 6, letters: [3, 10], sizes: true },
   { id: 'search', emoji: '🔎', better: 'lower', needs: 6, letters: [3, 9] },
   { id: 'anagrams', emoji: '🔤', better: 'higher', needs: 5, letters: [3, 10] },
-  { id: 'truefalse', emoji: '✅', better: 'higher', needs: 4 },
+  { id: 'truefalse', emoji: '✅', better: 'higher', needs: 4, seconds: 60 },
   { id: 'memory', emoji: '🃏', better: 'lower', needs: 6 },
-  { id: 'listen', emoji: '🎧', better: 'higher', needs: 4, voice: true },
-  { id: 'context', emoji: '📝', better: 'higher', needs: 4, examples: true },
-  { id: 'gaps', emoji: '🧷', better: 'higher', needs: 4, letters: [3, 12] },
-  { id: 'translate', emoji: '⌨️', better: 'higher', needs: 4 },
-  { id: 'sentence', emoji: '🧱', better: 'higher', needs: 3, examples: true },
-  { id: 'odd', emoji: '🧐', better: 'higher', needs: 4, topics: true },
+  { id: 'listen', emoji: '🎧', better: 'higher', needs: 4, voice: true, seconds: 60 },
+  { id: 'context', emoji: '📝', better: 'higher', needs: 4, examples: true, seconds: 60 },
+  { id: 'gaps', emoji: '🧷', better: 'higher', needs: 4, letters: [3, 12], seconds: 75 },
+  { id: 'translate', emoji: '⌨️', better: 'higher', needs: 4, seconds: 60 },
+  { id: 'sentence', emoji: '🧱', better: 'higher', needs: 3, examples: true, seconds: 90 },
+  { id: 'odd', emoji: '🧐', better: 'higher', needs: 4, topics: true, seconds: 60 },
 ]
 
 export function gameMeta(id: string): GameMeta | undefined {

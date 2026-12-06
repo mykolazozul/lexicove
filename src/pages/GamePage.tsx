@@ -8,6 +8,7 @@ import { favourWeak, formatScore, gameMeta, loadDeckWords, playable, useGames, t
 import { clearMisses, takeMisses } from '../lib/gameMisses'
 import { importFresh } from '../lib/reload'
 import { useSpeechReady } from '../lib/speech'
+import { GameSetup } from '../components/games/GameSetup'
 import { useViewer } from '../lib/viewer'
 import { useLibrary } from '../stores/library'
 import { useStudy } from '../stores/study'
@@ -16,7 +17,9 @@ import { useProfile } from '../stores/profile'
 import { gameReward, type GameReward } from '../lib/gameBests'
 import { PlayWithFriends } from '../components/games/PlayWithFriends'
 
-export type GameProps = { words: GameWord[]; onFinish: (score: number) => void }
+/** Set before a game starts: its length for timed games, and the crossword's size. */
+export type GameOptions = { seconds?: number; size?: 'small' | 'normal' | 'big' }
+export type GameProps = { words: GameWord[]; onFinish: (score: number) => void; options?: GameOptions }
 
 // Each game loads on its own, so opening one doesn't download all nine.
 export const GAME_COMPONENTS: Record<GameId, ComponentType<GameProps>> = {
@@ -48,7 +51,7 @@ export function GamePage() {
 }
 
 /** The player's own words when there are enough for this game, otherwise a starter deck. */
-function useGameWords(meta: GameMeta): { words: GameWord[] | null; fromDeck: boolean } {
+function useGameWords(meta: GameMeta): { words: GameWord[] | null; fromDeck: boolean; all: GameWord[] | null } {
   const viewer = useViewer()
   const { loaded, load, words: library } = useLibrary()
   const { source, level } = useGames()
@@ -67,10 +70,8 @@ function useGameWords(meta: GameMeta): { words: GameWord[] | null; fromDeck: boo
   }, [viewer.isGuest, progressLoaded, loadProgress])
 
   // The player's own words, leaning on the ones they keep forgetting.
-  const mine = useMemo(
-    () => (!viewer.isGuest && source === 'mine' ? favourWeak(playable(meta, library), progress, Math.max(30, meta.needs * 3)) : []),
-    [viewer.isGuest, source, meta, library, progress],
-  )
+  const allMine = useMemo(() => (!viewer.isGuest && source === 'mine' ? playable(meta, library) : []), [viewer.isGuest, source, meta, library])
+  const mine = useMemo(() => favourWeak(allMine, progress, Math.max(30, meta.needs * 3)), [allMine, progress, meta.needs])
   const useMine = mine.length >= meta.needs
   const waitingForLibrary = !viewer.isGuest && source === 'mine' && !loaded
 
@@ -81,15 +82,16 @@ function useGameWords(meta: GameMeta): { words: GameWord[] | null; fromDeck: boo
       .catch(() => setDeck([]))
   }, [useMine, waitingForLibrary, level, meta, target])
 
-  if (useMine) return { words: mine, fromDeck: false }
-  if (waitingForLibrary) return { words: null, fromDeck: false }
-  return { words: deck, fromDeck: true }
+  // all: every word the game could use, for picking them by hand.
+  if (useMine) return { words: mine, fromDeck: false, all: allMine }
+  if (waitingForLibrary) return { words: null, fromDeck: false, all: null }
+  return { words: deck, fromDeck: true, all: deck }
 }
 
 /** One game from its rules to the score. In focus mode it sits inside a panel (embedded). */
 export function GameShell({ meta, embedded = false }: { meta: GameMeta; embedded?: boolean }) {
   const { t } = useTranslation()
-  const { words, fromDeck } = useGameWords(meta)
+  const { words, fromDeck, all } = useGameWords(meta)
   const best = useGames((s) => s.best[meta.id])
   const record = useGames((s) => s.record)
   const [phase, setPhase] = useState<'intro' | 'play' | 'over'>('intro')
@@ -101,7 +103,14 @@ export function GameShell({ meta, embedded = false }: { meta: GameMeta; embedded
   // Words missed in the last game, and the pool of a replay of just those (padded up to what the game needs).
   const [misses, setMisses] = useState<GameWord[]>([])
   const [replay, setReplay] = useState<GameWord[] | null>(null)
-  const playing = replay ?? words
+  // Set up before the start: time, crossword size, hand-picked words.
+  const [options, setOptions] = useState<GameOptions>({})
+  const [picked, setPicked] = useState<Set<string> | null>(null)
+  const chosenWords = useMemo(() => (picked && all ? all.filter((w) => picked.has(w.id)) : words), [picked, all, words])
+  const playing = replay ?? chosenWords
+  // Only a round played the usual way can set a record (a longer time or fewer words would
+  // make it unfair); the others still pay XP.
+  const ranked = !replay && !picked && (!options.seconds || options.seconds === meta.seconds) && (options.size ?? 'normal') === 'normal'
 
   function start(only: GameWord[] | null = null) {
     setReplay(only)
@@ -113,14 +122,14 @@ export function GameShell({ meta, embedded = false }: { meta: GameMeta; embedded
 
   function finish(score: number) {
     setMisses(takeMisses())
-    setResult({ score, newBest: record(meta.id, score) })
+    setResult({ score, newBest: ranked ? record(meta.id, score) : false })
     setReward(null)
     setPhase('over')
     // XP and coins are worked out on the server: a right answer is worth 1 XP, the first game of
     // the day and a new best pay coins.
     if (!viewer.isGuest) {
       const correct = meta.better === 'lower' ? (playing?.length ?? 0) : Math.round(score)
-      void gameReward(meta.id, score, correct).then((r) => {
+      void gameReward(meta.id, score, correct, ranked).then((r) => {
         setReward(r)
         if (r && (r.xp > 0 || r.coins > 0)) void useProfile.getState().refresh()
       })
@@ -163,6 +172,8 @@ export function GameShell({ meta, embedded = false }: { meta: GameMeta; embedded
             <p className="max-w-sm rounded-control border border-line bg-surface px-4 py-3 text-sm text-muted">{t('games.noVoice')}</p>
           ) : enough ? (
             <>
+              <GameSetup meta={meta} guest={viewer.isGuest} pool={all} options={options} onOptions={setOptions} picked={picked} onPicked={setPicked} />
+              {!ranked && <p className="text-xs text-subtle">{t('games.setup.practice')}</p>}
               <div className="flex flex-wrap justify-center gap-2">
                 <button type="button" className="btn btn-primary h-12 px-6" onClick={() => start()}>
                   <Play className="size-5" />
@@ -186,7 +197,7 @@ export function GameShell({ meta, embedded = false }: { meta: GameMeta; embedded
             </div>
           }
         >
-          <Game key={round} words={playing} onFinish={finish} />
+          <Game key={round} words={playing} onFinish={finish} options={options} />
         </Suspense>
       )}
 

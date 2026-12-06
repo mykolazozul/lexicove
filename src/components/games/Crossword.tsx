@@ -35,10 +35,12 @@ export type SharedGrid = {
 }
 
 /** Clues are the translations; fill in the English words. The time is the score, plus 15 seconds a hint. */
-export function Crossword({ words, onFinish, shared }: GameProps & { shared?: SharedGrid }) {
+export function Crossword({ words, onFinish, shared, options }: GameProps & { shared?: SharedGrid }) {
   const { t } = useTranslation()
   const sound = useSound()
-  const built = useMemo(() => (shared ? null : buildCrossword(words.map((w) => ({ word: w.word, clue: w.translation })), 8)), [words, shared])
+  // Small: four words for a quick one; big: fourteen.
+  const size = options?.size === 'small' ? 4 : options?.size === 'big' ? 14 : 8
+  const built = useMemo(() => (shared ? null : buildCrossword(words.map((w) => ({ word: w.word, clue: w.translation })), size)), [words, shared, size])
   const puzzle = shared ? shared.puzzle : built
   const started = useRef(Date.now())
   const [seconds, setSeconds] = useState(0)

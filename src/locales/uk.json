@@ -360,6 +360,7 @@
     "newBest": "Новий рекорд!",
     "start": "Почати",
     "again": "Ще раз",
+    "setup": {"allLevels":"Усі рівні","words":"Слова","mine":"Мої слова","pick":"Вибрати слова","pickedCount_one":"Вибрано {{count}} слово","pickedCount_few":"Вибрано {{count}} слова","pickedCount_many":"Вибрано {{count}} слів","pickedCount_other":"Вибрано {{count}} слова","time":"Час","seconds_one":"{{count}} с","seconds_few":"{{count}} с","seconds_many":"{{count}} с","seconds_other":"{{count}} с","minutes_one":"{{count}} хв","minutes_few":"{{count}} хв","minutes_many":"{{count}} хв","minutes_other":"{{count}} хв","size":"Розмір","sizes":{"small":"Малий · 4 слова","normal":"Звичайний · 8","big":"Великий · 14"},"practice":"Налаштовано не як зазвичай: тренувальний раунд, досвід дає, а рекорд не ставить.","pickTitle":"Слова для цієї гри","pickHint_one":"Вибери щонайменше {{count}} слово.","pickHint_few":"Вибери щонайменше {{count}} слова.","pickHint_many":"Вибери щонайменше {{count}} слів.","pickHint_other":"Вибери щонайменше {{count}} слова.","search":"Пошук","all":"Усі слова","use_one":"Грати {{count}} слово","use_few":"Грати {{count}} слова","use_many":"Грати {{count}} слів","use_other":"Грати {{count}} слова"},
     "noVoice": "Ця гра потребує голосу пристрою, а в цьому браузері його немає. Відкрий Lexicove в Chrome, Edge чи Safari, щоб пограти.",
     "replayMisses": "Переграти помилки · {{count}}",
     "missedWords": "Слова, які варто повторити",

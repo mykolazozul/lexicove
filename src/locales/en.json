@@ -346,6 +346,7 @@
     "newBest": "New best!",
     "start": "Start",
     "again": "Play again",
+    "setup": {"allLevels":"All levels","words":"Words","mine":"My words","pick":"Pick words","pickedCount_one":"{{count}} word picked","pickedCount_other":"{{count}} words picked","time":"Time","seconds_one":"{{count}} sec","seconds_other":"{{count}} sec","minutes_one":"{{count}} min","minutes_other":"{{count}} min","size":"Size","sizes":{"small":"Small · 4 words","normal":"Usual · 8","big":"Big · 14"},"practice":"Set up differently from usual: a practice round that pays XP but sets no record.","pickTitle":"Words for this game","pickHint_one":"Pick at least {{count}} word.","pickHint_other":"Pick at least {{count}} words.","search":"Search","all":"All words","use_one":"Play {{count}} word","use_other":"Play {{count}} words"},
     "noVoice": "This game needs your device’s voice, and this browser has none. Open Lexicove in Chrome, Edge or Safari to play it.",
     "replayMisses": "Replay mistakes · {{count}}",
     "missedWords": "Words to go over",

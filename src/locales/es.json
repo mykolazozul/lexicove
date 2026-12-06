@@ -347,6 +347,7 @@
     "newBest": "¡Nuevo récord!",
     "start": "Empezar",
     "again": "Jugar otra vez",
+    "setup": {"allLevels":"Todos los niveles","words":"Palabras","mine":"Mis palabras","pick":"Elegir palabras","pickedCount_one":"{{count}} palabra elegida","pickedCount_other":"{{count}} palabras elegidas","time":"Tiempo","seconds_one":"{{count}} s","seconds_other":"{{count}} s","minutes_one":"{{count}} min","minutes_other":"{{count}} min","size":"Tamaño","sizes":{"small":"Pequeño · 4 palabras","normal":"Normal · 8","big":"Grande · 14"},"practice":"Configurado distinto de lo habitual: una ronda de práctica que da XP pero no marca récord.","pickTitle":"Palabras para este juego","pickHint_one":"Elige al menos {{count}} palabra.","pickHint_other":"Elige al menos {{count}} palabras.","search":"Buscar","all":"Todas las palabras","use_one":"Jugar con {{count}} palabra","use_other":"Jugar con {{count}} palabras"},
     "noVoice": "Este juego necesita la voz del dispositivo y este navegador no tiene ninguna. Abre Lexicove en Chrome, Edge o Safari para jugar.",
     "replayMisses": "Repetir errores · {{count}}",
     "missedWords": "Palabras para repasar",

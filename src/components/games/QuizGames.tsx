@@ -157,11 +157,11 @@ export function MatchPairs({ words, onFinish }: GameProps) {
 const SPEED_SECONDS = 60
 
 /** As many translations as you can pick in a minute. */
-export function SpeedRound({ words, onFinish }: GameProps) {
+export function SpeedRound({ words, onFinish, options }: GameProps) {
   const sound = useSound()
   const [score, setScore] = useState(0)
   const scoreRef = useRef(0)
-  const left = useCountdown(SPEED_SECONDS, () => onFinish(scoreRef.current))
+  const left = useCountdown(options?.seconds ?? SPEED_SECONDS, () => onFinish(scoreRef.current))
   const deck = useRef<GameWord[]>([])
   const next = useCallback(() => {
     if (deck.current.length === 0) deck.current = shuffle(words)
@@ -196,7 +196,7 @@ export function SpeedRound({ words, onFinish }: GameProps) {
 
   return (
     <div className="flex flex-col gap-4">
-      <TimerBar left={left} total={SPEED_SECONDS} score={score} />
+      <TimerBar left={left} total={options?.seconds ?? SPEED_SECONDS} score={score} />
       <Card glow className="flex flex-col gap-5">
         <p lang="en" className="text-center font-display text-3xl font-semibold break-words sm:text-4xl">
           {question.word.word}
@@ -233,12 +233,12 @@ export function SpeedRound({ words, onFinish }: GameProps) {
 const TRUE_FALSE_SECONDS = 60
 
 /** A word and a translation: right or wrong? A wrong call costs a point. */
-export function TrueOrFalse({ words, onFinish }: GameProps) {
+export function TrueOrFalse({ words, onFinish, options }: GameProps) {
   const { t } = useTranslation()
   const sound = useSound()
   const [score, setScore] = useState(0)
   const scoreRef = useRef(0)
-  const left = useCountdown(TRUE_FALSE_SECONDS, () => onFinish(Math.max(0, scoreRef.current)))
+  const left = useCountdown(options?.seconds ?? TRUE_FALSE_SECONDS, () => onFinish(Math.max(0, scoreRef.current)))
   const next = useCallback(() => {
     const word = words[Math.floor(Math.random() * words.length)]!
     const honest = Math.random() < 0.5
@@ -270,7 +270,7 @@ export function TrueOrFalse({ words, onFinish }: GameProps) {
 
   return (
     <div className="flex flex-col gap-4">
-      <TimerBar left={left} total={TRUE_FALSE_SECONDS} score={score} />
+      <TimerBar left={left} total={options?.seconds ?? TRUE_FALSE_SECONDS} score={score} />
       <Card
         glow
         className={cx(

@@ -34,7 +34,7 @@ export function hideLetters(word: string, random = Math.random): string[] {
 }
 
 /** The word with some letters gone and its translation: type it whole. A clean answer is 2 points, after a hint 1. */
-export function GapsGame({ words, onFinish }: GameProps) {
+export function GapsGame({ words, onFinish, options }: GameProps) {
   const { t } = useTranslation()
   const sound = useSound()
   const deal = useDeck(words)
@@ -48,7 +48,7 @@ export function GapsGame({ words, onFinish }: GameProps) {
   const [right, setRight] = useState<boolean | null>(null)
   const scoreRef = useRef(0)
   const [score, setScore] = useState(0)
-  const left = useCountdown(GAPS_SECONDS, () => onFinish(scoreRef.current))
+  const left = useCountdown(options?.seconds ?? GAPS_SECONDS, () => onFinish(scoreRef.current))
 
   function next() {
     setCard(make())
@@ -80,7 +80,7 @@ export function GapsGame({ words, onFinish }: GameProps) {
 
   return (
     <div className="flex flex-col gap-4">
-      <TimerBar left={left} total={GAPS_SECONDS} score={score} />
+      <TimerBar left={left} total={options?.seconds ?? GAPS_SECONDS} score={score} />
       <Card glow className="flex flex-col items-center gap-4 py-8 text-center">
         <p
           lang="en"
@@ -121,7 +121,7 @@ export function GapsGame({ words, onFinish }: GameProps) {
 const TRANSLATE_SECONDS = 60
 
 /** The translation shown, the English word typed: as many as fit in a minute. A typo still counts. */
-export function TranslateGame({ words, onFinish }: GameProps) {
+export function TranslateGame({ words, onFinish, options }: GameProps) {
   const { t } = useTranslation()
   const sound = useSound()
   const deal = useDeck(words)
@@ -130,7 +130,7 @@ export function TranslateGame({ words, onFinish }: GameProps) {
   const [right, setRight] = useState<boolean | null>(null)
   const scoreRef = useRef(0)
   const [score, setScore] = useState(0)
-  const left = useCountdown(TRANSLATE_SECONDS, () => onFinish(scoreRef.current))
+  const left = useCountdown(options?.seconds ?? TRANSLATE_SECONDS, () => onFinish(scoreRef.current))
 
   function next() {
     setWord(deal())
@@ -154,7 +154,7 @@ export function TranslateGame({ words, onFinish }: GameProps) {
 
   return (
     <div className="flex flex-col gap-4">
-      <TimerBar left={left} total={TRANSLATE_SECONDS} score={score} />
+      <TimerBar left={left} total={options?.seconds ?? TRANSLATE_SECONDS} score={score} />
       <Card glow className="flex flex-col items-center gap-4 py-8 text-center">
         <p lang="uk" className="font-display text-2xl font-semibold text-balance sm:text-3xl">{word.translation}</p>
         {right === false && (
@@ -197,7 +197,7 @@ export function englishOf(line: string): string {
 }
 
 /** An example of the word cut into its words: tap them in order. Each sentence is a point. */
-export function SentenceGame({ words, onFinish }: GameProps) {
+export function SentenceGame({ words, onFinish, options }: GameProps) {
   const { t } = useTranslation()
   const sound = useSound()
   const pool = useMemo(
@@ -225,7 +225,7 @@ export function SentenceGame({ words, onFinish }: GameProps) {
   const [right, setRight] = useState<boolean | null>(null)
   const scoreRef = useRef(0)
   const [score, setScore] = useState(0)
-  const left = useCountdown(SENTENCE_SECONDS, () => onFinish(scoreRef.current))
+  const left = useCountdown(options?.seconds ?? SENTENCE_SECONDS, () => onFinish(scoreRef.current))
 
   function next() {
     setCard(make())
@@ -255,7 +255,7 @@ export function SentenceGame({ words, onFinish }: GameProps) {
 
   return (
     <div className="flex flex-col gap-4">
-      <TimerBar left={left} total={SENTENCE_SECONDS} score={score} />
+      <TimerBar left={left} total={options?.seconds ?? SENTENCE_SECONDS} score={score} />
       <Card glow className="flex flex-col gap-5">
         <p className="text-center text-sm text-muted">
           {t('games.sentence.with', { word: card.word.word })} · <span lang="uk">{card.word.translation}</span>
