@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildCrossword, buildWordSearch, letterWords, lineBetween, scramble, snapLine, wordleMarks, type GameWord } from './games'
+import { bestKey, buildCrossword, fromBestKey, GAMES, gameVariant, variantLabel, buildWordSearch, letterWords, lineBetween, scramble, snapLine, wordleMarks, type GameWord } from './games'
 
 /** A repeatable random source, so failures can be replayed. */
 function seeded(seed: number) {
@@ -117,5 +117,31 @@ describe('drawing a line in the word search', () => {
       const to = snapLine(from, ((i * 13) % 100) / 10, ((i * 29) % 100) / 10, 10)
       expect(lineBetween(from, to)).not.toBeNull()
     }
+  })
+})
+
+describe('records by setup', () => {
+  const speed = GAMES.find((g) => g.id === 'speed')!
+  const crossword = GAMES.find((g) => g.id === 'crossword')!
+  const t = (key: string, o?: Record<string, unknown>) => `${key}:${o?.count ?? ''}`
+
+  it('the usual setup has no variant; other times and sizes do', () => {
+    expect(gameVariant(speed)).toBe('')
+    expect(gameVariant(speed, { seconds: 60 })).toBe('')
+    expect(gameVariant(speed, { seconds: 30 })).toBe('t30')
+    expect(gameVariant(crossword, { size: 'normal' })).toBe('')
+    expect(gameVariant(crossword, { size: 'big' })).toBe('big')
+    // A size means nothing for a game without sizes.
+    expect(gameVariant(speed, { size: 'big' })).toBe('')
+  })
+
+  it('keys and labels go both ways', () => {
+    expect(bestKey('speed')).toBe('speed')
+    expect(bestKey('speed', 't30')).toBe('speed:t30')
+    expect(fromBestKey('speed:t30')).toEqual({ game: 'speed', variant: 't30' })
+    expect(fromBestKey('wordle')).toEqual({ game: 'wordle', variant: '' })
+    expect(variantLabel('t120', t)).toBe('games.setup.minutes:2')
+    expect(variantLabel('t30-big', t)).toBe('games.setup.seconds:30 · games.setup.sizes.big:')
+    expect(variantLabel('', t)).toBe('')
   })
 })

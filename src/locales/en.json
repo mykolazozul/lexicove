@@ -395,14 +395,15 @@
         "normal": "Usual · 8",
         "big": "Big · 14"
       },
-      "practice": "Set up differently from usual: a practice round that pays XP but sets no record.",
+      "practice": "Words picked by hand: a practice round that pays XP but sets no record.",
       "pickTitle": "Words for this game",
       "pickHint_one": "Pick at least {{count}} word.",
       "pickHint_other": "Pick at least {{count}} words.",
       "search": "Search",
       "all": "All words",
       "use_one": "Play {{count}} word",
-      "use_other": "Play {{count}} words"
+      "use_other": "Play {{count}} words",
+      "ownRecord": "{{setup}} has records of its own: you and your friends are compared only in the same setup."
     },
     "noVoice": "This game needs your device’s voice, and this browser has none. Open Lexicove in Chrome, Edge or Safari to play it.",
     "replayMisses": "Replay mistakes · {{count}}",

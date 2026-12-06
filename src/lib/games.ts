@@ -55,6 +55,43 @@ export const GAMES: GameMeta[] = [
   { id: 'family', emoji: '🌳', better: 'higher', needs: 1, seconds: 60, ownList: true, english: true },
 ]
 
+/**
+ * Which setup a round was played in, for its records: '' the usual one, otherwise its time and
+ * crossword size ("t30", "big", "t120"). A record counts only against the same setup.
+ */
+export function gameVariant(meta: GameMeta, options: { seconds?: number; size?: 'small' | 'normal' | 'big' } = {}): string {
+  const parts: string[] = []
+  if (meta.seconds && options.seconds && options.seconds !== meta.seconds) parts.push(`t${options.seconds}`)
+  if (meta.sizes && options.size && options.size !== 'normal') parts.push(options.size)
+  return parts.join('-')
+}
+
+/** Where a best is kept on the device: the game, and its setup when not the usual one. */
+export function bestKey(game: GameId, variant = ''): string {
+  return variant ? `${game}:${variant}` : game
+}
+
+/** A key back into the game and its setup. */
+export function fromBestKey(key: string): { game: GameId; variant: string } {
+  const [game, variant = ''] = key.split(':')
+  return { game: game as GameId, variant }
+}
+
+/** A setup in words: "30 sec", "Big", "2 min · Small". Empty for the usual one. */
+export function variantLabel(variant: string, t: (key: string, options?: Record<string, unknown>) => string): string {
+  if (!variant) return ''
+  return variant
+    .split('-')
+    .map((part) => {
+      if (part.startsWith('t')) {
+        const seconds = Number(part.slice(1))
+        return seconds >= 60 && seconds % 60 === 0 ? t('games.setup.minutes', { count: seconds / 60 }) : t('games.setup.seconds', { count: seconds })
+      }
+      return t(`games.setup.sizes.${part}`)
+    })
+    .join(' · ')
+}
+
 export function gameMeta(id: string): GameMeta | undefined {
   return GAMES.find((game) => game.id === id)
 }
@@ -133,7 +170,8 @@ export async function loadDeckWords(level: DeckLevel): Promise<GameWord[]> {
 type GamesState = {
   source: 'mine' | 'deck'
   level: DeckLevel
-  best: Partial<Record<GameId, number>>
+  /** Best scores by game, and by game and setup ("speed:t30"); see bestKey. */
+  best: Partial<Record<string, number>>
   /** The account these bests belong to (unset: played signed out on this device). */
   owner?: string
   /** Games pinned to the top of the Games page and under Profile in the side menu, in order. */
@@ -142,7 +180,7 @@ type GamesState = {
   setSource: (source: 'mine' | 'deck') => void
   setLevel: (level: DeckLevel) => void
   /** Saves a score; true when it beats the best so far. */
-  record: (game: GameId, score: number) => boolean
+  record: (game: GameId, score: number, variant?: string) => boolean
 }
 
 export const useGames = create<GamesState>()(
@@ -158,11 +196,12 @@ export const useGames = create<GamesState>()(
       },
       setSource: (source) => set({ source }),
       setLevel: (level) => set({ level }),
-      record: (game, score) => {
+      record: (game, score, variant = '') => {
         const meta = gameMeta(game)
-        const previous = get().best[game]
+        const key = bestKey(game, variant)
+        const previous = get().best[key]
         const better = previous === undefined || (meta?.better === 'lower' ? score < previous : score > previous)
-        if (better) set({ best: { ...get().best, [game]: score } })
+        if (better) set({ best: { ...get().best, [key]: score } })
         return better
       },
     }),

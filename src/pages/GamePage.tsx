@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { ArrowLeft, Loader2, Play, RotateCcw, Target, Trophy } from '../components/icons'
 import { Confetti } from '../components/Confetti'
 import { Card } from '../components/ui'
-import { favourWeak, formatScore, gameMeta, loadDeckWords, playable, useGames, type GameId, type GameMeta, type GameWord } from '../lib/games'
+import { bestKey, favourWeak, formatScore, gameMeta, gameVariant, variantLabel, loadDeckWords, playable, useGames, type GameId, type GameMeta, type GameWord } from '../lib/games'
 import { clearMisses, takeMisses } from '../lib/gameMisses'
 import { importFresh } from '../lib/reload'
 import { useSpeechReady } from '../lib/speech'
@@ -93,7 +93,6 @@ function useGameWords(meta: GameMeta): { words: GameWord[] | null; fromDeck: boo
 export function GameShell({ meta, embedded = false }: { meta: GameMeta; embedded?: boolean }) {
   const { t } = useTranslation()
   const { words, fromDeck, all } = useGameWords(meta)
-  const best = useGames((s) => s.best[meta.id])
   const record = useGames((s) => s.record)
   const [phase, setPhase] = useState<'intro' | 'play' | 'over'>('intro')
   const [round, setRound] = useState(0)
@@ -109,9 +108,11 @@ export function GameShell({ meta, embedded = false }: { meta: GameMeta; embedded
   const [picked, setPicked] = useState<Set<string> | null>(null)
   const chosenWords = useMemo(() => (picked && all ? all.filter((w) => picked.has(w.id)) : words), [picked, all, words])
   const playing = replay ?? chosenWords
-  // Only a round played the usual way can set a record (a longer time or fewer words would
-  // make it unfair); the others still pay XP.
-  const ranked = !replay && !picked && (!options.seconds || options.seconds === meta.seconds) && (options.size ?? 'normal') === 'normal'
+  // Each setup (time, crossword size) keeps records of its own, compared only with the same
+  // setup; words picked by hand or a replay of the missed ones are practice (they still pay XP).
+  const variant = gameVariant(meta, options)
+  const best = useGames((s) => s.best[bestKey(meta.id, variant)])
+  const ranked = !replay && !picked
 
   function start(only: GameWord[] | null = null) {
     setReplay(only)
@@ -123,14 +124,14 @@ export function GameShell({ meta, embedded = false }: { meta: GameMeta; embedded
 
   function finish(score: number) {
     setMisses(takeMisses())
-    setResult({ score, newBest: ranked ? record(meta.id, score) : false })
+    setResult({ score, newBest: ranked ? record(meta.id, score, variant) : false })
     setReward(null)
     setPhase('over')
     // XP and coins are worked out on the server: a right answer is worth 1 XP, the first game of
     // the day and a new best pay coins.
     if (!viewer.isGuest) {
       const correct = meta.better === 'lower' ? (playing?.length ?? 0) : Math.round(score)
-      void gameReward(meta.id, score, correct, ranked).then((r) => {
+      void gameReward(meta.id, score, correct, ranked, variant).then((r) => {
         setReward(r)
         if (r && (r.xp > 0 || r.coins > 0)) void useProfile.getState().refresh()
       })
@@ -174,7 +175,7 @@ export function GameShell({ meta, embedded = false }: { meta: GameMeta; embedded
           ) : enough ? (
             <>
               <GameSetup meta={meta} guest={viewer.isGuest} pool={all} options={options} onOptions={setOptions} picked={picked} onPicked={setPicked} />
-              {!ranked && <p className="text-xs text-subtle">{t('games.setup.practice')}</p>}
+              {!ranked ? <p className="text-xs text-subtle">{t('games.setup.practice')}</p> : variant && <p className="text-xs text-subtle">{t('games.setup.ownRecord', { setup: variantLabel(variant, t) })}</p>}
               <div className="flex flex-wrap justify-center gap-2">
                 <button type="button" className="btn btn-primary h-12 px-6" onClick={() => start()}>
                   <Play className="size-5" />

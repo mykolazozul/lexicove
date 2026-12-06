@@ -2,14 +2,45 @@
 // (a friend beat my record). Shows them as toasts unless friend alerts are off in Settings.
 
 import i18n from 'i18next'
-import { gameMeta, formatScore } from './games'
+import { gameMeta, formatScore, variantLabel } from './games'
 import { supabase } from './supabase'
 import { useSettings } from '../stores/settings'
 import { toast } from '../stores/toast'
 
 type Pulse = {
   online: Array<{ id: string; name: string }>
-  notes: Array<{ kind: string; from: string; name: string | null; data: { game?: string; score?: number } }>
+  notes: Array<{ kind: string; from: string; name: string | null; data: { game?: string; variant?: string; score?: number } }>
+}
+
+/** Away for less than this and back again isn't news: no "came online" for a short break. */
+export const AWAY_MS = 10 * 60_000
+const SEEN_KEY = 'lexicove-friends-seen'
+
+/**
+ * The friends who have just come online after a real absence: online now, not online at the last
+ * look, and not seen online for AWAY_MS before that (a dropped connection, a page reloaded or a
+ * minute away doesn't count). Also gives the updated "last seen online" times.
+ */
+export function cameOnline(
+  online: readonly string[],
+  before: ReadonlySet<string>,
+  lastSeen: Readonly<Record<string, number>>,
+  now: number,
+): { arrived: string[]; seen: Record<string, number> } {
+  const arrived = online.filter((id) => !before.has(id) && now - (lastSeen[id] ?? 0) > AWAY_MS)
+  const seen: Record<string, number> = {}
+  // Kept for a day at most: older ones mean nothing any more.
+  for (const [id, at] of Object.entries(lastSeen)) if (now - at < 86_400_000) seen[id] = at
+  for (const id of online) seen[id] = now
+  return { arrived, seen }
+}
+
+function readSeen(): Record<string, number> {
+  try {
+    return JSON.parse(localStorage.getItem(SEEN_KEY) ?? '{}') as Record<string, number>
+  } catch {
+    return {}
+  }
 }
 
 /** Starts the pulse; returns a stop function. */
@@ -23,9 +54,17 @@ export function startFriendPulse(): () => void {
     const pulse = data as Pulse
     const alerts = useSettings.getState().friendAlerts
     const now = new Set(pulse.online.map((f) => f.id))
-    // The first look only learns who's there already; after that, newcomers get a toast.
+    // The first look only learns who's there already; after that, a friend back after a real
+    // absence gets a toast. When each was last seen online is kept on the device (and shared by
+    // its tabs), so a reload or a second tab doesn't announce everyone again.
+    const { arrived, seen } = cameOnline([...now], known ?? now, readSeen(), Date.now())
+    try {
+      localStorage.setItem(SEEN_KEY, JSON.stringify(seen))
+    } catch {
+      // Storage full or off: only this tab's memory, then.
+    }
     if (known && alerts) {
-      for (const friend of pulse.online) if (!known.has(friend.id)) toast(i18n.t('friends.cameOnline', { name: friend.name }), 'ok', '🟢')
+      for (const friend of pulse.online) if (arrived.includes(friend.id)) toast(i18n.t('friends.cameOnline', { name: friend.name }), 'ok', '🟢')
     }
     known = now
     // Being verified is news whatever the friend alerts say.
@@ -38,7 +77,8 @@ export function startFriendPulse(): () => void {
       toast(
         i18n.t('friends.beatRecord', {
           name: note.name ?? '?',
-          game: i18n.t(`games.items.${meta.id}.name`),
+          // The setup the record was set in, when not the usual one: "Speed round (30 sec)".
+          game: [i18n.t(`games.items.${meta.id}.name`), variantLabel(note.data.variant ?? '', i18n.t.bind(i18n) as never)].filter(Boolean).join(' · '),
           score: formatScore(meta, note.data.score ?? 0, i18n.t.bind(i18n) as never),
         }),
         'reward',
