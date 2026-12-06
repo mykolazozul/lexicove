@@ -3220,5 +3220,71 @@
       "username_too_soon": "You can change your username again on {{date}}",
       "unknown": "Couldn’t save. Please try again."
     }
+  },
+  "listen": {
+    "button": "Listening",
+    "hint": "Listening practice on this book: dictation, gaps, which one was said, word order",
+    "title": "Listening",
+    "subtitle": "Hear the book sentence by sentence and show what you caught.",
+    "noVoice": "This device has no voice for the book’s language, so there’s nothing to hear. Try another browser or install a voice in the system settings.",
+    "what": "What to listen to",
+    "how": "Exercise",
+    "speed": "Speed",
+    "slower": "Slower",
+    "normal": "Normal",
+    "scopes": {
+      "text": "Selected text",
+      "page": "This page",
+      "paragraph": "A paragraph",
+      "chapter": "The chapter",
+      "book": "The whole book"
+    },
+    "prevParagraph": "Previous paragraph",
+    "nextParagraph": "Next paragraph",
+    "nothing": "Nothing here to listen to.",
+    "sentences_one": "{{count}} sentence",
+    "sentences_other": "{{count}} sentences",
+    "start": "Start listening",
+    "play": "Play again",
+    "slow": "Slowly",
+    "slowHint": "The same sentence, slower",
+    "modes": {
+      "dictation": {
+        "name": "Dictation",
+        "short": "Hear a sentence, write it down",
+        "task": "Write down what you hear. Capitals and commas don’t count."
+      },
+      "gaps": {
+        "name": "Gaps by ear",
+        "short": "Fill in the missing words while listening",
+        "task": "Fill in the missing words."
+      },
+      "which": {
+        "name": "Which one was it?",
+        "short": "Three sentences differ by a word: pick the one said",
+        "task": "Which sentence did you hear?"
+      },
+      "order": {
+        "name": "Word order",
+        "short": "Put the words in the order you hear",
+        "task": "Tap the words in the order you hear them."
+      }
+    },
+    "typeHere": "Type what you hear…",
+    "accent": "Right, but mind the accents",
+    "missing": "Left out",
+    "extra": "Not in the sentence: {{words}}",
+    "wordsRight": "{{right}} of {{total}} words",
+    "gap": "Missing word {{n}}",
+    "youWrote": "You wrote: {{words}}",
+    "result": "{{percent}}% heard",
+    "verdict": {
+      "great": "A sharp ear! Try a longer piece or a faster speed.",
+      "good": "Good. Listen once more to the ones you missed.",
+      "more": "Try a slower speed or a single paragraph first."
+    },
+    "missedWords": "Words you didn’t catch — add them to your words?",
+    "again": "Again",
+    "share": "Listen to it"
   }
 }

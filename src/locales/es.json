@@ -3231,5 +3231,71 @@
       "username_too_soon": "Podrás cambiar tu nombre de usuario de nuevo el {{date}}",
       "unknown": "No se pudo guardar. Inténtalo de nuevo."
     }
+  },
+  "listen": {
+    "button": "Escucha",
+    "hint": "Práctica de escucha con este libro: dictado, huecos, cuál se dijo, orden de palabras",
+    "title": "Escucha",
+    "subtitle": "Escucha el libro frase a frase y muestra lo que has captado.",
+    "noVoice": "Este dispositivo no tiene voz para el idioma del libro, así que no hay nada que escuchar. Prueba otro navegador o instala una voz en los ajustes del sistema.",
+    "what": "Qué escuchar",
+    "how": "Ejercicio",
+    "speed": "Velocidad",
+    "slower": "Más lento",
+    "normal": "Normal",
+    "scopes": {
+      "text": "Texto seleccionado",
+      "page": "Esta página",
+      "paragraph": "Un párrafo",
+      "chapter": "El capítulo",
+      "book": "Todo el libro"
+    },
+    "prevParagraph": "Párrafo anterior",
+    "nextParagraph": "Párrafo siguiente",
+    "nothing": "Aquí no hay nada que escuchar.",
+    "sentences_one": "{{count}} frase",
+    "sentences_other": "{{count}} frases",
+    "start": "Empezar a escuchar",
+    "play": "Escuchar otra vez",
+    "slow": "Despacio",
+    "slowHint": "La misma frase, más despacio",
+    "modes": {
+      "dictation": {
+        "name": "Dictado",
+        "short": "Escucha una frase y escríbela",
+        "task": "Escribe lo que oyes. Mayúsculas y comas no cuentan."
+      },
+      "gaps": {
+        "name": "Huecos de oído",
+        "short": "Completa las palabras que faltan mientras escuchas",
+        "task": "Completa las palabras que faltan."
+      },
+      "which": {
+        "name": "¿Cuál se dijo?",
+        "short": "Tres frases difieren en una palabra: elige la que oíste",
+        "task": "¿Qué frase has oído?"
+      },
+      "order": {
+        "name": "Orden de palabras",
+        "short": "Ordena las palabras como las oyes",
+        "task": "Toca las palabras en el orden en que las oyes."
+      }
+    },
+    "typeHere": "Escribe lo que oyes…",
+    "accent": "Bien, pero ojo con las tildes",
+    "missing": "Falta",
+    "extra": "No estaba en la frase: {{words}}",
+    "wordsRight": "{{right}} de {{total}} palabras",
+    "gap": "Palabra que falta {{n}}",
+    "youWrote": "Escribiste: {{words}}",
+    "result": "{{percent}}% captado",
+    "verdict": {
+      "great": "¡Buen oído! Prueba un fragmento más largo o la velocidad normal.",
+      "good": "Bien. Vuelve a escuchar lo que se te escapó.",
+      "more": "Prueba más despacio o primero un solo párrafo."
+    },
+    "missedWords": "Palabras que no captaste: ¿añadirlas a tus palabras?",
+    "again": "Otra vez",
+    "share": "Escuchar"
   }
 }

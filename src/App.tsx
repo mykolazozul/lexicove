@@ -50,6 +50,7 @@ const SessionPage = page(() => import('./pages/SessionPage'), 'SessionPage')
 const ConfusionsPage = page(() => import('./pages/ConfusionsPage'), 'ConfusionsPage')
 const TrialPage = page(() => import('./pages/TrialPage'), 'TrialPage')
 const QuestPage = page(() => import('./pages/QuestPage'), 'QuestPage')
+const ListenPage = page(() => import('./pages/ListenPage'), 'ListenPage')
 const ShopPage = page(() => import('./pages/ShopPage'), 'ShopPage')
 const ProfilePage = page(() => import('./pages/ProfilePage'), 'ProfilePage')
 const PersonPage = page(() => import('./pages/PersonPage'), 'PersonPage')
@@ -127,6 +128,7 @@ const router = createBrowserRouter([
       { path: 'learn/confusions', element: <Lazy><ConfusionsPage /></Lazy> },
       { path: 'learn/trial', element: <Lazy><TrialPage /></Lazy> },
       { path: 'quest/:id', element: <Lazy><QuestPage /></Lazy> },
+      { path: 'listen/:id', element: <Lazy><ListenPage /></Lazy> },
       { path: 'learn/:mode', element: <Lazy><SessionPage /></Lazy> },
       { path: 'words', element: <Lazy><WordsPage /></Lazy> },
       { path: 'reader', element: <Lazy><ReaderPage /></Lazy> },

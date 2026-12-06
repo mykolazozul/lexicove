@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { AnimatePresence, motion } from 'motion/react'
-import { ArrowLeft, BookText, Captions, Check, CloudOff, Download, ImagePlus, Loader2, Monitor, Palette, PenLine, Plus, Share, Sparkles, Trash2, Upload, X } from '../components/icons'
+import { ArrowLeft, BookText, Captions, Check, CloudOff, Download, Headphones, ImagePlus, Loader2, Monitor, Palette, PenLine, Plus, Share, Sparkles, Trash2, Upload, X } from '../components/icons'
 import { createShare, saveToDevice, sendLink } from '../lib/reader/share'
 import { confirmDialog } from '../components/Confirm'
 import { Field, Modal } from '../components/Modal'
@@ -217,10 +217,16 @@ function DocCard({ doc, here, onOpen }: { doc: ReaderDoc; here: boolean; onOpen:
         </span>
       </button>
       {!elsewhere && (
-        <Link to={`/quest/${doc.id}`} className="inline-flex items-center gap-1.5 self-start rounded-full bg-accent/12 px-3 py-1.5 text-xs font-semibold text-accent hover:bg-accent/20" title={t('quest.hint')}>
-          <Sparkles className="size-3.5" />
-          {t('quest.button')}
-        </Link>
+        <span className="flex flex-wrap gap-1.5">
+          <Link to={`/quest/${doc.id}`} className="inline-flex items-center gap-1.5 rounded-full bg-accent/12 px-3 py-1.5 text-xs font-semibold text-accent hover:bg-accent/20" title={t('quest.hint')}>
+            <Sparkles className="size-3.5" />
+            {t('quest.button')}
+          </Link>
+          <Link to={`/listen/${doc.id}`} className="inline-flex items-center gap-1.5 rounded-full bg-accent/12 px-3 py-1.5 text-xs font-semibold text-accent hover:bg-accent/20" title={t('listen.hint')}>
+            <Headphones className="size-3.5" />
+            {t('listen.button')}
+          </Link>
+        </span>
       )}
       <EditDocDialog doc={doc} open={renaming} onClose={() => setRenaming(false)} />
       {elsewhere && (
@@ -502,6 +508,12 @@ export function ReadPage() {
           <Link to={`/quest/${doc.id}`} title={t('quest.hint')} className="inline-flex h-9 items-center gap-1.5 rounded-full bg-accent/12 px-3 text-xs font-semibold text-accent hover:bg-accent/20">
             <Sparkles className="size-4" />
             <span className="hidden sm:inline">{t('quest.button')}</span>
+          </Link>
+        )}
+        {doc && !viewer.isGuest && (
+          <Link to={`/listen/${doc.id}`} title={t('listen.hint')} aria-label={t('listen.button')} className="inline-flex h-9 items-center gap-1.5 rounded-full bg-accent/12 px-3 text-xs font-semibold text-accent hover:bg-accent/20">
+            <Headphones className="size-4" />
+            <span className="hidden sm:inline">{t('listen.button')}</span>
           </Link>
         )}
         <button type="button" onClick={() => { setWordsOpen((v) => !v); setLookOpen(false) }} title={t('reader.wordsHint')} className="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-xs font-semibold text-fg/80 hover:bg-surface hover:text-fg">

@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEven
 import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { motion } from 'motion/react'
-import { ArrowLeft, ArrowRight, BookMarked, Check, ChevronDown, Clock, Loader2, PenLine, Plus, Sparkles, Share, Trash2, Volume2, X } from '../icons'
+import { ArrowLeft, ArrowRight, BookMarked, Check, ChevronDown, Clock, Headphones, Loader2, PenLine, Plus, Sparkles, Share, Trash2, Volume2, X } from '../icons'
 import { confirmDialog } from '../Confirm'
 import { Checkbox } from '../ui'
 import { normalize, translate } from '../../lib/dictionary'
@@ -576,10 +576,17 @@ export function WordSheet({
           </div>
         ) : tapped.passage ? (
           doc && (
-            <button type="button" className="btn btn-secondary h-11" disabled={busy !== null} onClick={() => void shareQuote(tapped.word)}>
-              <Share className="size-4" />
-              {t('reader.share.quote')}
-            </button>
+            <div className="grid grid-cols-2 gap-2">
+              {/* A selected passage to practise listening on: the exercises take it as it is. */}
+              <Link to={`/listen/${doc.id}`} state={{ text: tapped.word }} className="btn btn-primary h-11">
+                <Headphones className="size-4" />
+                {t('listen.share')}
+              </Link>
+              <button type="button" className="btn btn-secondary h-11" disabled={busy !== null} onClick={() => void shareQuote(tapped.word)}>
+                <Share className="size-4" />
+                {t('reader.share.quote')}
+              </button>
+            </div>
           )
         ) : (
           <div className="flex flex-col gap-2">
