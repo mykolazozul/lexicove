@@ -6,6 +6,7 @@ import { parseCsv } from '../../lib/csv'
 import { useLibrary, type WordInput } from '../../stores/library'
 import { Modal } from '../Modal'
 import { Checkbox } from '../ui'
+import { targetLang } from '../../lib/target'
 
 const IMPORT_FIELDS: WordField[] = ['word', 'translation', 'pronunciation', 'examples', 'explanation', 'category', 'added']
 
@@ -47,7 +48,8 @@ function readWords(text: string): Parsed | null {
 export function ImportDialog({ open, onClose, onDone }: { open: boolean; onClose: () => void; onDone: (count: number) => void }) {
   const { t } = useTranslation()
   const { importWords, sources } = useLibrary()
-  const hasNotion = sources.some((source) => source.kind === 'words')
+  // Notion holds the English words only.
+  const hasNotion = targetLang() === 'en' && sources.some((source) => source.kind === 'words')
   const [parsed, setParsed] = useState<Parsed | null>(null)
   const [fileError, setFileError] = useState<string | null>(null)
   const [toNotion, setToNotion] = useState(true)

@@ -938,6 +938,8 @@
     "searchRules": "Busca reglas",
     "allGroups": "Todas",
     "nothingFound": "No se encontró nada",
+    "otherLang": "Estás aprendiendo {{lang}}: aquí están tus palabras en ese idioma. Notion sigue con las de inglés.",
+    "changeLang": "Cambiar",
     "empty": {
       "title": "Aquí no hay nada todavía",
       "text": "Añade tu primera palabra a mano, importa un CSV o conecta tu tabla de Notion.",
@@ -998,7 +1000,7 @@
       "done_other": "Añadidas {{count}} palabras. ¡Hora de una lección!",
       "nothingNew": "Ya tienes todas estas palabras.",
       "emptyTitle": "Empieza con una baraja inicial",
-      "emptyText": "Elige tu nivel y consigue 40 palabras para tu primera lección en un minuto. O añade tus propias palabras o conecta Notion.",
+      "emptyText": "Elige tu nivel y consigue las palabras para tu primera lección en un minuto. O añade tus propias palabras o conecta Notion.",
       "choose": "Elegir una baraja"
     },
     "csv": {
@@ -1482,6 +1484,7 @@
     "same": "igual que antes",
     "new": "nuevo",
     "vsShort": "vs. antes",
+    "pointsShort": "p.p.",
     "vsPrevious": "Comparado con el periodo anterior",
     "profileLink": "Gráficos de la semana, el mes y el año, habilidades, vocabulario"
   },

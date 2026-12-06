@@ -875,6 +875,8 @@
     "searchRules": "Search rules",
     "allGroups": "All",
     "nothingFound": "Nothing found",
+    "otherLang": "You’re learning {{lang}}: these are your {{lang}} words. Notion stays with your English ones.",
+    "changeLang": "Change",
     "empty": {
       "title": "Nothing here yet",
       "text": "Add your first word by hand, import a CSV or connect your Notion table.",
@@ -923,7 +925,7 @@
       "done_other": "Added {{count}} words. Time for a lesson!",
       "nothingNew": "You already have all of these words.",
       "emptyTitle": "Start with a starter deck",
-      "emptyText": "Pick your level and get 40 words for your first lesson in a minute. Or add your own words or connect Notion.",
+      "emptyText": "Pick your level and get the words for your first lesson in a minute. Or add your own words or connect Notion.",
       "choose": "Choose a deck"
     },
     "csv": {
@@ -1395,6 +1397,7 @@
     "same": "same as before",
     "new": "new",
     "vsShort": "vs before",
+    "pointsShort": "pts",
     "vsPrevious": "Compared with the period before",
     "profileLink": "Charts for the week, month and year, skills, vocabulary"
   },

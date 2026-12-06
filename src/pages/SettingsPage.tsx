@@ -40,6 +40,7 @@ import { useProfile, type PushTopic } from '../stores/profile'
 import { toast } from '../stores/toast'
 import { DAILY_GOALS, DARK_THEMES, LIGHT_THEMES, SHOP_THEMES, UI_STYLES, useSettings, type ThemeChoice, type UiStyle } from '../stores/settings'
 import { LANG_INFO, TARGET_LANGS } from '../lib/target'
+import { LangFlag } from '../components/LangFlag'
 
 const THEME_GROUPS: Array<{ key: 'dark' | 'light'; themes: readonly ThemeChoice[] }> = [
   { key: 'dark', themes: DARK_THEMES },
@@ -192,7 +193,7 @@ export function SettingsPage() {
                   target === code ? 'border-accent bg-accent/12 ring-2 ring-accent/25' : 'border-line bg-surface text-muted hover:text-fg',
                 )}
               >
-                <span className="text-2xl" aria-hidden="true">{LANG_INFO[code].flag}</span>
+                <LangFlag lang={code} className="h-6 w-9" />
                 {LANG_INFO[code].name}
               </button>
             ))}

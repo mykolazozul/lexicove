@@ -162,7 +162,16 @@ export function looksLikeName(text: string, start: number, word: string): boolea
   if (!/^\p{Lu}\p{Ll}/u.test(word)) return false
   const before = text.slice(0, start).replace(/["“‘(\s]+$/u, '')
   if (!before) return false
-  return !/[.!?…:]$/.test(before)
+  if (/[.!?…:]$/.test(before)) return false
+  // A heading in title case ("An Amazing Way to Deal with Change") capitalises ordinary words.
+  const from = Math.max(before.search(/[^.!?…\n]*$/), 0)
+  const rest = text.slice(start)
+  const end = rest.search(/[.!?…\n]/)
+  const to = end === -1 ? text.length : start + end
+  const long = text.slice(from, to).match(/\p{L}{4,}/gu) ?? []
+  const capital = long.filter((w) => /^\p{Lu}/u.test(w)).length
+  if (capital >= 3 && capital / long.length >= 0.6) return false
+  return true
 }
 
 const PARTICLES = new Set(['with', 'up', 'out', 'off', 'on', 'in', 'over', 'through', 'back', 'down', 'away', 'about', 'for', 'into', 'after', 'across', 'along', 'around', 'apart', 'forward', 'ahead', 'by', 'from', 'of', 'to'])

@@ -8,7 +8,7 @@ import { supabase } from '../../lib/supabase'
 import { useViewer } from '../../lib/viewer'
 import { useLibrary } from '../../stores/library'
 import { Card, IconChip } from '../ui'
-import { deckTranslation } from '../../lib/target'
+import { deckTranslation, useTargetLang, type TargetLang } from '../../lib/target'
 
 type DayWord = {
   source: 'mine' | 'deck'
@@ -29,25 +29,29 @@ export function WordOfDayCard() {
   const { t, i18n } = useTranslation()
   const viewer = useViewer()
   const saveWord = useLibrary((s) => s.saveWord)
-  const [word, setWord] = useState<DayWord | null>(null)
+  const [word, setWord] = useState<(DayWord & { lang?: TargetLang }) | null>(null)
+  const target = useTargetLang()
   const [revealed, setRevealed] = useState(false)
   const [saving, setSaving] = useState<'idle' | 'busy' | 'done'>('idle')
 
   useEffect(() => {
     if (!supabase) return
     let alive = true
-    void supabase.rpc('word_of_the_day').then(({ data }) => {
+    // The word of the day is in the language being learnt.
+    void supabase.rpc('word_of_the_day', { p_lang: target }).then(({ data }) => {
       if (alive && data) {
-        // A deck word comes with a Spanish translation too, for a Spanish interface.
-        const day = data as DayWord & { translation_es?: string }
-        setWord(day.translation_es && deckTranslation() === 'es' ? { ...day, translation: day.translation_es } : day)
+        // A deck word comes in more translations; show the reader's (see deckTranslation).
+        const day = data as DayWord & { lang?: TargetLang; translation_es?: string; translation_en?: string }
+        const tr = deckTranslation()
+        const other = tr === 'es' ? day.translation_es : tr === 'en' ? day.translation_en : ''
+        setWord(other ? { ...day, translation: other } : day)
         void prepareSpeech((data as DayWord).word)
       }
     })
     return () => {
       alive = false
     }
-  }, [viewer.isGuest])
+  }, [viewer.isGuest, target])
 
   if (!word) return <Card className="h-full min-h-56 animate-pulse" />
 
@@ -60,7 +64,7 @@ export function WordOfDayCard() {
     if (!word) return
     setSaving('busy')
     try {
-      await saveWord({ lang: 'en', 
+      await saveWord({ lang: word.lang ?? 'en', 
         word: word.word,
         translation: word.translation,
         pronunciation: word.pronunciation,

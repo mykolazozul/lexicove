@@ -76,6 +76,13 @@ describe('looksLikeName', () => {
     expect(looksLikeName(text, text.indexOf('KENNETH'), 'KENNETH')).toBe(false)
     expect(looksLikeName(text, text.indexOf('encounters'), 'encounters')).toBe(false)
   })
+
+  it('leaves ordinary words in a title-case heading alone', () => {
+    const title = 'An Amazing Way to Deal with Change in Your Work and in Your Life'
+    expect(looksLikeName(title, title.indexOf('Amazing'), 'Amazing')).toBe(false)
+    const line = 'Yesterday we met Spencer at the station and talked for hours.'
+    expect(looksLikeName(line, line.indexOf('Spencer'), 'Spencer')).toBe(true)
+  })
 })
 
 describe('partOfSpeech', () => {

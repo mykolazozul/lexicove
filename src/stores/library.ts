@@ -222,9 +222,12 @@ export const useLibrary = create<LibraryState>()((set, get) => ({
   },
 
   importWords: async (rows, toNotion) => {
-    const source = toNotion ? sourceFor(get().sources, 'words') : null
+    // Imported words are in the language being learnt; only English ones go to Notion.
+    const lang = targetLang()
+    const source = toNotion && lang === 'en' ? sourceFor(get().sources, 'words') : null
     const records = rows.map((row) => ({
       ...row,
+      lang,
       added_on: row.added_on ?? today(),
       source_id: source?.id ?? null,
       needs_push: source !== null,

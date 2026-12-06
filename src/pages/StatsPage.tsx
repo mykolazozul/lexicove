@@ -306,7 +306,8 @@ function Delta({ now, before, unit }: { now: number; before: number | undefined;
   const diff = now - before
   if (diff === 0) return <span className="text-xs text-subtle">{t('stats.same')}</span>
   const up = diff > 0
-  const text = unit === 'pt' ? `${up ? '+' : '−'}${Math.abs(diff)}` : before === 0 ? t('stats.new') : `${up ? '+' : '−'}${Math.round((Math.abs(diff) / before) * 100)}%`
+  // Accuracy moves in percentage points; from nothing before, it's simply new.
+  const text = before === 0 ? t('stats.new') : unit === 'pt' ? `${up ? '+' : '−'}${Math.abs(diff)} ${t('stats.pointsShort')}` : before === 0 ? t('stats.new') : `${up ? '+' : '−'}${Math.round((Math.abs(diff) / before) * 100)}%`
   const Icon = up ? ArrowUpRight : ArrowDownRight
   return (
     <span className={cx('inline-flex items-center gap-0.5 text-xs font-semibold', up ? 'text-success' : 'text-muted')} title={t('stats.vsPrevious')}>

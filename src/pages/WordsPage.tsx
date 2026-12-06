@@ -15,6 +15,8 @@ import { cx } from '../lib/cx'
 import { downloadText, toCsv } from '../lib/csv'
 import { NotionError, type AutoLinked } from '../lib/notion'
 import { useViewer } from '../lib/viewer'
+import { LANG_INFO, useTargetLang } from '../lib/target'
+import { LangFlag } from '../components/LangFlag'
 import { useLibrary, type Rule, type Word } from '../stores/library'
 
 type Tab = 'words' | 'rules'
@@ -24,6 +26,7 @@ export function WordsPage() {
   const { t } = useTranslation()
   const viewer = useViewer()
   const { loaded, loading, error, words, rules, sources, load, sync } = useLibrary()
+  const target = useTargetLang()
   const [params, setParams] = useSearchParams()
   const location = useLocation()
   const navigate = useNavigate()
@@ -129,7 +132,16 @@ export function WordsPage() {
   return (
     <div className="flex flex-col gap-5">
       <Reveal>
-        <NotionPanel onAddSource={() => setPickerOpen(true)} onMessage={message} />
+        {/* Notion holds the English words; while another language is learnt, say which one instead. */}
+        {target === 'en' ? (
+          <NotionPanel onAddSource={() => setPickerOpen(true)} onMessage={message} />
+        ) : (
+          <Card className="flex items-center gap-3">
+            <LangFlag lang={target} className="h-6 w-9" />
+            <p className="min-w-0 flex-1 text-sm text-muted">{t('words.otherLang', { lang: LANG_INFO[target].name })}</p>
+            <Link to="/settings" className="btn btn-secondary h-9 shrink-0 px-3 text-sm">{t('words.changeLang')}</Link>
+          </Card>
+        )}
       </Reveal>
 
       <Reveal delay={0.05} className="flex flex-wrap items-center gap-3">
@@ -207,7 +219,7 @@ export function WordsPage() {
       ) : visible.length === 0 ? (
         <EmptyState
           searching={Boolean(query || group)}
-          hasSources={sources.length > 0}
+          hasSources={sources.length > 0 && target === 'en'}
           onAdd={() => openEditor()}
           onDecks={tab === 'words' ? () => setDecksOpen(true) : undefined}
         />
