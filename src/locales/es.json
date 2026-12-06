@@ -355,12 +355,12 @@
     "reward": {
       "first": "primera partida del día",
       "best": "nuevo récord",
-      "all": "los 12 juegos esta semana",
+      "all": "12 juegos distintos esta semana",
       "tired": "tras 10 partidas al día, la mitad de XP",
       "none": "Esta vez sin premio: demasiado pronto tras la última partida o sin respuestas correctas."
     },
     "title": "Juegos",
-    "subtitle": "Quince juegos de palabras de velocidad, escucha, lógica y memoria. Fija tus favoritos; los récords se guardan en tu cuenta.",
+    "subtitle": "Dieciséis juegos de palabras de velocidad, escucha, lógica y memoria. Fija tus favoritos; los récords se guardan en tu cuenta.",
     "cardTitle": "Juegos de palabras",
     "cardText": "Memoria, Wordle, un crucigrama, lluvia de palabras y más, con tus palabras o con las barajas iniciales.",
     "cardCta": "Jugar",
@@ -518,7 +518,10 @@
       "moves_one": "{{count}} jugada",
       "moves_other": "{{count}} jugadas",
       "found": "{{found}} de {{total}} parejas",
-      "hidden": "Carta oculta"
+      "hidden": "boca abajo",
+      "card": "Carta {{n}} de {{total}}: {{state}}",
+      "matched": "pareja encontrada, {{text}}",
+      "open": "boca arriba, {{text}}"
     },
     "listen": {
       "hint": "Escucha y elige el significado",
@@ -559,7 +562,7 @@
       "check": "Comprobar",
       "across": "Horizontales",
       "down": "Verticales",
-      "cell": "Una casilla de la palabra {{number}}"
+      "cellAt": "{{words}}, fila {{row}}, columna {{col}}"
     },
     "search": {
       "found": "{{found}} de {{total}} encontradas",
@@ -2686,7 +2689,7 @@
       },
       "learn": {
         "title": "Repetición espaciada y juegos",
-        "text": "Lecciones cortas: tarjetas que se giran, tests, escritura, escucha y pronunciación en voz alta. Una palabra vuelve justo cuando empieza a olvidarse. Y 15 juegos de palabras, de Verdadero o falso al crucigrama y Arma la frase."
+        "text": "Lecciones cortas: tarjetas que se giran, tests, escritura, escucha y pronunciación en voz alta. Una palabra vuelve justo cuando empieza a olvidarse. Y 16 juegos de palabras, de Verdadero o falso al crucigrama y Arma la frase."
       },
       "play": {
         "title": "Rachas, ligas y duelos",

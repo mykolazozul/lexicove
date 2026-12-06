@@ -68,15 +68,21 @@ export function MemoryGame({ words, onFinish }: GameProps) {
         <span>{t('games.memory.moves', { count: moves })}</span>
         <span>{t('games.memory.found', { found: found.size, total: cards.length / 2 })}</span>
       </GameBar>
+      <p className="sr-only" aria-live="polite">
+        {open.length === 2 ? open.map((key) => cards.find((c) => c.key === key)?.text).join(' · ') : ''}
+      </p>
       <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4">
-        {cards.map((card) => {
+        {cards.map((card, index) => {
           const shown = open.includes(card.key) || found.has(card.pair)
+          // "Card 5: matched, cheese" — where it is and what state it's in, for a screen reader.
+          const state = found.has(card.pair) ? t('games.memory.matched', { text: card.text }) : shown ? t('games.memory.open', { text: card.text }) : t('games.memory.hidden')
           return (
             <button
               key={card.key}
               type="button"
               onClick={() => turn(card)}
-              aria-label={shown ? card.text : t('games.memory.hidden')}
+              aria-label={t('games.memory.card', { n: index + 1, total: cards.length, state })}
+              aria-pressed={shown}
               className={cx(
                 'grid min-h-24 place-items-center rounded-card border-2 p-2 text-center text-sm font-semibold break-words transition-all duration-300 sm:min-h-28 sm:text-base',
                 found.has(card.pair)

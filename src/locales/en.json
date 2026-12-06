@@ -354,12 +354,12 @@
     "reward": {
       "first": "first game of the day",
       "best": "new best",
-      "all": "all 12 games this week",
+      "all": "12 different games this week",
       "tired": "after 10 games a day, half the XP",
       "none": "No reward this time: too soon after the last game, or no right answers."
     },
     "title": "Games",
-    "subtitle": "Fifteen word games for speed, listening, logic and memory. Pin your favourites; best scores stay with your account.",
+    "subtitle": "Sixteen word games for speed, listening, logic and memory. Pin your favourites; best scores stay with your account.",
     "cardTitle": "Word games",
     "cardText": "Memory, Wordle, a crossword, word rain and more, on your own words or the starter decks.",
     "cardCta": "Play",
@@ -517,7 +517,10 @@
       "moves_one": "{{count}} move",
       "moves_other": "{{count}} moves",
       "found": "{{found}} of {{total}} pairs",
-      "hidden": "Hidden card"
+      "hidden": "face down",
+      "card": "Card {{n}} of {{total}}: {{state}}",
+      "matched": "matched, {{text}}",
+      "open": "face up, {{text}}"
     },
     "listen": {
       "hint": "Listen and pick the meaning",
@@ -558,7 +561,7 @@
       "check": "Check",
       "across": "Across",
       "down": "Down",
-      "cell": "A square of word {{number}}"
+      "cellAt": "{{words}}, row {{row}}, column {{col}}"
     },
     "search": {
       "found": "{{found}} of {{total}} found",
@@ -2676,7 +2679,7 @@
       },
       "learn": {
         "title": "Spaced repetition and games",
-        "text": "Short lessons: flashcards that turn, quizzes, typing, listening and speaking aloud. A word comes back just as it starts to fade. And 15 word games, from True or false to a crossword and Build the sentence."
+        "text": "Short lessons: flashcards that turn, quizzes, typing, listening and speaking aloud. A word comes back just as it starts to fade. And 16 word games, from True or false to a crossword and Build the sentence."
       },
       "play": {
         "title": "Streaks, leagues and duels",

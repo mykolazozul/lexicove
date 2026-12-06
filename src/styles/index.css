@@ -1832,6 +1832,17 @@ html[data-frame] .h-dvh {
 .react-wrong { animation: react-wrong 320ms var(--ease-out); }
 .react-pop { animation: react-pop var(--dur-panel) var(--ease-emphasized) both; }
 
+/* A crossword word just filled in right: a soft green wave runs along its squares. */
+@keyframes word-solved {
+  0% { transform: scale(1); background-color: transparent; }
+  35% { transform: scale(1.12); background-color: color-mix(in oklab, var(--success) 45%, transparent); box-shadow: 0 0 14px -2px color-mix(in oklab, var(--success) 70%, transparent); }
+  100% { transform: scale(1); }
+}
+.word-solved { animation: word-solved 650ms var(--ease-out) both; animation-delay: var(--wave, 0ms); position: relative; z-index: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .word-solved { animation: none; }
+}
+
 /* After the turn: flat again, the front out of the way, the answer crisp. */
 .flip-card[data-settled="true"] {
   transform: none;

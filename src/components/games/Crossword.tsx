@@ -86,6 +86,28 @@ export function Crossword({ words, onFinish, shared, options }: GameProps & { sh
     if (active) inputs.current.get(active.cell)?.focus()
   }, [active])
 
+  // A word filled in right lights up, square by square; done once per word.
+  const [wave, setWave] = useState<Map<string, number>>(new Map())
+  const done = useRef(new Set<string>())
+  useEffect(() => {
+    const fresh = new Map<string, number>()
+    for (const entry of puzzle?.entries ?? []) {
+      const id = `${entry.dir}-${entry.number}`
+      const list = cellsOf(entry)
+      const right = list.every((cell) => values[cell] === cells.get(cell)?.letter)
+      if (!right) done.current.delete(id)
+      else if (!done.current.has(id)) {
+        done.current.add(id)
+        list.forEach((cell, i) => fresh.set(cell, i * 60))
+      }
+    }
+    if (!fresh.size) return
+    setWave(fresh)
+    if (!solved) sound('correct')
+    const timer = setTimeout(() => setWave(new Map()), 650 + fresh.size * 60)
+    return () => clearTimeout(timer)
+  }, [values]) // eslint-disable-line react-hooks/exhaustive-deps
+
   if (!puzzle) return <Card className="py-10 text-center text-muted">{t('games.crossword.failed')}</Card>
 
   const entryAt = (cell: string, dir: Direction) => cells.get(cell)?.entries.find((e) => e.dir === dir)
@@ -214,8 +236,12 @@ export function Crossword({ words, onFinish, shared, options }: GameProps & { sh
               const item = cells.get(cell)
               if (!item) return <span key={cell} className="aspect-square" />
               const wrong = checked && values[cell] && values[cell] !== item.letter
+              const delay = wave.get(cell)
+              // Read out as e.g. "3 across, 5 down, row 2, column 4, letter A": unique for every square.
+              const words = item.entries.map((e) => `${e.number} ${t(e.dir === 'across' ? 'games.crossword.across' : 'games.crossword.down').toLowerCase()}`).join(', ')
+              const label = t('games.crossword.cellAt', { words, row: Math.floor(i / puzzle.width) + 1, col: (i % puzzle.width) + 1 }) + (values[cell] ? `, ${values[cell]}` : '')
               return (
-                <label key={cell} className="relative aspect-square">
+                <label key={cell} className={cx('relative aspect-square', delay !== undefined && 'word-solved rounded-[3px]')} style={delay !== undefined ? ({ '--wave': `${delay}ms` } as React.CSSProperties) : undefined}>
                   {item.number && <span className="pointer-events-none absolute top-0 left-0.5 text-[0.55rem] leading-none font-bold text-subtle">{item.number}</span>}
                   <input
                     ref={(element) => {
@@ -231,7 +257,8 @@ export function Crossword({ words, onFinish, shared, options }: GameProps & { sh
                     autoComplete="off"
                     autoCapitalize="characters"
                     spellCheck={false}
-                    aria-label={t('games.crossword.cell', { number: current?.number ?? '' })}
+                    aria-label={label}
+                    aria-invalid={wrong ? true : undefined}
                     style={shared?.colors?.[cell] && !solved ? { boxShadow: `inset 0 -3px 0 0 ${shared.colors[cell]}` } : undefined}
                     className={cx(
                       'size-full rounded-[3px] border text-center font-display text-sm font-bold uppercase caret-transparent outline-none sm:text-lg',
