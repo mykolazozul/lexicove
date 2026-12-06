@@ -43,6 +43,8 @@ export function startFriendPulse(): () => void {
         }),
         'reward',
         meta.emoji,
+        // Tapped: straight to the game, to win the record back.
+        `/games/${meta.id}`,
       )
     }
   }

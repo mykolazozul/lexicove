@@ -3198,7 +3198,7 @@
   },
   "friends": {
     "cameOnline": "{{name}} está en línea",
-    "beatRecord": "{{name}} superó tu récord en {{game}}: {{score}}",
+    "beatRecord": "{{name}} superó tu récord en {{game}}: {{score}}. ¿La recuperas?",
     "onlineNow_one": "{{count}} en línea",
     "onlineNow_many": "{{count}} en línea",
     "onlineNow_other": "{{count}} en línea",

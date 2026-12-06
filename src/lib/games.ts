@@ -134,6 +134,8 @@ type GamesState = {
   source: 'mine' | 'deck'
   level: DeckLevel
   best: Partial<Record<GameId, number>>
+  /** The account these bests belong to (unset: played signed out on this device). */
+  owner?: string
   /** Games pinned to the top of the Games page and under Profile in the side menu, in order. */
   pinned: GameId[]
   togglePin: (game: GameId) => void

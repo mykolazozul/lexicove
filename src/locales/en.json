@@ -3188,7 +3188,7 @@
   },
   "friends": {
     "cameOnline": "{{name}} is online now",
-    "beatRecord": "{{name}} beat your record in {{game}}: {{score}}",
+    "beatRecord": "{{name}} beat your record in {{game}}: {{score}}. Win it back?",
     "onlineNow_one": "{{count}} online",
     "onlineNow_other": "{{count}} online",
     "sent": "Friend request sent",

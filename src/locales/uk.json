@@ -3330,7 +3330,7 @@
   },
   "friends": {
     "cameOnline": "{{name}} зараз онлайн",
-    "beatRecord": "{{name}} побив(-ла) твій рекорд у грі «{{game}}»: {{score}}",
+    "beatRecord": "{{name}} побив(-ла) твій рекорд у грі «{{game}}»: {{score}}. Відіграєшся?",
     "onlineNow_one": "{{count}} онлайн",
     "onlineNow_few": "{{count}} онлайн",
     "onlineNow_many": "{{count}} онлайн",

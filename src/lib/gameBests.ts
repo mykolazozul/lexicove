@@ -8,11 +8,14 @@ import { supabase } from './supabase'
 let started = false
 let syncing = false
 
-async function signedIn(): Promise<boolean> {
-  if (!supabase) return false
+/** The signed-in account's id, or null for a guest. */
+async function account(): Promise<string | null> {
+  if (!supabase) return null
   const { data } = await supabase.auth.getSession()
-  return Boolean(data.session && !data.session.user.is_anonymous)
+  return data.session && !data.session.user.is_anonymous ? data.session.user.id : null
 }
+
+const signedIn = async () => (await account()) !== null
 
 function better(game: GameId, a: number, b: number): boolean {
   return gameMeta(game)?.better === 'lower' ? a < b : a > b
@@ -25,13 +28,19 @@ async function push(game: GameId, score: number) {
 
 /** Brings the account's bests here and sends this device's better ones there. */
 export async function syncBests(): Promise<void> {
-  if (!supabase || syncing || !(await signedIn())) return
+  const uid = await account()
+  if (!supabase || syncing || !uid) return
   syncing = true
   try {
     const { data, error } = await supabase.from('game_bests').select('game, score')
     if (error) return
     const remote = new Map((data ?? []).map((row) => [row.game as GameId, Number(row.score)]))
-    const local = useGames.getState().best
+    // Bests another account set on this device stay theirs: they're neither shown here nor sent
+    // to this account (where they'd tell its friends of records it never set). Bests played
+    // signed out do come along, the first time.
+    const state = useGames.getState()
+    const local = state.owner && state.owner !== uid ? {} : state.best
+    useGames.setState({ owner: uid })
     const merged = { ...local }
     for (const [game, score] of remote) {
       const mine = local[game]
