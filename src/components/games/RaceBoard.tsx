@@ -33,15 +33,34 @@ export function RaceBoard({ room }: { room: Room }) {
   const { t } = useTranslation()
   const sound = useSound()
   const [rows, setRows] = useState<RaceRow[]>([])
-  const [now, setNow] = useState(Date.now())
-  const [picked, setPicked] = useState<{ q: number; option: string } | null>(null)
+  // Time is the server's: each read says what its clock showed, and the gap to this device's clock
+  // (half the round trip taken off) is kept, so a phone a few seconds off still counts in step.
+  const offset = useRef(0)
+  const serverNow = () => Date.now() + offset.current
+  const [now, setNow] = useState(serverNow)
+  // My pick, and the verdict as soon as the server gives it (right / wrong), before the others' screens catch up.
+  const [picked, setPicked] = useState<{ q: number; option: string; right?: boolean } | null>(null)
   const loading = useRef(false)
+  const again = useRef(false)
+  const nudge = useRef<() => void>(() => {})
 
   const load = useCallback(async () => {
-    if (loading.current) return
+    // A change that arrives while a read is under way is read again right after it, not lost.
+    if (loading.current) {
+      again.current = true
+      return
+    }
     loading.current = true
     try {
-      setRows((await rooms.raceState(room.id)) ?? [])
+      do {
+        again.current = false
+        const sent = Date.now()
+        const state = await rooms.raceState(room.id)
+        if (!state) continue
+        const back = Date.now()
+        offset.current = Date.parse(state.now) - (sent + back) / 2
+        setRows(state.rows)
+      } while (again.current)
     } catch {
       // The next change or tick tries again.
     } finally {
@@ -51,11 +70,12 @@ export function RaceBoard({ room }: { room: Room }) {
 
   useEffect(() => {
     void load()
-    const stop = rooms.watchRace(room.id, () => void load())
-    const tick = setInterval(() => setNow(Date.now()), 200)
+    const watch = rooms.watchRace(room.id, () => void load())
+    nudge.current = watch.nudge
+    const tick = setInterval(() => setNow(Date.now() + offset.current), 100)
     const safety = setInterval(() => document.visibilityState === 'visible' && void load(), 3000)
     return () => {
-      stop()
+      watch.stop()
       clearInterval(tick)
       clearInterval(safety)
     }
@@ -74,7 +94,13 @@ export function RaceBoard({ room }: { room: Room }) {
   useEffect(() => {
     if (!current || current.closed_at || secondsLeft > 0 || skipped.current === current.q) return
     skipped.current = current.q
-    void rooms.raceSkip(room.id, current.q).then(load).catch(() => {})
+    void rooms
+      .raceSkip(room.id, current.q)
+      .then(() => {
+        nudge.current()
+        return load()
+      })
+      .catch(() => {})
   }, [current, secondsLeft, room.id, load])
 
   // A sound when a question closes: mine or someone else's.
@@ -91,7 +117,11 @@ export function RaceBoard({ room }: { room: Room }) {
     try {
       const result = await rooms.raceAnswer(room.id, current.q, option)
       if (result.right === null) setPicked(null) // too early or already over: no harm done
-      else sound(result.right ? 'correct' : 'wrong')
+      else {
+        setPicked({ q: current.q, option, right: result.right })
+        sound(result.right ? 'correct' : 'wrong')
+        nudge.current()
+      }
     } catch {
       setPicked(null)
     }
@@ -149,6 +179,7 @@ export function RaceBoard({ room }: { room: Room }) {
               {question.options.map((option) => {
                 const closed = Boolean(current.closed_at)
                 const mine = picked?.q === current.q && picked.option === option
+                const verdict = mine ? picked.right : undefined
                 return (
                   <button
                     key={option}
@@ -158,7 +189,7 @@ export function RaceBoard({ room }: { room: Room }) {
                     onClick={() => void choose(option)}
                     className={cx(
                       'min-h-14 rounded-control border px-4 py-3 text-left font-semibold break-words transition-colors',
-                      closed && option === truth ? 'is-right' : mine && (closed || current.wrong.includes(room.me)) ? 'is-wrong' : mine ? 'border-accent bg-accent/10' : 'border-line bg-surface hover:border-accent/60',
+                      (closed || verdict === true) && option === truth ? 'is-right' : mine && (verdict === false || closed || current.wrong.includes(room.me)) ? 'is-wrong' : mine ? 'border-accent bg-accent/10' : 'border-line bg-surface hover:border-accent/60',
                       lockedOut && !closed && !mine && 'opacity-50',
                     )}
                   >

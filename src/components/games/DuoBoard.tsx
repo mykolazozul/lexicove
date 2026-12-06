@@ -57,6 +57,10 @@ export function DuoBoard({ room }: { room: Room }) {
 
   // Answers to my questions arrive here, and questions for me.
   const known = useRef(new Map<number, DuoAsk['status']>())
+  // Each change I make is nudged to the others over the socket, so their screens follow at once.
+  const nudgeCells = useRef<() => void>(() => {})
+  const nudgeAsks = useRef<() => void>(() => {})
+
   const loadAsks = useCallback(async () => {
     try {
       const list = await rooms.duoAsks(room.id)
@@ -90,16 +94,18 @@ export function DuoBoard({ room }: { room: Room }) {
   useEffect(() => {
     void load()
     void loadAsks()
-    const stopCells = rooms.watchCells(room.id, () => void load())
-    const stopAsks = rooms.watchAsks(room.id, () => void loadAsks())
+    const cells = rooms.watchCells(room.id, () => void load())
+    const asksFeed = rooms.watchAsks(room.id, () => void loadAsks())
+    nudgeCells.current = cells.nudge
+    nudgeAsks.current = asksFeed.nudge
     const safety = setInterval(() => {
       if (document.visibilityState !== 'visible') return
       void load()
       void loadAsks()
     }, 4000)
     return () => {
-      stopCells()
-      stopAsks()
+      cells.stop()
+      asksFeed.stop()
       clearInterval(safety)
     }
   }, [room.id, load, loadAsks])
@@ -132,7 +138,7 @@ export function DuoBoard({ room }: { room: Room }) {
       return next
     })
     setBy((b) => ({ ...b, [cell]: room.me }))
-    rooms.duoType(room.id, cell, letter).catch(() => {
+    rooms.duoType(room.id, cell, letter).then(() => nudgeCells.current(), () => {
       pending.current.delete(cell)
       toast(t('errors.generic'), 'error')
       void load()
@@ -147,6 +153,7 @@ export function DuoBoard({ room }: { room: Room }) {
     try {
       const id = await rooms.duoAsk(room.id, owner.user.id, entryKey(asking), key(asking.row, asking.col), kind)
       known.current.set(id, 'open')
+      nudgeAsks.current()
       toast(t('rooms.duo.sent', { name: owner.user.display_name }), 'ok')
       void loadAsks()
     } catch (error) {
@@ -158,6 +165,8 @@ export function DuoBoard({ room }: { room: Room }) {
     setAsks((list) => list.map((a) => (a.id === item.id ? { ...a, status: yes ? 'yes' : 'no' } : a)))
     try {
       await rooms.duoAnswer(item.id, yes)
+      nudgeAsks.current()
+      nudgeCells.current()
     } catch {
       toast(t('errors.generic'), 'error')
     }

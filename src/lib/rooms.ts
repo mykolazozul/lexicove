@@ -102,6 +102,24 @@ export function pickRoomWords(meta: GameMeta, words: readonly GameWord[], size =
   }))
 }
 
+/**
+ * A room table's change feed, plus a nudge over the same socket: whoever changed something tells
+ * the others to look again at once. The nudge carries no data, every read still goes through the
+ * checked functions, so nobody learns anything from it they couldn't read anyway.
+ */
+function watchNudged(name: string, table: string, room: string, onChange: () => void): { stop: () => void; nudge: () => void } {
+  if (!supabase) return { stop: () => {}, nudge: () => {} }
+  const channel = supabase
+    .channel(name, { config: { broadcast: { self: false } } })
+    .on('postgres_changes', { event: '*', schema: 'public', table, filter: `room=eq.${room}` }, onChange)
+    .on('broadcast', { event: 'nudge' }, onChange)
+    .subscribe()
+  return {
+    stop: () => void supabase?.removeChannel(channel),
+    nudge: () => void channel.send({ type: 'broadcast', event: 'nudge', payload: {} }).catch(() => {}),
+  }
+}
+
 export const rooms = {
   create: (game: GameId, words: GameWord[], friends: string[], mode: RoomMode = 'versus') =>
     call<string>('game_room_create', { p_game: game, p_words: words, p_friends: friends, p_mode: mode }),
@@ -113,7 +131,8 @@ export const rooms = {
   leave: (id: string) => call<void>('game_room_leave', { p_room: id }),
   state: (id: string) => call<Room | null>('game_room_state', { p_room: id }),
   invites: () => call<RoomInvite[]>('game_room_invites'),
-  raceState: (id: string) => call<RaceRow[] | null>('game_race_state', { p_room: id }),
+  /** The race so far, and the server's clock when it was read (everyone counts time by it). */
+  raceState: (id: string) => call<{ now: string; rows: RaceRow[] } | null>('game_race_state', { p_room: id }),
   raceAnswer: (id: string, q: number, answer: string) => call<{ right: boolean | null }>('game_race_answer', { p_room: id, p_q: q, p_answer: answer }),
   raceSkip: (id: string, q: number) => call<void>('game_race_skip', { p_room: id, p_q: q }),
   duoLayout: (id: string, cells: Record<string, string>) => call<void>('duo_layout', { p_room: id, p_cells: cells }),
@@ -140,33 +159,22 @@ export const rooms = {
   },
 
   /** Calls back when someone asks me something in the puzzle, or answers me. */
-  watchAsks(id: string, onChange: () => void): () => void {
-    if (!supabase) return () => {}
-    const channel = supabase
-      .channel(`asks:${id}`)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'game_room_asks', filter: `room=eq.${id}` }, onChange)
-      .subscribe()
-    return () => void supabase?.removeChannel(channel)
+  watchAsks(id: string, onChange: () => void): { stop: () => void; nudge: () => void } {
+    return watchNudged(`asks:${id}`, 'game_room_asks', id, onChange)
   },
 
   /** Calls back whenever anyone types a letter into the shared crossword. */
-  watchCells(id: string, onChange: () => void): () => void {
-    if (!supabase) return () => {}
-    const channel = supabase
-      .channel(`cells:${id}`)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'game_room_cells', filter: `room=eq.${id}` }, onChange)
-      .subscribe()
-    return () => void supabase?.removeChannel(channel)
+  watchCells(id: string, onChange: () => void): { stop: () => void; nudge: () => void } {
+    return watchNudged(`cells:${id}`, 'game_room_cells', id, onChange)
   },
 
-  /** Calls back whenever a race question opens or closes. */
-  watchRace(id: string, onChange: () => void): () => void {
-    if (!supabase) return () => {}
-    const channel = supabase
-      .channel(`race:${id}`)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'game_room_race', filter: `room=eq.${id}` }, onChange)
-      .subscribe()
-    return () => void supabase?.removeChannel(channel)
+/**
+   * Calls back whenever a race question opens or closes. The player who answered also nudges the
+   * others straight over the room's socket (a broadcast carries no data, only "look again"), so
+   * every screen updates at once instead of waiting for the database's change feed.
+   */
+  watchRace(id: string, onChange: () => void): { stop: () => void; nudge: () => void } {
+    return watchNudged(`race:${id}`, 'game_room_race', id, onChange)
   },
 
   /** Calls back whenever anything in the room changes. */
