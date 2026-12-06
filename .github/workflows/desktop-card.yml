@@ -55,7 +55,7 @@ jobs:
         shell: pwsh
         run: ./scripts/check-card.ps1 -Screenshot card-check.png
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: card-check
