@@ -1,41 +1,85 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useNavigate } from 'react-router'
-import { ArrowRight } from './icons'
+import { useTranslation } from 'react-i18next'
+import { ArrowRight, Check, X } from './icons'
 import { cx } from '../lib/cx'
-import { useToasts } from '../stores/toast'
+import { useToasts, type Toast } from '../stores/toast'
 
+/** Each kind of message has its colour: the icon's tile, its glow and the bar of time left. */
+const TONES: Record<Toast['tone'], { tile: string; bar: string }> = {
+  ok: { tile: 'from-success/35 to-success/5 ring-success/40', bar: 'bg-success' },
+  reward: { tile: 'from-coin/40 via-accent/25 to-accent/5 ring-coin/50', bar: 'bg-gradient-accent' },
+  error: { tile: 'from-danger/40 to-danger/5 ring-danger/50', bar: 'bg-danger' },
+}
+
+/**
+ * Messages at the bottom right of the screen (above the tab bar on a phone), sliding in from the
+ * edge like a desktop's notifications: an icon on a coloured tile, the text, a close button and a
+ * thin bar running out with the time left. One that leads somewhere opens it when tapped.
+ */
 export function Toaster() {
+  const { t } = useTranslation()
   const toasts = useToasts((s) => s.toasts)
   const dismiss = useToasts((s) => s.dismiss)
   const navigate = useNavigate()
 
   return (
-    <div className="pointer-events-none fixed inset-x-4 bottom-24 z-[100] mx-auto flex max-w-md flex-col gap-2 lg:bottom-8" aria-live="polite">
+    <div
+      className="pointer-events-none fixed right-3 bottom-24 left-3 z-[100] flex flex-col items-end gap-2.5 sm:left-auto sm:w-[22rem] lg:right-6 lg:bottom-6"
+      aria-live="polite"
+    >
       <AnimatePresence initial={false}>
-        {toasts.map((toast) => (
-          <motion.button
-            key={toast.id}
-            type="button"
-            layout
-            onClick={() => {
-              dismiss(toast.id)
-              if (toast.to) void navigate(toast.to)
-            }}
-            initial={{ opacity: 0, y: 16, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 8, scale: 0.96 }}
-            transition={{ type: 'spring', stiffness: 480, damping: 36 }}
-            className={cx(
-              'glass pointer-events-auto flex items-center gap-3 rounded-card bg-elevated px-4 py-3 text-left text-sm font-medium',
-              toast.tone === 'error' && 'text-danger',
-              toast.tone === 'reward' && 'ring-gradient',
-            )}
-          >
-            {toast.icon && <span className="text-xl leading-none">{toast.icon}</span>}
-            <span className="min-w-0 flex-1">{toast.text}</span>
-            {toast.to && <ArrowRight className="size-4 shrink-0 text-accent" aria-hidden="true" />}
-          </motion.button>
-        ))}
+        {toasts.map((toast) => {
+          const tone = TONES[toast.tone]
+          return (
+            <motion.div
+              key={toast.id}
+              layout
+              role={toast.tone === 'error' ? 'alert' : 'status'}
+              initial={{ opacity: 0, x: 80, scale: 0.98 }}
+              animate={{ opacity: 1, x: 0, scale: 1 }}
+              exit={{ opacity: 0, x: 80, transition: { duration: 0.2 } }}
+              transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+              className={cx(
+                'pointer-events-auto relative w-full overflow-hidden rounded-2xl border border-white/10 bg-elevated/90 shadow-[0_18px_50px_-18px_rgb(0_0_0/0.7),0_0_0_1px_rgb(255_255_255/0.03)_inset] backdrop-blur-2xl backdrop-saturate-150',
+                toast.tone === 'reward' && 'ring-gradient',
+              )}
+            >
+              <div className="flex items-center gap-3 py-3 pr-2 pl-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    dismiss(toast.id)
+                    if (toast.to) void navigate(toast.to)
+                  }}
+                  className="flex min-w-0 flex-1 items-center gap-3 text-left"
+                >
+                  <span className={cx('grid size-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br text-xl ring-1', tone.tile)} aria-hidden="true">
+                    {toast.icon ?? (toast.tone === 'error' ? <X className="size-5 text-danger" /> : <Check className="size-5 text-success" />)}
+                  </span>
+                  <span className={cx('min-w-0 flex-1 text-sm leading-snug font-medium', toast.tone === 'error' ? 'text-danger' : 'text-fg')}>{toast.text}</span>
+                  {toast.to && <ArrowRight className="size-4 shrink-0 text-accent" aria-hidden="true" />}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => dismiss(toast.id)}
+                  aria-label={t('common.close')}
+                  className="grid size-7 shrink-0 place-items-center self-start rounded-full text-subtle transition-colors hover:bg-surface hover:text-fg"
+                >
+                  <X className="size-3.5" />
+                </button>
+              </div>
+              {/* The time left, running out. */}
+              <motion.span
+                className={cx('absolute bottom-0 left-0 h-0.5 opacity-70', tone.bar)}
+                initial={{ width: '100%' }}
+                animate={{ width: '0%' }}
+                transition={{ duration: toast.duration / 1000, ease: 'linear' }}
+                aria-hidden="true"
+              />
+            </motion.div>
+          )
+        })}
       </AnimatePresence>
     </div>
   )

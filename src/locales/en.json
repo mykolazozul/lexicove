@@ -3311,5 +3311,33 @@
     "missedWords": "Words you didn’t catch — add them to your words?",
     "again": "Again",
     "share": "Listen to it"
+  },
+  "notes": {
+    "title": "Notifications",
+    "titleUnread_one": "Notifications, {{count}} unread",
+    "titleUnread_other": "Notifications, {{count}} unread",
+    "readAll": "Mark all read",
+    "all": "All",
+    "unread": "Unread ({{count}})",
+    "none": "Nothing yet. Records beaten, invites and friend requests will show here.",
+    "noneUnread": "All read.",
+    "unreadMark": "Unread",
+    "chat": "Write to them",
+    "roomInvite": "{{name}} invites you to play {{game}}",
+    "friendRequest": "{{name}} wants to be your friend",
+    "friendAccepted": "{{name}} accepted your friend request",
+    "achievement": "Achievement unlocked: {{title}}",
+    "other": "Something new"
+  },
+  "board": {
+    "title": "Leaderboard",
+    "friends": "Friends",
+    "all": "Everyone",
+    "setup": "Setup",
+    "usual": "Usual",
+    "empty": "No records here yet. Be the first!",
+    "emptyFriends": "No records among your friends yet. Be the first, or invite friends to play.",
+    "you": "You: #{{place}} of {{of}} · {{score}}",
+    "notYet": "Play this setup to get on the board."
   }
 }

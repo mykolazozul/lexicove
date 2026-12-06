@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 
-export type Toast = { id: number; text: string; tone: 'ok' | 'error' | 'reward'; icon?: string; to?: string }
+export type Toast = { id: number; text: string; tone: 'ok' | 'error' | 'reward'; icon?: string; to?: string; duration: number }
 
 type ToastState = {
   toasts: Toast[]
@@ -14,15 +14,16 @@ export const useToasts = create<ToastState>()((set, get) => ({
   toasts: [],
   push: (text, tone = 'ok', icon, to) => {
     const id = nextId++
-    // Three at most; the oldest goes first.
-    set({ toasts: [...get().toasts.slice(-2), { id, text, tone, icon, to }] })
     // One that leads somewhere stays a little longer, to be tapped.
-    setTimeout(() => get().dismiss(id), tone === 'error' ? 6000 : to ? 8000 : 4500)
+    const duration = tone === 'error' ? 6000 : to ? 8000 : 4500
+    // Three at most; the oldest goes first.
+    set({ toasts: [...get().toasts.slice(-2), { id, text, tone, icon, to, duration }] })
+    setTimeout(() => get().dismiss(id), duration)
   },
   dismiss: (id) => set({ toasts: get().toasts.filter((toast) => toast.id !== id) }),
 }))
 
-/** Shows a short message at the bottom of the screen from anywhere in the app. */
+/** Shows a short message at the bottom right of the screen from anywhere in the app. */
 export function toast(text: string, tone: Toast['tone'] = 'ok', icon?: string, to?: string) {
   useToasts.getState().push(text, tone, icon, to)
 }

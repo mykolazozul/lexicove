@@ -3322,5 +3322,33 @@
     "missedWords": "Palabras que no captaste: ¿añadirlas a tus palabras?",
     "again": "Otra vez",
     "share": "Escuchar"
+  },
+  "notes": {
+    "title": "Notificaciones",
+    "titleUnread_one": "Notificaciones, {{count}} sin leer",
+    "titleUnread_other": "Notificaciones, {{count}} sin leer",
+    "readAll": "Marcar todo leído",
+    "all": "Todas",
+    "unread": "Sin leer ({{count}})",
+    "none": "Nada todavía. Aquí verás récords superados, invitaciones y solicitudes de amistad.",
+    "noneUnread": "Todo leído.",
+    "unreadMark": "Sin leer",
+    "chat": "Escribir",
+    "roomInvite": "{{name}} te invita a jugar a {{game}}",
+    "friendRequest": "{{name}} quiere ser tu amigo",
+    "friendAccepted": "{{name}} aceptó tu solicitud de amistad",
+    "achievement": "Logro desbloqueado: {{title}}",
+    "other": "Algo nuevo"
+  },
+  "board": {
+    "title": "Clasificación",
+    "friends": "Amigos",
+    "all": "Todos",
+    "setup": "Configuración",
+    "usual": "Habitual",
+    "empty": "Aún no hay récords. ¡Sé el primero!",
+    "emptyFriends": "Tus amigos aún no tienen récords aquí. Sé el primero o invítalos a jugar.",
+    "you": "Tú: puesto {{place}} de {{of}} · {{score}}",
+    "notYet": "Juega con esta configuración para entrar en la tabla."
   }
 }

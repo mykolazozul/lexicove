@@ -9,6 +9,7 @@ import { clearMisses, takeMisses } from '../lib/gameMisses'
 import { importFresh } from '../lib/reload'
 import { useSpeechReady } from '../lib/speech'
 import { GameSetup } from '../components/games/GameSetup'
+import { GameLeaderboard } from '../components/games/GameLeaderboard'
 import { useViewer } from '../lib/viewer'
 import { useLibrary } from '../stores/library'
 import { useStudy } from '../stores/study'
@@ -190,6 +191,8 @@ export function GameShell({ meta, embedded = false }: { meta: GameMeta; embedded
           )}
         </Card>
       )}
+      {/* Where everyone stands, before a round and after it. */}
+      {(phase === 'intro' || phase === 'over') && !viewer.isGuest && !embedded && <GameLeaderboard meta={meta} variant={variant} refresh={round + (reward ? 1000 : 0)} />}
 
       {phase === 'play' && playing && (
         <Suspense

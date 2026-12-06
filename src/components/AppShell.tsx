@@ -27,6 +27,7 @@ import { Logo, LogoMark } from './Logo'
 import { AppBanner } from './AppBanner'
 import { Onboarding } from './Onboarding'
 import { Toaster } from './Toaster'
+import { NotificationBell } from './NotificationBell'
 import { ProgressBar } from './ui'
 
 // Duel invites need the community code, so they load after the first screen.
@@ -380,6 +381,7 @@ function TopBar() {
           >
             <Target className="size-5" />
           </Link>
+          {!viewer.isGuest && <NotificationBell />}
           <Link
             to="/settings"
             aria-label={t('nav.settings')}

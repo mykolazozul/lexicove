@@ -4,6 +4,7 @@
 import i18n from 'i18next'
 import { gameMeta, formatScore, variantLabel } from './games'
 import { supabase } from './supabase'
+import { useNotes } from './notes'
 import { useSettings } from '../stores/settings'
 import { toast } from '../stores/toast'
 
@@ -67,8 +68,14 @@ export function startFriendPulse(): () => void {
       for (const friend of pulse.online) if (arrived.includes(friend.id)) toast(i18n.t('friends.cameOnline', { name: friend.name }), 'ok', '🟢')
     }
     known = now
-    // Being verified is news whatever the friend alerts say.
-    for (const note of pulse.notes) if (note.kind === 'verified') toast(i18n.t('profile.badge.youAreVerified'), 'reward', '✅')
+    // Something new for the bell's list.
+    if (pulse.notes.length) void useNotes.getState().load()
+    // Being verified and friend requests are news whatever the friend alerts say.
+    for (const note of pulse.notes) {
+      if (note.kind === 'verified') toast(i18n.t('profile.badge.youAreVerified'), 'reward', '✅', '/profile')
+      if (note.kind === 'friend_request') toast(i18n.t('notes.friendRequest', { name: note.name ?? '?' }), 'ok', '👋', '/community?tab=friends')
+      if (note.kind === 'friend_accepted') toast(i18n.t('notes.friendAccepted', { name: note.name ?? '?' }), 'reward', '🤝', `/people/${note.from}`)
+    }
     if (!alerts) return
     for (const note of pulse.notes) {
       if (note.kind !== 'record_beaten' || !note.data.game) continue
