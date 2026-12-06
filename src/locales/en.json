@@ -506,6 +506,7 @@
     }
   },
   "settings": {
+    "deckTr": {"title":"Translations in the decks","auto":"Usual","uk":"Українська","en":"English","es":"Español"},
     "target": {"title":"The language you learn","hint":"Your words, decks, games and the voice follow it. Notion and the reader stay English."},
     "friendAlerts": "Friend alerts",
     "friendAlertsHint": "When a friend comes online or beats your record in a game",

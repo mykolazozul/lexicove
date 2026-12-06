@@ -519,6 +519,7 @@
     }
   },
   "settings": {
+    "deckTr": {"title":"Traducción en los mazos","auto":"La habitual","uk":"Українська","en":"English","es":"Español"},
     "target": {"title":"El idioma que aprendes","hint":"Tus palabras, mazos, juegos y la voz lo siguen. Notion y el lector siguen en inglés."},
     "friendAlerts": "Avisos de amigos",
     "friendAlertsHint": "Cuando un amigo se conecta o supera tu récord en un juego",

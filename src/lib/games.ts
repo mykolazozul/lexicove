@@ -90,28 +90,32 @@ let deckCache: GameWord[] | null = null
 export async function loadDeckWords(level: DeckLevel): Promise<GameWord[]> {
   if (!deckCache) {
     if (!supabase) return []
-    const { data, error } = await supabase.from('deck_words').select('id, deck, word, translation, translation_es, pronunciation, example, category, lang').order('deck').order('sort')
+    const { data, error } = await supabase.from('deck_words').select('id, deck, word, translation, translation_es, translation_en, pronunciation, example, category, lang').order('deck').order('sort')
     if (error) throw error
     deckCache = (data ?? []).map((row) => ({
       id: `deck-${row.id}`,
       word: row.word as string,
       translation: row.translation as string,
       translation_es: (row.translation_es as string) ?? '',
+      translation_en: (row.translation_en as string) ?? '',
       pronunciation: row.pronunciation as string,
       examples: row.example as string,
       explanation: '',
       category: row.category as string,
       deck: row.deck as string,
       lang: row.lang as string,
-    })) as Array<GameWord & { deck: string; lang: string; translation_es: string }>
+    })) as Array<GameWord & { deck: string; lang: string; translation_es: string; translation_en: string }>
   }
   // Only the decks of the language being learnt.
   const lang = targetLang()
-  // Spanish speakers get the English decks with Spanish translations.
-  const spanish = deckTranslation() === 'es'
-  const mine = (deckCache as Array<GameWord & { deck: string; lang: string; translation_es: string }>)
+  // The translation in the reader's language (see deckTranslation), Ukrainian when there's none.
+  const tr = deckTranslation()
+  const mine = (deckCache as Array<GameWord & { deck: string; lang: string; translation_es: string; translation_en: string }>)
     .filter((word) => word.lang === lang)
-    .map((word) => (spanish && word.translation_es ? { ...word, translation: word.translation_es } : word))
+    .map((word) => {
+      const other = tr === 'es' ? word.translation_es : tr === 'en' ? word.translation_en : ''
+      return other ? { ...word, translation: other } : word
+    })
   return level === 'mix' ? mine : mine.filter((word) => word.deck === level)
 }
 

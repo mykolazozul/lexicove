@@ -53,7 +53,7 @@ export function SettingsPage() {
   const signOut = useAuth((s) => s.signOut)
   const friendAlerts = useSettings((s) => s.friendAlerts)
   const setFriendAlerts = useSettings((s) => s.setFriendAlerts)
-  const { theme, setTheme, uiStyle, setUiStyle, analytics, setAnalytics, sounds, setSounds, target, setTarget, chestSounds, setChestSounds, vibration, setVibration, locale, setLocale, translateTo, setTranslateTo, setDailyGoal, timeFormat, setTimeFormat } =
+  const { theme, setTheme, uiStyle, setUiStyle, analytics, setAnalytics, sounds, setSounds, target, setTarget, deckTr, setDeckTr, chestSounds, setChestSounds, vibration, setVibration, locale, setLocale, translateTo, setTranslateTo, setDailyGoal, timeFormat, setTimeFormat } =
     useSettings()
   const saveDailyGoal = useProfile((s) => s.setDailyGoal)
   const owned = useOwnedThemes()
@@ -197,6 +197,17 @@ export function SettingsPage() {
               </button>
             ))}
           </div>
+          {target !== 'en' && (
+            <>
+              <h3 className="mt-4 mb-2.5 text-sm font-semibold text-muted">{t('settings.deckTr.title')}</h3>
+              <Segmented
+                label={t('settings.deckTr.title')}
+                value={deckTr}
+                onChange={setDeckTr}
+                options={(['auto', 'uk', 'en', ...(target === 'de' ? (['es'] as const) : [])] as const).map((code) => ({ value: code, label: t(`settings.deckTr.${code}`) }))}
+              />
+            </>
+          )}
           <h3 className="mt-5 mb-1 text-sm font-semibold text-muted">{t('settings.translateTo.title')}</h3>
           <Card className="flex flex-col gap-3">
             <div className="flex items-center justify-between gap-4">

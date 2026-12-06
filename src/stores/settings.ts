@@ -35,6 +35,8 @@ type SettingsState = {
   sounds: boolean
   /** The language being learnt (src/lib/target.ts): en, es or de. */
   target: 'en' | 'es' | 'de'
+  /** Which translation the Spanish and German starter decks come with (auto: the usual one). */
+  deckTr: 'auto' | 'uk' | 'en' | 'es'
   /** Creaks, ticks and coin jingles when a chest opens (src/lib/chestSounds.ts). */
   chestSounds: boolean
   /** Toasts when a friend comes online or beats your record (src/lib/friendPulse.ts). */
@@ -66,6 +68,7 @@ type SettingsState = {
   setAnalytics: (analytics: boolean) => void
   setSounds: (sounds: boolean) => void
   setTarget: (target: 'en' | 'es' | 'de') => void
+  setDeckTr: (deckTr: 'auto' | 'uk' | 'en' | 'es') => void
   setChestSounds: (chestSounds: boolean) => void
   setFriendAlerts: (friendAlerts: boolean) => void
   setSidebarFolded: (sidebarFolded: boolean) => void
@@ -91,6 +94,7 @@ export const useSettings = create<SettingsState>()(
       analytics: true,
       sounds: true,
       target: 'en',
+      deckTr: 'auto',
       chestSounds: true,
       friendAlerts: true,
       sidebarFolded: false,
@@ -110,6 +114,7 @@ export const useSettings = create<SettingsState>()(
       setAnalytics: (analytics) => set({ analytics }),
       setSounds: (sounds) => set({ sounds }),
       setTarget: (target) => set({ target }),
+      setDeckTr: (deckTr) => set({ deckTr }),
       setChestSounds: (chestSounds) => set({ chestSounds }),
       setFriendAlerts: (friendAlerts) => set({ friendAlerts }),
       setSidebarFolded: (sidebarFolded) => set({ sidebarFolded }),
@@ -126,13 +131,14 @@ export const useSettings = create<SettingsState>()(
     }),
     {
       name: 'lexicove-settings',
-      partialize: ({ theme, uiStyle, appleStyle, analytics, sounds, target, chestSounds, vibration, timeFormat, locale, translateTo, dailyGoal, onboarded, cardEvery, quiet, quietHours, hotkey }) => ({
+      partialize: ({ theme, uiStyle, appleStyle, analytics, sounds, target, deckTr, chestSounds, vibration, timeFormat, locale, translateTo, dailyGoal, onboarded, cardEvery, quiet, quietHours, hotkey }) => ({
         theme,
         uiStyle,
         appleStyle,
         analytics,
         sounds,
         target,
+        deckTr,
         chestSounds,
         vibration,
         timeFormat,
