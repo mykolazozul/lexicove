@@ -519,6 +519,7 @@
     }
   },
   "confusions": {"title":"Palabras que confundes","intro":"Cuando eliges una palabra por otra, Lexicove recuerda el par. Aquí están juntas, y un ejercicio corto te ayuda a distinguirlas.","teaser_one":"¿«{{a}}» o «{{b}}»? Un minuto para distinguirlas.","teaser_other":"¿«{{a}}» o «{{b}}»? y {{count}} pares en total. Un minuto para distinguirlas.","none":"Aún no hay pares que confundas. Cuando elijas dos veces una palabra por otra en lecciones o juegos, el par aparecerá aquí.","askPair":"¿Qué palabra es?","askArticle":"¿der, die o das?","result":"{{right}} de {{total}} bien","done":"Listo","practise":"Practicar","practiseAll":"Practicar todas","count_one":"Confundida {{count}} vez","count_other":"Confundidas {{count}} veces","forget":"Ya no las confundo","articles":"Artículos: der, die, das","articlesHint_one":"{{count}} sustantivo de tus palabras","articlesHint_other":"{{count}} sustantivos de tus palabras"},
+  "trial": {"title":"Prueba una lección sin cuenta","intro":"Cinco palabras del mazo para principiantes: primero ves cada una y luego eliges su traducción. Funciona en este dispositivo; nada se guarda en una cuenta.","start":"Empezar · 5 palabras","badge":"Lección de prueba","newWord":"Palabra nueva","show":"Mostrar la traducción","gotIt":"Entendido","ask":"¿Qué traducción?","next":"Siguiente","result":"{{right}} de {{total}} bien","signUpText":"Crea una cuenta gratuita para guardar estas palabras, repasarlas justo a tiempo y seguir con lecciones completas.","signUp":"Crear una cuenta","again":"Cinco palabras más","games":"O juega con los mazos iniciales","toLearn":"A tus lecciones","local":"La prueba funciona solo en este dispositivo: no se envió ni se guardó nada en una cuenta."},
   "settings": {
     "soundsAndAlerts": "Sonidos y avisos",
     "jump": "Secciones de ajustes",
@@ -755,7 +756,7 @@
     "signIn": "Iniciar sesión",
     "signUp": "Crear cuenta",
     "guest": "Probar sin cuenta",
-    "guestHint": "El progreso se queda en este dispositivo. El chat y los duelos necesitan una cuenta.",
+    "guestHint": "Prueba una lección de cinco palabras y los juegos sin registrarte. Los récords de los juegos quedan en este dispositivo; tus palabras, lecciones, chat y duelos necesitan una cuenta.",
     "code": {
       "sent": "Enviamos un código de confirmación a {{email}}. Escríbelo aquí, no hace falta abrir otra pestaña.",
       "label": "Código del correo",

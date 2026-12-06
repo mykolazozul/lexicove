@@ -20,3 +20,14 @@ describe('serverLocale', () => {
     expect(serverLocale('uk')).toBe('uk')
   })
 })
+
+describe('the first visit language', () => {
+  it('reads every language the browser lists, and Ukraine time for English-only browsers', async () => {
+    const { detectLocale } = await import('./locale')
+    expect(detectLocale(['en-US', 'uk'], 'Europe/Berlin')).toBe('uk')
+    expect(detectLocale(['en-US'], 'Europe/Kyiv')).toBe('uk')
+    expect(detectLocale(['en-GB'], 'Europe/London')).toBe('en')
+    expect(detectLocale(['es-MX', 'en'], 'America/Mexico_City')).toBe('es-419')
+    expect(detectLocale(['es'], 'Europe/Kyiv')).toBe('es')
+  })
+})

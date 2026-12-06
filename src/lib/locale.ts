@@ -21,12 +21,30 @@ export const LOCALE_SHORT: Record<Locale, string> = {
   'es-419': 'LAT',
 }
 
-/** Spanish from Spain (or just "es") stays Spain's; any other Spanish (es-PE, es-MX…) is Latin American. */
-export function detectLocale(): Locale {
-  const lang = typeof navigator === 'undefined' ? '' : navigator.language.toLowerCase()
-  if (lang.startsWith('uk')) return 'uk'
-  if (lang === 'es' || lang === 'es-es') return 'es'
-  if (lang.startsWith('es')) return 'es-419'
+/**
+ * The first visit's language, before anyone picks one (the choice is kept after that). Every
+ * language the browser lists counts, in its order: an English browser that also lists Ukrainian
+ * gets Ukrainian. An English-only browser set to Ukraine's time zone gets Ukrainian too, as most
+ * visitors from there read it. Spanish from Spain (or just "es") stays Spain's; any other Spanish
+ * (es-PE, es-MX…) is Latin American.
+ */
+export function detectLocale(
+  languages: readonly string[] = typeof navigator === 'undefined' ? [] : (navigator.languages?.length ? navigator.languages : [navigator.language]),
+  timeZone: string = typeof Intl === 'undefined' ? '' : Intl.DateTimeFormat().resolvedOptions().timeZone ?? '',
+): Locale {
+  for (const raw of languages) {
+    const lang = raw.toLowerCase()
+    if (lang.startsWith('uk')) return 'uk'
+    if (lang === 'es' || lang === 'es-es') return 'es'
+    if (lang.startsWith('es')) return 'es-419'
+    if (lang.startsWith('en')) break
+  }
+  if (/^Europe\/(Kyiv|Kiev|Uzhgorod|Zaporozhye|Simferopol)$/.test(timeZone)) return 'uk'
+  for (const raw of languages) {
+    const lang = raw.toLowerCase()
+    if (lang.startsWith('uk')) return 'uk'
+    if (lang.startsWith('es')) return lang === 'es' || lang === 'es-es' ? 'es' : 'es-419'
+  }
   return 'en'
 }
 

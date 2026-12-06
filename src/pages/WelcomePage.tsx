@@ -118,7 +118,8 @@ function AuthCard() {
   const recovering = useAuth((s) => s.session !== null && s.passwordRecovery)
   const accountEmail = useAuth((s) => s.session?.user.email ?? '')
 
-  const [mode, setMode] = useState<Mode>('signIn')
+  // A link can open straight on signing up (/welcome?mode=signup, from the trial lesson).
+  const [mode, setMode] = useState<Mode>(() => (new URLSearchParams(window.location.search).get('mode') === 'signup' ? 'signUp' : 'signIn'))
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [busy, setBusy] = useState<string | null>(null)
@@ -332,7 +333,8 @@ function AuthCard() {
             className="btn btn-ghost w-full"
             onClick={() => {
               continueAsGuest()
-              navigate('/')
+              // Straight into a five-word lesson: the quickest way to see what Lexicove does.
+              navigate('/learn/trial')
             }}
           >
             {t('welcome.guest')}

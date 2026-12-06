@@ -191,7 +191,8 @@ export function AppShell() {
       </main>
       <BottomBar />
       <Toaster />
-      <Onboarding />
+      {/* Not over the trial lesson a guest is sent straight into: the tour waits for the next page. */}
+      {pathname !== '/learn/trial' && <Onboarding />}
       {userId && (
         <Suspense fallback={null}>
           <DuelInvites />

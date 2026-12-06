@@ -123,5 +123,8 @@
       "paste": "YouTube no dio los subtítulos. Abre el video, elige «…más» → «Mostrar transcripción», cópiala y pégala abajo.",
       "video": "Abrir el video"
     }
+  },
+  "trial": {
+    "intro": "Cinco palabras del mazo para principiantes: primero ves cada una y luego eliges su traducción. Funciona en este dispositivo; nada se guarda en una cuenta."
   }
 }

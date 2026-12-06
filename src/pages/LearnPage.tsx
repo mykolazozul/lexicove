@@ -51,7 +51,24 @@ export function LearnPage() {
     return { due, fresh, counts }
   }, [words, rules, progress])
 
-  if (viewer.isGuest) return <GuestNotice title={t('learn.guestTitle')} text={t('learn.guestText')} />
+  // Guests can't keep a review schedule (it lives in an account), but can try a lesson here.
+  if (viewer.isGuest)
+    return (
+      <div className="flex flex-col gap-4">
+        <Card glow className="flex flex-col items-center gap-4 py-10 text-center">
+          <span className="bg-gradient-accent grid size-16 place-items-center rounded-full text-3xl shadow-[var(--shadow-accent)]" aria-hidden="true">
+            🌱
+          </span>
+          <h1 className="font-display text-2xl font-semibold">{t('trial.title')}</h1>
+          <p className="max-w-md text-muted">{t('trial.intro')}</p>
+          <Link to="/learn/trial" className="btn btn-primary h-12 px-6">
+            {t('trial.start')}
+            <ArrowRight className="size-4" />
+          </Link>
+        </Card>
+        <GuestNotice title={t('learn.guestTitle')} text={t('learn.guestText')} />
+      </div>
+    )
 
   if (loaded && words.length === 0) {
     return (

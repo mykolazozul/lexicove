@@ -506,6 +506,7 @@
     }
   },
   "confusions": {"title":"Words you mix up","intro":"When you pick one word for another, Lexicove remembers the pair. Here they stand side by side, and a short drill sorts them out.","teaser_one":"“{{a}}” or “{{b}}”? A minute to tell them apart.","teaser_other":"“{{a}}” or “{{b}}”, and {{count}} pairs in all. A minute to tell them apart.","none":"No mixed-up pairs yet. When you pick one word for another twice in lessons or games, the pair appears here.","askPair":"Which word is it?","askArticle":"der, die or das?","result":"{{right}} of {{total}} right","done":"Done","practise":"Practise","practiseAll":"Practise all","count_one":"Mixed up {{count}} time","count_other":"Mixed up {{count}} times","forget":"Not a problem any more","articles":"Articles: der, die, das","articlesHint_one":"{{count}} noun from your words","articlesHint_other":"{{count}} nouns from your words"},
+  "trial": {"title":"Try a lesson, no account","intro":"Five words from the beginner deck: see each one, then pick its translation. It runs on this device; nothing is saved to an account.","start":"Start · 5 words","badge":"Trial lesson","newWord":"New word","show":"Show the translation","gotIt":"Got it","ask":"Which translation?","next":"Next","result":"{{right}} of {{total}} right","signUpText":"Create a free account to keep these words, get them back for review at the right moment and continue with whole lessons.","signUp":"Create an account","again":"Five more words","games":"Or play the games with the starter decks","toLearn":"To your lessons","local":"The trial runs on this device only: nothing was sent or saved to an account."},
   "settings": {
     "soundsAndAlerts": "Sounds and alerts",
     "jump": "Settings sections",
@@ -742,7 +743,7 @@
     "signIn": "Sign in",
     "signUp": "Create account",
     "guest": "Try it without an account",
-    "guestHint": "Progress stays on this device. Chat and duels need an account.",
+    "guestHint": "Try a five-word lesson and the games without signing up. Game records stay on this device; your words, lessons, chat and duels need an account.",
     "code": {
       "sent": "We sent a confirmation code to {{email}}. Type it here, no need to open a new tab.",
       "label": "Code from the email",
