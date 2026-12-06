@@ -15,7 +15,12 @@ export type Note = {
   data: { game?: string; variant?: string; score?: number; room?: string; id?: string }
   created_at: string
   read: boolean
+  /** Where an invite to a game stands now (room_invite only). */
+  status?: 'open' | 'joined' | 'playing' | 'started' | 'finished' | 'expired' | 'declined' | 'left' | 'cancelled' | 'gone' | null
 }
+
+/** Invite states in which the room can still be opened. */
+const LIVE = new Set(['open', 'joined', 'playing'])
 
 type NotesState = {
   items: Note[]
@@ -52,16 +57,25 @@ export const useNotes = create<NotesState>()((set, get) => ({
 type T = (key: string, options?: Record<string, unknown>) => string
 
 /** How a note reads, its icon and where it leads (and, when it's from someone, their chat). */
-export function noteView(note: Note, t: T, me: string | null): { icon: string; text: string; to: string; chat?: string } {
+export function noteView(note: Note, t: T, me: string | null): { icon: string; text: string; to: string; chat?: string; badge?: { text: string; live: boolean } } {
   const name = note.user?.display_name ?? '?'
-  const chat = note.user && me ? `/community?tab=chat&room=${encodeURIComponent(dmRoom(me, note.user.id))}` : undefined
+  const chat = note.user && me ? `/chats?room=${encodeURIComponent(dmRoom(me, note.user.id))}` : undefined
   const meta = note.data.game ? gameMeta(note.data.game) : undefined
   const game = meta ? [t(`games.items.${meta.id}.name`), variantLabel(note.data.variant ?? '', t)].filter(Boolean).join(' · ') : ''
   switch (note.kind) {
     case 'record_beaten':
       return { icon: meta?.emoji ?? '🏆', text: t('friends.beatRecord', { name, game, score: meta ? formatScore(meta, note.data.score ?? 0, t) : note.data.score }), to: meta ? `/games/${meta.id}` : '/games', chat }
-    case 'room_invite':
-      return { icon: '🎮', text: t('notes.roomInvite', { name, game }), to: note.data.room ? `/play/${note.data.room}` : '/games', chat }
+    case 'room_invite': {
+      // An invite no longer open leads to the game to play alone, and says why.
+      const live = !note.status || LIVE.has(note.status)
+      return {
+        icon: '🎮',
+        text: t('notes.roomInvite', { name, game }),
+        to: live && note.data.room ? `/play/${note.data.room}` : meta ? `/games/${meta.id}` : '/games',
+        chat,
+        badge: note.status ? { text: t(`notes.invite.${note.status}`), live } : undefined,
+      }
+    }
     case 'friend_request':
       return { icon: '👋', text: t('notes.friendRequest', { name }), to: '/community?tab=friends' }
     case 'friend_accepted':

@@ -17,7 +17,8 @@
     "community": "Comunidad",
     "profile": "Perfil",
     "settings": "Ajustes",
-    "admin": "Admin"
+    "admin": "Admin",
+    "chats": "Chats"
   },
   "window": {
     "minimize": "Minimizar",
@@ -3338,7 +3339,19 @@
     "friendRequest": "{{name}} quiere ser tu amigo",
     "friendAccepted": "{{name}} aceptó tu solicitud de amistad",
     "achievement": "Logro desbloqueado: {{title}}",
-    "other": "Algo nuevo"
+    "other": "Algo nuevo",
+    "invite": {
+      "open": "Te esperan · 10 min para unirte",
+      "joined": "Te uniste",
+      "playing": "Partida en curso: vuelve",
+      "started": "Empezaron sin ti",
+      "finished": "Partida terminada",
+      "expired": "Se acabó el tiempo para unirse",
+      "declined": "Rechazaste",
+      "left": "Saliste",
+      "cancelled": "Cancelada",
+      "gone": "Ya no existe"
+    }
   },
   "board": {
     "title": "Clasificación",
@@ -3349,6 +3362,24 @@
     "empty": "Aún no hay récords. ¡Sé el primero!",
     "emptyFriends": "Tus amigos aún no tienen récords aquí. Sé el primero o invítalos a jugar.",
     "you": "Tú: puesto {{place}} de {{of}} · {{score}}",
-    "notYet": "Juega con esta configuración para entrar en la tabla."
+    "notYet": "Juega con esta configuración para entrar en la tabla.",
+    "mine": "Tú",
+    "bestFriend": "Mejor amigo"
+  },
+  "chats": {
+    "title": "Chats",
+    "new": "Nuevo",
+    "newTitle": "Escribir a un amigo",
+    "search": "Buscar chats",
+    "none": "No se encontraron chats.",
+    "sayHi": "Saluda 👋",
+    "empty": "Aún no hay mensajes",
+    "deleted": "Mensaje eliminado",
+    "photo": "Foto",
+    "you": "Tú:",
+    "unread_one": "{{count}} mensaje nuevo",
+    "unread_other": "{{count}} mensajes nuevos",
+    "open": "La sala general y tus chats privados",
+    "back": "Volver a los chats"
   }
 }

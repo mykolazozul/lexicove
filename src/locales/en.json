@@ -17,7 +17,8 @@
     "community": "Community",
     "profile": "Profile",
     "settings": "Settings",
-    "admin": "Admin"
+    "admin": "Admin",
+    "chats": "Chats"
   },
   "window": {
     "minimize": "Minimize",
@@ -3327,7 +3328,19 @@
     "friendRequest": "{{name}} wants to be your friend",
     "friendAccepted": "{{name}} accepted your friend request",
     "achievement": "Achievement unlocked: {{title}}",
-    "other": "Something new"
+    "other": "Something new",
+    "invite": {
+      "open": "Waiting for you · 10 min to join",
+      "joined": "You joined",
+      "playing": "Game on — come back",
+      "started": "Started without you",
+      "finished": "Game over",
+      "expired": "Time to join ran out",
+      "declined": "You declined",
+      "left": "You left",
+      "cancelled": "Cancelled",
+      "gone": "No longer there"
+    }
   },
   "board": {
     "title": "Leaderboard",
@@ -3338,6 +3351,24 @@
     "empty": "No records here yet. Be the first!",
     "emptyFriends": "No records among your friends yet. Be the first, or invite friends to play.",
     "you": "You: #{{place}} of {{of}} · {{score}}",
-    "notYet": "Play this setup to get on the board."
+    "notYet": "Play this setup to get on the board.",
+    "mine": "You",
+    "bestFriend": "Best friend"
+  },
+  "chats": {
+    "title": "Chats",
+    "new": "New",
+    "newTitle": "Write to a friend",
+    "search": "Search chats",
+    "none": "No chats found.",
+    "sayHi": "Say hi 👋",
+    "empty": "No messages yet",
+    "deleted": "Message deleted",
+    "photo": "Photo",
+    "you": "You:",
+    "unread_one": "{{count}} new message",
+    "unread_other": "{{count}} new messages",
+    "open": "The general room and your private chats",
+    "back": "Back to chats"
   }
 }

@@ -5,6 +5,7 @@ import {
   Gamepad2,
   GraduationCap,
   House,
+  MessageCircle,
   ShoppingBag,
   Target,
   UserRound,
@@ -12,7 +13,7 @@ import {
   type LucideIcon,
 } from '../components/icons'
 
-export type NavKey = 'home' | 'learn' | 'words' | 'reader' | 'focus' | 'games' | 'stats' | 'shop' | 'community' | 'profile'
+export type NavKey = 'home' | 'learn' | 'words' | 'reader' | 'focus' | 'games' | 'stats' | 'shop' | 'community' | 'chats' | 'profile'
 
 export type NavItem = {
   key: NavKey
@@ -37,7 +38,9 @@ export const NAV: NavItem[] = [
   { key: 'stats', to: '/stats', icon: ChartLine, inBottomBar: false },
   // On phones the shop opens from the Coins pill in the top bar.
   { key: 'shop', to: '/shop', icon: ShoppingBag, inBottomBar: false },
-  { key: 'community', to: '/community', icon: Users, inBottomBar: true, also: ['/decks'] },
+  { key: 'community', to: '/community', icon: Users, inBottomBar: true, also: ['/decks', '/chats'] },
+  // On phones the chats open from Community.
+  { key: 'chats', to: '/chats', icon: MessageCircle, inBottomBar: false },
   // On phones the profile opens from the avatar in the top bar.
   { key: 'profile', to: '/profile', icon: UserRound, inBottomBar: false },
 ]

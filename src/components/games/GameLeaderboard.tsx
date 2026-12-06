@@ -16,6 +16,8 @@ type Board = {
 
 const MEDALS = ['🥇', '🥈', '🥉']
 
+type Records = Array<{ variant: string; mine: number | null; friend: { score: number; user: PublicCard } | null }>
+
 /**
  * The game's leaderboard: best scores among friends or among everyone, for one setup at a time
  * (the usual one, 30 seconds, a big crossword…) — the same setup the records are kept by. It opens
@@ -27,6 +29,18 @@ export function GameLeaderboard({ meta, variant, refresh = 0 }: { meta: GameMeta
   const [shown, setShown] = useState(variant)
   const [board, setBoard] = useState<Board | null>(null)
   const [failed, setFailed] = useState(false)
+  const [records, setRecords] = useState<Records | null>(null)
+
+  // Every setup with a record: mine beside the best friend's.
+  useEffect(() => {
+    if (!supabase) return
+    let live = true
+    void supabase.rpc('game_records', { p_game: meta.id }).then(({ data, error }) => live && !error && setRecords(data as Records))
+    return () => {
+      live = false
+    }
+  }, [meta.id, refresh])
+  const better = (a: number, b: number) => (meta.better === 'lower' ? a < b : a > b)
 
   // Choosing another setup for the next round shows its table.
   useEffect(() => setShown(variant), [variant])
@@ -71,7 +85,44 @@ export function GameLeaderboard({ meta, variant, refresh = 0 }: { meta: GameMeta
         </div>
       </div>
 
-      {setups.length > 1 && (
+      {records && records.length > 0 && (
+        <div className="overflow-hidden rounded-control border border-line">
+          <div className="grid grid-cols-[1fr_auto_auto] gap-x-3 border-b border-line bg-surface/60 px-3 py-1.5 text-[0.6875rem] font-semibold tracking-wide text-subtle uppercase">
+            <span>{t('board.setup')}</span>
+            <span className="w-20 text-right">{t('board.mine')}</span>
+            <span className="w-32 text-right">{t('board.bestFriend')}</span>
+          </div>
+          {records.map((row) => {
+            const iLead = row.mine !== null && (!row.friend || !better(Number(row.friend.score), Number(row.mine)))
+            return (
+              <button
+                key={row.variant || 'usual'}
+                type="button"
+                onClick={() => setShown(row.variant)}
+                aria-pressed={shown === row.variant}
+                className={cx('grid w-full grid-cols-[1fr_auto_auto] items-center gap-x-3 px-3 py-2 text-left text-sm transition-colors hover:bg-surface', shown === row.variant && 'bg-accent/8')}
+              >
+                <span className="truncate font-semibold">{row.variant ? variantLabel(row.variant, t) : t('board.usual')}</span>
+                <span className={cx('w-20 text-right font-display font-semibold tabular-nums', row.mine === null ? 'text-subtle' : iLead ? 'text-coin' : 'text-fg')}>
+                  {row.mine === null ? '—' : <>{iLead && row.friend ? '👑 ' : ''}{formatScore(meta, Number(row.mine), t)}</>}
+                </span>
+                <span className="flex w-32 items-center justify-end gap-1.5 text-right">
+                  {row.friend ? (
+                    <>
+                      <PersonAvatar user={row.friend.user} size={20} />
+                      <span className={cx('truncate font-display font-semibold tabular-nums', !iLead && 'text-coin')}>{formatScore(meta, Number(row.friend.score), t)}</span>
+                    </>
+                  ) : (
+                    <span className="text-subtle">—</span>
+                  )}
+                </span>
+              </button>
+            )
+          })}
+        </div>
+      )}
+
+      {setups.length > 1 && !records?.length && (
         <div role="radiogroup" aria-label={t('board.setup')} className="flex flex-wrap gap-1.5">
           {setups.map((value) => (
             <button

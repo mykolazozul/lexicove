@@ -28,6 +28,7 @@ import { AppBanner } from './AppBanner'
 import { Onboarding } from './Onboarding'
 import { Toaster } from './Toaster'
 import { NotificationBell } from './NotificationBell'
+import { unreadTotal, useChats } from '../lib/chats'
 import { ProgressBar } from './ui'
 
 // Duel invites need the community code, so they load after the first screen.
@@ -219,6 +220,7 @@ function Sidebar() {
   const equipped = useEquipped()
   const folded = useSettings((s) => s.sidebarFolded)
   const setFolded = useSettings((s) => s.setSidebarFolded)
+  const chatsUnread = unreadTotal(useChats((s) => s.threads))
 
   return (
     <aside
@@ -233,7 +235,7 @@ function Sidebar() {
 
       <nav aria-label={t('nav.main')} className="flex flex-1 flex-col gap-1 overflow-y-auto">
         {NAV.map((item) => (
-          <SidebarLink key={item.key} to={item.to} icon={item.icon} label={t(`nav.${item.key}`)} />
+          <SidebarLink key={item.key} to={item.to} icon={item.icon} label={t(`nav.${item.key}`)} badge={item.key === 'chats' ? chatsUnread : 0} />
         ))}
         {!folded && <PinnedGames />}
       </nav>
@@ -312,7 +314,7 @@ function PinnedGames() {
   )
 }
 
-function SidebarLink({ to, icon: Icon, label }: { to: string; icon: LucideIcon; label: string }) {
+function SidebarLink({ to, icon: Icon, label, badge = 0 }: { to: string; icon: LucideIcon; label: string; badge?: number }) {
   return (
     <NavLink
       to={to}
@@ -338,7 +340,10 @@ function SidebarLink({ to, icon: Icon, label }: { to: string; icon: LucideIcon; 
             </motion.span>
           )}
           <Icon className={cx('relative size-5 shrink-0', isActive && 'text-accent')} strokeWidth={2} />
-          <span className="sidebar-label relative truncate">{label}</span>
+          <span className="sidebar-label relative flex-1 truncate">{label}</span>
+          {badge > 0 && (
+            <span className="relative grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1.5 text-[0.6875rem] font-bold text-on-accent tabular-nums">{badge > 99 ? '99+' : badge}</span>
+          )}
         </>
       )}
     </NavLink>

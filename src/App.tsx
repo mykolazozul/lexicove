@@ -50,6 +50,7 @@ const SessionPage = page(() => import('./pages/SessionPage'), 'SessionPage')
 const ConfusionsPage = page(() => import('./pages/ConfusionsPage'), 'ConfusionsPage')
 const TrialPage = page(() => import('./pages/TrialPage'), 'TrialPage')
 const QuestPage = page(() => import('./pages/QuestPage'), 'QuestPage')
+const ChatsPage = page(() => import('./pages/ChatsPage'), 'ChatsPage')
 const ListenPage = page(() => import('./pages/ListenPage'), 'ListenPage')
 const ShopPage = page(() => import('./pages/ShopPage'), 'ShopPage')
 const ProfilePage = page(() => import('./pages/ProfilePage'), 'ProfilePage')
@@ -137,6 +138,7 @@ const router = createBrowserRouter([
       { path: 'games/:id', element: <Lazy><GamePage /></Lazy> },
       { path: 'shop', element: <Lazy><ShopPage /></Lazy> },
       { path: 'community', element: <Lazy><CommunityPage /></Lazy> },
+      { path: 'chats', element: <Lazy><ChatsPage /></Lazy> },
       // Community decks for everyone, guests too (the Community page itself needs an account).
       { path: 'decks', element: <Lazy><DecksPage /></Lazy> },
       { path: 'duel/:id', element: <Lazy><DuelPage /></Lazy> },

@@ -4,6 +4,7 @@
 import i18n from 'i18next'
 import { gameMeta, formatScore, variantLabel } from './games'
 import { supabase } from './supabase'
+import { useChats } from './chats'
 import { useNotes } from './notes'
 import { useSettings } from '../stores/settings'
 import { toast } from '../stores/toast'
@@ -14,7 +15,7 @@ type Pulse = {
 }
 
 /** Away for less than this and back again isn't news: no "came online" for a short break. */
-export const AWAY_MS = 10 * 60_000
+export const AWAY_MS = 5 * 60_000
 const SEEN_KEY = 'lexicove-friends-seen'
 
 /**
@@ -68,6 +69,8 @@ export function startFriendPulse(): () => void {
       for (const friend of pulse.online) if (arrived.includes(friend.id)) toast(i18n.t('friends.cameOnline', { name: friend.name }), 'ok', '🟢')
     }
     known = now
+    // What's unread in the chats, for the menu's badge.
+    void useChats.getState().load()
     // Something new for the bell's list.
     if (pulse.notes.length) void useNotes.getState().load()
     // Being verified and friend requests are news whatever the friend alerts say.

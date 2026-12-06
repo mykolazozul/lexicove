@@ -159,7 +159,12 @@ function NoteRow({ note, lang, onClose }: { note: Note; lang: string; onClose: (
         </span>
         <span className="min-w-0 flex-1">
           <span className={cx('block text-sm leading-snug', note.read ? 'text-muted' : 'font-medium text-fg')}>{view.text}</span>
-          <span className="mt-1 block text-xs text-subtle">{ago(note.created_at, lang)}</span>
+          <span className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-subtle">
+            {ago(note.created_at, lang)}
+            {view.badge && (
+              <span className={cx('rounded-full px-2 py-0.5 text-[0.6875rem] font-semibold', view.badge.live ? 'bg-success/15 text-success' : 'bg-line/60 text-muted')}>{view.badge.text}</span>
+            )}
+          </span>
         </span>
         {!note.read && <span className="mt-1.5 size-2 shrink-0 rounded-full bg-accent shadow-[0_0_8px_var(--accent)]" aria-label={t('notes.unreadMark')} />}
       </button>

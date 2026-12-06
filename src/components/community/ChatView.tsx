@@ -22,6 +22,7 @@ import {
   type PublicCard,
 } from '../../lib/community'
 import { cx } from '../../lib/cx'
+import { useChats } from '../../lib/chats'
 import { supabase } from '../../lib/supabase'
 import { formatDateTime, formatTime } from '../../lib/time'
 import { useViewer } from '../../lib/viewer'
@@ -31,7 +32,21 @@ import { toast } from '../../stores/toast'
 
 const MAX_LENGTH = 500
 
-export function ChatView({ initialRoom }: { initialRoom?: string | null }) {
+export function ChatView({
+  initialRoom,
+  room: chosen,
+  onRoom,
+  onBack,
+  className,
+}: {
+  initialRoom?: string | null
+  /** The room shown, when the page around chooses it (the chats page). */
+  room?: string
+  onRoom?: (room: string) => void
+  /** Back to the list of chats (phones). */
+  onBack?: () => void
+  className?: string
+}) {
   const { t } = useTranslation()
   const viewer = useViewer()
   const me = useProfile((s) => s.profile?.id) ?? ''
@@ -40,7 +55,10 @@ export function ChatView({ initialRoom }: { initialRoom?: string | null }) {
   const [status, setStatus] = useState<ChatStatus | null>(null)
   const [rooms, setRooms] = useState<ChatRoom[]>([])
   const [friends, setFriends] = useState<FriendEntry[]>([])
-  const [room, setRoom] = useState(initialRoom ?? 'general')
+  const [ownRoom, setOwnRoom] = useState(initialRoom ?? 'general')
+  const room = chosen ?? ownRoom
+  const setRoom = useCallback((next: string) => (onRoom ? onRoom(next) : setOwnRoom(next)), [onRoom])
+  const readRoom = useChats((s) => s.read)
   const [messages, setMessages] = useState<ChatMessage[]>([])
   const [cards, setCards] = useState<Map<string, PublicCard>>(new Map())
   const [mine, setMine] = useState<Set<string>>(new Set())
@@ -50,7 +68,7 @@ export function ChatView({ initialRoom }: { initialRoom?: string | null }) {
   const [reporting, setReporting] = useState<ChatMessage | null>(null)
 
   useEffect(() => {
-    if (initialRoom) setRoom(initialRoom)
+    if (initialRoom) setOwnRoom(initialRoom)
   }, [initialRoom])
 
   const refreshStatus = useCallback(() => community.status().then(setStatus).catch(() => {}), [])
@@ -86,6 +104,7 @@ export function ChatView({ initialRoom }: { initialRoom?: string | null }) {
         if (cancelled) return
         setMessages(list)
         setHasMore(list.length === 50)
+        void readRoom(room)
         await learnCards(list)
         const reactions = await community.myReactions(list.map((m) => m.id))
         if (!cancelled) setMine(new Set(reactions.map((r) => `${r.message_id}:${r.emoji}`)))
@@ -105,6 +124,7 @@ export function ChatView({ initialRoom }: { initialRoom?: string | null }) {
         const message = payload.new as ChatMessage
         setMessages((list) => (list.some((m) => m.id === message.id) ? list : [...list, message]))
         void learnCards([message])
+        if (document.visibilityState === 'visible') void readRoom(room)
       })
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'chat_messages', filter: `room=eq.${room}` }, (payload) => {
         const message = payload.new as ChatMessage
@@ -115,7 +135,7 @@ export function ChatView({ initialRoom }: { initialRoom?: string | null }) {
       cancelled = true
       void supabase?.removeChannel(channel)
     }
-  }, [room, learnCards, t])
+  }, [room, learnCards, t, readRoom])
 
   async function loadEarlier() {
     const first = messages[0]
@@ -139,15 +159,15 @@ export function ChatView({ initialRoom }: { initialRoom?: string | null }) {
 
   return (
     // One shared chat for everyone; private messages open from a friend's card and come back here.
-    <div className="flex flex-col gap-4">
+    <div className={cx('flex flex-col gap-4', className)}>
 
-      <Card padding="p-0" className="flex h-[calc(100dvh-17rem)] min-h-[24rem] flex-col overflow-hidden lg:h-[calc(100dvh-12rem)]">
+      <Card padding="p-0" className={cx('flex min-h-[24rem] flex-col overflow-hidden', className ? 'h-full' : 'h-[calc(100dvh-17rem)] lg:h-[calc(100dvh-12rem)]')}>
         <header className="flex items-center gap-3 border-b border-line px-4 py-3">
-          {partnerCard && (
+          {(partnerCard || onBack) && (
             <button
               type="button"
-              onClick={() => setRoom('general')}
-              aria-label={t('community.chat.backToGeneral')}
+              onClick={() => (onBack ? onBack() : setRoom('general'))}
+              aria-label={onBack ? t('chats.back') : t('community.chat.backToGeneral')}
               className="grid size-8 shrink-0 place-items-center rounded-full text-muted transition-colors hover:bg-surface hover:text-fg"
             >
               <ArrowLeft className="size-4" />

@@ -148,7 +148,7 @@ export function PersonPage() {
                 )}
                 {profile.friendship === 'friend' && (
                   <>
-                    <button type="button" className="btn btn-primary" onClick={() => me && navigate(`/community?tab=chat&room=${dmRoom(me, user.id)}`)}>
+                    <button type="button" className="btn btn-primary" onClick={() => me && navigate(`/chats?room=${encodeURIComponent(dmRoom(me, user.id))}`)}>
                       <MessageCircle className="size-4" />
                       {t('friends.message')}
                     </button>
