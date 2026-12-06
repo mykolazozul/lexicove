@@ -40,11 +40,11 @@ export async function lookUp(word: string, pos?: string): Promise<WordHint | nul
   return { pronunciation, explanation: explanation.slice(0, 500), example: example.slice(0, 500) }
 }
 
-/** English to the user's language (Ukrainian or Spanish). */
-export async function translate(word: string, to: TranslateTo): Promise<string | null> {
+/** A word or text into the user's language (Ukrainian, Spanish or English), from English unless said. */
+export async function translate(word: string, to: TranslateTo | 'en', from: 'en' | 'es' | 'de' = 'en'): Promise<string | null> {
   const term = word.trim()
   if (!term || term.length > 500) return null
-  const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(term)}&langpair=en|${to === 'es-419' ? 'es-MX' : to}`
+  const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(term)}&langpair=${from}|${to === 'es-419' ? 'es-MX' : to}`
   const response = await fetch(url)
   if (!response.ok) return null
   const data = (await response.json()) as { responseData?: { translatedText?: string }; responseStatus?: number; matches?: MemoryMatch[] }

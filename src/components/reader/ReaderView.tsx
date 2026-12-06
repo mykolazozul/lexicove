@@ -210,7 +210,8 @@ export function ReaderView({
       word: text,
       sentence: words > 6 ? '' : sentenceAt(all, start, end).slice(0, 600),
       page,
-      proper: words === 1 && looksLikeName(all, start, text),
+      // German writes every noun with a capital, so a capital says nothing about names there.
+      proper: words === 1 && doc.lang !== 'de' && looksLikeName(all, start, text),
       passage: words > 6,
       phrase: words === 1 ? phraseAfter(all, end, text) : undefined,
       at: { chapter, block: Number(block.dataset.block) },
@@ -326,7 +327,7 @@ export function ReaderView({
       word: text,
       sentence: count > 6 ? '' : sentenceAt(context, at, at + text.length).slice(0, 600),
       page: current?.title,
-      proper: count === 1 && looksLikeName(context, at, text),
+      proper: count === 1 && doc.lang !== 'de' && looksLikeName(context, at, text),
       passage: count > 6,
       phrase: count === 1 ? phraseAfter(context, at + text.length, text) : undefined,
       at: { chapter, block: 0 },
@@ -416,6 +417,14 @@ export function ReaderView({
                       </button>
                     ))}
                   </div>
+                ) : doc.kind === 'subtitles' ? (
+                  // Subtitles have no file of their own: the video they come from, on YouTube.
+                  doc.source_url && (
+                    <a href={doc.source_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-fg/80 hover:text-fg">
+                      <ExternalLink className="size-3.5" />
+                      {t('reader.subs.video')}
+                    </a>
+                  )
                 ) : (
                   <button type="button" onClick={() => void openOriginal()} title={t('reader.openOriginalHint')} className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-fg/80 hover:text-fg">
                     <ExternalLink className="size-3.5" />

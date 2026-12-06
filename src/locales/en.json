@@ -1722,6 +1722,8 @@
     "fullscreenPhone": "On iPhone a site can't go full screen. Add Lexicove to the home screen (Share → Add to Home Screen): it opens without the browser bar there."
   },
   "reader": {
+    "textLang": "Language of the text",
+    "subs": {"video":"Open the video","button":"Subtitles","kind":"SUBTITLES","title":"Subtitles to read","intro":"Read a video’s subtitles like a book: tap a word for its translation and add it to your words. Only the text is kept, not the video.","link":"YouTube link (optional)","fetch":"Get","got":"Subtitles found. Check the language below and read.","paste":"YouTube didn’t give the subtitles. Open the video, choose “…more” → “Show transcript”, copy it and paste it below.","text":"Subtitles","textHint":"Paste the transcript here (from YouTube’s “Show transcript”), or SRT/VTT subtitles.","parts_one":"{{count}} part to read","parts_other":"{{count}} parts to read","read":"Read","empty":"No text found in these subtitles.","untitled":"Subtitles"},
     "title": "Reader",
     "intro": "Read books and photographed pages in English. Tap a word for its translation in this very sentence and examples, and add it to your table with one tap.",
     "signIn": "The reader keeps books and words in your account, so it works once you sign in.",

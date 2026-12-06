@@ -116,5 +116,12 @@
     "duo": {
       "rules": "Un crucigrama en directo para todos. Las pistas se reparten entre ustedes; 20 minutos para resolverlo juntos."
     }
+  },
+  "reader": {
+    "subs": {
+      "intro": "Lee los subtítulos de un video como un libro: toca una palabra para ver su traducción y agrégala a tus palabras. Solo se guarda el texto, no el video.",
+      "paste": "YouTube no dio los subtítulos. Abre el video, elige «…más» → «Mostrar transcripción», cópiala y pégala abajo.",
+      "video": "Abrir el video"
+    }
   }
 }

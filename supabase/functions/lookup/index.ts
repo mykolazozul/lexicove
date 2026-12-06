@@ -21,6 +21,14 @@ const LANGUAGES: Record<string, { name: string; tatoeba: string }> = {
   uk: { name: 'Ukrainian', tatoeba: 'ukr' },
   es: { name: 'Spanish (as spoken in Spain)', tatoeba: 'spa' },
   'es-419': { name: 'Latin American Spanish (as spoken in Peru)', tatoeba: 'spa' },
+  en: { name: 'English', tatoeba: 'eng' },
+}
+
+// The language of the text being read (src/lib/target.ts): English, Spanish or German.
+const SOURCES: Record<string, { name: string; tatoeba: string }> = {
+  en: { name: 'English', tatoeba: 'eng' },
+  es: { name: 'Spanish', tatoeba: 'spa' },
+  de: { name: 'German', tatoeba: 'deu' },
 }
 
 const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {
@@ -65,7 +73,7 @@ Deno.serve(async (req) => {
 
     const text = await req.text()
     if (text.length > 4000) throw new HttpError(413, 'too_large')
-    const body = JSON.parse(text || '{}') as { action?: unknown; word?: unknown; sentence?: unknown; target?: unknown; key?: unknown }
+    const body = JSON.parse(text || '{}') as { action?: unknown; word?: unknown; sentence?: unknown; target?: unknown; from?: unknown; key?: unknown }
 
     if (body.action === 'key') {
       const key = typeof body.key === 'string' ? body.key.trim() : ''
@@ -80,11 +88,14 @@ Deno.serve(async (req) => {
 
     const word = typeof body.word === 'string' ? body.word.trim().replace(/\s+/g, ' ') : ''
     const sentence = typeof body.sentence === 'string' ? body.sentence.trim().replace(/\s+/g, ' ').slice(0, 600) : ''
-    const target = typeof body.target === 'string' && body.target in LANGUAGES ? body.target : 'uk'
+    const from = typeof body.from === 'string' && body.from in SOURCES ? body.from : 'en'
+    let target = typeof body.target === 'string' && body.target in LANGUAGES ? body.target : 'uk'
+    // Nobody needs a text translated into its own language.
+    if (LANGUAGES[target]!.tatoeba === SOURCES[from]!.tatoeba) target = 'uk'
     // A word, a phrase, or a whole passage picked in the reader (only translated).
     if (!word || word.length > 1200) throw new HttpError(400, 'bad_word')
 
-    if (body.action === 'examples') return reply(200, { examples: word.length > 80 ? [] : await examples(word, target) })
+    if (body.action === 'examples') return reply(200, { examples: word.length > 80 ? [] : await examples(word, target, from) })
     if (body.action !== 'smart') throw new HttpError(400, 'unknown_action')
 
     const { data: keys, error: keyError } = await admin.rpc('ai_key_for', { p_user: who.user.id })
@@ -94,7 +105,8 @@ Deno.serve(async (req) => {
     const key = own ?? shared
     if (!key) return reply(200, { available: false })
 
-    const cacheKey = await sha256(`v1|${word.toLowerCase()}|${sentence.toLowerCase()}|${target}`)
+    // English keeps its old cache key; other source languages get their own.
+    const cacheKey = await sha256(from === 'en' ? `v1|${word.toLowerCase()}|${sentence.toLowerCase()}|${target}` : `v2|${from}|${word.toLowerCase()}|${sentence.toLowerCase()}|${target}`)
     const { data: cached } = await admin.from('lookup_cache').select('result').eq('key', cacheKey).maybeSingle()
     if (cached) return reply(200, { available: true, result: cached.result })
 
@@ -102,7 +114,7 @@ Deno.serve(async (req) => {
     if (takeError) throw takeError
     if (!allowed) return reply(200, { available: true, limited: true })
 
-    const result = await gemini(key, word, sentence, LANGUAGES[target]!.name)
+    const result = await gemini(key, word, sentence, LANGUAGES[target]!.name, SOURCES[from]!.name)
     if (!result) return reply(200, { available: true, failed: true })
     await admin.from('lookup_cache').upsert({ key: cacheKey, result })
     return reply(200, { available: true, result })
@@ -120,24 +132,24 @@ async function sha256(text: string): Promise<string> {
 
 const clip = (value: unknown, max: number) => (typeof value === 'string' ? value.trim().slice(0, max) : '')
 
-async function gemini(key: string, word: string, sentence: string, language: string): Promise<Smart | null> {
+async function gemini(key: string, word: string, sentence: string, language: string, source = 'English'): Promise<Smart | null> {
   const model = Deno.env.get('GEMINI_MODEL') || 'gemini-flash-latest'
   const passage = word.split(' ').length > 6
   const prompt = passage
     ? [
-        `Translate this English passage into natural ${language}, keeping its meaning and tone: "${word}".`,
+        `Translate this ${source} passage into natural ${language}, keeping its meaning and tone: "${word}".`,
         'Answer in JSON. "translation": the translation. "lemma": an empty string. "meaning": one English sentence on what it says.',
         `"note": one or two sentences in ${language} on any idioms or hard phrases in it (empty if none). "examples": an empty list.`,
       ].join(' ')
     : [
-        `You help a ${language} speaker read English. Explain the English word or phrase "${word}"`,
+        `You help a ${language} speaker read ${source}. Explain the ${source} word or phrase "${word}"`,
         sentence ? `exactly as it is used in this sentence: "${sentence}".` : 'in its most common sense.',
         `Answer in JSON. "translation": the best ${language} translation for this use, short, as a dictionary would give it.`,
-        `"alternatives": up to 3 other ${language} translations. "lemma": the dictionary form of the English word or phrase.`,
+        `"alternatives": up to 3 other ${language} translations. "lemma": the dictionary form of the ${source} word or phrase${source === 'German' ? ' (a noun with its article, e.g. "der Hund")' : source === 'Spanish' ? ' (a noun with its article, e.g. "el perro")' : ''}.`,
         '"partOfSpeech": in English, one word. "level": its CEFR level (A1–C2).',
         '"meaning": a short English definition of this sense. ',
         `"note": one or two sentences in ${language} on how and where it is used (register, typical collocations, traps).`,
-        `"examples": 3 natural English sentences with this sense, each with its ${language} translation ("en", "tr").`,
+        `"examples": 3 natural ${source} sentences with this sense, each with its ${language} translation ("en" holds the ${source} one, "tr" the translation).`,
       ].join(' ')
   // When a model is busy ("high demand", 503) or over its limit, the next one is tried.
   const models = [...new Set([model, 'gemini-flash-lite-latest', 'gemini-2.5-flash', 'gemini-2.5-flash-lite'])]
@@ -207,13 +219,14 @@ async function readSmart(response: Response, word: string, passage: boolean): Pr
 
 type TatoebaResult = { text?: string; translations?: Array<Array<{ text?: string; lang?: string }>> }
 
-async function examples(word: string, target: string): Promise<Array<{ en: string; tr: string }>> {
+async function examples(word: string, target: string, from = 'en'): Promise<Array<{ en: string; tr: string }>> {
   const lang = LANGUAGES[target]!.tatoeba
-  const cacheKey = await sha256(`tatoeba|${word.toLowerCase()}|${target}`)
+  const source = SOURCES[from]!.tatoeba
+  const cacheKey = await sha256(from === 'en' ? `tatoeba|${word.toLowerCase()}|${target}` : `tatoeba|${from}|${word.toLowerCase()}|${target}`)
   const { data: cached } = await admin.from('lookup_cache').select('result').eq('key', cacheKey).maybeSingle()
   if (cached) return cached.result as Array<{ en: string; tr: string }>
   const query = word.includes(' ') ? `"${word}"` : `=${word}`
-  const url = `https://tatoeba.org/en/api_v0/search?from=eng&to=${lang}&query=${encodeURIComponent(query)}&trans_filter=limit&trans_to=${lang}&sort=relevance`
+  const url = `https://tatoeba.org/en/api_v0/search?from=${source}&to=${lang}&query=${encodeURIComponent(query)}&trans_filter=limit&trans_to=${lang}&sort=relevance`
   const response = await fetch(url, { headers: { accept: 'application/json' } })
   if (!response.ok) return []
   const data = (await response.json()) as { results?: TatoebaResult[] }

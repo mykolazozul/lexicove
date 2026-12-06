@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { AnimatePresence, motion } from 'motion/react'
-import { ArrowLeft, BookText, Check, CloudOff, Download, ImagePlus, Loader2, Monitor, Palette, PenLine, Plus, Share, Trash2, Upload, X } from '../components/icons'
+import { ArrowLeft, BookText, Captions, Check, CloudOff, Download, ImagePlus, Loader2, Monitor, Palette, PenLine, Plus, Share, Trash2, Upload, X } from '../components/icons'
 import { createShare, saveToDevice, sendLink } from '../lib/reader/share'
 import { confirmDialog } from '../components/Confirm'
 import { Field, Modal } from '../components/Modal'
@@ -11,6 +11,10 @@ import { Card, Reveal, Segmented, Select, Slider, Switch } from '../components/u
 import { cloudUsage } from '../lib/reader/files'
 import { ACCEPT } from '../lib/reader/parse'
 import { useViewer } from '../lib/viewer'
+import { LangFlag } from '../components/LangFlag'
+import { subtitlePages, youTubeId } from '../lib/reader/subtitles'
+import { supabase } from '../lib/supabase'
+import { LANG_INFO, TARGET_LANGS, targetLang, type TargetLang } from '../lib/target'
 import { useLibrary } from '../stores/library'
 import { useReader, useReaderLook, type Place, type ReaderDoc, type ReaderTheme } from '../stores/reader'
 import { toast } from '../stores/toast'
@@ -45,6 +49,7 @@ export function ReaderPage() {
   const { docs, loaded, load, here } = useReader()
   const [usage, setUsage] = useState<{ used: number; limit: number } | null>(null)
   const [adding, setAdding] = useState<{ files: File[]; photos: boolean } | null>(null)
+  const [subtitles, setSubtitles] = useState(false)
   const bookInput = useRef<HTMLInputElement>(null)
   const cameraInput = useRef<HTMLInputElement>(null)
   const galleryInput = useRef<HTMLInputElement>(null)
@@ -84,6 +89,10 @@ export function ReaderPage() {
               <Plus className="size-4" />
               {t('reader.pickPhotos')}
             </button>
+            <button type="button" className="btn btn-ghost" onClick={() => setSubtitles(true)}>
+              <Captions className="size-4" />
+              {t('reader.subs.button')}
+            </button>
           </div>
         </div>
       </Reveal>
@@ -120,6 +129,15 @@ export function ReaderPage() {
           ))}
         </div>
       )}
+
+      <SubtitlesDialog
+        open={subtitles}
+        onClose={() => setSubtitles(false)}
+        onDone={(doc) => {
+          setSubtitles(false)
+          void navigate(`/reader/${doc.id}`)
+        }}
+      />
 
       <AddDialog
         adding={adding}
@@ -168,7 +186,7 @@ function DocCard({ doc, here, onOpen }: { doc: ReaderDoc; here: boolean; onOpen:
       setBusy(null)
     }
   }
-  const elsewhere = doc.place === 'device' && !here && doc.kind !== 'photos'
+  const elsewhere = doc.place === 'device' && !here && doc.kind !== 'photos' && doc.kind !== 'subtitles'
   const share = Math.round((doc.progress.share ?? 0) * 100)
 
   async function del() {
@@ -181,7 +199,7 @@ function DocCard({ doc, here, onOpen }: { doc: ReaderDoc; here: boolean; onOpen:
     <Card className="group flex h-full flex-col gap-3" padding="p-4">
       <button type="button" onClick={onOpen} disabled={elsewhere} className="flex flex-1 items-start gap-3 text-left disabled:cursor-not-allowed">
         <span className="grid size-12 shrink-0 place-items-center rounded-control bg-accent/15 text-2xl" aria-hidden="true">
-          {doc.kind === 'photos' ? '📷' : doc.kind === 'pdf' ? '📄' : '📘'}
+          {doc.kind === 'photos' ? '📷' : doc.kind === 'subtitles' ? '🎬' : doc.kind === 'pdf' ? '📄' : '📘'}
         </span>
         <span className="min-w-0 flex-1">
           <span className="line-clamp-2 font-semibold">{doc.title}</span>
@@ -191,7 +209,8 @@ function DocCard({ doc, here, onOpen }: { doc: ReaderDoc; here: boolean; onOpen:
               {doc.place === 'cloud' ? <Download className="size-3.5" /> : <Monitor className="size-3.5" />}
               {t(doc.place === 'cloud' ? 'reader.inCloud' : 'reader.onDevice')}
             </span>
-            <span>{doc.kind.toUpperCase()}</span>
+            <span>{doc.kind === 'subtitles' ? t('reader.subs.kind') : doc.kind.toUpperCase()}</span>
+            {doc.lang !== 'en' && <LangFlag lang={doc.lang} className="h-3 w-[18px]" />}
             <span>{formatSize(doc.size_bytes)}</span>
             {doc.words_added > 0 && <span>{t('reader.wordsAdded', { count: doc.words_added })}</span>}
           </span>
@@ -209,7 +228,7 @@ function DocCard({ doc, here, onOpen }: { doc: ReaderDoc; here: boolean; onOpen:
           <div className="h-full rounded-full bg-accent" style={{ width: `${share}%` }} />
         </div>
         <span className="w-9 text-right text-[11px] text-subtle tabular-nums">{share}%</span>
-        {doc.place === 'cloud' && doc.kind !== 'photos' && (
+        {doc.place === 'cloud' && doc.kind !== 'photos' && doc.kind !== 'subtitles' && (
           <button type="button" onClick={() => void download()} disabled={busy !== null} aria-label={t('reader.download')} title={t('reader.download')} className="rounded-md p-1 text-subtle hover:bg-surface hover:text-fg">
             {busy === 'save' ? <Loader2 className="size-4 animate-spin" /> : <Download className="size-4" />}
           </button>
@@ -232,6 +251,8 @@ function DocCard({ doc, here, onOpen }: { doc: ReaderDoc; here: boolean; onOpen:
 export function EditDocDialog({ doc, open, onClose }: { doc: ReaderDoc; open: boolean; onClose: () => void }) {
   const { t } = useTranslation()
   const rename = useReader((s) => s.rename)
+  const setLang = useReader((s) => s.setLang)
+  const [lang, setLangChoice] = useState<TargetLang>(doc.lang)
   const [title, setTitle] = useState(doc.title)
   const [author, setAuthor] = useState(doc.author)
   const [busy, setBusy] = useState(false)
@@ -240,12 +261,14 @@ export function EditDocDialog({ doc, open, onClose }: { doc: ReaderDoc; open: bo
     if (!open) return
     setTitle(doc.title)
     setAuthor(doc.author)
-  }, [open, doc.title, doc.author])
+    setLangChoice(doc.lang)
+  }, [open, doc.title, doc.author, doc.lang])
 
   async function save() {
     setBusy(true)
     try {
       await rename(doc, title, author)
+      if (lang !== doc.lang) await setLang(doc, lang)
       onClose()
     } catch {
       toast(t('errors.generic'), 'error')
@@ -284,6 +307,7 @@ export function EditDocDialog({ doc, open, onClose }: { doc: ReaderDoc; open: bo
         <Field label={t('reader.bookAuthor')}>
           <input className="input h-10 w-full" value={author} onChange={(e) => setAuthor(e.target.value)} maxLength={300} />
         </Field>
+        <LangPicker value={lang} onChange={setLangChoice} />
       </form>
     </Modal>
   )
@@ -618,5 +642,139 @@ export function LookPanel({ onClose }: { onClose: () => void }) {
         <Switch checked={look.marks} onChange={(marks) => look.set({ marks })} label={t('reader.marks')} />
       </div>
     </motion.aside>
+  )
+}
+
+/** The language a text is in: the look-up, the voice and the saved words follow it. */
+function LangPicker({ value, onChange }: { value: TargetLang; onChange: (lang: TargetLang) => void }) {
+  const { t } = useTranslation()
+  return (
+    <div>
+      <p className="mb-1.5 text-sm font-medium">{t('reader.textLang')}</p>
+      <div role="radiogroup" aria-label={t('reader.textLang')} className="grid grid-cols-3 gap-2">
+        {TARGET_LANGS.map((code) => (
+          <button
+            key={code}
+            type="button"
+            role="radio"
+            aria-checked={value === code}
+            onClick={() => onChange(code)}
+            className={`flex items-center justify-center gap-2 rounded-control border px-2 py-2 text-sm font-semibold ${value === code ? 'border-accent bg-accent/12 ring-2 ring-accent/25' : 'border-line bg-surface text-muted hover:text-fg'}`}
+          >
+            <LangFlag lang={code} className="h-4 w-6" />
+            {LANG_INFO[code].name}
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+/**
+ * A video's subtitles as a text to read: a YouTube link (for the title, and to try fetching the
+ * subtitles), or subtitles pasted by hand (SRT, WebVTT, or YouTube's "Show transcript" copied).
+ * Only text is kept, never the video.
+ */
+function SubtitlesDialog({ open, onClose, onDone }: { open: boolean; onClose: () => void; onDone: (doc: ReaderDoc) => void }) {
+  const { t } = useTranslation()
+  const addSubtitles = useReader((s) => s.addSubtitles)
+  const [url, setUrl] = useState('')
+  const [title, setTitle] = useState('')
+  const [author, setAuthor] = useState('')
+  const [text, setText] = useState('')
+  const [lang, setLang] = useState<TargetLang>(targetLang())
+  const [busy, setBusy] = useState<'fetch' | 'save' | null>(null)
+  const [note, setNote] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!open) return
+    setUrl('')
+    setTitle('')
+    setAuthor('')
+    setText('')
+    setLang(targetLang())
+    setNote(null)
+  }, [open])
+
+  const id = youTubeId(url)
+  const parts = text.trim() ? subtitlePages(text).length : 0
+
+  /** The title from the link, and the subtitles when YouTube gives them. */
+  async function fetchFromLink() {
+    if (!id || !supabase) return
+    setBusy('fetch')
+    setNote(null)
+    try {
+      const [info, subs] = await Promise.all([
+        supabase.functions.invoke<{ title?: string; channel?: string }>('youtube', { body: { action: 'info', id } }),
+        supabase.functions.invoke<{ vtt?: string; title?: string; channel?: string; lang?: string }>('youtube', { body: { action: 'captions', id, lang } }),
+      ])
+      const name = subs.data?.title || info.data?.title || ''
+      const channel = subs.data?.channel || info.data?.channel || ''
+      if (name && !title) setTitle(name)
+      if (channel && !author) setAuthor(channel)
+      if (subs.data?.vtt) {
+        setText(subs.data.vtt)
+        if (subs.data.lang && (TARGET_LANGS as string[]).includes(subs.data.lang)) setLang(subs.data.lang as TargetLang)
+        setNote(t('reader.subs.got'))
+      } else setNote(t('reader.subs.paste'))
+    } catch {
+      setNote(t('reader.subs.paste'))
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  async function save() {
+    setBusy('save')
+    try {
+      const doc = await addSubtitles({ title: title || t('reader.subs.untitled'), author, url: id ? `https://www.youtube.com/watch?v=${id}` : null, lang, text })
+      onDone(doc)
+    } catch {
+      toast(t('reader.subs.empty'), 'error')
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  return (
+    <Modal
+      open={open}
+      onClose={onClose}
+      title={t('reader.subs.title')}
+      footer={
+        <>
+          <button type="button" className="btn btn-ghost" onClick={onClose}>
+            {t('common.cancel')}
+          </button>
+          <button type="button" className="btn btn-primary" disabled={busy !== null || parts === 0} onClick={() => void save()}>
+            {busy === 'save' ? <Loader2 className="size-4 animate-spin" /> : <Check className="size-4" />}
+            {t('reader.subs.read')}
+          </button>
+        </>
+      }
+    >
+      <div className="flex flex-col gap-4">
+        <p className="type-caption">{t('reader.subs.intro')}</p>
+        <Field label={t('reader.subs.link')}>
+          <div className="flex gap-2">
+            <input className="input h-10 min-w-0 flex-1" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://www.youtube.com/watch?v=…" inputMode="url" />
+            <button type="button" className="btn btn-secondary h-10 shrink-0" disabled={!id || busy !== null} onClick={() => void fetchFromLink()}>
+              {busy === 'fetch' ? <Loader2 className="size-4 animate-spin" /> : <Download className="size-4" />}
+              {t('reader.subs.fetch')}
+            </button>
+          </div>
+        </Field>
+        {note && <p className="rounded-control bg-surface px-3 py-2 text-sm text-muted">{note}</p>}
+        <Field label={t('reader.bookTitle')}>
+          <input className="input h-10 w-full" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={300} />
+        </Field>
+        <LangPicker value={lang} onChange={setLang} />
+        <Field label={t('reader.subs.text')}>
+          <textarea className="input min-h-40 w-full py-2 font-mono text-sm" value={text} onChange={(e) => setText(e.target.value)} placeholder={t('reader.subs.textHint')} />
+        </Field>
+        {parts > 0 && <p className="text-xs text-subtle">{t('reader.subs.parts', { count: parts })}</p>}
+      </div>
+    </Modal>
   )
 }

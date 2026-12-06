@@ -19,6 +19,7 @@ import { useReader, type ReaderDoc } from '../../stores/reader'
 import { useSettings } from '../../stores/settings'
 import { translationTarget } from '../../lib/locale'
 import { toast } from '../../stores/toast'
+import { readTarget, type TargetLang } from '../../lib/target'
 
 /**
  * What was tapped or selected: a word (proper when it looks like a name), a phrase, or a whole
@@ -68,7 +69,10 @@ export function WordSheet({
   const { t } = useTranslation()
   const locale = useSettings((s) => s.locale)
   const translateTo = useSettings((s) => s.translateTo)
-  const target = translationTarget(locale, translateTo)
+  // The text's own language (a Spanish book, German subtitles); English for videos in focus mode.
+  const lang: TargetLang = doc?.lang ?? 'en'
+  const usual = translationTarget(locale, translateTo)
+  const target = lang === 'en' ? usual : readTarget(lang)
   const { words, saveWord, deleteWord } = useLibrary()
   const { countWord, markKnown, putLater } = useReader()
   const [fast, setFast] = useState<Quick | null>(null)
@@ -96,7 +100,7 @@ export function WordSheet({
   function lookUp() {
     let live = true
     setAi('loading')
-    void smart(tapped.word, tapped.sentence, target)
+    void smart(tapped.word, tapped.sentence, target, lang)
       .then((a) => live && setAi(a))
       .catch(() => live && setAi({ state: 'failed' }))
     return () => {
@@ -114,10 +118,10 @@ export function WordSheet({
     setMore(null)
     setMeaningTr(null)
     setPicked({})
-    void quick(tapped.word, target, tapped.sentence)
+    void quick(tapped.word, target, tapped.sentence, lang)
       .then((q) => live && setFast(q))
       .catch(() => live && setFast({ lemma: tapped.word.toLowerCase(), pronunciation: '', meaning: '', example: '', translation: '' }))
-    void realExamples(tapped.word.includes(' ') ? tapped.word : (baseForms(tapped.word)[1] ?? tapped.word), target)
+    void realExamples(tapped.word.includes(' ') || lang !== 'en' ? tapped.word : (baseForms(tapped.word)[1] ?? tapped.word), target, lang)
       .then((e) => live && setReal(e))
       .catch(() => live && setReal([]))
     const stop = lookUp()
@@ -125,7 +129,7 @@ export function WordSheet({
       live = false
       stop()
     }
-  }, [tapped.word, tapped.sentence, target]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [tapped.word, tapped.sentence, target, lang]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const smartResult = ai !== 'loading' && ai.state === 'ok' ? ai.result : null
   const lemma = smartResult?.lemma || fast?.lemma || tapped.word.toLowerCase()
@@ -217,7 +221,7 @@ export function WordSheet({
       const sameKey = (c: string) => c.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '')
       const wanted = category.trim().slice(0, 100)
       const existing = words.find((w) => w.category && sameKey(w.category) === sameKey(wanted))?.category
-      await saveWord({ lang: 'en', 
+      await saveWord({ lang, 
         word: headword,
         translation: (translationEdit ?? joinTranslations([found, ...(smartResult?.alternatives ?? [])])).trim().slice(0, 300),
         pronunciation: tidyPronunciation(fast?.pronunciation),
@@ -243,7 +247,7 @@ export function WordSheet({
     try {
       const { word, translation: tr, pronunciation, explanation, category: cat } = twin
       const all = [twin.examples.trim(), bookLine].filter(Boolean).join('\n').slice(0, 2000)
-      await saveWord({ lang: 'en',  word, translation: tr, pronunciation, examples: all, explanation, category: cat }, twin)
+      await saveWord({ lang,  word, translation: tr, pronunciation, examples: all, explanation, category: cat }, twin)
       requestSync()
       setDone('example')
       toast(t('reader.exampleAdded'), 'ok', '📌')
@@ -289,7 +293,7 @@ export function WordSheet({
 
   async function sentence() {
     setBusy('sentence')
-    setSentenceTr((await translateSentence(tapped.sentence, target).catch(() => null)) ?? t('reader.noTranslation'))
+    setSentenceTr((await translateSentence(tapped.sentence, target, lang).catch(() => null)) ?? t('reader.noTranslation'))
     setBusy(null)
   }
 
@@ -327,7 +331,7 @@ export function WordSheet({
                 {headword}
               </h2>
               {canSpeak && (
-                <button type="button" onPointerDown={(e) => e.stopPropagation()} className="text-subtle hover:text-fg" onClick={() => speak(headword)} aria-label={t('home.wordOfDay.listen')}>
+                <button type="button" onPointerDown={(e) => e.stopPropagation()} className="text-subtle hover:text-fg" onClick={() => speak(headword, { lang })} aria-label={t('home.wordOfDay.listen')}>
                   <Volume2 className="size-5" />
                 </button>
               )}
@@ -447,7 +451,7 @@ export function WordSheet({
               <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-subtle">
                 <span>{source}</span>
                 {canSpeak && (
-                  <button type="button" onClick={() => speak(tapped.sentence, { rate: 0.9 })} className="inline-flex items-center gap-1 font-semibold text-accent hover:underline">
+                  <button type="button" onClick={() => speak(tapped.sentence, { rate: 0.9, lang })} className="inline-flex items-center gap-1 font-semibold text-accent hover:underline">
                     <Volume2 className="size-3" />
                     {t('reader.speakSentence')}
                   </button>
@@ -514,13 +518,18 @@ export function WordSheet({
               <motion.div initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} className="mt-3 space-y-3">
                 {canSpeak && (
                   <div className="flex flex-wrap gap-1.5">
-                    <button type="button" className={chip} onClick={() => speak(headword, { accent: 'us' })}>
-                      🇺🇸 {t('reader.voices.us')}
-                    </button>
-                    <button type="button" className={chip} onClick={() => speak(headword, { accent: 'gb' })}>
-                      🇬🇧 {t('reader.voices.gb')}
-                    </button>
-                    <button type="button" className={chip} onClick={() => speak(headword, { rate: 0.55 })}>
+                    {/* Two accents for English only; flag emoji show as letters on Windows, so none. */}
+                    {lang === 'en' && (
+                      <>
+                        <button type="button" className={chip} onClick={() => speak(headword, { accent: 'us' })}>
+                          {t('reader.voices.us')}
+                        </button>
+                        <button type="button" className={chip} onClick={() => speak(headword, { accent: 'gb' })}>
+                          {t('reader.voices.gb')}
+                        </button>
+                      </>
+                    )}
+                    <button type="button" className={chip} onClick={() => speak(headword, { rate: 0.55, lang })}>
                       🐢 {t('reader.voices.slow')}
                     </button>
                   </div>

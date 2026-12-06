@@ -1857,6 +1857,8 @@
     "fullscreenPhone": "En iPhone un sitio no puede ir a pantalla completa. Añade Lexicove a la pantalla de inicio (Compartir → Añadir a pantalla de inicio): así se abre sin la barra del navegador."
   },
   "reader": {
+    "textLang": "Idioma del texto",
+    "subs": {"video":"Abrir el vídeo","button":"Subtítulos","kind":"SUBTÍTULOS","title":"Subtítulos para leer","intro":"Lee los subtítulos de un vídeo como un libro: toca una palabra para ver su traducción y añádela a tus palabras. Solo se guarda el texto, no el vídeo.","link":"Enlace de YouTube (opcional)","fetch":"Obtener","got":"Subtítulos encontrados. Revisa el idioma abajo y lee.","paste":"YouTube no dio los subtítulos. Abre el vídeo, elige «…más» → «Mostrar transcripción», cópiala y pégala abajo.","text":"Subtítulos","textHint":"Pega aquí la transcripción (de «Mostrar transcripción» en YouTube) o subtítulos SRT/VTT.","parts_one":"{{count}} parte para leer","parts_other":"{{count}} partes para leer","read":"Leer","empty":"No hay texto en estos subtítulos.","untitled":"Subtítulos"},
     "title": "Lector",
     "intro": "Lee libros y páginas fotografiadas en inglés. Toca una palabra para ver su traducción en esa misma frase y ejemplos, y añádela a tu tabla con un toque.",
     "signIn": "El lector guarda libros y palabras en tu cuenta, así que funciona al iniciar sesión.",

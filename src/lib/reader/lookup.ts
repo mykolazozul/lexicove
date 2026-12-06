@@ -27,7 +27,10 @@ export type Smart = {
 
 export type SmartAnswer = { state: 'ok'; result: Smart } | { state: 'off' | 'limited' | 'failed' }
 
-export async function quick(word: string, target: TranslateTo, sentence = ''): Promise<Quick> {
+/** The language of the text being read. */
+export type SourceLang = 'en' | 'es' | 'de'
+
+export async function quick(word: string, target: TranslateTo | 'en', sentence = '', from: SourceLang = 'en'): Promise<Quick> {
   // A passage: no dictionary entry, only its translation, a few sentences at a time.
   if (word.split(' ').length > 6) {
     const parts: string[] = []
@@ -35,8 +38,14 @@ export async function quick(word: string, target: TranslateTo, sentence = ''): P
       if (parts.length && (parts.at(-1)! + piece).length <= 450) parts[parts.length - 1] += piece
       else parts.push(piece.slice(0, 450))
     }
-    const translated = await Promise.all(parts.map((part) => translate(part.trim(), target).catch(() => null)))
+    const translated = await Promise.all(parts.map((part) => translate(part.trim(), target, from).catch(() => null)))
     return { lemma: word, pronunciation: '', meaning: '', example: '', translation: translated.filter(Boolean).join(' ') }
+  }
+  // The free dictionary is English only; Spanish and German words get their translation alone.
+  if (from !== 'en') {
+    const lemma = from === 'de' && /^\p{Lu}/u.test(word) ? word : word.toLowerCase()
+    const translation = (await translate(lemma, target, from).catch(() => null)) ?? ''
+    return { lemma, pronunciation: '', meaning: '', example: '', translation }
   }
   const phrase = word.includes(' ')
   const forms = phrase ? [word.toLowerCase()] : baseForms(word).slice(0, 4)
@@ -60,20 +69,20 @@ async function call<T>(body: Record<string, unknown>): Promise<T> {
   return data
 }
 
-export async function smart(word: string, sentence: string, target: TranslateTo): Promise<SmartAnswer> {
-  const data = await call<{ available?: boolean; limited?: boolean; failed?: boolean; result?: Smart }>({ action: 'smart', word, sentence, target })
+export async function smart(word: string, sentence: string, target: TranslateTo | 'en', from: SourceLang = 'en'): Promise<SmartAnswer> {
+  const data = await call<{ available?: boolean; limited?: boolean; failed?: boolean; result?: Smart }>({ action: 'smart', word, sentence, target, from })
   if (!data.available) return { state: 'off' }
   if (data.limited) return { state: 'limited' }
   if (!data.result) return { state: 'failed' }
   return { state: 'ok', result: data.result }
 }
 
-export async function realExamples(word: string, target: TranslateTo): Promise<Example[]> {
-  const data = await call<{ examples?: Example[] }>({ action: 'examples', word, target })
+export async function realExamples(word: string, target: TranslateTo | 'en', from: SourceLang = 'en'): Promise<Example[]> {
+  const data = await call<{ examples?: Example[] }>({ action: 'examples', word, target, from })
   return data.examples ?? []
 }
 
 /** A whole sentence in the user's language (MyMemory, up to 450 characters). */
-export async function translateSentence(sentence: string, target: TranslateTo): Promise<string | null> {
-  return translate(sentence.slice(0, 450), target)
+export async function translateSentence(sentence: string, target: TranslateTo | 'en', from: SourceLang = 'en'): Promise<string | null> {
+  return translate(sentence.slice(0, 450), target, from)
 }

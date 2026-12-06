@@ -4,6 +4,8 @@ import { supabase } from '../lib/supabase'
 import { download, forgetLocal, hasLocal, keepBook, keepFile, keepImage, localBook, localFile, localImage, removeCloud, shrinkPhoto, upload } from '../lib/reader/files'
 import { HEADING, readPhotos, type OcrProgress } from '../lib/reader/ocr'
 import { kindOf, parseFile, type Book, type DocKind } from '../lib/reader/parse'
+import { subtitlePages } from '../lib/reader/subtitles'
+import { targetLang, type TargetLang } from '../lib/target'
 
 // The reader's books and photographed pages (src/pages/ReaderPage.tsx), for signed-in users.
 // The list lives in reader_docs; the files where the user chose (src/lib/reader/files.ts).
@@ -17,7 +19,11 @@ export type ReaderDoc = {
   user_id: string
   title: string
   author: string
-  kind: DocKind
+  kind: DocKind | 'subtitles'
+  /** The language the text is in: the look-up, the voice and saved words follow it. */
+  lang: TargetLang
+  /** For subtitles: the video they come from (only its address is kept). */
+  source_url: string | null
   place: Place
   file_path: string | null
   size_bytes: number
@@ -30,7 +36,7 @@ export type ReaderDoc = {
   opened_at: string
 }
 
-const COLUMNS = 'id, user_id, title, author, kind, place, file_path, size_bytes, pages, progress, words_added, later, created_at, opened_at'
+const COLUMNS = 'id, user_id, title, author, kind, lang, source_url, place, file_path, size_bytes, pages, progress, words_added, later, created_at, opened_at'
 
 function db() {
   if (!supabase) throw new Error('offline')
@@ -60,6 +66,9 @@ type ReaderState = {
   load: () => Promise<void>
   addFile: (file: File, place: Place) => Promise<ReaderDoc>
   addPhotos: (photos: File[], title: string, place: Place, onProgress?: (p: OcrProgress) => void) => Promise<ReaderDoc>
+  /** A video's subtitles as a text to read (no video is kept, only its link). */
+  addSubtitles: (input: { title: string; author: string; url: string | null; lang: TargetLang; text: string }) => Promise<ReaderDoc>
+  setLang: (doc: ReaderDoc, lang: TargetLang) => Promise<void>
   /** The text of a document: from this device, or downloaded from the cloud first. */
   open: (doc: ReaderDoc) => Promise<Book>
   photo: (doc: ReaderDoc, page: number) => Promise<Blob | null>
@@ -135,7 +144,7 @@ export const useReader = create<ReaderState>()((set, get) => ({
     if (path) await upload(path, file)
     const { data, error } = await db()
       .from('reader_docs')
-      .insert({ id, title: book.title.slice(0, 300), author: book.author.slice(0, 300), kind, place, file_path: path, size_bytes: file.size })
+      .insert({ id, title: book.title.slice(0, 300), author: book.author.slice(0, 300), kind, lang: targetLang(), place, file_path: path, size_bytes: file.size })
       .select(COLUMNS)
       .single()
     if (error) {
@@ -161,7 +170,7 @@ export const useReader = create<ReaderState>()((set, get) => ({
     }
     const { data, error } = await db()
       .from('reader_docs')
-      .insert({ id, title: title.trim().slice(0, 300) || 'Photos', kind: 'photos', place, file_path: place === 'cloud' ? `${user}/${id}-1.jpg` : null, size_bytes: size, pages })
+      .insert({ id, title: title.trim().slice(0, 300) || 'Photos', kind: 'photos', lang: targetLang(), place, file_path: place === 'cloud' ? `${user}/${id}-1.jpg` : null, size_bytes: size, pages })
       .select(COLUMNS)
       .single()
     if (error) {
@@ -174,9 +183,39 @@ export const useReader = create<ReaderState>()((set, get) => ({
     return doc
   },
 
+  addSubtitles: async ({ title, author, url, lang, text }) => {
+    await me()
+    const pages = subtitlePages(text)
+    if (!pages.length) throw new Error('no_text')
+    const { data, error } = await db()
+      .from('reader_docs')
+      .insert({
+        title: title.trim().slice(0, 300) || 'Subtitles',
+        author: author.trim().slice(0, 300),
+        kind: 'subtitles',
+        lang,
+        source_url: url,
+        place: 'cloud',
+        size_bytes: new Blob([JSON.stringify(pages)]).size,
+        pages,
+      })
+      .select(COLUMNS)
+      .single()
+    if (error) throw error
+    const doc = data as ReaderDoc
+    set({ docs: [doc, ...get().docs], here: { ...get().here, [doc.id]: true } })
+    return doc
+  },
+
+  setLang: async (doc, lang) => {
+    const { error } = await db().from('reader_docs').update({ lang }).eq('id', doc.id)
+    if (error) throw error
+    set({ docs: get().docs.map((d) => (d.id === doc.id ? { ...d, lang } : d)) })
+  },
+
   open: async (doc) => {
     void db().from('reader_docs').update({ opened_at: new Date().toISOString() }).eq('id', doc.id)
-    if (doc.kind === 'photos') {
+    if (doc.kind === 'photos' || doc.kind === 'subtitles') {
       return {
         title: doc.title,
         author: doc.author,
@@ -203,7 +242,7 @@ export const useReader = create<ReaderState>()((set, get) => ({
 
   file: async (doc) => {
     let file = await localFile(doc.id)
-    if (!file && doc.file_path && doc.kind !== 'photos') {
+    if (!file && doc.file_path && doc.kind !== 'photos' && doc.kind !== 'subtitles') {
       file = await download(doc.file_path).catch(() => undefined)
       if (file) await keepFile(doc.id, file)
     }

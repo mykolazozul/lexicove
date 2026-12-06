@@ -62,3 +62,15 @@ export function deckTranslation(): 'es' | 'uk' | 'en' {
   const choice = deckTr && deckTr !== 'auto' ? deckTr : usual
   return lang === 'es' && choice === 'es' ? 'uk' : choice
 }
+
+/**
+ * What a text in this language is translated into in the reader: the usual translation language
+ * for English; for Spanish and German the deck choice (Settings), never the text's own language.
+ */
+export function readTarget(lang: TargetLang): 'uk' | 'es' | 'es-419' | 'en' {
+  const { locale, translateTo, deckTr } = useSettings.getState()
+  const usual = translationTarget(locale, translateTo)
+  if (lang === 'en') return usual
+  const choice = deckTr && deckTr !== 'auto' ? deckTr : usual
+  return choice.startsWith(lang) ? 'uk' : choice
+}
