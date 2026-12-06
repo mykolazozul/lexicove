@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CornerDownLeft, Delete, Eye, SkipForward } from '../icons'
 import { Card } from '../ui'
@@ -20,9 +20,17 @@ function useTyping(onKey: (key: string) => void) {
   useEffect(() => {
     const listener = (event: KeyboardEvent) => {
       if (event.ctrlKey || event.metaKey || event.altKey) return
-      if (event.key.length === 1 && lettersOnly(event.key.toUpperCase())) handler.current(event.key.toUpperCase())
-      else if (event.key === 'Enter') handler.current('ENTER')
-      else if (event.key === 'Backspace') handler.current('BACK')
+      // Typing into a field elsewhere on the page isn't play.
+      const target = event.target as HTMLElement | null
+      if (target && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))) return
+      let key: string | null = null
+      if (event.key.length === 1 && lettersOnly(event.key.toUpperCase())) key = event.key.toUpperCase()
+      else if (event.key === 'Enter') key = 'ENTER'
+      else if (event.key === 'Backspace') key = 'BACK'
+      if (!key) return
+      // Enter on a screen key that still has focus would press that letter again as well.
+      if (target?.tagName === 'BUTTON') event.preventDefault()
+      handler.current(key)
     }
     window.addEventListener('keydown', listener)
     return () => window.removeEventListener('keydown', listener)
@@ -371,12 +379,24 @@ function BalloonBunch({ left, flying, grounded }: { left: number; flying: boolea
 
 const TRIES = 6
 
-/** Five letters, six tries, a new word after every win; the score is the words guessed in a row. */
+/**
+ * Five letters, six tries, a new word after every win; the score is the words guessed in a row.
+ * Each word comes once: when all of them are guessed the game ends there (a word guessed again
+ * would be a free point).
+ */
 export function Wordle({ words, onFinish }: GameProps) {
   const { t } = useTranslation()
   const queue = useMemo(() => shuffle(words), [words])
   const [index, setIndex] = useState(0)
   const [score, setScore] = useState(0)
+  const won = useCallback(() => {
+    if (index + 1 >= queue.length) onFinish(score + 1)
+    else {
+      setScore((s) => s + 1)
+      setIndex((i) => i + 1)
+    }
+  }, [index, queue.length, onFinish, score])
+  const lost = useCallback(() => onFinish(score), [onFinish, score])
 
   return (
     <div className="flex flex-col gap-4">
@@ -385,12 +405,9 @@ export function Wordle({ words, onFinish }: GameProps) {
       </GameBar>
       <WordleRound
         key={index}
-        word={queue[index % queue.length]!}
-        onWin={() => {
-          setScore((s) => s + 1)
-          setIndex((i) => i + 1)
-        }}
-        onLose={() => onFinish(score)}
+        word={queue[index]!}
+        onWin={won}
+        onLose={lost}
       />
     </div>
   )
@@ -410,16 +427,18 @@ function WordleRound({ word, onWin, onLose }: { word: GameWord; onWin: () => voi
     if (lost) missed(word)
   }, [lost, word])
 
+  const ends = useRef({ onWin, onLose })
+  ends.current = { onWin, onLose }
   useEffect(() => {
     if (won) {
-      const timer = setTimeout(onWin, 1200)
+      const timer = setTimeout(() => ends.current.onWin(), 1200)
       return () => clearTimeout(timer)
     }
     if (lost) {
-      const timer = setTimeout(onLose, 2000)
+      const timer = setTimeout(() => ends.current.onLose(), 2000)
       return () => clearTimeout(timer)
     }
-  }, [won, lost, onWin, onLose])
+  }, [won, lost])
 
   function press(key: string) {
     if (won || lost) return
@@ -456,7 +475,12 @@ function WordleRound({ word, onWin, onLose }: { word: GameWord; onWin: () => voi
           const text = rows[r] ?? (r === rows.length ? current : '')
           const marks = rows[r] ? wordleMarks(rows[r]!, answer) : null
           return (
-            <div key={r} className={cx('flex gap-1.5', r === rows.length && shake && 'animate-[shake_0.3s]')}>
+            <div
+              key={r}
+              role="group"
+              aria-label={marks ? `${rows[r]}: ${marks.map((m, i) => `${rows[r]![i]} ${t(`games.wordle.marks.${m}`)}`).join(', ')}` : undefined}
+              className={cx('flex gap-1.5', r === rows.length && shake && 'animate-[shake_0.3s]')}
+            >
               {Array.from({ length: answer.length }, (_, i) => (
                 <span
                   key={i}

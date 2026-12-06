@@ -374,6 +374,29 @@ export function lineBetween(from: [number, number], to: [number, number]): Array
   return Array.from({ length }, (_, i) => [from[0] + dr * i, from[1] + dc * i])
 }
 
+/**
+ * Where a line drawn from a cell ends, for a pointer at a fractional (row, col) of a size×size grid:
+ * the nearest of the eight straight directions, as many cells as the pointer has gone along it.
+ * A finger drawing a diagonal brushes the cells beside it; this keeps the line on the diagonal.
+ */
+export function snapLine(from: [number, number], row: number, col: number, size: number): [number, number] {
+  const dr = row - (from[0] + 0.5)
+  const dc = col - (from[1] + 0.5)
+  if (Math.hypot(dr, dc) < 0.5) return from
+  const turn = Math.round(Math.atan2(dr, dc) / (Math.PI / 4))
+  const sr = Math.round(Math.sin((turn * Math.PI) / 4))
+  const sc = Math.round(Math.cos((turn * Math.PI) / 4))
+  let steps = Math.round((dr * sr + dc * sc) / (sr * sr + sc * sc))
+  // Not past the edge of the grid.
+  while (steps > 0) {
+    const r = from[0] + sr * steps
+    const c = from[1] + sc * steps
+    if (r >= 0 && r < size && c >= 0 && c < size) break
+    steps--
+  }
+  return [from[0] + sr * steps, from[1] + sc * steps]
+}
+
 /** How much a word needs practice: forgotten often, due or overdue, hard, still being relearnt. */
 export function weakness(progress: ProgressLike | undefined, now: number): number {
   if (!progress) return 1 // not studied yet: a little more than a word already known well

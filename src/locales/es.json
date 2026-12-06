@@ -142,7 +142,23 @@
     "showcase": "Vitrina",
     "badge": {
       "change": "Cambiar tu insignia de verificación",
-      "youAreVerified": "¡Te han verificado! Elige tu insignia en tu perfil.","title":"Tu insignia de verificación","text":"Lo que aparece junto a tu nombre en lugar de la marca azul: en el chat, en tu perfil, entre amigos.","saved":"Insignia cambiada","kinds":{"check":"Marca azul","check-gold":"Marca dorada","check-green":"Marca verde","check-pink":"Marca rosa","seal":"Marca en un círculo","star":"Estrella","crown":"Corona","gem":"Diamante","fire":"Fuego","sparkles":"Destellos"}},
+      "youAreVerified": "¡Te han verificado! Elige tu insignia en tu perfil.",
+      "title": "Tu insignia de verificación",
+      "text": "Lo que aparece junto a tu nombre en lugar de la marca azul: en el chat, en tu perfil, entre amigos.",
+      "saved": "Insignia cambiada",
+      "kinds": {
+        "check": "Marca azul",
+        "check-gold": "Marca dorada",
+        "check-green": "Marca verde",
+        "check-pink": "Marca rosa",
+        "seal": "Marca en un círculo",
+        "star": "Estrella",
+        "crown": "Corona",
+        "gem": "Diamante",
+        "fire": "Fuego",
+        "sparkles": "Destellos"
+      }
+    },
     "guestTitle": "Estás en modo invitado",
     "guestText": "Crea una cuenta para guardar tu progreso en todos tus dispositivos y desbloquear el chat, los duelos y las ligas.",
     "createAccount": "Crear cuenta",
@@ -316,10 +332,25 @@
     }
   },
   "games": {
-    "gaps": {"masked":"La palabra con letras que faltan","placeholder":"Escribe la palabra","hint":"Abrir una letra"},
-    "translate": {"placeholder":"En inglés","skip":"Saltar"},
-    "odd": {"ask":"¿Qué palabra es de otro tema?"},
-    "sentence": {"with":"Una frase con «{{word}}»","reset":"Empezar de nuevo"},
+    "gaps": {
+      "masked": "La palabra con letras que faltan",
+      "placeholder": "Escribe la palabra",
+      "hint": "Abrir una letra"
+    },
+    "translate": {
+      "placeholder": "En inglés",
+      "skip": "Saltar"
+    },
+    "odd": {
+      "ask": "¿Qué palabra es de otro tema?"
+    },
+    "sentence": {
+      "with": "Una frase con «{{word}}»",
+      "reset": "Empezar de nuevo",
+      "undo": "Deshacer",
+      "takeBack": "Quitar «{{word}}» de la frase",
+      "keys": "Retroceso quita la última palabra y Esc empieza de nuevo. Toca una palabra de la frase para quitarla."
+    },
     "check": "Comprobar",
     "reward": {
       "first": "primera partida del día",
@@ -347,7 +378,33 @@
     "newBest": "¡Nuevo récord!",
     "start": "Empezar",
     "again": "Jugar otra vez",
-    "setup": {"allLevels":"Todos los niveles","words":"Palabras","mine":"Mis palabras","pick":"Elegir palabras","pickedCount_one":"{{count}} palabra elegida","pickedCount_other":"{{count}} palabras elegidas","time":"Tiempo","seconds_one":"{{count}} s","seconds_other":"{{count}} s","minutes_one":"{{count}} min","minutes_other":"{{count}} min","size":"Tamaño","sizes":{"small":"Pequeño · 4 palabras","normal":"Normal · 8","big":"Grande · 14"},"practice":"Configurado distinto de lo habitual: una ronda de práctica que da XP pero no marca récord.","pickTitle":"Palabras para este juego","pickHint_one":"Elige al menos {{count}} palabra.","pickHint_other":"Elige al menos {{count}} palabras.","search":"Buscar","all":"Todas las palabras","use_one":"Jugar con {{count}} palabra","use_other":"Jugar con {{count}} palabras"},
+    "setup": {
+      "allLevels": "Todos los niveles",
+      "words": "Palabras",
+      "mine": "Mis palabras",
+      "pick": "Elegir palabras",
+      "pickedCount_one": "{{count}} palabra elegida",
+      "pickedCount_other": "{{count}} palabras elegidas",
+      "time": "Tiempo",
+      "seconds_one": "{{count}} s",
+      "seconds_other": "{{count}} s",
+      "minutes_one": "{{count}} min",
+      "minutes_other": "{{count}} min",
+      "size": "Tamaño",
+      "sizes": {
+        "small": "Pequeño · 4 palabras",
+        "normal": "Normal · 8",
+        "big": "Grande · 14"
+      },
+      "practice": "Configurado distinto de lo habitual: una ronda de práctica que da XP pero no marca récord.",
+      "pickTitle": "Palabras para este juego",
+      "pickHint_one": "Elige al menos {{count}} palabra.",
+      "pickHint_other": "Elige al menos {{count}} palabras.",
+      "search": "Buscar",
+      "all": "Todas las palabras",
+      "use_one": "Jugar con {{count}} palabra",
+      "use_other": "Jugar con {{count}} palabras"
+    },
     "noVoice": "Este juego necesita la voz del dispositivo y este navegador no tiene ninguna. Abre Lexicove en Chrome, Edge o Safari para jugar.",
     "replayMisses": "Repetir errores · {{count}}",
     "missedWords": "Palabras para repasar",
@@ -369,10 +426,26 @@
     "enter": "Intro",
     "erase": "Borrar",
     "items": {
-      "gaps": {"name":"Letras que faltan","short":"Completa las letras que faltan","rules":"Faltan algunas letras de la palabra y al lado está su traducción. Escribe la palabra entera y pulsa Enter. +2 sin pista, +1 con pista. 75 segundos en total."},
-      "translate": {"name":"Traducción rápida","short":"Ves la traducción, escribes la palabra","rules":"Se muestra una traducción: escribe la palabra en inglés. Una errata cuenta igual. ¿Cuántas en un minuto?"},
-      "odd": {"name":"El intruso","short":"Tres palabras comparten tema, una no","rules":"Cuatro palabras: tres son de un tema (comida, animales, trabajo…) y una de otro. Toca la que sobra. +1 por cada acierto. 60 segundos."},
-      "sentence": {"name":"Arma la frase","short":"Vuelve a montar un ejemplo","rules":"Un ejemplo de la palabra está cortado en trozos: tócalos en orden para armar la frase. +1 por cada una bien. 90 segundos en total."},
+      "gaps": {
+        "name": "Letras que faltan",
+        "short": "Completa las letras que faltan",
+        "rules": "Faltan algunas letras de la palabra y al lado está su traducción. Escribe la palabra entera y pulsa Enter. +2 sin pista, +1 con pista. 75 segundos en total."
+      },
+      "translate": {
+        "name": "Traducción rápida",
+        "short": "Ves la traducción, escribes la palabra",
+        "rules": "Se muestra una traducción: escribe la palabra en inglés. Una errata cuenta igual. ¿Cuántas en un minuto?"
+      },
+      "odd": {
+        "name": "El intruso",
+        "short": "Tres palabras comparten tema, una no",
+        "rules": "Cuatro palabras: tres son de un tema (comida, animales, trabajo…) y una de otro. Toca la que sobra. +1 por cada acierto. 60 segundos."
+      },
+      "sentence": {
+        "name": "Arma la frase",
+        "short": "Vuelve a montar un ejemplo",
+        "rules": "Un ejemplo de la palabra está cortado en trozos: tócalos en orden para armar la frase. +1 por cada una bien. 90 segundos en total."
+      },
       "pairs": {
         "name": "Empareja",
         "short": "Une palabras con sus traducciones, rápido.",
@@ -466,7 +539,12 @@
     "wordle": {
       "streak_one": "Racha: {{count}} palabra",
       "streak_other": "Racha: {{count}} palabras",
-      "answer": "La palabra era"
+      "answer": "La palabra era",
+      "marks": {
+        "hit": "en su sitio",
+        "near": "en otro sitio",
+        "miss": "no está"
+      }
     },
     "rain": {
       "lives_one": "{{count}} vida",
@@ -520,15 +598,85 @@
       }
     }
   },
-  "confusions": {"title":"Palabras que confundes","intro":"Cuando eliges una palabra por otra, Lexicove recuerda el par. Aquí están juntas, y un ejercicio corto te ayuda a distinguirlas.","teaser_one":"¿«{{a}}» o «{{b}}»? Un minuto para distinguirlas.","teaser_other":"¿«{{a}}» o «{{b}}»? y {{count}} pares en total. Un minuto para distinguirlas.","none":"Aún no hay pares que confundas. Cuando elijas dos veces una palabra por otra en lecciones o juegos, el par aparecerá aquí.","askPair":"¿Qué palabra es?","askArticle":"¿der, die o das?","result":"{{right}} de {{total}} bien","done":"Listo","practise":"Practicar","practiseAll":"Practicar todas","count_one":"Confundida {{count}} vez","count_other":"Confundidas {{count}} veces","forget":"Ya no las confundo","articles":"Artículos: der, die, das","articlesHint_one":"{{count}} sustantivo de tus palabras","articlesHint_other":"{{count}} sustantivos de tus palabras"},
-  "trial": {"title":"Prueba una lección sin cuenta","intro":"Cinco palabras del mazo para principiantes: primero ves cada una y luego eliges su traducción. Funciona en este dispositivo; nada se guarda en una cuenta.","start":"Empezar · 5 palabras","badge":"Lección de prueba","newWord":"Palabra nueva","show":"Mostrar la traducción","gotIt":"Entendido","ask":"¿Qué traducción?","next":"Siguiente","result":"{{right}} de {{total}} bien","signUpText":"Crea una cuenta gratuita para guardar estas palabras, repasarlas justo a tiempo y seguir con lecciones completas.","signUp":"Crear una cuenta","again":"Cinco palabras más","games":"O juega con los mazos iniciales","toLearn":"A tus lecciones","local":"La prueba funciona solo en este dispositivo: no se envió ni se guardó nada en una cuenta."},
-  "quest": {"button":"Misión","hint":"Una misión corta sobre el capítulo que lees","badge":"Misión del libro","meaning":"¿Qué significa aquí?","gap":"¿Qué palabra encaja?","next":"Siguiente","result":"{{right}} de {{total}} bien","toReview_one":"{{count}} de tus palabras falladas vuelve a repaso ahora.","toReview_other":"{{count}} de tus palabras falladas vuelven a repaso ahora.","newMissed":"Palabras nuevas que fallaste: añádelas con su frase del libro","add_one":"Añadir {{count}} palabra","add_other":"Añadir {{count}} palabras","addedShort":"Añadidas","added":"Añadidas a tus palabras","again":"Otra misión","read":"Seguir leyendo","tooShort":"Este capítulo es demasiado corto para una misión. Lee un poco más e inténtalo de nuevo."},
+  "confusions": {
+    "title": "Palabras que confundes",
+    "intro": "Cuando eliges una palabra por otra, Lexicove recuerda el par. Aquí están juntas, y un ejercicio corto te ayuda a distinguirlas.",
+    "teaser_one": "¿«{{a}}» o «{{b}}»? Un minuto para distinguirlas.",
+    "teaser_other": "¿«{{a}}» o «{{b}}»? y {{count}} pares en total. Un minuto para distinguirlas.",
+    "none": "Aún no hay pares que confundas. Cuando elijas dos veces una palabra por otra en lecciones o juegos, el par aparecerá aquí.",
+    "askPair": "¿Qué palabra es?",
+    "askArticle": "¿der, die o das?",
+    "result": "{{right}} de {{total}} bien",
+    "done": "Listo",
+    "practise": "Practicar",
+    "practiseAll": "Practicar todas",
+    "count_one": "Confundida {{count}} vez",
+    "count_other": "Confundidas {{count}} veces",
+    "forget": "Ya no las confundo",
+    "articles": "Artículos: der, die, das",
+    "articlesHint_one": "{{count}} sustantivo de tus palabras",
+    "articlesHint_other": "{{count}} sustantivos de tus palabras"
+  },
+  "trial": {
+    "title": "Prueba una lección sin cuenta",
+    "intro": "Cinco palabras del mazo para principiantes: primero ves cada una y luego eliges su traducción. Funciona en este dispositivo; nada se guarda en una cuenta.",
+    "start": "Empezar · 5 palabras",
+    "badge": "Lección de prueba",
+    "newWord": "Palabra nueva",
+    "show": "Mostrar la traducción",
+    "gotIt": "Entendido",
+    "ask": "¿Qué traducción?",
+    "next": "Siguiente",
+    "result": "{{right}} de {{total}} bien",
+    "signUpText": "Crea una cuenta gratuita para guardar estas palabras, repasarlas justo a tiempo y seguir con lecciones completas.",
+    "signUp": "Crear una cuenta",
+    "again": "Cinco palabras más",
+    "games": "O juega con los mazos iniciales",
+    "toLearn": "A tus lecciones",
+    "local": "La prueba funciona solo en este dispositivo: no se envió ni se guardó nada en una cuenta."
+  },
+  "quest": {
+    "button": "Misión",
+    "hint": "Una misión corta sobre el capítulo que lees",
+    "badge": "Misión del libro",
+    "meaning": "¿Qué significa aquí?",
+    "gap": "¿Qué palabra encaja?",
+    "next": "Siguiente",
+    "result": "{{right}} de {{total}} bien",
+    "toReview_one": "{{count}} de tus palabras falladas vuelve a repaso ahora.",
+    "toReview_other": "{{count}} de tus palabras falladas vuelven a repaso ahora.",
+    "newMissed": "Palabras nuevas que fallaste: añádelas con su frase del libro",
+    "add_one": "Añadir {{count}} palabra",
+    "add_other": "Añadir {{count}} palabras",
+    "addedShort": "Añadidas",
+    "added": "Añadidas a tus palabras",
+    "again": "Otra misión",
+    "read": "Seguir leyendo",
+    "tooShort": "Este capítulo es demasiado corto para una misión. Lee un poco más e inténtalo de nuevo."
+  },
   "settings": {
     "soundsAndAlerts": "Sonidos y avisos",
     "jump": "Secciones de ajustes",
-    "deleteAccount": {"title":"Eliminar mi cuenta","hint":"Tus palabras, progreso, libros, monedas y todo lo demás, para siempre.","button":"Eliminar cuenta","warning":"No se puede deshacer. Se eliminan tus palabras en Lexicove, tu progreso, los libros en la nube, las monedas, los objetos, los amigos y los mensajes. Tu tabla de Notion queda como está.","type":"Para confirmar, escribe {{word}}","confirm":"Eliminar para siempre","done":"Tu cuenta se ha eliminado"},
-    "deckTr": {"title":"Traducción en los mazos","auto":"La habitual","uk":"Українська","en":"English","es":"Español"},
-    "target": {"title":"El idioma que aprendes","hint":"Tus palabras, mazos, juegos y la voz lo siguen. Notion y el lector siguen en inglés."},
+    "deleteAccount": {
+      "title": "Eliminar mi cuenta",
+      "hint": "Tus palabras, progreso, libros, monedas y todo lo demás, para siempre.",
+      "button": "Eliminar cuenta",
+      "warning": "No se puede deshacer. Se eliminan tus palabras en Lexicove, tu progreso, los libros en la nube, las monedas, los objetos, los amigos y los mensajes. Tu tabla de Notion queda como está.",
+      "type": "Para confirmar, escribe {{word}}",
+      "confirm": "Eliminar para siempre",
+      "done": "Tu cuenta se ha eliminado"
+    },
+    "deckTr": {
+      "title": "Traducción en los mazos",
+      "auto": "La habitual",
+      "uk": "Українська",
+      "en": "English",
+      "es": "Español"
+    },
+    "target": {
+      "title": "El idioma que aprendes",
+      "hint": "Tus palabras, mazos, juegos y la voz lo siguen. Notion y el lector siguen en inglés."
+    },
     "friendAlerts": "Avisos de amigos",
     "friendAlertsHint": "Cuando un amigo se conecta o supera tu récord en un juego",
     "ai": {
@@ -980,8 +1128,14 @@
       "title": "Barajas iniciales",
       "text": "Conjuntos preparados de palabras con traducción, pronunciación y ejemplos. Elige tu nivel y empieza una lección.",
       "levels": {
-        "c1": {"name":"C1 · Avanzado","text":"Salud, dinero, tecnología, trabajo y expresiones para un nivel seguro."},
-        "c2": {"name":"C2 · Maestría","text":"Palabras raras y cultas: matices finos y expresiones de nativos."},
+        "c1": {
+          "name": "C1 · Avanzado",
+          "text": "Salud, dinero, tecnología, trabajo y expresiones para un nivel seguro."
+        },
+        "c2": {
+          "name": "C2 · Maestría",
+          "text": "Palabras raras y cultas: matices finos y expresiones de nativos."
+        },
         "a1": {
           "name": "A1 · Principiante",
           "text": "Comida, animales, casa, la hora y tus primeros phrasal verbs."
@@ -1393,9 +1547,49 @@
     "whichGame": "Qué juego",
     "modeTitle": "Cómo jugar",
     "whoTitle": "Con quién · hasta {{count}} amigos",
-    "modes": {"versus":"Quién es mejor","coop":"Meta en equipo","versusHint":"Todos juegan las mismas palabras; el mejor resultado gana 10 monedas.","coopHint":"Los puntos de todos suman una meta de equipo. Si la alcanzan juntos, cada uno gana 10 monedas.","race":"Duelo rápido","raceHint":"Todos ven la misma palabra a la vez. La primera respuesta correcta se lleva el punto; si fallas, esperas a la siguiente. Quien más puntos tenga gana 10 Monedas.","duo":"Juntos","duoHint":"Un crucigrama para todos, en directo. Cada uno ve solo algunas pistas, así que hacen falta todos: tus palabras dan letras a tus amigos. Resuélvelo en 20 minutos y cada uno gana 10 Monedas."},
-    "duo": {"held":"Esta pista la tiene {{name}}","yours_one":"Tienes {{count}} pista de {{total}}. El resto la tienen tus amigos: las letras que pones les ayudan.","yours_other":"Tienes {{count}} pistas de {{total}}. El resto las tienen tus amigos: las letras que pones les ayudan.","rules":"Un crucigrama en directo para todos. Las pistas se reparten entre vosotros; 20 minutos para resolverlo juntos.","ask":"Pedir","declined":"{{name}} dice que ahora no","shown":"{{name}} te muestra la pista","lettered":"{{name}} te da la primera letra","sent":"Le preguntaste a {{name}}","waitAnswer":"Espera la respuesta a tu última pregunta","wantsClue":"pide ver tu pista {{entry}}","wantsLetter":"pide la primera letra de {{entry}}","show":"Mostrar","give":"Dar","notNow":"Ahora no","askTitle":"Pedir a {{name}}","askHint":"{{entry}}, {{count}} letras. Decide tu amigo.","askClue":"Muéstrame la pista","askClueHint":"Verás la traducción que ve tu amigo","askLetter":"Dame la primera letra","askLetterHint":"Aparece en la cuadrícula, con su color","hint3":"Con tres o más, la cuadrícula es mayor: 12 palabras."},
-    "race": {"title":"Duelo rápido","rules":"{{count}} palabras. Puntúa quien elige antes la traducción correcta; si fallas, esa palabra te la saltas.","question":"Palabra {{n}} de {{total}}","you":"¡Fuiste el primero! +1","first":"{{name}} fue primero","nobody":"Nadie acertó","locked":"Fallo: espera la siguiente palabra"},
+    "modes": {
+      "versus": "Quién es mejor",
+      "coop": "Meta en equipo",
+      "versusHint": "Todos juegan las mismas palabras; el mejor resultado gana 10 monedas.",
+      "coopHint": "Los puntos de todos suman una meta de equipo. Si la alcanzan juntos, cada uno gana 10 monedas.",
+      "race": "Duelo rápido",
+      "raceHint": "Todos ven la misma palabra a la vez. La primera respuesta correcta se lleva el punto; si fallas, esperas a la siguiente. Quien más puntos tenga gana 10 Monedas.",
+      "duo": "Juntos",
+      "duoHint": "Un crucigrama para todos, en directo. Cada uno ve solo algunas pistas, así que hacen falta todos: tus palabras dan letras a tus amigos. Resuélvelo en 20 minutos y cada uno gana 10 Monedas."
+    },
+    "duo": {
+      "held": "Esta pista la tiene {{name}}",
+      "yours_one": "Tienes {{count}} pista de {{total}}. El resto la tienen tus amigos: las letras que pones les ayudan.",
+      "yours_other": "Tienes {{count}} pistas de {{total}}. El resto las tienen tus amigos: las letras que pones les ayudan.",
+      "rules": "Un crucigrama en directo para todos. Las pistas se reparten entre vosotros; 20 minutos para resolverlo juntos.",
+      "ask": "Pedir",
+      "declined": "{{name}} dice que ahora no",
+      "shown": "{{name}} te muestra la pista",
+      "lettered": "{{name}} te da la primera letra",
+      "sent": "Le preguntaste a {{name}}",
+      "waitAnswer": "Espera la respuesta a tu última pregunta",
+      "wantsClue": "pide ver tu pista {{entry}}",
+      "wantsLetter": "pide la primera letra de {{entry}}",
+      "show": "Mostrar",
+      "give": "Dar",
+      "notNow": "Ahora no",
+      "askTitle": "Pedir a {{name}}",
+      "askHint": "{{entry}}, {{count}} letras. Decide tu amigo.",
+      "askClue": "Muéstrame la pista",
+      "askClueHint": "Verás la traducción que ve tu amigo",
+      "askLetter": "Dame la primera letra",
+      "askLetterHint": "Aparece en la cuadrícula, con su color",
+      "hint3": "Con tres o más, la cuadrícula es mayor: 12 palabras."
+    },
+    "race": {
+      "title": "Duelo rápido",
+      "rules": "{{count}} palabras. Puntúa quien elige antes la traducción correcta; si fallas, esa palabra te la saltas.",
+      "question": "Palabra {{n}} de {{total}}",
+      "you": "¡Fuiste el primero! +1",
+      "first": "{{name}} fue primero",
+      "nobody": "Nadie acertó",
+      "locked": "Fallo: espera la siguiente palabra"
+    },
     "playTogether": "Jugar juntos",
     "inviteMore": "Invitar a más",
     "invited_one": "Invitación enviada",
@@ -1497,7 +1691,21 @@
     "vsPrevious": "Comparado con el periodo anterior",
     "profileLink": "Gráficos de la semana, el mes y el año, habilidades, vocabulario"
   },
-  "teamChest": {"title":"Cofre de equipo","subtitle_one":"Tú y {{count}} amigo esta semana","subtitle_other":"Tú y {{count}} amigos esta semana","alone":"Añade amigos: su XP también lo llena","thisWeek":"XP del equipo esta semana","reached":"Alcanzado: {{tier}}","none":"Aún no hay cofre","next":"{{xp}} XP para: {{tier}}","ready":"Listo el de la semana pasada: {{tier}}","lastWeek":"El equipo ganó {{xp}} XP","open":"Abrir","findFriends":"Buscar amigos","how":"Cuenta todo el XP que tú y tus amigos ganáis esta semana. La siguiente, cada uno abre el cofre que alcanzó el equipo: 200 XP madera, 800 plata, 2000 oro, 5000 legendario."},
+  "teamChest": {
+    "title": "Cofre de equipo",
+    "subtitle_one": "Tú y {{count}} amigo esta semana",
+    "subtitle_other": "Tú y {{count}} amigos esta semana",
+    "alone": "Añade amigos: su XP también lo llena",
+    "thisWeek": "XP del equipo esta semana",
+    "reached": "Alcanzado: {{tier}}",
+    "none": "Aún no hay cofre",
+    "next": "{{xp}} XP para: {{tier}}",
+    "ready": "Listo el de la semana pasada: {{tier}}",
+    "lastWeek": "El equipo ganó {{xp}} XP",
+    "open": "Abrir",
+    "findFriends": "Buscar amigos",
+    "how": "Cuenta todo el XP que tú y tus amigos ganáis esta semana. La siguiente, cada uno abre el cofre que alcanzó el equipo: 200 XP madera, 800 plata, 2000 oro, 5000 legendario."
+  },
   "chests": {
     "title": "Cofres",
     "tiers": {
@@ -1867,7 +2075,24 @@
   },
   "reader": {
     "textLang": "Idioma del texto",
-    "subs": {"video":"Abrir el vídeo","button":"Subtítulos","kind":"SUBTÍTULOS","title":"Subtítulos para leer","intro":"Lee los subtítulos de un vídeo como un libro: toca una palabra para ver su traducción y añádela a tus palabras. Solo se guarda el texto, no el vídeo.","link":"Enlace de YouTube (opcional)","fetch":"Obtener","got":"Subtítulos encontrados. Revisa el idioma abajo y lee.","paste":"YouTube no dio los subtítulos. Abre el vídeo, elige «…más» → «Mostrar transcripción», cópiala y pégala abajo.","text":"Subtítulos","textHint":"Pega aquí la transcripción (de «Mostrar transcripción» en YouTube) o subtítulos SRT/VTT.","parts_one":"{{count}} parte para leer","parts_other":"{{count}} partes para leer","read":"Leer","empty":"No hay texto en estos subtítulos.","untitled":"Subtítulos"},
+    "subs": {
+      "video": "Abrir el vídeo",
+      "button": "Subtítulos",
+      "kind": "SUBTÍTULOS",
+      "title": "Subtítulos para leer",
+      "intro": "Lee los subtítulos de un vídeo como un libro: toca una palabra para ver su traducción y añádela a tus palabras. Solo se guarda el texto, no el vídeo.",
+      "link": "Enlace de YouTube (opcional)",
+      "fetch": "Obtener",
+      "got": "Subtítulos encontrados. Revisa el idioma abajo y lee.",
+      "paste": "YouTube no dio los subtítulos. Abre el vídeo, elige «…más» → «Mostrar transcripción», cópiala y pégala abajo.",
+      "text": "Subtítulos",
+      "textHint": "Pega aquí la transcripción (de «Mostrar transcripción» en YouTube) o subtítulos SRT/VTT.",
+      "parts_one": "{{count}} parte para leer",
+      "parts_other": "{{count}} partes para leer",
+      "read": "Leer",
+      "empty": "No hay texto en estos subtítulos.",
+      "untitled": "Subtítulos"
+    },
     "title": "Lector",
     "intro": "Lee libros y páginas fotografiadas en inglés. Toca una palabra para ver su traducción en esa misma frase y ejemplos, y añádela a tu tabla con un toque.",
     "signIn": "El lector guarda libros y palabras en tu cuenta, así que funciona al iniciar sesión.",
@@ -2337,7 +2562,33 @@
     "comeBack": "El siguiente en {{time}}"
   },
   "about": {
-    "more": {"title":"También en Lexicove","stats":{"title":"Estadísticas","text":"Respuestas, minutos y precisión por semana, mes y año, habilidades y vocabulario."},"friends":{"title":"Amigos","text":"Quién está en línea, perfiles con logros, barajas y récords, chat."},"push":{"title":"Avisos","text":"La palabra del día, recordatorios de racha, invitaciones a jugar y récords superados."},"shop":{"title":"Tienda","text":"Avatares dibujados, marcos, banners, temas y colores de nombre con las monedas que ganas."},"share":{"title":"Enlaces","text":"Comparte una cita, un lugar del libro o el libro entero: tu amigo lo abre en su cuenta."},"decks":{"title":"Barajas de la comunidad","text":"Conjuntos de palabras de otros estudiantes: añádelos con un toque."}},
+    "more": {
+      "title": "También en Lexicove",
+      "stats": {
+        "title": "Estadísticas",
+        "text": "Respuestas, minutos y precisión por semana, mes y año, habilidades y vocabulario."
+      },
+      "friends": {
+        "title": "Amigos",
+        "text": "Quién está en línea, perfiles con logros, barajas y récords, chat."
+      },
+      "push": {
+        "title": "Avisos",
+        "text": "La palabra del día, recordatorios de racha, invitaciones a jugar y récords superados."
+      },
+      "shop": {
+        "title": "Tienda",
+        "text": "Avatares dibujados, marcos, banners, temas y colores de nombre con las monedas que ganas."
+      },
+      "share": {
+        "title": "Enlaces",
+        "text": "Comparte una cita, un lugar del libro o el libro entero: tu amigo lo abre en su cuenta."
+      },
+      "decks": {
+        "title": "Barajas de la comunidad",
+        "text": "Conjuntos de palabras de otros estudiantes: añádelos con un toque."
+      }
+    },
     "title": "Lexicove — palabras en inglés de tus libros y tablas",
     "nav": {
       "features": "Funciones",
@@ -2492,14 +2743,38 @@
     "secret": "Logro secreto",
     "secretHint": "Sabrás cómo conseguirlo cuando lo tengas.",
     "items": {
-      "games_10": {"title":"En calor","text":"Juega 10 partidas."},
-      "games_100": {"title":"Jugador entusiasta","text":"Juega 100 partidas."},
-      "games_all": {"title":"Lo probé todo","text":"Juega 12 juegos distintos."},
-      "records_10": {"title":"Rompe récords","text":"Consigue 10 récords personales."},
-      "room_win_1": {"title":"El mejor del grupo","text":"Gana una partida con amigos."},
-      "room_win_10": {"title":"Rey de la sala","text":"Gana 10 partidas con amigos."},
-      "room_full": {"title":"Casa llena","text":"Termina una partida con 4 jugadores o más."},
-      "coop_win": {"title":"Juego en equipo","text":"Alcanza una meta cooperativa con amigos."},
+      "games_10": {
+        "title": "En calor",
+        "text": "Juega 10 partidas."
+      },
+      "games_100": {
+        "title": "Jugador entusiasta",
+        "text": "Juega 100 partidas."
+      },
+      "games_all": {
+        "title": "Lo probé todo",
+        "text": "Juega 12 juegos distintos."
+      },
+      "records_10": {
+        "title": "Rompe récords",
+        "text": "Consigue 10 récords personales."
+      },
+      "room_win_1": {
+        "title": "El mejor del grupo",
+        "text": "Gana una partida con amigos."
+      },
+      "room_win_10": {
+        "title": "Rey de la sala",
+        "text": "Gana 10 partidas con amigos."
+      },
+      "room_full": {
+        "title": "Casa llena",
+        "text": "Termina una partida con 4 jugadores o más."
+      },
+      "coop_win": {
+        "title": "Juego en equipo",
+        "text": "Alcanza una meta cooperativa con amigos."
+      },
       "first_answer": {
         "title": "Primer paso",
         "text": "Da tu primera respuesta."

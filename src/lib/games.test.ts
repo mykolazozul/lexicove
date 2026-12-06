@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildCrossword, buildWordSearch, letterWords, lineBetween, scramble, wordleMarks, type GameWord } from './games'
+import { buildCrossword, buildWordSearch, letterWords, lineBetween, scramble, snapLine, wordleMarks, type GameWord } from './games'
 
 /** A repeatable random source, so failures can be replayed. */
 function seeded(seed: number) {
@@ -91,5 +91,31 @@ describe('words for letter games', () => {
       (word, i): GameWord => ({ id: String(i), word, translation: 'x', pronunciation: '', examples: '', explanation: '', category: '' }),
     )
     expect(letterWords(words, [3, 5]).map((w) => w.word)).toEqual(['apple', 'TEA'])
+  })
+})
+
+describe('drawing a line in the word search', () => {
+  it('keeps a slightly wobbly diagonal on the diagonal', () => {
+    // From (2,2) towards (5,5), the pointer a little off the true diagonal.
+    expect(snapLine([2, 2], 5.4, 5.9, 10)).toEqual([5, 5])
+    expect(snapLine([2, 2], 6.2, 5.6, 10)).toEqual([5, 5])
+    // Up and to the left, and the other diagonal.
+    expect(snapLine([5, 5], 2.6, 2.3, 10)).toEqual([2, 2])
+    expect(snapLine([2, 7], 5.5, 4.4, 10)).toEqual([5, 4])
+  })
+
+  it('snaps rows and columns too, and stops at the edge', () => {
+    expect(snapLine([3, 1], 3.8, 6.4, 10)).toEqual([3, 6])
+    expect(snapLine([1, 4], 7.5, 4.9, 10)).toEqual([7, 4])
+    expect(snapLine([8, 8], 12, 12, 10)).toEqual([9, 9])
+    expect(snapLine([4, 4], 4.6, 4.4, 10)).toEqual([4, 4])
+  })
+
+  it('always gives a straight line', () => {
+    for (let i = 0; i < 200; i++) {
+      const from: [number, number] = [i % 10, (i * 7) % 10]
+      const to = snapLine(from, ((i * 13) % 100) / 10, ((i * 29) % 100) / 10, 10)
+      expect(lineBetween(from, to)).not.toBeNull()
+    }
   })
 })

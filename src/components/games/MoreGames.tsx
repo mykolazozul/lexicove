@@ -1,6 +1,6 @@
-import { useCallback, useMemo, useRef, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ArrowRight, Lightbulb, RotateCcw } from '../icons'
+import { ArrowRight, Delete, Lightbulb, RotateCcw } from '../icons'
 import { Card } from '../ui'
 import { TimerBar, useCountdown } from './QuizGames'
 import { useSound } from '../../lib/cosmetics'
@@ -233,10 +233,47 @@ export function SentenceGame({ words, onFinish, options }: GameProps) {
     setRight(null)
   }
 
+  const tilesRef = useRef<HTMLDivElement>(null)
+  // A chosen tile is disabled and loses focus: the keyboard goes on from the next free tile.
+  const refocus = () =>
+    requestAnimationFrame(() => {
+      const free = tilesRef.current?.querySelector<HTMLButtonElement>('button:not(:disabled)')
+      if (free && !tilesRef.current?.contains(document.activeElement)) free.focus()
+    })
+
+  function undo() {
+    if (right !== null || chosen.length === 0) return
+    setChosen((list) => list.slice(0, -1))
+  }
+
+  /** A word taken back out of the sentence, wherever it is. */
+  function takeBack(at: number) {
+    if (right !== null) return
+    setChosen((list) => list.filter((_, i) => i !== at))
+    refocus()
+  }
+
+  // Backspace takes the last word back, Escape starts the sentence over.
+  const keys = useRef({ undo, clear: () => right === null && setChosen([]) })
+  keys.current = { undo, clear: () => right === null && setChosen([]) }
+  useEffect(() => {
+    const listener = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null
+      if (target && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))) return
+      if (event.key === 'Backspace') {
+        event.preventDefault()
+        keys.current.undo()
+      } else if (event.key === 'Escape') keys.current.clear()
+    }
+    window.addEventListener('keydown', listener)
+    return () => window.removeEventListener('keydown', listener)
+  }, [])
+
   function tap(index: number) {
     if (right !== null || left === 0 || chosen.includes(index)) return
     const nextChosen = [...chosen, index]
     setChosen(nextChosen)
+    refocus()
     if (nextChosen.length < card.tiles.length) return
     // Same words in the same order counts, even if two tiles were the same word swapped.
     const built = nextChosen.map((i) => card.tiles[i]!.text).join(' ')
@@ -264,9 +301,27 @@ export function SentenceGame({ words, onFinish, options }: GameProps) {
           lang="en"
           className={cx('relative min-h-16 rounded-control border border-dashed border-line px-4 py-3 text-center font-display text-xl leading-relaxed font-semibold', right === true && 'is-right border-solid', right === false && 'is-wrong border-solid')}
         >
-          {right === false ? card.parts.join(' ') : chosen.map((i) => card.tiles[i]!.text).join(' ') || <span className="text-subtle">…</span>}
+          {right === false ? (
+            card.parts.join(' ')
+          ) : chosen.length === 0 ? (
+            <span className="text-subtle">…</span>
+          ) : (
+            // Each word put in can be tapped to take it back out.
+            chosen.map((i, at) => (
+              <button
+                key={i}
+                type="button"
+                disabled={right !== null}
+                onClick={() => takeBack(at)}
+                aria-label={t('games.sentence.takeBack', { word: card.tiles[i]!.text })}
+                className="mx-1 rounded px-0.5 hover:bg-danger/15 hover:line-through disabled:hover:bg-transparent disabled:hover:no-underline"
+              >
+                {card.tiles[i]!.text}
+              </button>
+            ))
+          )}
         </p>
-        <div className="flex flex-wrap justify-center gap-2">
+        <div ref={tilesRef} className="flex flex-wrap justify-center gap-2">
           {card.tiles.map((tile, i) => (
             <button
               key={`${tile.text}-${i}`}
@@ -283,10 +338,17 @@ export function SentenceGame({ words, onFinish, options }: GameProps) {
             </button>
           ))}
         </div>
-        <button type="button" className="btn btn-ghost h-9 self-center px-3 text-sm" onClick={() => setChosen([])} disabled={chosen.length === 0 || right !== null}>
-          <RotateCcw className="size-4" />
-          {t('games.sentence.reset')}
-        </button>
+        <div className="flex flex-wrap justify-center gap-2">
+          <button type="button" className="btn btn-ghost h-9 px-3 text-sm" onClick={undo} disabled={chosen.length === 0 || right !== null} aria-keyshortcuts="Backspace">
+            <Delete className="size-4" />
+            {t('games.sentence.undo')}
+          </button>
+          <button type="button" className="btn btn-ghost h-9 px-3 text-sm" onClick={() => setChosen([])} disabled={chosen.length === 0 || right !== null} aria-keyshortcuts="Escape">
+            <RotateCcw className="size-4" />
+            {t('games.sentence.reset')}
+          </button>
+        </div>
+        <p className="hidden text-center text-xs text-subtle sm:block">{t('games.sentence.keys')}</p>
       </Card>
     </div>
   )

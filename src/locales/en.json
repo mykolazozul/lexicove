@@ -141,7 +141,23 @@
     "showcase": "Showcase",
     "badge": {
       "change": "Change your verified badge",
-      "youAreVerified": "You're verified! Pick your badge on your profile.","title":"Your verified badge","text":"What shows next to your name instead of the blue check: in chat, on your profile, among friends.","saved":"Badge changed","kinds":{"check":"Blue check","check-gold":"Gold check","check-green":"Green check","check-pink":"Pink check","seal":"Check in a circle","star":"Star","crown":"Crown","gem":"Gem","fire":"Fire","sparkles":"Sparkles"}},
+      "youAreVerified": "You're verified! Pick your badge on your profile.",
+      "title": "Your verified badge",
+      "text": "What shows next to your name instead of the blue check: in chat, on your profile, among friends.",
+      "saved": "Badge changed",
+      "kinds": {
+        "check": "Blue check",
+        "check-gold": "Gold check",
+        "check-green": "Green check",
+        "check-pink": "Pink check",
+        "seal": "Check in a circle",
+        "star": "Star",
+        "crown": "Crown",
+        "gem": "Gem",
+        "fire": "Fire",
+        "sparkles": "Sparkles"
+      }
+    },
     "guestTitle": "You're in guest mode",
     "guestText": "Create an account to keep your progress on every device and unlock chat, duels and leagues.",
     "createAccount": "Create account",
@@ -315,10 +331,25 @@
     }
   },
   "games": {
-    "gaps": {"masked":"The word with missing letters","placeholder":"Type the word","hint":"Open a letter"},
-    "translate": {"placeholder":"In English","skip":"Skip"},
-    "odd": {"ask":"Which word is from another topic?"},
-    "sentence": {"with":"A sentence with “{{word}}”","reset":"Start over"},
+    "gaps": {
+      "masked": "The word with missing letters",
+      "placeholder": "Type the word",
+      "hint": "Open a letter"
+    },
+    "translate": {
+      "placeholder": "In English",
+      "skip": "Skip"
+    },
+    "odd": {
+      "ask": "Which word is from another topic?"
+    },
+    "sentence": {
+      "with": "A sentence with “{{word}}”",
+      "reset": "Start over",
+      "undo": "Undo",
+      "takeBack": "Take “{{word}}” back out",
+      "keys": "Backspace takes the last word back, Esc starts over. Tap a word in the sentence to take it out."
+    },
     "check": "Check",
     "reward": {
       "first": "first game of the day",
@@ -346,7 +377,33 @@
     "newBest": "New best!",
     "start": "Start",
     "again": "Play again",
-    "setup": {"allLevels":"All levels","words":"Words","mine":"My words","pick":"Pick words","pickedCount_one":"{{count}} word picked","pickedCount_other":"{{count}} words picked","time":"Time","seconds_one":"{{count}} sec","seconds_other":"{{count}} sec","minutes_one":"{{count}} min","minutes_other":"{{count}} min","size":"Size","sizes":{"small":"Small · 4 words","normal":"Usual · 8","big":"Big · 14"},"practice":"Set up differently from usual: a practice round that pays XP but sets no record.","pickTitle":"Words for this game","pickHint_one":"Pick at least {{count}} word.","pickHint_other":"Pick at least {{count}} words.","search":"Search","all":"All words","use_one":"Play {{count}} word","use_other":"Play {{count}} words"},
+    "setup": {
+      "allLevels": "All levels",
+      "words": "Words",
+      "mine": "My words",
+      "pick": "Pick words",
+      "pickedCount_one": "{{count}} word picked",
+      "pickedCount_other": "{{count}} words picked",
+      "time": "Time",
+      "seconds_one": "{{count}} sec",
+      "seconds_other": "{{count}} sec",
+      "minutes_one": "{{count}} min",
+      "minutes_other": "{{count}} min",
+      "size": "Size",
+      "sizes": {
+        "small": "Small · 4 words",
+        "normal": "Usual · 8",
+        "big": "Big · 14"
+      },
+      "practice": "Set up differently from usual: a practice round that pays XP but sets no record.",
+      "pickTitle": "Words for this game",
+      "pickHint_one": "Pick at least {{count}} word.",
+      "pickHint_other": "Pick at least {{count}} words.",
+      "search": "Search",
+      "all": "All words",
+      "use_one": "Play {{count}} word",
+      "use_other": "Play {{count}} words"
+    },
     "noVoice": "This game needs your device’s voice, and this browser has none. Open Lexicove in Chrome, Edge or Safari to play it.",
     "replayMisses": "Replay mistakes · {{count}}",
     "missedWords": "Words to go over",
@@ -368,10 +425,26 @@
     "enter": "Enter",
     "erase": "Erase",
     "items": {
-      "gaps": {"name":"Missing letters","short":"Fill in the missing letters","rules":"A few letters of the word are hidden, its translation beside it. Type the whole word and press Enter. +2 without a hint, +1 with one. 75 seconds in all."},
-      "translate": {"name":"Speed translation","short":"See the translation, type the word","rules":"A translation is shown: type the English word. One typo still counts. How many in a minute?"},
-      "odd": {"name":"Odd one out","short":"Three words share a topic, one does not","rules":"Four words: three are from one topic (food, animals, work…), one is from another. Tap the odd one. +1 for each right pick. 60 seconds."},
-      "sentence": {"name":"Build the sentence","short":"Put an example back together","rules":"An example of the word is cut into pieces: tap them in order to build the sentence. +1 for each one right. 90 seconds in all."},
+      "gaps": {
+        "name": "Missing letters",
+        "short": "Fill in the missing letters",
+        "rules": "A few letters of the word are hidden, its translation beside it. Type the whole word and press Enter. +2 without a hint, +1 with one. 75 seconds in all."
+      },
+      "translate": {
+        "name": "Speed translation",
+        "short": "See the translation, type the word",
+        "rules": "A translation is shown: type the English word. One typo still counts. How many in a minute?"
+      },
+      "odd": {
+        "name": "Odd one out",
+        "short": "Three words share a topic, one does not",
+        "rules": "Four words: three are from one topic (food, animals, work…), one is from another. Tap the odd one. +1 for each right pick. 60 seconds."
+      },
+      "sentence": {
+        "name": "Build the sentence",
+        "short": "Put an example back together",
+        "rules": "An example of the word is cut into pieces: tap them in order to build the sentence. +1 for each one right. 90 seconds in all."
+      },
       "pairs": {
         "name": "Match the pairs",
         "short": "Match words with their translations, fast.",
@@ -465,7 +538,12 @@
     "wordle": {
       "streak_one": "Streak: {{count}} word",
       "streak_other": "Streak: {{count}} words",
-      "answer": "The word was"
+      "answer": "The word was",
+      "marks": {
+        "hit": "in place",
+        "near": "elsewhere",
+        "miss": "not in the word"
+      }
     },
     "rain": {
       "lives_one": "{{count}} life",
@@ -501,21 +579,103 @@
     "next": "Next",
     "start": "Let’s go",
     "slides": {
-      "welcome": { "title": "Welcome to Lexicove!", "text": "Your words become short lessons and games here. A few minutes a day, and they stick for good." },
-      "words": { "title": "Where the words come from", "text": "Pick a starter deck, add words by hand, import a CSV or connect a Notion table that syncs both ways." },
-      "daily": { "title": "Learn every day", "text": "A daily goal, a streak flame, XP and coins. Words come back for review just as you start to forget them." },
-      "compete": { "title": "Compete", "text": "Weekly leagues, one on one duels and tournaments. Spend coins in the shop on avatars, frames and themes." }
+      "welcome": {
+        "title": "Welcome to Lexicove!",
+        "text": "Your words become short lessons and games here. A few minutes a day, and they stick for good."
+      },
+      "words": {
+        "title": "Where the words come from",
+        "text": "Pick a starter deck, add words by hand, import a CSV or connect a Notion table that syncs both ways."
+      },
+      "daily": {
+        "title": "Learn every day",
+        "text": "A daily goal, a streak flame, XP and coins. Words come back for review just as you start to forget them."
+      },
+      "compete": {
+        "title": "Compete",
+        "text": "Weekly leagues, one on one duels and tournaments. Spend coins in the shop on avatars, frames and themes."
+      }
     }
   },
-  "confusions": {"title":"Words you mix up","intro":"When you pick one word for another, Lexicove remembers the pair. Here they stand side by side, and a short drill sorts them out.","teaser_one":"“{{a}}” or “{{b}}”? A minute to tell them apart.","teaser_other":"“{{a}}” or “{{b}}”, and {{count}} pairs in all. A minute to tell them apart.","none":"No mixed-up pairs yet. When you pick one word for another twice in lessons or games, the pair appears here.","askPair":"Which word is it?","askArticle":"der, die or das?","result":"{{right}} of {{total}} right","done":"Done","practise":"Practise","practiseAll":"Practise all","count_one":"Mixed up {{count}} time","count_other":"Mixed up {{count}} times","forget":"Not a problem any more","articles":"Articles: der, die, das","articlesHint_one":"{{count}} noun from your words","articlesHint_other":"{{count}} nouns from your words"},
-  "trial": {"title":"Try a lesson, no account","intro":"Five words from the beginner deck: see each one, then pick its translation. It runs on this device; nothing is saved to an account.","start":"Start · 5 words","badge":"Trial lesson","newWord":"New word","show":"Show the translation","gotIt":"Got it","ask":"Which translation?","next":"Next","result":"{{right}} of {{total}} right","signUpText":"Create a free account to keep these words, get them back for review at the right moment and continue with whole lessons.","signUp":"Create an account","again":"Five more words","games":"Or play the games with the starter decks","toLearn":"To your lessons","local":"The trial runs on this device only: nothing was sent or saved to an account."},
-  "quest": {"button":"Book Quest","hint":"A short mission on the chapter you’re reading","badge":"Book Quest","meaning":"What does it mean here?","gap":"Which word fits?","next":"Next","result":"{{right}} of {{total}} right","toReview_one":"{{count}} of your words missed goes back to review now.","toReview_other":"{{count}} of your words missed go back to review now.","newMissed":"New words you missed: add them with their sentence from the book","add_one":"Add {{count}} word","add_other":"Add {{count}} words","addedShort":"Added","added":"Added to your words","again":"Another quest","read":"Keep reading","tooShort":"This chapter is too short for a quest. Read on a little and try again."},
+  "confusions": {
+    "title": "Words you mix up",
+    "intro": "When you pick one word for another, Lexicove remembers the pair. Here they stand side by side, and a short drill sorts them out.",
+    "teaser_one": "“{{a}}” or “{{b}}”? A minute to tell them apart.",
+    "teaser_other": "“{{a}}” or “{{b}}”, and {{count}} pairs in all. A minute to tell them apart.",
+    "none": "No mixed-up pairs yet. When you pick one word for another twice in lessons or games, the pair appears here.",
+    "askPair": "Which word is it?",
+    "askArticle": "der, die or das?",
+    "result": "{{right}} of {{total}} right",
+    "done": "Done",
+    "practise": "Practise",
+    "practiseAll": "Practise all",
+    "count_one": "Mixed up {{count}} time",
+    "count_other": "Mixed up {{count}} times",
+    "forget": "Not a problem any more",
+    "articles": "Articles: der, die, das",
+    "articlesHint_one": "{{count}} noun from your words",
+    "articlesHint_other": "{{count}} nouns from your words"
+  },
+  "trial": {
+    "title": "Try a lesson, no account",
+    "intro": "Five words from the beginner deck: see each one, then pick its translation. It runs on this device; nothing is saved to an account.",
+    "start": "Start · 5 words",
+    "badge": "Trial lesson",
+    "newWord": "New word",
+    "show": "Show the translation",
+    "gotIt": "Got it",
+    "ask": "Which translation?",
+    "next": "Next",
+    "result": "{{right}} of {{total}} right",
+    "signUpText": "Create a free account to keep these words, get them back for review at the right moment and continue with whole lessons.",
+    "signUp": "Create an account",
+    "again": "Five more words",
+    "games": "Or play the games with the starter decks",
+    "toLearn": "To your lessons",
+    "local": "The trial runs on this device only: nothing was sent or saved to an account."
+  },
+  "quest": {
+    "button": "Book Quest",
+    "hint": "A short mission on the chapter you’re reading",
+    "badge": "Book Quest",
+    "meaning": "What does it mean here?",
+    "gap": "Which word fits?",
+    "next": "Next",
+    "result": "{{right}} of {{total}} right",
+    "toReview_one": "{{count}} of your words missed goes back to review now.",
+    "toReview_other": "{{count}} of your words missed go back to review now.",
+    "newMissed": "New words you missed: add them with their sentence from the book",
+    "add_one": "Add {{count}} word",
+    "add_other": "Add {{count}} words",
+    "addedShort": "Added",
+    "added": "Added to your words",
+    "again": "Another quest",
+    "read": "Keep reading",
+    "tooShort": "This chapter is too short for a quest. Read on a little and try again."
+  },
   "settings": {
     "soundsAndAlerts": "Sounds and alerts",
     "jump": "Settings sections",
-    "deleteAccount": {"title":"Delete my account","hint":"Your words, progress, books, coins and everything else, for good.","button":"Delete account","warning":"This can’t be undone. Your words in Lexicove, your progress, books in the cloud, coins, items, friends and messages are deleted. Your Notion table stays as it is.","type":"To confirm, type {{word}}","confirm":"Delete for good","done":"Your account is deleted"},
-    "deckTr": {"title":"Translations in the decks","auto":"Usual","uk":"Українська","en":"English","es":"Español"},
-    "target": {"title":"The language you learn","hint":"Your words, decks, games and the voice follow it. Notion and the reader stay English."},
+    "deleteAccount": {
+      "title": "Delete my account",
+      "hint": "Your words, progress, books, coins and everything else, for good.",
+      "button": "Delete account",
+      "warning": "This can’t be undone. Your words in Lexicove, your progress, books in the cloud, coins, items, friends and messages are deleted. Your Notion table stays as it is.",
+      "type": "To confirm, type {{word}}",
+      "confirm": "Delete for good",
+      "done": "Your account is deleted"
+    },
+    "deckTr": {
+      "title": "Translations in the decks",
+      "auto": "Usual",
+      "uk": "Українська",
+      "en": "English",
+      "es": "Español"
+    },
+    "target": {
+      "title": "The language you learn",
+      "hint": "Your words, decks, games and the voice follow it. Notion and the reader stay English."
+    },
     "friendAlerts": "Friend alerts",
     "friendAlertsHint": "When a friend comes online or beats your record in a game",
     "ai": {
@@ -771,9 +931,18 @@
     "notConfigured": "The server isn't connected yet, so only guest mode works for now.",
     "desktopOauth": "We opened your browser. Sign in there, then come back: Lexicove opens by itself.",
     "samples": [
-      { "word": "serendipity", "meaning": "a happy accident" },
-      { "word": "look forward to", "meaning": "to wait for something with excitement" },
-      { "word": "breeze", "meaning": "a light, gentle wind" }
+      {
+        "word": "serendipity",
+        "meaning": "a happy accident"
+      },
+      {
+        "word": "look forward to",
+        "meaning": "to wait for something with excitement"
+      },
+      {
+        "word": "breeze",
+        "meaning": "a light, gentle wind"
+      }
     ]
   },
   "learn": {
@@ -806,23 +975,61 @@
       "rules": "Needs at least 4 rules with explanations"
     },
     "modes": {
-      "mix": { "title": "Today's lesson", "text": "All modes mixed" },
-      "cards": { "title": "Flashcards", "text": "Recall the translation and rate how easy it was" },
-      "choice": { "title": "Quiz", "text": "Pick the right translation out of four" },
-      "typing": { "title": "Spell it", "text": "See the translation, type the English" },
-      "cloze": { "title": "Fill the gap", "text": "Put the word back into your own example" },
-      "builder": { "title": "Build the sentence", "text": "Put the words of an example in order" },
-      "listening": { "title": "Listen and pick", "text": "Hear a word, choose which one it was" },
-      "dictation": { "title": "Dictation", "text": "Hear a word and write it" },
-      "speaking": { "title": "Pronunciation", "text": "Say the word into the microphone" },
-      "sorting": { "title": "Categories", "text": "Tell which category a word belongs to" },
-      "rules": { "title": "Rules quiz", "text": "Match a rule to its explanation" }
+      "mix": {
+        "title": "Today's lesson",
+        "text": "All modes mixed"
+      },
+      "cards": {
+        "title": "Flashcards",
+        "text": "Recall the translation and rate how easy it was"
+      },
+      "choice": {
+        "title": "Quiz",
+        "text": "Pick the right translation out of four"
+      },
+      "typing": {
+        "title": "Spell it",
+        "text": "See the translation, type the English"
+      },
+      "cloze": {
+        "title": "Fill the gap",
+        "text": "Put the word back into your own example"
+      },
+      "builder": {
+        "title": "Build the sentence",
+        "text": "Put the words of an example in order"
+      },
+      "listening": {
+        "title": "Listen and pick",
+        "text": "Hear a word, choose which one it was"
+      },
+      "dictation": {
+        "title": "Dictation",
+        "text": "Hear a word and write it"
+      },
+      "speaking": {
+        "title": "Pronunciation",
+        "text": "Say the word into the microphone"
+      },
+      "sorting": {
+        "title": "Categories",
+        "text": "Tell which category a word belongs to"
+      },
+      "rules": {
+        "title": "Rules quiz",
+        "text": "Match a rule to its explanation"
+      }
     },
     "newWord": "New word",
     "listen": "Listen",
     "listenSlow": "Slower",
     "show": "Show answer",
-    "grades": { "again": "Forgot", "hard": "Hard", "good": "Good", "easy": "Easy" },
+    "grades": {
+      "again": "Forgot",
+      "hard": "Hard",
+      "good": "Good",
+      "easy": "Easy"
+    },
     "typeHere": "Type in English…",
     "hint": "Hint",
     "check": "Check",
@@ -875,7 +1082,10 @@
     "saveError": "Couldn't save the answer: {{message}}"
   },
   "words": {
-    "tabs": { "words": "Words", "rules": "Rules" },
+    "tabs": {
+      "words": "Words",
+      "rules": "Rules"
+    },
     "addWord": "New word",
     "addRule": "New rule",
     "editWord": "Word",
@@ -917,12 +1127,30 @@
       "title": "Starter decks",
       "text": "Prepared sets of words with translations, pronunciation and examples. Pick your level and start a lesson.",
       "levels": {
-        "c1": {"name":"C1 · Advanced","text":"Health, money, tech, work and set phrases for a confident level."},
-        "c2": {"name":"C2 · Proficient","text":"Rare, bookish words: fine shades of meaning and native expressions."},
-        "a1": { "name": "A1 · Beginner", "text": "Food, animals, home, time and your first phrasal verbs." },
-        "a2": { "name": "A2 · Elementary", "text": "Travel, work, feelings and everyday phrasal verbs." },
-        "b1": { "name": "B1 · Intermediate", "text": "Careers, character, trips and handy phrasal verbs." },
-        "b2": { "name": "B2 · Upper intermediate", "text": "Business, nature, emotions and trickier phrasal verbs." }
+        "c1": {
+          "name": "C1 · Advanced",
+          "text": "Health, money, tech, work and set phrases for a confident level."
+        },
+        "c2": {
+          "name": "C2 · Proficient",
+          "text": "Rare, bookish words: fine shades of meaning and native expressions."
+        },
+        "a1": {
+          "name": "A1 · Beginner",
+          "text": "Food, animals, home, time and your first phrasal verbs."
+        },
+        "a2": {
+          "name": "A2 · Elementary",
+          "text": "Travel, work, feelings and everyday phrasal verbs."
+        },
+        "b1": {
+          "name": "B1 · Intermediate",
+          "text": "Careers, character, trips and handy phrasal verbs."
+        },
+        "b2": {
+          "name": "B2 · Upper intermediate",
+          "text": "Business, nature, emotions and trickier phrasal verbs."
+        }
       },
       "progress": "{{added}} of {{count}} added",
       "add_one": "Add {{count}} word",
@@ -981,7 +1209,10 @@
     "syncDone": "Done: {{pulled}} from Notion, {{created}} new and {{updated}} updated in Notion",
     "linked_one": "Table linked: {{count}} row",
     "linked_other": "Table linked: {{count}} rows",
-    "kinds": { "words": "Words", "rules": "Rules" },
+    "kinds": {
+      "words": "Words",
+      "rules": "Rules"
+    },
     "picker": {
       "title": "Table from Notion",
       "loading": "Looking for tables Lexicove can access…",
@@ -1312,9 +1543,49 @@
     "whichGame": "Which game",
     "modeTitle": "How to play",
     "whoTitle": "Who · up to {{count}} friends",
-    "modes": {"versus":"Who's best","coop":"Team goal","versusHint":"Everyone plays the same words; the best score wins 10 coins.","coopHint":"Everyone's points add up to one team goal. Reach it together and each player gets 10 coins.","race":"Speed duel","raceHint":"Everyone sees the same word at once. The first right answer takes the point, a wrong pick locks you out of that word. Most points win 10 Coins.","duo":"Together","duoHint":"One crossword for all, live. Each of you sees only some clues, so it takes all of you: your words give your friends their letters. Solve it in 20 minutes and everyone gets 10 Coins."},
-    "duo": {"held":"{{name}} has this clue","yours_one":"You hold {{count}} clue of {{total}}. The rest are with your friends: the letters you fill in help them.","yours_other":"You hold {{count}} clues of {{total}}. The rest are with your friends: the letters you fill in help them.","rules":"One crossword, live for everyone. The clues are shared out between you; 20 minutes to solve it together.","ask":"Ask","declined":"{{name}} said not now","shown":"{{name}} showed you the clue","lettered":"{{name}} gave you the first letter","sent":"Asked {{name}}","waitAnswer":"Wait for the answer to your last question","wantsClue":"asks to see your clue {{entry}}","wantsLetter":"asks for the first letter of {{entry}}","show":"Show","give":"Give it","notNow":"Not now","askTitle":"Ask {{name}}","askHint":"{{entry}}, {{count}} letters. Your friend decides.","askClue":"Show me the clue","askClueHint":"You’ll see the translation they see","askLetter":"Give me the first letter","askLetterHint":"It appears in the grid, in their colour","hint3":"Three or more of you get a bigger grid: 12 words."},
-    "race": {"title":"Speed duel","rules":"{{count}} words. The first to pick the right translation scores; a wrong pick sits that word out.","question":"Word {{n}} of {{total}}","you":"You were first! +1","first":"{{name}} was first","nobody":"Nobody got it","locked":"Wrong: wait for the next word"},
+    "modes": {
+      "versus": "Who's best",
+      "coop": "Team goal",
+      "versusHint": "Everyone plays the same words; the best score wins 10 coins.",
+      "coopHint": "Everyone's points add up to one team goal. Reach it together and each player gets 10 coins.",
+      "race": "Speed duel",
+      "raceHint": "Everyone sees the same word at once. The first right answer takes the point, a wrong pick locks you out of that word. Most points win 10 Coins.",
+      "duo": "Together",
+      "duoHint": "One crossword for all, live. Each of you sees only some clues, so it takes all of you: your words give your friends their letters. Solve it in 20 minutes and everyone gets 10 Coins."
+    },
+    "duo": {
+      "held": "{{name}} has this clue",
+      "yours_one": "You hold {{count}} clue of {{total}}. The rest are with your friends: the letters you fill in help them.",
+      "yours_other": "You hold {{count}} clues of {{total}}. The rest are with your friends: the letters you fill in help them.",
+      "rules": "One crossword, live for everyone. The clues are shared out between you; 20 minutes to solve it together.",
+      "ask": "Ask",
+      "declined": "{{name}} said not now",
+      "shown": "{{name}} showed you the clue",
+      "lettered": "{{name}} gave you the first letter",
+      "sent": "Asked {{name}}",
+      "waitAnswer": "Wait for the answer to your last question",
+      "wantsClue": "asks to see your clue {{entry}}",
+      "wantsLetter": "asks for the first letter of {{entry}}",
+      "show": "Show",
+      "give": "Give it",
+      "notNow": "Not now",
+      "askTitle": "Ask {{name}}",
+      "askHint": "{{entry}}, {{count}} letters. Your friend decides.",
+      "askClue": "Show me the clue",
+      "askClueHint": "You’ll see the translation they see",
+      "askLetter": "Give me the first letter",
+      "askLetterHint": "It appears in the grid, in their colour",
+      "hint3": "Three or more of you get a bigger grid: 12 words."
+    },
+    "race": {
+      "title": "Speed duel",
+      "rules": "{{count}} words. The first to pick the right translation scores; a wrong pick sits that word out.",
+      "question": "Word {{n}} of {{total}}",
+      "you": "You were first! +1",
+      "first": "{{name}} was first",
+      "nobody": "Nobody got it",
+      "locked": "Wrong: wait for the next word"
+    },
     "playTogether": "Play together",
     "inviteMore": "Call more in",
     "invited_one": "Invite sent",
@@ -1410,7 +1681,21 @@
     "vsPrevious": "Compared with the period before",
     "profileLink": "Charts for the week, month and year, skills, vocabulary"
   },
-  "teamChest": {"title":"Team chest","subtitle_one":"You and {{count}} friend this week","subtitle_other":"You and {{count}} friends this week","alone":"Add friends: their XP fills it too","thisWeek":"Team XP this week","reached":"{{tier}} reached","none":"No chest yet","next":"{{xp}} XP to the {{tier}}","ready":"Last week’s {{tier}} is ready","lastWeek":"The team earned {{xp}} XP","open":"Open","findFriends":"Find friends","how":"Every XP you and your friends earn this week counts. Next week each of you opens the chest the team reached: 200 XP wooden, 800 silver, 2,000 golden, 5,000 legendary."},
+  "teamChest": {
+    "title": "Team chest",
+    "subtitle_one": "You and {{count}} friend this week",
+    "subtitle_other": "You and {{count}} friends this week",
+    "alone": "Add friends: their XP fills it too",
+    "thisWeek": "Team XP this week",
+    "reached": "{{tier}} reached",
+    "none": "No chest yet",
+    "next": "{{xp}} XP to the {{tier}}",
+    "ready": "Last week’s {{tier}} is ready",
+    "lastWeek": "The team earned {{xp}} XP",
+    "open": "Open",
+    "findFriends": "Find friends",
+    "how": "Every XP you and your friends earn this week counts. Next week each of you opens the chest the team reached: 200 XP wooden, 800 silver, 2,000 golden, 5,000 legendary."
+  },
   "chests": {
     "title": "Chests",
     "tiers": {
@@ -1465,27 +1750,75 @@
     "privacy": {
       "title": "Privacy policy",
       "sections": [
-        { "title": "What we store", "body": "Your account email and name, settings, the words and rules you add or sync, and your learning progress: answers, streaks, XP, Coins, shop purchases, achievements and quests. If you connect Notion, a copy of the rows from the tables you choose and an encrypted Notion access token." },
-        { "title": "Usage statistics", "body": "The app records a few events: opening it, viewing a section (just its name, no ids) and actions such as \"word saved\" or \"Notion synced\". Each event carries the platform (browser, installed app or desktop program), interface language, theme and the Apple style.\nWhen you are signed in, the event is linked to your account. For guests no identifier is stored at all. No IP addresses, no tracking cookies and no outside analytics are used. Events are deleted automatically after 90 days.\nYou can turn statistics off at any time in Settings → Privacy." },
-        { "title": "Why", "body": "Only to run and improve the app: show your words, sync them with Notion, keep your progress on every device and understand which features help. We don't sell data or show ads." },
-        { "title": "Who sees the data", "body": "Only you see your words and rules. The owner and administrators of Lexicove see, in the admin panel, your email, name, how you sign in, when you joined, last activity time, number of words, the names of linked Notion tables and sync errors, plus aggregated statistics. This is needed to run the service and help with problems. The content of your words is not shown in the admin panel." },
-        { "title": "Community and notifications", "body": "Other users can see your name, username, avatar, level, the shop items you wear, your league and streak. Messages in chat rooms are visible to everyone signed in and kept for 180 days. Direct messages are seen only by the two of you; a moderator sees only what was reported. Friends can see when you were last online. You can change your name once every 7 days and your username once every 30; the server checks both for offensive and reserved words.\nIf you turn on reminders, your browser’s push subscription address is stored; it is deleted when you turn reminders off." },
-        { "title": "Where", "body": "Data is stored with Supabase (servers in the EU, Frankfurt). The website is served by Vercel. The Notion token is stored encrypted and is only available to a server function, never to the browser." },
-        { "title": "Notion", "body": "Lexicove only sees the pages you allowed when connecting. You can disconnect Notion at any time in Settings → Notion, which deletes the token." },
-        { "title": "Dictionaries, AI, YouTube and the reader", "body": "In focus mode and the reader, the “Hint” and “Translate” buttons and tapping a word send that word to the free services dictionaryapi.dev, MyMemory and Tatoeba (only the word or sentence, nothing about you). The reader’s smart translation sends the word and its sentence from the book to Google Gemini through our server; on the free plan Google may use such requests to improve its models. Photos of pages are read on your own device. Books are kept where you choose: only on the device, or in private Supabase storage that only you can see. YouTube in the desktop app is YouTube’s own website: signing in and watching go straight between you and Google. On the website, videos play from youtube-nocookie.com. Your own Gemini key, if you add one, is kept encrypted in Supabase Vault and never sent back to the browser." },
-        { "title": "Your rights", "body": "You can export your words as CSV, disconnect Notion and ask for your account to be deleted with all its data." },
-        { "title": "Open source", "body": "All of Lexicove's code is public, so anyone can check exactly what happens to data." }
+        {
+          "title": "What we store",
+          "body": "Your account email and name, settings, the words and rules you add or sync, and your learning progress: answers, streaks, XP, Coins, shop purchases, achievements and quests. If you connect Notion, a copy of the rows from the tables you choose and an encrypted Notion access token."
+        },
+        {
+          "title": "Usage statistics",
+          "body": "The app records a few events: opening it, viewing a section (just its name, no ids) and actions such as \"word saved\" or \"Notion synced\". Each event carries the platform (browser, installed app or desktop program), interface language, theme and the Apple style.\nWhen you are signed in, the event is linked to your account. For guests no identifier is stored at all. No IP addresses, no tracking cookies and no outside analytics are used. Events are deleted automatically after 90 days.\nYou can turn statistics off at any time in Settings → Privacy."
+        },
+        {
+          "title": "Why",
+          "body": "Only to run and improve the app: show your words, sync them with Notion, keep your progress on every device and understand which features help. We don't sell data or show ads."
+        },
+        {
+          "title": "Who sees the data",
+          "body": "Only you see your words and rules. The owner and administrators of Lexicove see, in the admin panel, your email, name, how you sign in, when you joined, last activity time, number of words, the names of linked Notion tables and sync errors, plus aggregated statistics. This is needed to run the service and help with problems. The content of your words is not shown in the admin panel."
+        },
+        {
+          "title": "Community and notifications",
+          "body": "Other users can see your name, username, avatar, level, the shop items you wear, your league and streak. Messages in chat rooms are visible to everyone signed in and kept for 180 days. Direct messages are seen only by the two of you; a moderator sees only what was reported. Friends can see when you were last online. You can change your name once every 7 days and your username once every 30; the server checks both for offensive and reserved words.\nIf you turn on reminders, your browser’s push subscription address is stored; it is deleted when you turn reminders off."
+        },
+        {
+          "title": "Where",
+          "body": "Data is stored with Supabase (servers in the EU, Frankfurt). The website is served by Vercel. The Notion token is stored encrypted and is only available to a server function, never to the browser."
+        },
+        {
+          "title": "Notion",
+          "body": "Lexicove only sees the pages you allowed when connecting. You can disconnect Notion at any time in Settings → Notion, which deletes the token."
+        },
+        {
+          "title": "Dictionaries, AI, YouTube and the reader",
+          "body": "In focus mode and the reader, the “Hint” and “Translate” buttons and tapping a word send that word to the free services dictionaryapi.dev, MyMemory and Tatoeba (only the word or sentence, nothing about you). The reader’s smart translation sends the word and its sentence from the book to Google Gemini through our server; on the free plan Google may use such requests to improve its models. Photos of pages are read on your own device. Books are kept where you choose: only on the device, or in private Supabase storage that only you can see. YouTube in the desktop app is YouTube’s own website: signing in and watching go straight between you and Google. On the website, videos play from youtube-nocookie.com. Your own Gemini key, if you add one, is kept encrypted in Supabase Vault and never sent back to the browser."
+        },
+        {
+          "title": "Your rights",
+          "body": "You can export your words as CSV, disconnect Notion and ask for your account to be deleted with all its data."
+        },
+        {
+          "title": "Open source",
+          "body": "All of Lexicove's code is public, so anyone can check exactly what happens to data."
+        }
       ]
     },
     "terms": {
       "title": "Terms of use",
       "sections": [
-        { "title": "The service", "body": "Lexicove is a free and open source app for learning English. It is provided as is, without a guarantee of uninterrupted service." },
-        { "title": "Your account", "body": "You are responsible for keeping your account secure. One account per person; the community is open from age 13." },
-        { "title": "Your content", "body": "Your words, rules and other content stay yours. You allow Lexicove to store and process them only to run the app." },
-        { "title": "Community rules", "body": "No harassment, spam, scams or illegal content. Moderators may warn, temporarily restrict or ban an account." },
-        { "title": "Coins", "body": "Coins are a reward inside the app for studying. They can't be bought, sold, exchanged for money or moved to another account. The server adds and spends them; in case of abuse (for example, automated answers) balances and purchases may be adjusted." },
-        { "title": "Changes", "body": "These terms may be updated; the date at the top shows the latest version." }
+        {
+          "title": "The service",
+          "body": "Lexicove is a free and open source app for learning English. It is provided as is, without a guarantee of uninterrupted service."
+        },
+        {
+          "title": "Your account",
+          "body": "You are responsible for keeping your account secure. One account per person; the community is open from age 13."
+        },
+        {
+          "title": "Your content",
+          "body": "Your words, rules and other content stay yours. You allow Lexicove to store and process them only to run the app."
+        },
+        {
+          "title": "Community rules",
+          "body": "No harassment, spam, scams or illegal content. Moderators may warn, temporarily restrict or ban an account."
+        },
+        {
+          "title": "Coins",
+          "body": "Coins are a reward inside the app for studying. They can't be bought, sold, exchanged for money or moved to another account. The server adds and spends them; in case of abuse (for example, automated answers) balances and purchases may be adjusted."
+        },
+        {
+          "title": "Changes",
+          "body": "These terms may be updated; the date at the top shows the latest version."
+        }
       ]
     }
   },
@@ -1732,7 +2065,24 @@
   },
   "reader": {
     "textLang": "Language of the text",
-    "subs": {"video":"Open the video","button":"Subtitles","kind":"SUBTITLES","title":"Subtitles to read","intro":"Read a video’s subtitles like a book: tap a word for its translation and add it to your words. Only the text is kept, not the video.","link":"YouTube link (optional)","fetch":"Get","got":"Subtitles found. Check the language below and read.","paste":"YouTube didn’t give the subtitles. Open the video, choose “…more” → “Show transcript”, copy it and paste it below.","text":"Subtitles","textHint":"Paste the transcript here (from YouTube’s “Show transcript”), or SRT/VTT subtitles.","parts_one":"{{count}} part to read","parts_other":"{{count}} parts to read","read":"Read","empty":"No text found in these subtitles.","untitled":"Subtitles"},
+    "subs": {
+      "video": "Open the video",
+      "button": "Subtitles",
+      "kind": "SUBTITLES",
+      "title": "Subtitles to read",
+      "intro": "Read a video’s subtitles like a book: tap a word for its translation and add it to your words. Only the text is kept, not the video.",
+      "link": "YouTube link (optional)",
+      "fetch": "Get",
+      "got": "Subtitles found. Check the language below and read.",
+      "paste": "YouTube didn’t give the subtitles. Open the video, choose “…more” → “Show transcript”, copy it and paste it below.",
+      "text": "Subtitles",
+      "textHint": "Paste the transcript here (from YouTube’s “Show transcript”), or SRT/VTT subtitles.",
+      "parts_one": "{{count}} part to read",
+      "parts_other": "{{count}} parts to read",
+      "read": "Read",
+      "empty": "No text found in these subtitles.",
+      "untitled": "Subtitles"
+    },
     "title": "Reader",
     "intro": "Read books and photographed pages in English. Tap a word for its translation in this very sentence and examples, and add it to your table with one tap.",
     "signIn": "The reader keeps books and words in your account, so it works once you sign in.",
@@ -2202,7 +2552,33 @@
     "comeBack": "Next one in {{time}}"
   },
   "about": {
-    "more": {"title":"Also in Lexicove","stats":{"title":"Statistics","text":"Answers, minutes and accuracy for the week, month and year, skills and vocabulary."},"friends":{"title":"Friends","text":"Who is online now, profiles with achievements, decks and records, chat."},"push":{"title":"Notifications","text":"The word of the day, streak reminders, game invites and beaten records."},"shop":{"title":"Shop","text":"Drawn avatars, frames, banners, themes and name colours for the coins you earn."},"share":{"title":"Links","text":"Share a quote, a place in a book or the book itself: a friend opens it on their side."},"decks":{"title":"Community decks","text":"Ready word sets from other learners: add one with a tap."}},
+    "more": {
+      "title": "Also in Lexicove",
+      "stats": {
+        "title": "Statistics",
+        "text": "Answers, minutes and accuracy for the week, month and year, skills and vocabulary."
+      },
+      "friends": {
+        "title": "Friends",
+        "text": "Who is online now, profiles with achievements, decks and records, chat."
+      },
+      "push": {
+        "title": "Notifications",
+        "text": "The word of the day, streak reminders, game invites and beaten records."
+      },
+      "shop": {
+        "title": "Shop",
+        "text": "Drawn avatars, frames, banners, themes and name colours for the coins you earn."
+      },
+      "share": {
+        "title": "Links",
+        "text": "Share a quote, a place in a book or the book itself: a friend opens it on their side."
+      },
+      "decks": {
+        "title": "Community decks",
+        "text": "Ready word sets from other learners: add one with a tap."
+      }
+    },
     "title": "Lexicove — English words from your books and tables",
     "nav": {
       "features": "Features",
@@ -2357,14 +2733,38 @@
     "secret": "Secret achievement",
     "secretHint": "You’ll find out how once you get it.",
     "items": {
-      "games_10": {"title":"Warmed up","text":"Play 10 games."},
-      "games_100": {"title":"Keen player","text":"Play 100 games."},
-      "games_all": {"title":"Tried them all","text":"Play 12 different games."},
-      "records_10": {"title":"Record breaker","text":"Set 10 personal bests."},
-      "room_win_1": {"title":"Best of the bunch","text":"Win a game with friends."},
-      "room_win_10": {"title":"Room ruler","text":"Win 10 games with friends."},
-      "room_full": {"title":"Full house","text":"Finish a game that had 4 players or more."},
-      "coop_win": {"title":"Team play","text":"Reach a co-op goal with friends."},
+      "games_10": {
+        "title": "Warmed up",
+        "text": "Play 10 games."
+      },
+      "games_100": {
+        "title": "Keen player",
+        "text": "Play 100 games."
+      },
+      "games_all": {
+        "title": "Tried them all",
+        "text": "Play 12 different games."
+      },
+      "records_10": {
+        "title": "Record breaker",
+        "text": "Set 10 personal bests."
+      },
+      "room_win_1": {
+        "title": "Best of the bunch",
+        "text": "Win a game with friends."
+      },
+      "room_win_10": {
+        "title": "Room ruler",
+        "text": "Win 10 games with friends."
+      },
+      "room_full": {
+        "title": "Full house",
+        "text": "Finish a game that had 4 players or more."
+      },
+      "coop_win": {
+        "title": "Team play",
+        "text": "Reach a co-op goal with friends."
+      },
       "first_answer": {
         "title": "First step",
         "text": "Give your first answer."
@@ -2481,11 +2881,26 @@
         "title": "Night owl",
         "text": "Study between midnight and 5 am."
       },
-      "duel_win_1": { "title": "First win", "text": "Win your first duel against a real opponent." },
-      "duel_win_10": { "title": "Duellist", "text": "Win 10 duels." },
-      "duel_win_50": { "title": "Duel master", "text": "Win 50 duels." },
-      "rating_1200": { "title": "Rating 400", "text": "Reach a rating of 400 in duels." },
-      "tournament_win": { "title": "Champion of the week", "text": "Win a weekly tournament." },
+      "duel_win_1": {
+        "title": "First win",
+        "text": "Win your first duel against a real opponent."
+      },
+      "duel_win_10": {
+        "title": "Duellist",
+        "text": "Win 10 duels."
+      },
+      "duel_win_50": {
+        "title": "Duel master",
+        "text": "Win 50 duels."
+      },
+      "rating_1200": {
+        "title": "Rating 400",
+        "text": "Reach a rating of 400 in duels."
+      },
+      "tournament_win": {
+        "title": "Champion of the week",
+        "text": "Win a weekly tournament."
+      },
       "early_bird": {
         "title": "Early bird",
         "text": "Study between 5 and 7 am."
@@ -2555,7 +2970,7 @@
     "chat": {
       "rooms": "Rooms",
       "direct": "Direct",
-        "backToGeneral": "Back to the common chat",
+      "backToGeneral": "Back to the common chat",
       "dmHint": "Direct message: only the two of you can see it",
       "slowMode": "Slow mode",
       "secondsShort": "s",
@@ -2582,10 +2997,10 @@
       "send": "Send",
       "noLinksYet": "You can post links one day after signing up.",
       "hint": "Enter to send, Shift+Enter for a new line",
-        "addPhoto": "Add a photo",
-        "removePhoto": "Remove the photo",
-        "openPhoto": "Open the photo",
-        "photo": "Photo"
+      "addPhoto": "Add a photo",
+      "removePhoto": "Remove the photo",
+      "openPhoto": "Open the photo",
+      "photo": "Photo"
     },
     "rulesGate": {
       "title": "Before you join the chat",
@@ -2653,7 +3068,7 @@
       "activeEmpty": "Nobody is restricted right now.",
       "until": "until {{date}}",
       "auto": "auto filter",
-        "autoReason": "Auto filter: frequent swearing",
+      "autoReason": "Auto filter: frequent swearing",
       "rooms": "Rooms",
       "off": "Off",
       "close": "Close room"

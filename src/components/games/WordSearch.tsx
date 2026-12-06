@@ -5,7 +5,7 @@ import { Card } from '../ui'
 import { GameBar } from './QuizGames'
 import { useSound } from '../../lib/cosmetics'
 import { cx } from '../../lib/cx'
-import { buildWordSearch, lineBetween } from '../../lib/games'
+import { buildWordSearch, lineBetween, snapLine } from '../../lib/games'
 import type { GameProps } from '../../pages/GamePage'
 
 const COLOURS = ['bg-accent/30', 'bg-success/30', 'bg-coin/30', 'bg-fire/30', 'bg-accent-2/30', 'bg-xp/30', 'bg-danger/25']
@@ -105,8 +105,10 @@ export function WordSearch({ words, onFinish }: GameProps) {
   function onPointerMove(event: PointerEvent<HTMLDivElement>) {
     const drag = dragRef.current
     if (!drag) return
-    const cell = cellAt(event.clientX, event.clientY)
-    if (!cell || (cell[0] === drag.to[0] && cell[1] === drag.to[1])) return
+    // Where along the nearest straight line the pointer is, not just which cell it is over.
+    const box = event.currentTarget.getBoundingClientRect()
+    const cell = snapLine(drag.from, ((event.clientY - box.top) / box.height) * puzzle.size, ((event.clientX - box.left) / box.width) * puzzle.size, puzzle.size)
+    if (cell[0] === drag.to[0] && cell[1] === drag.to[1]) return
     moved.current = moved.current || cell[0] !== drag.from[0] || cell[1] !== drag.from[1]
     setDrag({ from: drag.from, to: cell })
   }
