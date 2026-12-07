@@ -18,6 +18,7 @@ import {
   type DeckSort,
 } from '../../lib/communityDecks'
 import { cx } from '../../lib/cx'
+import { loadDeckWords } from '../../lib/games'
 import { useViewer } from '../../lib/viewer'
 import { useLibrary } from '../../stores/library'
 import { toast } from '../../stores/toast'
@@ -454,6 +455,41 @@ export function PublishDeckModal({
   const [filter, setFilter] = useState('')
   const [busy, setBusy] = useState(false)
   const [tried, setTried] = useState(false)
+  // Each word's level, as the starter decks have it (a word's own table has no level).
+  const [levels, setLevels] = useState<Map<string, string> | null>(null)
+  const [topic, setTopic] = useState<string | null>(null)
+  const [matched, setMatched] = useState<number | null>(null)
+
+  useEffect(() => {
+    if (!open || levels) return
+    void loadDeckWords('mix')
+      .then((list) => setLevels(new Map(list.map((w) => [w.word.trim().toLowerCase(), (w as { deck?: string }).deck ?? '']))))
+      .catch(() => setLevels(new Map()))
+  }, [open, levels])
+
+  /** Picking a level picks the reader's words of that level (by the starter decks). */
+  function chooseLevel(next: DeckLevel) {
+    setLevel(next)
+    if (editing || next === 'mixed' || !levels) {
+      setMatched(null)
+      return
+    }
+    const ids = words.filter((word) => levels.get(word.word.trim().toLowerCase()) === next).map((word) => word.id)
+    setPicked(new Set(ids))
+    setMatched(ids.length)
+  }
+
+  /** A topic of the reader's table: all its words picked and shown first. */
+  function chooseTopic(next: string | null) {
+    setTopic(next)
+    if (next) setPicked((current) => new Set([...current, ...words.filter((word) => word.category === next).map((word) => word.id)]))
+  }
+
+  const topics = useMemo(() => {
+    const counts = new Map<string, number>()
+    for (const word of words) if (word.category.trim()) counts.set(word.category, (counts.get(word.category) ?? 0) + 1)
+    return [...counts].sort((a, b) => b[1] - a[1]).slice(0, 16)
+  }, [words])
 
   useEffect(() => {
     if (!open) return
@@ -463,6 +499,8 @@ export function PublishDeckModal({
     setPicked(new Set())
     setFilter('')
     setTried(false)
+    setTopic(null)
+    setMatched(null)
     if (!editing && !loaded) void load()
   }, [open, editing, loaded, load])
 
@@ -471,8 +509,10 @@ export function PublishDeckModal({
     const list = needle
       ? words.filter((word) => `${word.word} ${word.translation} ${word.category}`.toLowerCase().includes(needle))
       : words
-    return list.slice(0, 500)
-  }, [words, filter])
+    // The chosen topic first, then the words picked, then the rest.
+    const rank = (word: (typeof words)[number]) => (topic && word.category === topic ? 0 : picked.has(word.id) ? 1 : 2)
+    return [...list].sort((a, b) => rank(a) - rank(b)).slice(0, 500)
+  }, [words, filter, topic, picked])
 
   const problem = publishProblem(title, description, editing ? PUBLISH_LIMITS.wordsMin : picked.size)
 
@@ -546,8 +586,31 @@ export function PublishDeckModal({
         </label>
         <div>
           <span className="mb-1.5 block text-sm font-medium">{t('decks.level')}</span>
-          <Select label={t('decks.level')} value={level} onChange={setLevel} options={DECK_LEVELS.map((value) => ({ value, label: t(`decks.levels.${value}`) }))} />
+          <Select label={t('decks.level')} value={level} onChange={chooseLevel} options={DECK_LEVELS.map((value) => ({ value, label: t(`decks.levels.${value}`) }))} />
+          {matched !== null && (
+            <p className="mt-1.5 text-xs text-muted">{matched > 0 ? t('decks.levelMatched', { count: matched, level: level.toUpperCase() }) : t('decks.levelNone', { level: level.toUpperCase() })}</p>
+          )}
         </div>
+
+        {!editing && topics.length > 0 && (
+          <div>
+            <span className="mb-1.5 block text-sm font-medium">{t('decks.byTopic')}</span>
+            <div className="flex flex-wrap gap-1.5">
+              {topics.map(([name, count]) => (
+                <button
+                  key={name}
+                  type="button"
+                  aria-pressed={topic === name}
+                  onClick={() => chooseTopic(topic === name ? null : name)}
+                  className={cx('inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm', topic === name ? 'border-accent bg-accent/12 text-fg' : 'border-line text-muted hover:text-fg')}
+                >
+                  {name}
+                  <span className="text-xs text-subtle tabular-nums">{count}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
 
         {!editing && (
           <div className="flex flex-col gap-2">

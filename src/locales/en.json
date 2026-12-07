@@ -2454,7 +2454,11 @@
       "not_found": "This deck is gone.",
       "not_allowed": "You can't do that with this deck.",
       "unknown": "Something went wrong. Please try again."
-    }
+    },
+    "levelMatched_one": "{{count}} of your words is {{level}} (by the starter decks): picked.",
+    "levelMatched_other": "{{count}} of your words are {{level}} (by the starter decks): picked.",
+    "levelNone": "None of your words is in the {{level}} starter deck; pick them yourself.",
+    "byTopic": "Your topics: a tap picks all their words"
   },
   "startup": {
     "notion": "Checking Notion…",

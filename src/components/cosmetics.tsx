@@ -42,13 +42,42 @@ export function UserAvatar({
   size = 40,
   avatar,
   frame,
+  level,
 }: {
   name: string
   url?: string | null
   size?: number
   avatar?: ShopItem
   frame?: ShopItem
+  /** Shown as a small round badge at the bottom right (avatars of 28px and up). */
+  level?: number
 }) {
+  const body = avatarBody({ name, url, size, avatar, frame })
+  if (level === undefined || size < 28) return body
+  const badge = Math.max(16, Math.round(size * 0.4))
+  return (
+    <span className="relative inline-block shrink-0" style={{ width: size, height: size }}>
+      {body}
+      <span
+        className={cx('level-badge absolute grid place-items-center rounded-full font-display font-bold text-white tabular-nums ring-2 ring-[var(--bg)]', levelTone(level))}
+        style={{ width: badge, height: badge, right: -badge * 0.18, bottom: -badge * 0.14, fontSize: Math.max(9, badge * 0.52) }}
+        aria-label={`Level ${level}`}
+      >
+        {level}
+      </span>
+    </span>
+  )
+}
+
+/** The badge warms up with the level: violet, blue, gold, then a glowing fire. */
+export function levelTone(level: number): string {
+  if (level >= 30) return 'bg-gradient-to-br from-fire to-coin shadow-[0_0_10px_var(--fire)]'
+  if (level >= 15) return 'bg-gradient-to-br from-coin to-fire/80 shadow-[0_0_8px_color-mix(in_oklab,var(--coin)_60%,transparent)]'
+  if (level >= 6) return 'bg-gradient-to-br from-accent-2 to-accent'
+  return 'bg-gradient-to-br from-accent to-accent/70'
+}
+
+function avatarBody({ name, url, size, avatar, frame }: { name: string; url?: string | null; size: number; avatar?: ShopItem; frame?: ShopItem }) {
   const ring = frame?.data.style ? Math.max(2, Math.round(size * 0.055)) : 0
   const inner = size - ring * 2
   const picture = avatar?.data.art && AVATAR_ART[avatar.data.art] ? (

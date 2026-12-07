@@ -38,7 +38,7 @@ export function RoleBadge({ role }: { role: PublicCard['role'] }) {
 
 export function PersonAvatar({ user, size = 36 }: { user: PublicCard; size?: number }) {
   const look = useLook(user.equipped)
-  return <UserAvatar name={user.display_name} url={user.avatar_url} size={size} avatar={look.avatar} frame={look.frame} />
+  return <UserAvatar name={user.display_name} url={user.avatar_url} size={size} avatar={look.avatar} frame={look.frame} level={levelFromXp(user.xp).level} />
 }
 
 /** Name in its colour, staff badge and level. */
@@ -49,7 +49,6 @@ export function PersonName({ user }: { user: PublicCard }) {
       <DisplayName name={user.display_name} color={look.nameColor} className="truncate font-semibold" />
       {user.verified && <VerifiedBadge badge={user.badge} />}
       <RoleBadge role={user.role} />
-      <LevelChip level={levelFromXp(user.xp).level} />
     </span>
   )
 }

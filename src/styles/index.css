@@ -747,10 +747,16 @@
     color: var(--subtle);
   }
 
-  .input:focus {
+  /* A field being typed in glows; a button styled as a field (a picker) only when reached with the
+     keyboard, not after a mouse click. */
+  .input:focus:not(button),
+  button.input:focus-visible {
     outline: none;
     border-color: var(--accent);
     box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 22%, transparent);
+  }
+  button.input:focus:not(:focus-visible) {
+    outline: none;
   }
 
   .text-gradient {

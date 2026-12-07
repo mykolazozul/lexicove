@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { Bell, BellOff, Check, ImagePlus as ImageIcon, MessageCircle, MoreHorizontal, Plus, Search } from '../components/icons'
+import { Bell, BellOff, Check, ImagePlus as ImageIcon, MessageCircle, Plus, Search } from '../components/icons'
 import { Modal } from '../components/Modal'
 import { GuestNotice } from '../components/GuestNotice'
 import { ChatView } from '../components/community/ChatView'
@@ -167,14 +167,58 @@ function ThreadRow({ thread, me, icon, online, active, onOpen }: { thread: Threa
   const { mute, read } = useChats()
   const [menu, setMenu] = useState(false)
   const hours = (h: number) => new Date(Date.now() + h * 3600_000)
+  // The chat's menu opens on a right click, or a long press on a phone.
+  const press = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const pressed = useRef(false)
+  const startPress = () => {
+    pressed.current = false
+    press.current = setTimeout(() => {
+      pressed.current = true
+      setMenu(true)
+      navigator.vibrate?.(15)
+    }, 500)
+  }
+  const endPress = () => {
+    if (press.current) clearTimeout(press.current)
+  }
+  useEffect(() => {
+    if (!menu) return
+    const close = (event: MouseEvent | TouchEvent) => {
+      if (!(event.target as Element | null)?.closest('[data-chat-menu]')) setMenu(false)
+    }
+    const onKey = (event: KeyboardEvent) => event.key === 'Escape' && setMenu(false)
+    window.addEventListener('mousedown', close)
+    window.addEventListener('touchstart', close)
+    window.addEventListener('keydown', onKey)
+    return () => {
+      window.removeEventListener('mousedown', close)
+      window.removeEventListener('touchstart', close)
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [menu])
 
   return (
     <li className="group relative">
       <button
         type="button"
-        onClick={onOpen}
+        onClick={() => {
+          // A long press opened the menu: that touch doesn't also open the chat.
+          if (pressed.current) {
+            pressed.current = false
+            return
+          }
+          onOpen()
+        }}
+        onContextMenu={(event) => {
+          event.preventDefault()
+          setMenu(true)
+        }}
+        onTouchStart={startPress}
+        onTouchEnd={endPress}
+        onTouchMove={endPress}
         aria-current={active ? 'true' : undefined}
-        className={cx('relative flex w-full items-center gap-3 rounded-card py-2.5 pr-11 pl-3 text-left transition-colors', active ? 'bg-accent/12' : 'hover:bg-surface')}
+        aria-haspopup="menu"
+        className={cx('relative flex w-full items-center gap-3 rounded-card px-3 py-2.5 text-left transition-colors select-none [-webkit-touch-callout:none]', active ? 'bg-accent/12' : 'hover:bg-surface')}
       >
         {active && <span className="absolute top-3 bottom-3 left-0 w-1 rounded-full bg-gradient-accent" aria-hidden="true" />}
         <span className="relative shrink-0">
@@ -209,18 +253,9 @@ function ThreadRow({ thread, me, icon, online, active, onOpen }: { thread: Threa
           </span>
         </span>
       </button>
-      {/* The chat's own actions: mute for a while or for good, mark it read. */}
-      <button
-        type="button"
-        onClick={() => setMenu((v) => !v)}
-        aria-label={t('chats.actions')}
-        aria-expanded={menu}
-        className={cx('absolute top-1/2 right-2 grid size-8 -translate-y-1/2 place-items-center rounded-full text-muted transition-opacity hover:bg-surface hover:text-fg', menu ? 'opacity-100' : 'opacity-0 group-hover:opacity-100 focus-visible:opacity-100 max-lg:opacity-100')}
-      >
-        <MoreHorizontal className="size-4" />
-      </button>
+      {/* The chat's own actions (right click or long press): mute for a while or for good, mark it read. */}
       {menu && (
-        <div role="menu" className="absolute top-[calc(50%+1.25rem)] right-2 z-30 flex w-52 flex-col rounded-control border border-line bg-elevated p-1 shadow-[var(--shadow-card)]" onMouseLeave={() => setMenu(false)}>
+        <div role="menu" data-chat-menu className="absolute top-[calc(100%-0.5rem)] right-2 z-30 flex w-52 flex-col rounded-control border border-line bg-elevated p-1 shadow-[var(--shadow-card)]">
           {thread.unread > 0 && (
             <MenuItem icon={Check} onClick={() => { void read(thread.room); setMenu(false) }}>{t('chats.markRead')}</MenuItem>
           )}

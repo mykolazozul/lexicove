@@ -259,7 +259,7 @@ function Sidebar() {
         </button>
         {folded ? (
           <Link to="/profile" className="mt-3 grid place-items-center" title={viewer.name}>
-            <UserAvatar name={viewer.name} url={viewer.avatarUrl} size={40} avatar={equipped.avatar} frame={equipped.frame} />
+            <UserAvatar name={viewer.name} url={viewer.avatarUrl} size={40} avatar={equipped.avatar} frame={equipped.frame} level={viewer.level} />
           </Link>
         ) : (
         <Link
@@ -267,7 +267,7 @@ function Sidebar() {
           className="glass ring-gradient lift mt-3 flex flex-col gap-3 rounded-card p-3.5"
         >
           <span className="flex items-center gap-3">
-            <UserAvatar name={viewer.name} url={viewer.avatarUrl} size={40} avatar={equipped.avatar} frame={equipped.frame} />
+            <UserAvatar name={viewer.name} url={viewer.avatarUrl} size={40} avatar={equipped.avatar} frame={equipped.frame} level={viewer.level} />
             <span className="min-w-0 flex-1">
               <span className="flex min-w-0 items-center gap-1">
                 <DisplayName name={viewer.name} color={equipped.nameColor} className="truncate text-sm font-semibold" />
@@ -406,7 +406,7 @@ function TopBar() {
           </Link>
           <span className="mx-0.5 hidden h-6 w-px bg-line sm:block" aria-hidden="true" />
           <Link to="/profile" aria-label={t('nav.profile')} title={t('nav.profile')} className="shrink-0 rounded-full transition-transform duration-300 hover:scale-105">
-            <UserAvatar name={viewer.name} url={viewer.avatarUrl} size={36} avatar={equipped.avatar} frame={equipped.frame} />
+            <UserAvatar name={viewer.name} url={viewer.avatarUrl} size={36} avatar={equipped.avatar} frame={equipped.frame} level={viewer.level} />
           </Link>
         </div>
       </div>

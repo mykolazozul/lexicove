@@ -2464,7 +2464,11 @@
       "not_found": "Esta baraja ya no existe.",
       "not_allowed": "No puedes hacer eso con esta baraja.",
       "unknown": "Algo salió mal. Inténtalo de nuevo."
-    }
+    },
+    "levelMatched_one": "{{count}} de tus palabras es de nivel {{level}} (según los mazos iniciales): marcada.",
+    "levelMatched_other": "{{count}} de tus palabras son de nivel {{level}} (según los mazos iniciales): marcadas.",
+    "levelNone": "Ninguna de tus palabras está en el mazo inicial {{level}}; elígelas tú.",
+    "byTopic": "Tus temas: toca para marcar todas sus palabras"
   },
   "startup": {
     "notion": "Comprobando Notion…",
