@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { ImagePlus as ImageIcon, MessageCircle, Plus, Search } from '../components/icons'
+import { Bell, BellOff, Check, ImagePlus as ImageIcon, MessageCircle, MoreHorizontal, Plus, Search } from '../components/icons'
 import { Modal } from '../components/Modal'
 import { GuestNotice } from '../components/GuestNotice'
 import { ChatView } from '../components/community/ChatView'
 import { PersonAvatar } from '../components/community/People'
-import { useChats, type Thread } from '../lib/chats'
+import { isMuted, useChats, type Thread } from '../lib/chats'
 import { community, dmRoom, type ChatRoom, type FriendEntry } from '../lib/community'
 import { cx } from '../lib/cx'
 import { formatTime } from '../lib/time'
@@ -163,13 +163,18 @@ function ThreadRow({ thread, me, icon, online, active, onOpen }: { thread: Threa
   const at = last ? new Date(last.at) : null
   const today = at && at.toDateString() === new Date().toDateString()
 
+  const muted = isMuted(thread)
+  const { mute, read } = useChats()
+  const [menu, setMenu] = useState(false)
+  const hours = (h: number) => new Date(Date.now() + h * 3600_000)
+
   return (
-    <li>
+    <li className="group relative">
       <button
         type="button"
         onClick={onOpen}
         aria-current={active ? 'true' : undefined}
-        className={cx('relative flex w-full items-center gap-3 rounded-card px-3 py-2.5 text-left transition-colors', active ? 'bg-accent/12' : 'hover:bg-surface')}
+        className={cx('relative flex w-full items-center gap-3 rounded-card py-2.5 pr-11 pl-3 text-left transition-colors', active ? 'bg-accent/12' : 'hover:bg-surface')}
       >
         {active && <span className="absolute top-3 bottom-3 left-0 w-1 rounded-full bg-gradient-accent" aria-hidden="true" />}
         <span className="relative shrink-0">
@@ -197,12 +202,50 @@ function ThreadRow({ thread, me, icon, online, active, onOpen }: { thread: Threa
               {last?.image && !last.body && <ImageIcon className="size-3.5 shrink-0" />}
               <span className="truncate">{preview}</span>
             </span>
+            {muted && <BellOff className="size-3.5 shrink-0 text-subtle" aria-label={t('chats.muted')} />}
             {thread.unread > 0 && (
-              <span className="grid h-5 min-w-5 shrink-0 place-items-center rounded-full bg-accent px-1.5 text-[0.6875rem] font-bold text-on-accent tabular-nums">{thread.unread}</span>
+              <span className={cx('grid h-5 min-w-5 shrink-0 place-items-center rounded-full px-1.5 text-[0.6875rem] font-bold tabular-nums', muted ? 'bg-line text-muted' : 'bg-accent text-on-accent')}>{thread.unread}</span>
             )}
           </span>
         </span>
       </button>
+      {/* The chat's own actions: mute for a while or for good, mark it read. */}
+      <button
+        type="button"
+        onClick={() => setMenu((v) => !v)}
+        aria-label={t('chats.actions')}
+        aria-expanded={menu}
+        className={cx('absolute top-1/2 right-2 grid size-8 -translate-y-1/2 place-items-center rounded-full text-muted transition-opacity hover:bg-surface hover:text-fg', menu ? 'opacity-100' : 'opacity-0 group-hover:opacity-100 focus-visible:opacity-100 max-lg:opacity-100')}
+      >
+        <MoreHorizontal className="size-4" />
+      </button>
+      {menu && (
+        <div role="menu" className="absolute top-[calc(50%+1.25rem)] right-2 z-30 flex w-52 flex-col rounded-control border border-line bg-elevated p-1 shadow-[var(--shadow-card)]" onMouseLeave={() => setMenu(false)}>
+          {thread.unread > 0 && (
+            <MenuItem icon={Check} onClick={() => { void read(thread.room); setMenu(false) }}>{t('chats.markRead')}</MenuItem>
+          )}
+          {muted ? (
+            <MenuItem icon={Bell} onClick={() => { void mute(thread.room, null); setMenu(false) }}>{t('chats.unmute')}</MenuItem>
+          ) : (
+            <>
+              <p className="px-3 pt-1.5 pb-1 text-[0.6875rem] font-semibold tracking-wide text-subtle uppercase">{t('chats.mute')}</p>
+              {[1, 8, 24].map((h) => (
+                <MenuItem key={h} icon={BellOff} onClick={() => { void mute(thread.room, hours(h)); setMenu(false) }}>{t('chats.muteFor', { count: h })}</MenuItem>
+              ))}
+              <MenuItem icon={BellOff} onClick={() => { void mute(thread.room, new Date('2999-01-01')); setMenu(false) }}>{t('chats.muteForever')}</MenuItem>
+            </>
+          )}
+        </div>
+      )}
     </li>
+  )
+}
+
+function MenuItem({ icon: Icon, onClick, children }: { icon: typeof Bell; onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button type="button" role="menuitem" onClick={onClick} className="flex items-center gap-2.5 rounded-[calc(var(--radius-md)-4px)] px-3 py-2 text-left text-sm hover:bg-surface">
+      <Icon className="size-4 text-muted" />
+      {children}
+    </button>
   )
 }

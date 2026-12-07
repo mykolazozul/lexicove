@@ -14,6 +14,8 @@ export { SealCheckIcon as BadgeCheck } from '@phosphor-icons/react/dist/csr/Seal
 export { ProhibitIcon as Ban } from '@phosphor-icons/react/dist/csr/Prohibit'
 export { BellRingingIcon as BellRing } from '@phosphor-icons/react/dist/csr/BellRinging'
 export { BellIcon as Bell } from '@phosphor-icons/react/dist/csr/Bell'
+export { BellSlashIcon as BellOff } from '@phosphor-icons/react/dist/csr/BellSlash'
+export { DotsThreeIcon as MoreHorizontal } from '@phosphor-icons/react/dist/csr/DotsThree'
 export { BookBookmarkIcon as BookMarked } from '@phosphor-icons/react/dist/csr/BookBookmark'
 export { BookOpenIcon as BookOpen } from '@phosphor-icons/react/dist/csr/BookOpen'
 export { BookOpenTextIcon as BookOpenCheck } from '@phosphor-icons/react/dist/csr/BookOpenText'

@@ -1308,7 +1308,8 @@
       "audit": "Registro",
       "economy": "Economía",
       "moderation": "Moderación",
-      "storage": "Almacenamiento"
+      "storage": "Almacenamiento",
+      "roles": "Roles"
     },
     "economy": {
       "kpi": {
@@ -1532,6 +1533,54 @@
       "/rules": "Normas",
       "/desktop": "App de escritorio",
       "other": "Otro"
+    },
+    "rolesInfo": {
+      "user": {
+        "who": "Todo el que se registra.",
+        "can": [
+          "Todo el aprendizaje, juegos, lector, chats, amigos, duelos y ligas",
+          "Denunciar mensajes del chat",
+          "Gana monedas y XP solo aprendiendo"
+        ]
+      },
+      "tester": {
+        "who": "Para probar la app: cuentas de prueba.",
+        "can": [
+          "Todo lo que puede un usuario",
+          "1 000 000 de monedas y 250 000 XP de golpe, para probar la tienda y los niveles",
+          "Fuera de las estadísticas, los gráficos y las tablas «Todos»",
+          "Sin panel de administración"
+        ]
+      },
+      "moderator": {
+        "who": "Mantiene el orden en el chat.",
+        "can": [
+          "La pestaña Moderación en Comunidad: denuncias, borrar mensajes",
+          "Avisar, silenciar o banear hasta 7 días, quitar sanciones",
+          "Modo lento y cerrar salas",
+          "Escribe en salas cerradas o lentas",
+          "Ve el historial de un usuario",
+          "Sin panel de administración"
+        ]
+      },
+      "admin": {
+        "who": "Gestiona la app.",
+        "can": [
+          "El panel: resumen, economía, usuarios, almacenamiento, Notion, sistema, registro",
+          "Dar roles (salvo propietario)",
+          "Dar acceso a la clave Gemini del propietario",
+          "Todo lo de un moderador, más baneos largos y permanentes"
+        ]
+      },
+      "owner": {
+        "who": "Tú: el propietario de la app.",
+        "can": [
+          "Todo lo de un admin",
+          "Dar y quitar la verificación",
+          "Enviar fotos al chat",
+          "Nombrar admins"
+        ]
+      }
     }
   },
   "share": {
@@ -3055,7 +3104,10 @@
       "addPhoto": "Añadir una foto",
       "removePhoto": "Quitar la foto",
       "openPhoto": "Abrir la foto",
-      "photo": "Foto"
+      "photo": "Foto",
+      "deleteAsk": "¿Eliminar este mensaje?",
+      "deleteAskOwn": "Desaparecerá para todos en el chat.",
+      "deleteAskMod": "Desaparecerá para todos y el autor verá que lo quitó un moderador."
     },
     "rulesGate": {
       "title": "Antes de entrar al chat",
@@ -3126,7 +3178,9 @@
       "autoReason": "Filtro automático: palabrotas frecuentes",
       "rooms": "Salas",
       "off": "No",
-      "close": "Cerrar sala"
+      "close": "Cerrar sala",
+      "showActions": "Acciones",
+      "hideActions": "Ocultar acciones"
     },
     "durations": {
       "10": "10 min",
@@ -3402,7 +3456,15 @@
     "unread_other": "{{count}} mensajes nuevos",
     "open": "La sala general y tus chats privados",
     "back": "Volver a los chats",
-    "newMessages": "Mensajes nuevos"
+    "newMessages": "Mensajes nuevos",
+    "muted": "Silenciado",
+    "actions": "Acciones del chat",
+    "markRead": "Marcar como leído",
+    "unmute": "Activar notificaciones",
+    "mute": "Silenciar",
+    "muteFor_one": "Durante {{count}} hora",
+    "muteFor_other": "Durante {{count}} horas",
+    "muteForever": "Hasta que lo active"
   },
   "comprehension": {
     "title": "¿Captaste el sentido?",

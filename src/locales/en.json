@@ -1307,7 +1307,8 @@
       "audit": "Audit log",
       "economy": "Economy",
       "moderation": "Moderation",
-      "storage": "Storage"
+      "storage": "Storage",
+      "roles": "Roles"
     },
     "economy": {
       "kpi": {
@@ -1531,6 +1532,54 @@
       "/rules": "Rules",
       "/desktop": "Desktop app",
       "other": "Other"
+    },
+    "rolesInfo": {
+      "user": {
+        "who": "Everyone who signed up.",
+        "can": [
+          "All learning, games, the reader, chats, friends, duels and leagues",
+          "Report messages in the chat",
+          "Earns coins and XP only by learning"
+        ]
+      },
+      "tester": {
+        "who": "For checking the app: test accounts.",
+        "can": [
+          "Everything a user can",
+          "1,000,000 coins and 250,000 XP at once, to try the shop and levels",
+          "Left out of the statistics, the admin charts and the \"Everyone\" tables",
+          "No admin panel"
+        ]
+      },
+      "moderator": {
+        "who": "Keeps the chat in order.",
+        "can": [
+          "The Moderation tab in Community: reports, deleting messages",
+          "Warn, mute or ban for up to 7 days, lift a sanction",
+          "Slow mode and closing chat rooms",
+          "Writes in a closed or slowed room",
+          "Sees a user's record",
+          "No admin panel"
+        ]
+      },
+      "admin": {
+        "who": "Runs the app.",
+        "can": [
+          "The admin panel: overview, economy, users, storage, Notion, system, log",
+          "Give roles (but owner)",
+          "Give access to the owner's Gemini key",
+          "Everything a moderator can, plus long and permanent bans"
+        ]
+      },
+      "owner": {
+        "who": "You: the owner of the app.",
+        "can": [
+          "Everything an admin can",
+          "Give and take the verified check",
+          "Post photos in the chat",
+          "Make admins"
+        ]
+      }
     }
   },
   "share": {
@@ -3045,7 +3094,10 @@
       "addPhoto": "Add a photo",
       "removePhoto": "Remove the photo",
       "openPhoto": "Open the photo",
-      "photo": "Photo"
+      "photo": "Photo",
+      "deleteAsk": "Delete this message?",
+      "deleteAskOwn": "It will be gone for everyone in the chat.",
+      "deleteAskMod": "It will be gone for everyone, and the author will see a moderator removed it."
     },
     "rulesGate": {
       "title": "Before you join the chat",
@@ -3116,7 +3168,9 @@
       "autoReason": "Auto filter: frequent swearing",
       "rooms": "Rooms",
       "off": "Off",
-      "close": "Close room"
+      "close": "Close room",
+      "showActions": "Actions",
+      "hideActions": "Hide actions"
     },
     "durations": {
       "10": "10 min",
@@ -3391,7 +3445,15 @@
     "unread_other": "{{count}} new messages",
     "open": "The general room and your private chats",
     "back": "Back to chats",
-    "newMessages": "New messages"
+    "newMessages": "New messages",
+    "muted": "Muted",
+    "actions": "Chat actions",
+    "markRead": "Mark as read",
+    "unmute": "Turn notifications on",
+    "mute": "Mute",
+    "muteFor_one": "For {{count}} hour",
+    "muteFor_other": "For {{count}} hours",
+    "muteForever": "Until I turn it back on"
   },
   "comprehension": {
     "title": "Did you get the meaning?",

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { confirmDialog } from '../Confirm'
 import { Ban, Check, RefreshCw, Trash2, VolumeX } from '../icons'
 import { Badge, Card, SectionTitle, Select, Switch } from '../ui'
 import { errorText, reasonText, UserCardModal, UserLine } from './People'
@@ -33,7 +34,9 @@ export function ModerationView() {
     void load()
   }, [load])
 
-  async function act(action: () => Promise<unknown>, done: string) {
+  async function act(action: () => Promise<unknown>, done: string, ask?: string) {
+    // Anything that deletes is asked about first.
+    if (ask && !(await confirmDialog({ title: ask, text: t('community.chat.deleteAskMod'), confirm: t('community.chat.delete'), tone: 'danger' }))) return
     setBusy(true)
     try {
       await action()
@@ -88,7 +91,7 @@ export function ModerationView() {
                     <Check className="size-4" />
                     {t('community.mod.dismiss')}
                   </button>
-                  <button type="button" className="btn btn-ghost h-9 border border-danger/40 px-3 text-sm text-danger" disabled={busy} onClick={() => act(() => community.modDelete(report.message_id, report.reasons.join(', ')), t('community.mod.done.deleted'))}>
+                  <button type="button" className="btn btn-ghost h-9 border border-danger/40 px-3 text-sm text-danger" disabled={busy} onClick={() => act(() => community.modDelete(report.message_id, report.reasons.join(', ')), t('community.mod.done.deleted'), t('community.chat.deleteAsk'))}>
                     <Trash2 className="size-4" />
                     {t('community.mod.delete')}
                   </button>
@@ -100,7 +103,7 @@ export function ModerationView() {
                       act(async () => {
                         await community.modDelete(report.message_id, report.reasons.join(', '))
                         await community.modSanction(report.author.id, 'mute', 60, report.reasons.join(', '))
-                      }, t('community.mod.done.mute'))
+                      }, t('community.mod.done.mute'), t('community.chat.deleteAsk'))
                     }
                   >
                     <VolumeX className="size-4" />

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { Ban, BadgeCheck, Flame, MessageCircle, Shield, ShieldAlert, Trophy, UserCheck, UserMinus, UserPlus, VolumeX } from '../icons'
+import { Ban, BadgeCheck, ChevronDown, Sparkles, Flame, MessageCircle, Shield, ShieldAlert, Trophy, UserCheck, UserMinus, UserPlus, VolumeX } from '../icons'
 import { Banner, DisplayName, TitleBadge, UserAvatar, VerifiedBadge } from '../cosmetics'
 import { Modal } from '../Modal'
 import { Badge, Disclosure } from '../ui'
@@ -49,7 +49,19 @@ export function PersonName({ user }: { user: PublicCard }) {
       <DisplayName name={user.display_name} color={look.nameColor} className="truncate font-semibold" />
       {user.verified && <VerifiedBadge badge={user.badge} />}
       <RoleBadge role={user.role} />
-      <span className="shrink-0 rounded-full bg-surface px-1.5 text-xs font-bold text-muted tabular-nums">{levelFromXp(user.xp).level}</span>
+      <LevelChip level={levelFromXp(user.xp).level} />
+    </span>
+  )
+}
+
+/** The level, as a small chip whose colour warms up as it grows (violet, then blue, gold, fire). */
+export function LevelChip({ level }: { level: number }) {
+  const { t } = useTranslation()
+  const tone = level >= 30 ? 'from-fire/30 to-coin/20 text-fire ring-fire/40' : level >= 15 ? 'from-coin/30 to-coin/10 text-coin ring-coin/40' : level >= 6 ? 'from-accent-2/30 to-accent-2/10 text-accent-2 ring-accent-2/40' : 'from-accent/30 to-accent/10 text-accent ring-accent/35'
+  return (
+    <span title={t('common.level', { level })} className={cx('inline-flex h-5 shrink-0 items-center gap-0.5 rounded-full bg-gradient-to-r px-1.5 text-[0.6875rem] font-bold tabular-nums ring-1', tone)}>
+      <Sparkles className="size-3" aria-hidden="true" />
+      {level}
     </span>
   )
 }
@@ -112,6 +124,8 @@ export function UserCardModal({
   const [profile, setProfile] = useState<PublicProfile | null>(null)
   const [record, setRecord] = useState<ModUser | null>(null)
   const [busy, setBusy] = useState(false)
+  // Staff tools (verify, warn, mute, ban) stay folded away until asked for.
+  const [tools, setTools] = useState(false)
   const [reason, setReason] = useState('')
   const isModerator = ROLE_RANK[viewer.role] >= ROLE_RANK.moderator
   const isAdmin = ROLE_RANK[viewer.role] >= ROLE_RANK.admin
@@ -238,7 +252,15 @@ export function UserCardModal({
             </div>
           )}
 
-          {viewer.role === 'owner' && !profile.me && (
+          {((viewer.role === 'owner' && !profile.me) || (isModerator && record && !profile.me)) && (
+            <button type="button" className="btn btn-ghost self-start border border-line" aria-expanded={tools} onClick={() => setTools((v) => !v)}>
+              <ShieldAlert className="size-4 text-accent" />
+              {tools ? t('community.mod.hideActions') : t('community.mod.showActions')}
+              <ChevronDown className={cx('size-4 transition-transform', tools && 'rotate-180')} />
+            </button>
+          )}
+
+          {tools && viewer.role === 'owner' && !profile.me && (
             <button
               type="button"
               className="btn btn-secondary self-start"
@@ -250,7 +272,7 @@ export function UserCardModal({
             </button>
           )}
 
-          {isModerator && record && !profile.me && (
+          {tools && isModerator && record && !profile.me && (
             <section className="flex flex-col gap-3 rounded-card border border-accent/25 bg-accent/5 p-4">
               <h3 className="flex items-center gap-2 font-display font-semibold">
                 <ShieldAlert className="size-4 text-accent" />

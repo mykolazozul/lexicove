@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
+import { cx } from '../lib/cx'
 import { useTranslation } from 'react-i18next'
 import {
   Activity,
@@ -45,7 +46,7 @@ import { REPO_URL } from '../lib/platform'
 import { useViewer } from '../lib/viewer'
 import type { Role } from '../stores/profile'
 
-type Tab = 'overview' | 'economy' | 'moderation' | 'users' | 'storage' | 'notion' | 'system' | 'audit'
+type Tab = 'overview' | 'economy' | 'moderation' | 'users' | 'roles' | 'storage' | 'notion' | 'system' | 'audit'
 
 const ROLES: Role[] = ['user', 'tester', 'moderator', 'admin', 'owner']
 
@@ -82,7 +83,7 @@ export function AdminPage() {
           label={t('admin.title')}
           value={tab}
           onChange={setTab}
-          options={(['overview', 'economy', 'moderation', 'users', 'storage', 'notion', 'system', 'audit'] as const).map((value) => ({
+          options={(['overview', 'economy', 'moderation', 'users', 'roles', 'storage', 'notion', 'system', 'audit'] as const).map((value) => ({
             value,
             label: t(`admin.tabs.${value}`),
           }))}
@@ -94,6 +95,7 @@ export function AdminPage() {
       {tab === 'economy' && <EconomyTab />}
       {tab === 'moderation' && <ModerationView />}
       {tab === 'users' && <UsersTab viewerRole={viewer.role} />}
+      {tab === 'roles' && <RolesTab />}
       {tab === 'storage' && <StorageTab />}
       {tab === 'notion' && <NotionTab />}
       {tab === 'system' && <SystemTab />}
@@ -838,6 +840,30 @@ function AuditTab() {
           </ul>
         )}
       </Card>
+    </div>
+  )
+}
+
+/** What each role can do, as the server checks it (private.require_role and the like). */
+function RolesTab() {
+  const { t } = useTranslation()
+  const tones: Record<Role, string> = { user: 'border-line', tester: 'border-xp/40', moderator: 'border-success/40', admin: 'border-accent/40', owner: 'border-coin/50' }
+  return (
+    <div className="grid gap-3 md:grid-cols-2">
+      {ROLES.map((role) => (
+        <Card key={role} className={cx('flex flex-col gap-2 border', tones[role])}>
+          <h3 className="font-display text-lg font-semibold">{t(`admin.roles.${role}`)}</h3>
+          <p className="text-sm text-muted">{t(`admin.rolesInfo.${role}.who`)}</p>
+          <ul className="flex flex-col gap-1 text-sm">
+            {(t(`admin.rolesInfo.${role}.can`, { returnObjects: true }) as string[]).map((line) => (
+              <li key={line} className="flex gap-2">
+                <span className="text-accent" aria-hidden="true">•</span>
+                {line}
+              </li>
+            ))}
+          </ul>
+        </Card>
+      ))}
     </div>
   )
 }

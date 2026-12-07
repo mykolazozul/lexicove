@@ -121,7 +121,7 @@ export const TIERS = ['bronze', 'silver', 'gold', 'sapphire', 'ruby', 'diamond',
 export const TIER_ICONS = ['🥉', '🥈', '🥇', '🔷', '♦️', '💎', '👑'] as const
 export const TIER_COLORS = ['#cd7f32', '#c0c7d1', '#fbbf24', '#3b82f6', '#ef4444', '#22d3ee', '#a855f7'] as const
 
-export const REACTIONS = ['👍', '❤️', '😂', '😮', '🎉', '🔥'] as const
+export const REACTIONS = ['👍', '❤️', '😂', '😮', '🎉', '🔥', '👏', '😢', '😡', '🤔', '💯', '🙏', '😍', '👀', '✅', '🚀'] as const
 export const REPORT_REASONS = ['spam', 'abuse', 'hate', 'sexual', 'other'] as const
 
 /** A server error as a short code the interface can translate, plus its detail. */

@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { create } from 'zustand'
 import { ArrowDown, ArrowLeft, CornerUpLeft, Flag, ImagePlus, Lock, MessageCircle, Send, ShieldAlert, SmilePlus, Timer, Trash2, X } from '../icons'
 import { Modal } from '../Modal'
+import { confirmDialog } from '../Confirm'
 import { Card, Checkbox, RadioCards } from '../ui'
 import { errorText, PersonAvatar, PersonName, reasonText, UserCardModal, UserLine } from './People'
 import {
@@ -347,6 +348,14 @@ function MessageList({
   }
 
   async function remove(message: ChatMessage) {
+    // Deleting is never one slip of the finger away: always asked first.
+    const ok = await confirmDialog({
+      title: t('community.chat.deleteAsk'),
+      text: message.user_id === me ? t('community.chat.deleteAskOwn') : t('community.chat.deleteAskMod'),
+      confirm: t('community.chat.delete'),
+      tone: 'danger',
+    })
+    if (!ok) return
     try {
       if (message.user_id === me) await community.deleteOwn(message.id)
       else await community.modDelete(message.id)
@@ -602,7 +611,7 @@ function MessageRow({
         </div>
       )}
       {picking && (
-        <div className="absolute top-6 right-2 z-20 flex gap-1 rounded-full border border-line bg-elevated p-1 shadow-[var(--shadow-card)]">
+        <div className="absolute top-6 right-2 z-20 grid grid-cols-8 gap-0.5 rounded-2xl border border-line bg-elevated p-1.5 shadow-[var(--shadow-card)]">
           {REACTIONS.map((emoji) => (
             <button
               key={emoji}
