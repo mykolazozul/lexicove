@@ -21,7 +21,7 @@ import { CircleIcon } from '@phosphor-icons/react/dist/csr/Circle'
 import { ClockIcon } from '@phosphor-icons/react/dist/csr/Clock'
 import { CloudRainIcon } from '@phosphor-icons/react/dist/csr/CloudRain'
 import { CloudSunIcon } from '@phosphor-icons/react/dist/csr/CloudSun'
-import { CoinIcon } from '@phosphor-icons/react/dist/csr/Coin'
+import { CoinsIcon } from '@phosphor-icons/react/dist/csr/Coins'
 import { CompassIcon } from '@phosphor-icons/react/dist/csr/Compass'
 import { ConfettiIcon } from '@phosphor-icons/react/dist/csr/Confetti'
 import { CrownIcon } from '@phosphor-icons/react/dist/csr/Crown'
@@ -124,7 +124,8 @@ const ICONS: Record<string, Drawn> = {
   '🥉': D(MedalIcon, '#d97706'),
   '🏅': D(MedalMilitaryIcon, GOLD),
   '🎖️': D(MedalMilitaryIcon, ORANGE),
-  '🪙': D(CoinIcon, GOLD),
+  // The same stack of coins as everywhere else in the app.
+  '🪙': D(CoinsIcon, 'var(--coin)', 'regular'),
   '💎': D(DiamondIcon, CYAN),
   '🔷': D(DiamondIcon, BLUE, 'fill'),
   '♦️': D(DiamondIcon, RED, 'fill'),

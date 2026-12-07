@@ -229,7 +229,7 @@ export function GameShell({ meta, embedded = false }: { meta: GameMeta; embedded
             <div className="flex flex-col items-center gap-1.5">
               <div className="flex items-center gap-2 font-display text-lg font-semibold tabular-nums">
                 {reward.xp > 0 && <span className="rounded-full bg-accent/12 px-3 py-1 text-accent">+{reward.xp} XP</span>}
-                {reward.coins > 0 && <span className="rounded-full bg-coin/15 px-3 py-1 text-coin">+{reward.coins} <Emoji e="🪙" /></span>}
+                {reward.coins > 0 && <span className="inline-flex items-center gap-1 rounded-full bg-coin/15 px-3 py-1 text-coin">+{reward.coins} <Emoji e="🪙" /></span>}
               </div>
               <p className="text-xs text-subtle">
                 {[reward.first && t('games.reward.first'), reward.best && reward.coins > 0 && t('games.reward.best'), reward.all && t('games.reward.all'), reward.tired && t('games.reward.tired')].filter(Boolean).join(' · ')}
