@@ -216,9 +216,8 @@ async function parseEbook(file: File): Promise<Book> {
 
 /** PDF text page by page (a scanned PDF without text has to be read as photos). */
 async function parsePdf(file: File): Promise<Book> {
-  const pdfjs = await import('pdfjs-dist')
-  pdfjs.GlobalWorkerOptions.workerSrc = new URL('pdfjs-dist/build/pdf.worker.min.mjs', import.meta.url).toString()
-  const pdf = await pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise
+  const { openPdf } = await import('./pdf')
+  const pdf = await openPdf(await file.arrayBuffer())
   const meta = (await pdf.getMetadata().catch(() => null)) as { info?: { Title?: string; Author?: string } } | null
   const pages: Array<Array<{ y: number; text: string; h: number }>> = []
   for (let n = 1; n <= pdf.numPages; n++) {

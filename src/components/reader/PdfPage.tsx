@@ -2,8 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Loader2, Search } from '../icons'
 import { wordAt } from '../../lib/reader/text'
-
-type Pdf = import('pdfjs-dist').PDFDocumentProxy
+import { openPdf, pdfjsLib, type Pdf } from '../../lib/reader/pdf'
 
 // One opened PDF per file, so turning pages doesn't read the whole file again.
 const opened = new WeakMap<Blob, Promise<Pdf>>()
@@ -11,11 +10,9 @@ const opened = new WeakMap<Blob, Promise<Pdf>>()
 async function pdfOf(file: Blob): Promise<Pdf> {
   let pdf = opened.get(file)
   if (!pdf) {
-    pdf = (async () => {
-      const pdfjs = await import('pdfjs-dist')
-      pdfjs.GlobalWorkerOptions.workerSrc = new URL('pdfjs-dist/build/pdf.worker.min.mjs', import.meta.url).toString()
-      return pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise
-    })()
+    pdf = (async () => openPdf(await file.arrayBuffer()))()
+    // A failed opening is tried afresh next time, not kept.
+    pdf.catch(() => opened.delete(file))
     opened.set(file, pdf)
   }
   return pdf
@@ -42,7 +39,7 @@ export function PdfPage({ file, page, width, onPick, onMiss }: { file: Blob; pag
     setState('loading')
     void (async () => {
       try {
-        const pdfjs = await import('pdfjs-dist')
+        const pdfjs = await pdfjsLib()
         const pdf = await pdfOf(file)
         const p = await pdf.getPage(Math.max(1, Math.min(pdf.numPages, page)))
         const fit = Math.min(width, box.current?.clientWidth || width)

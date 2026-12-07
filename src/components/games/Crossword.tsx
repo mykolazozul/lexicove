@@ -74,12 +74,37 @@ export function Crossword({ words, onFinish, shared, options }: GameProps & { sh
   }, [puzzle])
 
   const solved = puzzle !== null && [...cells].every(([cell, item]) => values[cell] === item.letter)
+  // A word filled in right stays as it is: its squares can't be changed any more.
+  const locked = useMemo(() => {
+    const set = new Set<string>()
+    for (const entry of puzzle?.entries ?? []) {
+      const list = cellsOf(entry)
+      if (list.every((cell) => values[cell] === cells.get(cell)?.letter)) list.forEach((cell) => set.add(cell))
+    }
+    return set
+  }, [puzzle, values, cells])
+
+  // The grid as big as the screen allows, never taller than what's left below it.
+  const gridBox = useRef<HTMLDivElement>(null)
+  const [fitWidth, setFitWidth] = useState<number | null>(null)
+  useEffect(() => {
+    const box = gridBox.current
+    if (!box || !puzzle) return
+    const fit = () => {
+      const top = box.getBoundingClientRect().top + window.scrollY
+      const room = window.innerHeight - Math.max(0, top - window.scrollY) - 24
+      setFitWidth(Math.max(240, (room * puzzle.width) / puzzle.height))
+    }
+    fit()
+    window.addEventListener('resize', fit)
+    return () => window.removeEventListener('resize', fit)
+  }, [puzzle])
   useEffect(() => {
     if (!solved || finished.current) return
     finished.current = true
     sound('level')
     if (shared) return // the room ends a shared puzzle itself
-    setTimeout(() => onFinish(Math.round((Date.now() - started.current) / 1000) + hints * HINT_SECONDS), 700)
+    setTimeout(() => onFinish(Math.round((Date.now() - started.current) / 1000) + hints * HINT_SECONDS, { right: puzzle?.entries.length ?? 0, hints }), 700)
   }, [solved, hints, onFinish, sound])
 
   useEffect(() => {
@@ -133,6 +158,10 @@ export function Crossword({ words, onFinish, shared, options }: GameProps & { sh
   }
 
   function type(cell: string, raw: string) {
+    if (locked.has(cell)) {
+      step(cell, 1)
+      return
+    }
     const letter = keepLetters(raw).slice(-1)
     setChecked(false)
     if (shared) shared.onLetter(cell, letter)
@@ -148,7 +177,10 @@ export function Crossword({ words, onFinish, shared, options }: GameProps & { sh
       ArrowDown: [1, 0, 'down'],
       ArrowUp: [-1, 0, 'down'],
     }
-    if (event.key === 'Backspace' && shared && values[cell]) {
+    if (event.key === 'Backspace' && locked.has(cell)) {
+      event.preventDefault()
+      step(cell, -1)
+    } else if (event.key === 'Backspace' && shared && values[cell]) {
       event.preventDefault()
       shared.onLetter(cell, '')
     } else if (event.key === 'Backspace' && !values[cell]) {
@@ -228,8 +260,9 @@ export function Crossword({ words, onFinish, shared, options }: GameProps & { sh
             (--fit: the screen height less the bars above it, times the puzzle's width over its height). */}
         <div className="mx-auto w-full max-w-md shrink-0 overflow-x-auto sm:max-w-none lg:min-w-0 lg:flex-1">
           <div
+            ref={gridBox}
             className="mx-auto grid w-full gap-0.5 sm:max-w-(--fit)"
-            style={{ '--fit': `calc((100dvh - 17rem) * ${puzzle.width} / ${puzzle.height})`, gridTemplateColumns: `repeat(${puzzle.width}, max(1.625rem, calc((100% - ${(puzzle.width - 1) * 2}px) / ${puzzle.width})))` } as React.CSSProperties}
+            style={{ '--fit': fitWidth ? `${fitWidth}px` : `calc((100dvh - 17rem) * ${puzzle.width} / ${puzzle.height})`, gridTemplateColumns: `repeat(${puzzle.width}, max(1.625rem, calc((100% - ${(puzzle.width - 1) * 2}px) / ${puzzle.width})))` } as React.CSSProperties}
           >
             {Array.from({ length: puzzle.height * puzzle.width }, (_, i) => {
               const cell = key(Math.floor(i / puzzle.width), i % puzzle.width)
@@ -249,6 +282,7 @@ export function Crossword({ words, onFinish, shared, options }: GameProps & { sh
                       else inputs.current.delete(cell)
                     }}
                     value={values[cell] ?? ''}
+                    readOnly={locked.has(cell)}
                     onChange={(event) => type(cell, event.target.value)}
                     onKeyDown={(event) => keyDown(cell, event)}
                     onClick={() => select(cell)}
@@ -262,7 +296,7 @@ export function Crossword({ words, onFinish, shared, options }: GameProps & { sh
                     style={shared?.colors?.[cell] && !solved ? { boxShadow: `inset 0 -3px 0 0 ${shared.colors[cell]}` } : undefined}
                     className={cx(
                       'size-full rounded-[3px] border text-center font-display text-sm font-bold uppercase caret-transparent outline-none sm:text-lg',
-                      solved ? 'is-right' : wrong ? 'is-wrong text-danger' : active?.cell === cell ? 'border-accent bg-accent/25' : currentCells.has(cell) ? 'border-accent/50 bg-accent/10' : 'border-line bg-surface',
+                      solved ? 'is-right' : wrong ? 'is-wrong text-danger' : locked.has(cell) && active?.cell !== cell ? 'border-success/40 bg-success/10 text-success' : active?.cell === cell ? 'border-accent bg-accent/25' : currentCells.has(cell) ? 'border-accent/50 bg-accent/10' : 'border-line bg-surface',
                     )}
                   />
                 </label>

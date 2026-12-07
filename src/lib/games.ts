@@ -92,6 +92,16 @@ export function variantLabel(variant: string, t: (key: string, options?: Record<
     .join(' · ')
 }
 
+/**
+ * The right answers a round is paid for (2 XP each on the server, at most 40): what the game
+ * reported, less half an answer for each hint taken — a letter shown, a clue opened. A game that
+ * reports nothing scores one point per right answer, so its score is the count.
+ */
+export function rewardedAnswers(meta: GameMeta, score: number, report?: { right: number; hints?: number }): number {
+  if (report) return Math.max(0, Math.floor(report.right - (report.hints ?? 0) / 2))
+  return meta.better === 'lower' ? 0 : Math.max(0, Math.round(score))
+}
+
 export function gameMeta(id: string): GameMeta | undefined {
   return GAMES.find((game) => game.id === id)
 }

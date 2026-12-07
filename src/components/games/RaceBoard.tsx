@@ -132,6 +132,10 @@ export function RaceBoard({ room }: { room: Room }) {
   const wins = (id: string) => rows.filter((r) => r.winner === id).length
   const truth = current ? room.words[current.q % room.words.length]!.translation : ''
   const winner = current?.winner ? players.find((p) => p.user.id === current.winner) : null
+  const previous = rows.length > 1 ? rows.at(-2)! : null
+  const previousQuestion = previous ? raceQuestion(room, previous.q) : null
+  const previousTruth = previous ? room.words[previous.q % room.words.length]!.translation : ''
+  const previousWinner = previous?.winner ? players.find((p) => p.user.id === previous.winner) : null
 
   if (!current || !question) {
     return (
@@ -164,7 +168,44 @@ export function RaceBoard({ room }: { room: Room }) {
           )}
         </div>
 
-        {opensIn > 0 ? (
+        {opensIn > 0 && previous && previousQuestion ? (
+          // Between two words: the last one stays up with its right answer and who was first, so a
+          // player who missed it sees why; the next word's countdown runs in the corner.
+          <>
+            <p lang="en" className="text-center font-display text-3xl font-semibold break-words sm:text-4xl">
+              {previousQuestion.word}
+            </p>
+            <div className="grid gap-2.5 sm:grid-cols-2">
+              {previousQuestion.options.map((option) => {
+                const right = option === previousTruth
+                const mine = picked?.q === previous.q && picked.option === option
+                return (
+                  <div
+                    key={option}
+                    lang="uk"
+                    className={cx('min-h-14 rounded-control border px-4 py-3 font-semibold break-words', right ? 'is-right' : mine ? 'is-wrong' : 'border-line bg-surface opacity-50')}
+                  >
+                    {option}
+                  </div>
+                )
+              })}
+            </div>
+            <p className="flex min-h-5 items-center justify-center gap-3 text-center text-sm font-semibold" aria-live="polite">
+              {previousWinner ? (
+                previousWinner.user.id === room.me ? (
+                  <span className="text-success">{t('rooms.race.you')}</span>
+                ) : (
+                  <span className="text-muted">{t('rooms.race.first', { name: previousWinner.user.display_name })}</span>
+                )
+              ) : (
+                <span className="text-muted">{t('rooms.race.nobody')}</span>
+              )}
+              <span key={Math.ceil(opensIn / 1000)} className="react-pop rounded-full bg-accent/15 px-2.5 py-0.5 text-accent tabular-nums">
+                {t('rooms.race.nextIn', { count: Math.ceil(opensIn / 1000) })}
+              </span>
+            </p>
+          </>
+        ) : opensIn > 0 ? (
           <div className="grid min-h-40 place-items-center">
             <span key={Math.ceil(opensIn / 1000)} className="react-pop font-display text-6xl font-semibold text-accent tabular-nums">
               {Math.ceil(opensIn / 1000)}

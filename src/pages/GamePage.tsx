@@ -4,10 +4,11 @@ import { useTranslation } from 'react-i18next'
 import { ArrowLeft, Loader2, Play, RotateCcw, Target, Trophy } from '../components/icons'
 import { Confetti } from '../components/Confetti'
 import { Card } from '../components/ui'
-import { bestKey, favourWeak, formatScore, gameMeta, gameVariant, variantLabel, loadDeckWords, playable, useGames, type GameId, type GameMeta, type GameWord } from '../lib/games'
+import { bestKey, favourWeak, rewardedAnswers, formatScore, gameMeta, gameVariant, variantLabel, loadDeckWords, playable, useGames, type GameId, type GameMeta, type GameWord } from '../lib/games'
 import { clearMisses, takeMisses } from '../lib/gameMisses'
 import { importFresh } from '../lib/reload'
 import { useSpeechReady } from '../lib/speech'
+import { cx } from '../lib/cx'
 import { GameSetup } from '../components/games/GameSetup'
 import { GameLeaderboard } from '../components/games/GameLeaderboard'
 import { useViewer } from '../lib/viewer'
@@ -20,7 +21,9 @@ import { PlayWithFriends } from '../components/games/PlayWithFriends'
 
 /** Set before a game starts: its length for timed games, and the crossword's size. */
 export type GameOptions = { seconds?: number; size?: 'small' | 'normal' | 'big' }
-export type GameProps = { words: GameWord[]; onFinish: (score: number) => void; options?: GameOptions }
+/** What a game tells about a round besides its score: right answers and hints taken (for the reward). */
+export type GameReport = { right: number; hints?: number }
+export type GameProps = { words: GameWord[]; onFinish: (score: number, report?: GameReport) => void; options?: GameOptions }
 
 // Each game loads on its own, so opening one doesn't download all nine.
 export const GAME_COMPONENTS: Record<GameId, ComponentType<GameProps>> = {
@@ -123,7 +126,7 @@ export function GameShell({ meta, embedded = false }: { meta: GameMeta; embedded
     setPhase('play')
   }
 
-  function finish(score: number) {
+  function finish(score: number, report?: GameReport) {
     setMisses(takeMisses())
     setResult({ score, newBest: ranked ? record(meta.id, score, variant) : false })
     setReward(null)
@@ -131,7 +134,7 @@ export function GameShell({ meta, embedded = false }: { meta: GameMeta; embedded
     // XP and coins are worked out on the server: a right answer is worth 1 XP, the first game of
     // the day and a new best pay coins.
     if (!viewer.isGuest) {
-      const correct = meta.better === 'lower' ? (playing?.length ?? 0) : Math.round(score)
+      const correct = rewardedAnswers(meta, score, report)
       void gameReward(meta.id, score, correct, ranked, variant).then((r) => {
         setReward(r)
         if (r && (r.xp > 0 || r.coins > 0)) void useProfile.getState().refresh()
@@ -163,12 +166,10 @@ export function GameShell({ meta, embedded = false }: { meta: GameMeta; embedded
           </span>
           <h2 className="font-display text-2xl font-semibold">{t(`games.items.${meta.id}.name`)}</h2>
           <p className="max-w-md text-muted">{t(`games.items.${meta.id}.rules`)}</p>
-          {best !== undefined && (
-            <p className="inline-flex items-center gap-1.5 text-sm font-semibold text-coin">
-              <Trophy className="size-4" />
-              {t('games.best', { score: formatScore(meta, best, t) })}
-            </p>
-          )}
+          <p className={cx('inline-flex h-5 items-center gap-1.5 text-sm font-semibold transition-opacity duration-300', best !== undefined ? 'text-coin opacity-100' : 'text-subtle opacity-70')}>
+            <Trophy className="size-4" />
+            {best !== undefined ? t('games.best', { score: formatScore(meta, best, t) }) : t('games.noBestYet')}
+          </p>
           {words === null ? (
             <Loader2 className="size-6 animate-spin text-accent" />
           ) : silent ? (
@@ -176,7 +177,7 @@ export function GameShell({ meta, embedded = false }: { meta: GameMeta; embedded
           ) : enough ? (
             <>
               <GameSetup meta={meta} guest={viewer.isGuest} pool={all} options={options} onOptions={setOptions} picked={picked} onPicked={setPicked} />
-              {!ranked ? <p className="text-xs text-subtle">{t('games.setup.practice')}</p> : variant && <p className="text-xs text-subtle">{t('games.setup.ownRecord', { setup: variantLabel(variant, t) })}</p>}
+              <p className="min-h-8 max-w-md text-xs text-subtle">{!ranked ? t('games.setup.practice') : variant ? t('games.setup.ownRecord', { setup: variantLabel(variant, t) }) : t('games.setup.usualRecord')}</p>
               <div className="flex flex-wrap justify-center gap-2">
                 <button type="button" className="btn btn-primary h-12 px-6" onClick={() => start()}>
                   <Play className="size-5" />
@@ -191,8 +192,6 @@ export function GameShell({ meta, embedded = false }: { meta: GameMeta; embedded
           )}
         </Card>
       )}
-      {/* Where everyone stands, before a round and after it. */}
-      {(phase === 'intro' || phase === 'over') && !viewer.isGuest && !embedded && <GameLeaderboard meta={meta} variant={variant} refresh={round + (reward ? 1000 : 0)} />}
 
       {phase === 'play' && playing && (
         <Suspense
@@ -202,7 +201,9 @@ export function GameShell({ meta, embedded = false }: { meta: GameMeta; embedded
             </div>
           }
         >
-          <Game key={round} words={playing} onFinish={finish} options={options} />
+          <div className={cx('flex flex-col', !embedded && 'min-h-[calc(100dvh-13rem)] justify-center')}>
+            <Game key={round} words={playing} onFinish={finish} options={options} />
+          </div>
         </Suspense>
       )}
 
@@ -267,6 +268,9 @@ export function GameShell({ meta, embedded = false }: { meta: GameMeta; embedded
           </div>
         </Card>
       )}
+
+      {/* Where everyone stands, under the rules before a round and under the result after it. */}
+      {(phase === 'intro' || phase === 'over') && !viewer.isGuest && !embedded && <GameLeaderboard meta={meta} variant={variant} refresh={round + (reward ? 1000 : 0)} />}
     </div>
   )
 }

@@ -34,7 +34,7 @@ export function WordSearch({ words, onFinish }: GameProps) {
     if (finished.current || puzzle.words.length === 0 || found.length < puzzle.words.length) return
     finished.current = true
     sound('level')
-    setTimeout(() => onFinish(Math.round((Date.now() - started.current) / 1000)), 700)
+    setTimeout(() => onFinish(Math.round((Date.now() - started.current) / 1000), { right: puzzle.words.length }), 700)
   }, [found, puzzle, onFinish, sound])
 
   // Which colour each found cell gets.

@@ -104,7 +104,7 @@ export function MatchPairs({ words, onFinish }: GameProps) {
     setMatched(done)
     if (done.size < board.pairs.length) return
     if (round + 1 >= PAIR_ROUNDS) {
-      onFinish(Math.round(elapsed()) + mistakes * 3)
+      onFinish(Math.round(elapsed()) + mistakes * 3, { right: PAIR_ROUNDS * board.pairs.length })
       return
     }
     setTimeout(() => {
@@ -311,7 +311,8 @@ export function TimerBar({ left, total, score }: { left: number; total: number; 
     <div className="flex items-center gap-3">
       <span className="text-sm font-semibold tabular-nums">{t('games.points', { count: score })}</span>
       <div className="h-2 flex-1 overflow-hidden rounded-full bg-line">
-        <div className={cx('h-full rounded-full transition-[width] duration-300', left <= 10 ? 'bg-danger' : 'bg-gradient-accent')} style={{ width: `${(left / total) * 100}%` }} />
+        {/* One smooth run from full to empty over the whole time (not a step a second). */}
+        <div className={cx('timer-drain h-full w-full origin-left rounded-full transition-colors duration-500', left <= 10 ? 'bg-danger' : 'bg-gradient-accent')} style={{ animationDuration: `${total}s` }} />
       </div>
       <span className={cx('w-10 text-right text-sm font-semibold tabular-nums', left <= 10 ? 'text-danger' : 'text-muted')}>{left}s</span>
     </div>

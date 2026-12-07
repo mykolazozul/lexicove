@@ -335,7 +335,8 @@
     "gaps": {
       "masked": "The word with missing letters",
       "placeholder": "Type the word",
-      "hint": "Open a letter"
+      "hint": "Open a letter",
+      "letters": "Letters"
     },
     "translate": {
       "placeholder": "In English",
@@ -404,7 +405,8 @@
       "all": "All words",
       "use_one": "Play {{count}} word",
       "use_other": "Play {{count}} words",
-      "ownRecord": "{{setup}} has records of its own: you and your friends are compared only in the same setup."
+      "ownRecord": "{{setup}} has records of its own: you and your friends are compared only in the same setup.",
+      "usualRecord": "The usual setup: records here count for the leaderboard."
     },
     "noVoice": "This game needs your device’s voice, and this browser has none. Open Lexicove in Chrome, Edge or Safari to play it.",
     "replayMisses": "Replay mistakes · {{count}}",
@@ -592,7 +594,8 @@
         "pre": "before",
         "over": "too much"
       }
-    }
+    },
+    "noBestYet": "No record yet in this setup"
   },
   "crash": {
     "title": "Something went wrong",
@@ -1613,7 +1616,9 @@
       "you": "You were first! +1",
       "first": "{{name}} was first",
       "nobody": "Nobody got it",
-      "locked": "Wrong: wait for the next word"
+      "locked": "Wrong: wait for the next word",
+      "nextIn_one": "next in {{count}}",
+      "nextIn_other": "next in {{count}}"
     },
     "playTogether": "Play together",
     "inviteMore": "Call more in",
@@ -3311,7 +3316,12 @@
     },
     "missedWords": "Words you didn’t catch — add them to your words?",
     "again": "Again",
-    "share": "Listen to it"
+    "share": "Listen to it",
+    "pickAll": "All",
+    "pickNone": "None",
+    "pickHint": "Tap the words you want to keep.",
+    "addedCount_one": "{{count}} word added",
+    "addedCount_other": "{{count}} words added"
   },
   "notes": {
     "title": "Notifications",

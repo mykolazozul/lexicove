@@ -336,7 +336,8 @@
     "gaps": {
       "masked": "La palabra con letras que faltan",
       "placeholder": "Escribe la palabra",
-      "hint": "Abrir una letra"
+      "hint": "Abrir una letra",
+      "letters": "Letras"
     },
     "translate": {
       "placeholder": "En inglés",
@@ -405,7 +406,8 @@
       "all": "Todas las palabras",
       "use_one": "Jugar con {{count}} palabra",
       "use_other": "Jugar con {{count}} palabras",
-      "ownRecord": "{{setup}} tiene sus propios récords: tú y tus amigos solo se comparan con la misma configuración."
+      "ownRecord": "{{setup}} tiene sus propios récords: tú y tus amigos solo se comparan con la misma configuración.",
+      "usualRecord": "Configuración habitual: los récords cuentan para la clasificación."
     },
     "noVoice": "Este juego necesita la voz del dispositivo y este navegador no tiene ninguna. Abre Lexicove en Chrome, Edge o Safari para jugar.",
     "replayMisses": "Repetir errores · {{count}}",
@@ -593,7 +595,8 @@
         "pre": "antes",
         "over": "demasiado"
       }
-    }
+    },
+    "noBestYet": "Aún sin récord con esta configuración"
   },
   "crash": {
     "title": "Algo salió mal",
@@ -1617,7 +1620,9 @@
       "you": "¡Fuiste el primero! +1",
       "first": "{{name}} fue primero",
       "nobody": "Nadie acertó",
-      "locked": "Fallo: espera la siguiente palabra"
+      "locked": "Fallo: espera la siguiente palabra",
+      "nextIn_one": "siguiente en {{count}}",
+      "nextIn_other": "siguiente en {{count}}"
     },
     "playTogether": "Jugar juntos",
     "inviteMore": "Invitar a más",
@@ -3322,7 +3327,12 @@
     },
     "missedWords": "Palabras que no captaste: ¿añadirlas a tus palabras?",
     "again": "Otra vez",
-    "share": "Escuchar"
+    "share": "Escuchar",
+    "pickAll": "Todas",
+    "pickNone": "Ninguna",
+    "pickHint": "Toca las palabras que quieres guardar.",
+    "addedCount_one": "{{count}} palabra añadida",
+    "addedCount_other": "{{count}} palabras añadidas"
   },
   "notes": {
     "title": "Notificaciones",

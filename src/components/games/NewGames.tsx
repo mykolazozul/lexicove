@@ -51,7 +51,7 @@ export function MemoryGame({ words, onFinish }: GameProps) {
       const done = new Set(found).add(first!.pair)
       setFound(done)
       setOpen([])
-      if (done.size === cards.length / 2) setTimeout(() => onFinish(Math.round(elapsed())), 600)
+      if (done.size === cards.length / 2) setTimeout(() => onFinish(Math.round(elapsed()), { right: done.size }), 600)
     } else {
       sound('wrong')
       setTimeout(() => setOpen([]), 900)
@@ -83,22 +83,23 @@ export function MemoryGame({ words, onFinish }: GameProps) {
               onClick={() => turn(card)}
               aria-label={t('games.memory.card', { n: index + 1, total: cards.length, state })}
               aria-pressed={shown}
-              className={cx(
-                'grid min-h-24 place-items-center rounded-card border-2 p-2 text-center text-sm font-semibold break-words transition-all duration-300 sm:min-h-28 sm:text-base',
-                found.has(card.pair)
-                  ? 'border-success/50 bg-success/10 text-success'
-                  : shown
-                    ? 'border-accent bg-accent/10'
-                    : 'border-line bg-surface hover:-translate-y-0.5 hover:border-accent/50',
-              )}
+              className="memory-card group min-h-24 sm:min-h-28"
+              data-open={shown || undefined}
             >
-              {shown ? (
-                <span lang={card.lang}>{card.text}</span>
-              ) : (
-                <span className="font-display text-2xl text-subtle" aria-hidden="true">
-                  ?
+              {/* Two faces back to back; turning the card is a quick 3D flip (none with reduced motion). */}
+              <span className="memory-inner">
+                <span className="memory-face grid place-items-center rounded-card border-2 border-line bg-surface group-hover:border-accent/50" aria-hidden="true">
+                  <span className="font-display text-2xl text-subtle">?</span>
                 </span>
-              )}
+                <span
+                  className={cx(
+                    'memory-face memory-back grid place-items-center rounded-card border-2 p-2 text-center text-sm font-semibold break-words sm:text-base',
+                    found.has(card.pair) ? 'border-success/50 bg-success/10 text-success' : 'border-accent bg-accent/10',
+                  )}
+                >
+                  <span lang={card.lang}>{card.text}</span>
+                </span>
+              </span>
             </button>
           )
         })}

@@ -113,11 +113,13 @@ export function Anagrams({ words, onFinish }: GameProps) {
   const [index, setIndex] = useState(0)
   const [score, setScore] = useState(0)
   const scoreRef = useRef(0)
+  const rightRef = useRef(0)
 
   function done(points: number) {
     scoreRef.current += points
+    if (points > 0) rightRef.current += 1
     setScore(scoreRef.current)
-    if (index + 1 >= queue.length) onFinish(scoreRef.current)
+    if (index + 1 >= queue.length) onFinish(scoreRef.current, { right: rightRef.current })
     else setIndex(index + 1)
   }
 
@@ -245,10 +247,14 @@ export function Balloons({ words, onFinish }: GameProps) {
       </GameBar>
       <BalloonsRound
         key={index}
-        word={queue[index % queue.length]!}
+        word={queue[index]!}
         onSolved={() => {
-          setScore((s) => s + 1)
-          setIndex((i) => i + 1)
+          // Each word comes once: when all are guessed the game ends there.
+          if (index + 1 >= queue.length) onFinish(score + 1)
+          else {
+            setScore((s) => s + 1)
+            setIndex((i) => i + 1)
+          }
         }}
         onLost={() => onFinish(score)}
       />
@@ -389,14 +395,16 @@ export function Wordle({ words, onFinish }: GameProps) {
   const queue = useMemo(() => shuffle(words), [words])
   const [index, setIndex] = useState(0)
   const [score, setScore] = useState(0)
+  // A hint (the translation shown) pays half a word less.
+  const hints = useRef(0)
   const won = useCallback(() => {
-    if (index + 1 >= queue.length) onFinish(score + 1)
+    if (index + 1 >= queue.length) onFinish(score + 1, { right: score + 1, hints: hints.current })
     else {
       setScore((s) => s + 1)
       setIndex((i) => i + 1)
     }
   }, [index, queue.length, onFinish, score])
-  const lost = useCallback(() => onFinish(score), [onFinish, score])
+  const lost = useCallback(() => onFinish(score, { right: score, hints: hints.current }), [onFinish, score])
 
   return (
     <div className="flex flex-col gap-4">
@@ -408,12 +416,13 @@ export function Wordle({ words, onFinish }: GameProps) {
         word={queue[index]!}
         onWin={won}
         onLose={lost}
+        onHint={() => (hints.current += 1)}
       />
     </div>
   )
 }
 
-function WordleRound({ word, onWin, onLose }: { word: GameWord; onWin: () => void; onLose: () => void }) {
+function WordleRound({ word, onWin, onLose, onHint }: { word: GameWord; onWin: () => void; onLose: () => void; onHint: () => void }) {
   const { t } = useTranslation()
   const sound = useSound()
   const answer = word.word.toUpperCase()
@@ -504,7 +513,10 @@ function WordleRound({ word, onWin, onLose }: { word: GameWord; onWin: () => voi
       {hint || lost ? (
         !lost && <Hint word={word} />
       ) : (
-        <button type="button" className="btn btn-ghost text-sm" onClick={() => setHint(true)}>
+        <button type="button" className="btn btn-ghost text-sm" onClick={() => {
+          setHint(true)
+          onHint()
+        }}>
           <Eye className="size-4" />
           {t('games.showHint')}
         </button>

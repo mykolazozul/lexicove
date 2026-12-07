@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { bestKey, buildCrossword, fromBestKey, GAMES, gameVariant, variantLabel, buildWordSearch, letterWords, lineBetween, scramble, snapLine, wordleMarks, type GameWord } from './games'
+import { bestKey, buildCrossword, rewardedAnswers, fromBestKey, GAMES, gameVariant, variantLabel, buildWordSearch, letterWords, lineBetween, scramble, snapLine, wordleMarks, type GameWord } from './games'
 
 /** A repeatable random source, so failures can be replayed. */
 function seeded(seed: number) {
@@ -143,5 +143,21 @@ describe('records by setup', () => {
     expect(variantLabel('t120', t)).toBe('games.setup.minutes:2')
     expect(variantLabel('t30-big', t)).toBe('games.setup.seconds:30 · games.setup.sizes.big:')
     expect(variantLabel('', t)).toBe('')
+  })
+})
+
+describe('what a round pays for', () => {
+  const speed = GAMES.find((g) => g.id === 'speed')!
+  const crossword = GAMES.find((g) => g.id === 'crossword')!
+  it('pays for right answers, half an answer less for each hint', () => {
+    expect(rewardedAnswers(crossword, 300, { right: 8, hints: 0 })).toBe(8)
+    expect(rewardedAnswers(crossword, 330, { right: 8, hints: 2 })).toBe(7)
+    expect(rewardedAnswers(crossword, 400, { right: 4, hints: 20 })).toBe(0)
+  })
+  it('a game that reports nothing is paid by its score (one point an answer)', () => {
+    expect(rewardedAnswers(speed, 14)).toBe(14)
+    expect(rewardedAnswers(speed, -3)).toBe(0)
+    // A timed game in seconds can't say what it got right from its time alone.
+    expect(rewardedAnswers(crossword, 200)).toBe(0)
   })
 })

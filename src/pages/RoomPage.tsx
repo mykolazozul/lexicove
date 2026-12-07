@@ -28,6 +28,10 @@ export function RoomPage() {
   const [played, setPlayed] = useState<number | null>(null)
   const [inviting, setInviting] = useState(false)
   const loading = useRef(false)
+  // The room's words, kept as first read: every refresh of the room brings a new copy of the same
+  // list, and a game handed a new list starts over (a crossword rebuilt every few seconds).
+  const words = useRef<{ id: string; list: Room['words'] } | null>(null)
+  if (room && words.current?.id !== room.id) words.current = { id: room.id, list: room.words }
 
   const load = useCallback(async () => {
     if (loading.current) return
@@ -184,7 +188,7 @@ export function RoomPage() {
           <Scoreboard room={room} meta={meta} />
           {!iFinished ? (
             <Suspense fallback={<Loader2 className="mx-auto size-8 animate-spin text-accent" />}>
-              <Game words={room.words} onFinish={(score) => void finish(score)} />
+              <Game words={words.current?.list ?? room.words} onFinish={(score) => void finish(score)} />
             </Suspense>
           ) : (
             <Card className="flex flex-col items-center gap-2 py-8 text-center">

@@ -1832,6 +1832,23 @@ html[data-frame] .h-dvh {
 .react-wrong { animation: react-wrong 320ms var(--ease-out); }
 .react-pop { animation: react-pop var(--dur-panel) var(--ease-emphasized) both; }
 
+/* Memory: a card turns over in a quarter of a second, its size never changing. */
+.memory-card { position: relative; perspective: 800px; }
+.memory-inner { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform 250ms var(--ease-out); }
+.memory-card[data-open] .memory-inner { transform: rotateY(180deg); }
+.memory-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.memory-back { transform: rotateY(180deg); }
+@media (prefers-reduced-motion: reduce) {
+  .memory-inner { transition: none; }
+}
+
+/* A game's time bar: drains smoothly over the round. */
+@keyframes timer-drain {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+.timer-drain { animation: timer-drain linear forwards; will-change: transform; }
+
 /* A crossword word just filled in right: a soft green wave runs along its squares. */
 @keyframes word-solved {
   0% { transform: scale(1); background-color: transparent; }

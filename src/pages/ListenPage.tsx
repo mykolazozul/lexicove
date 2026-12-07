@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { ArrowLeft, ArrowRight, BookOpen, Check, ChevronLeft, ChevronRight, Delete, Headphones, Loader2, Plus, RotateCcw, Snail, Volume2 } from '../components/icons'
@@ -79,7 +79,8 @@ export function ListenPage() {
   const [missed, setMissed] = useState<Array<{ word: string; sentence: string }>>([])
   const [chosen, setChosen] = useState<Record<string, boolean>>({})
   const [adding, setAdding] = useState(false)
-  const [added, setAdded] = useState(false)
+  /** The missed words already added (they can't be added twice). */
+  const [added, setAdded] = useState<string[]>([])
 
   useEffect(() => {
     if (!docsLoaded) void loadDocs().catch(() => setFailed(true))
@@ -118,6 +119,16 @@ export function ListenPage() {
   function start() {
     // Near-twins come from the whole book's words, not just the few sentences heard.
     const vocabulary = vocabularyOf(chapters ? [...scopeText(chapters, 'book', { chapter: 0, block: 0 }), ...texts] : texts)
+    if (mode === 'which') {
+      // Only sentences that have a fair near-twin; more are looked at to find enough of them.
+      const which: Item[] = []
+      for (const sentence of pickSentences(texts, COUNT * 4)) {
+        const versions = whichVersions(sentence, vocabulary, Math.random)
+        if (versions) which.push({ mode: 'which', sentence, options: versions.options })
+        if (which.length === COUNT) break
+      }
+      if (which.length) return begin(which)
+    }
     const list: Item[] = sentences.map((sentence) => {
       if (mode === 'gaps') return { mode, sentence, gaps: gapSentence(sentence, sentence.split(/\s+/).length > 10 ? 3 : 2) }
       if (mode === 'which') {
@@ -128,12 +139,16 @@ export function ListenPage() {
       if (mode === 'order') return { mode, sentence, ...orderTiles(sentence) }
       return { mode: 'dictation', sentence }
     })
+    begin(list)
+  }
+
+  function begin(list: Item[]) {
     setItems(list)
     setIndex(0)
     setScores([])
     setMissed([])
     setChosen({})
-    setAdded(false)
+    setAdded([])
     if (list[0] && doc) speak(list[0].sentence, { rate, lang: doc.lang })
   }
 
@@ -144,7 +159,6 @@ export function ListenPage() {
     if (missedWords.length) {
       const fresh = missedWords.filter(worthSaving).map((word) => ({ word, sentence: item.sentence }))
       setMissed((list) => [...list, ...fresh.filter((f) => !list.some((m) => plain(m.word) === plain(f.word)))])
-      setChosen((c) => ({ ...c, ...Object.fromEntries(fresh.map((f) => [f.word, true])) }))
     }
   }
 
@@ -159,13 +173,16 @@ export function ListenPage() {
     setAdding(true)
     try {
       const target = readTarget(doc.lang)
-      for (const item of missed.filter((m) => chosen[m.word])) {
+      const now: string[] = []
+      for (const item of missed.filter((m) => chosen[m.word] && !added.includes(m.word))) {
         const lemma = doc.lang === 'de' ? item.word : item.word.toLowerCase()
         const tr = (await translate(lemma, target, doc.lang).catch(() => null)) ?? ''
         await saveWord({ lang: doc.lang, word: lemma, translation: tr, pronunciation: '', examples: bookExample(item.sentence, doc.title), explanation: '', category: doc.title.slice(0, 100) })
         countWord(doc)
+        now.push(item.word)
       }
-      setAdded(true)
+      setAdded((list) => [...list, ...now])
+      setChosen({})
       toast(t('quest.added'), 'ok')
     } catch {
       toast(t('errors.generic'), 'error')
@@ -201,7 +218,8 @@ export function ListenPage() {
   if (items && index >= items.length) {
     const total = scores.reduce((a, b) => a + b, 0)
     const percent = Math.round((total / Math.max(1, items.length)) * 100)
-    const chosenCount = missed.filter((m) => chosen[m.word]).length
+    const chosenCount = missed.filter((m) => chosen[m.word] && !added.includes(m.word)).length
+    const open = missed.filter((m) => !added.includes(m.word))
     return (
       <div className="mx-auto flex w-full max-w-2xl flex-col gap-4">
         {back}
@@ -214,27 +232,50 @@ export function ListenPage() {
           <p className="text-sm text-muted">{t(`listen.verdict.${percent >= 90 ? 'great' : percent >= 60 ? 'good' : 'more'}`)}</p>
           {missed.length > 0 && !viewer.isGuest && (
             <div className="flex w-full max-w-md flex-col gap-3 text-left">
-              <p className="text-sm font-semibold">{t('listen.missedWords')}</p>
-              <ul className="flex flex-wrap gap-1.5">
-                {missed.map((m) => (
-                  <li key={m.word}>
-                    <button
-                      type="button"
-                      aria-pressed={Boolean(chosen[m.word])}
-                      disabled={added}
-                      onClick={() => setChosen((c) => ({ ...c, [m.word]: !c[m.word] }))}
-                      className={cx('inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm', chosen[m.word] ? 'border-accent bg-accent/12' : 'border-line bg-surface text-muted')}
-                    >
-                      {chosen[m.word] && <Check className="size-3.5" />}
-                      <span lang={doc.lang}>{m.word}</span>
+              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <p className="flex-1 text-sm font-semibold">{t('listen.missedWords')}</p>
+                {open.length > 1 && (
+                  <span className="flex gap-2 text-xs font-semibold">
+                    <button type="button" className="text-accent hover:underline" onClick={() => setChosen(Object.fromEntries(open.map((m) => [m.word, true])))}>
+                      {t('listen.pickAll')}
                     </button>
-                  </li>
-                ))}
+                    <button type="button" className="text-muted hover:text-fg" onClick={() => setChosen({})}>
+                      {t('listen.pickNone')}
+                    </button>
+                  </span>
+                )}
+              </div>
+              <p className="-mt-2 text-xs text-subtle">{t('listen.pickHint')}</p>
+              <ul className="flex flex-wrap gap-1.5">
+                {missed.map((m) => {
+                  const done = added.includes(m.word)
+                  const on = Boolean(chosen[m.word]) && !done
+                  return (
+                    <li key={m.word}>
+                      <button
+                        type="button"
+                        aria-pressed={on}
+                        disabled={done || adding}
+                        onClick={() => setChosen((c) => ({ ...c, [m.word]: !c[m.word] }))}
+                        className={cx(
+                          'inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm transition-colors',
+                          done ? 'border-success/40 bg-success/10 text-success' : on ? 'border-accent bg-accent/15 text-fg' : 'border-line bg-surface text-muted hover:border-accent/50 hover:text-fg',
+                        )}
+                      >
+                        {done ? <Check className="size-3.5" /> : on ? <Check className="size-3.5" /> : <Plus className="size-3.5" />}
+                        <span lang={doc.lang}>{m.word}</span>
+                      </button>
+                    </li>
+                  )
+                })}
               </ul>
-              <button type="button" className="btn btn-primary self-start" disabled={adding || added || chosenCount === 0} onClick={() => void addMissed()}>
-                {adding ? <Loader2 className="size-4 animate-spin" /> : added ? <Check className="size-4" /> : <Plus className="size-4" />}
-                {added ? t('quest.addedShort') : t('quest.add', { count: chosenCount })}
-              </button>
+              {open.length > 0 && (
+                <button type="button" className="btn btn-primary self-start" disabled={adding || chosenCount === 0} onClick={() => void addMissed()}>
+                  {adding ? <Loader2 className="size-4 animate-spin" /> : <Plus className="size-4" />}
+                  {t('quest.add', { count: chosenCount })}
+                </button>
+              )}
+              {added.length > 0 && <p className="text-xs text-success">{t('listen.addedCount', { count: added.length })}</p>}
             </div>
           )}
           <div className="flex flex-wrap justify-center gap-2">
@@ -257,7 +298,7 @@ export function ListenPage() {
   // ---------- An exercise ----------
   if (items) {
     const item = items[index]!
-    const play = (slow = false) => speak(item.sentence, { rate: slow ? SLOW : rate, lang: doc.lang })
+    const play = (speed = rate) => speak(item.sentence, { rate: speed, lang: doc.lang })
     return (
       <div className="mx-auto flex w-full max-w-2xl flex-col gap-4">
         {back}
@@ -281,10 +322,7 @@ export function ListenPage() {
             >
               <Volume2 className="size-7" />
             </button>
-            <button type="button" onClick={() => play(true)} className="btn btn-ghost h-10 px-3 text-sm" title={t('listen.slowHint')}>
-              <Snail className="size-4" />
-              {t('listen.slow')}
-            </button>
+            <SlowMenu onPlay={play} />
           </div>
           <p className="text-center text-sm text-muted">{t(`listen.modes.${item.mode}.task`)}</p>
           {item.mode === 'dictation' && <Dictation key={index} item={item} lang={doc.lang} onDone={onDone} onNext={next} />}
@@ -544,6 +582,8 @@ function Gaps({ item, lang, onDone, onNext }: StepProps<'gaps'>) {
 
 function Which({ item, lang, onDone, onNext }: StepProps<'which'>) {
   const [picked, setPicked] = useState<string | null>(null)
+  // The word that tells them apart is marked: listen for it.
+  const marks = useMemo(() => differing(item.options), [item.options])
   function pick(option: string) {
     if (picked) return
     setPicked(option)
@@ -570,7 +610,12 @@ function Which({ item, lang, onDone, onNext }: StepProps<'which'>) {
               picked && option === item.sentence ? 'is-right' : picked === option ? 'is-wrong' : 'border-line bg-surface hover:border-accent/60',
             )}
           >
-            {option}
+            {option.split(/\s+/).map((word, w) => (
+              <Fragment key={w}>
+                {w > 0 && ' '}
+                {marks.has(w) ? <mark className="rounded bg-accent/20 px-0.5 font-semibold text-fg underline decoration-accent decoration-2 underline-offset-4">{word}</mark> : word}
+              </Fragment>
+            ))}
           </button>
         ))}
       </div>
@@ -621,4 +666,46 @@ function Order({ item, lang, onDone, onNext }: StepProps<'order'>) {
       )}
     </>
   )
+}
+
+/** "Slowly", with the speed to pick: shown on hover with a mouse, on a tap on a phone. */
+function SlowMenu({ onPlay }: { onPlay: (rate: number) => void }) {
+  const { t } = useTranslation()
+  const [open, setOpen] = useState(false)
+  const speeds = [0.8, 0.5, 0.3]
+  return (
+    <div className="relative" onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>
+      <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} className="btn btn-ghost h-10 px-3 text-sm" title={t('listen.slowHint')}>
+        <Snail className="size-4" />
+        {t('listen.slow')}
+      </button>
+      {open && (
+        <div role="menu" className="absolute top-full left-1/2 z-20 flex -translate-x-1/2 gap-1 rounded-full border border-line bg-elevated p-1 shadow-[var(--shadow-card)]">
+          {speeds.map((speed) => (
+            <button
+              key={speed}
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                onPlay(speed)
+                setOpen(false)
+              }}
+              className="rounded-full px-3 py-1.5 text-sm font-semibold tabular-nums hover:bg-accent/15 hover:text-accent"
+            >
+              {speed}×
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
+/** Where the versions differ: the word positions not the same in all of them. */
+function differing(options: readonly string[]): Set<number> {
+  const split = options.map((o) => o.split(/\s+/))
+  const at = new Set<number>()
+  const longest = Math.max(...split.map((w) => w.length))
+  for (let i = 0; i < longest; i++) if (new Set(split.map((w) => w[i] ?? '')).size > 1) at.add(i)
+  return at
 }

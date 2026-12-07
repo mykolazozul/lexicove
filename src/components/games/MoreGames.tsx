@@ -7,6 +7,7 @@ import { useSound } from '../../lib/cosmetics'
 import { cx } from '../../lib/cx'
 import type { GameWord } from '../../lib/games'
 import { missed } from '../../lib/gameMisses'
+import { alphabet, lettersOnly } from '../../lib/target'
 import { checkTyped, makeCloze, shuffle } from '../../lib/study'
 import type { GameProps } from '../../pages/GamePage'
 
@@ -33,7 +34,11 @@ export function hideLetters(word: string, random = Math.random): string[] {
   return letters.map((ch, i) => (shuffled.includes(i) ? '_' : ch))
 }
 
-/** The word with some letters gone and its translation: type it whole. A clean answer is 2 points, after a hint 1. */
+/**
+ * The word with some letters gone and its translation: tap the missing letters on the alphabet
+ * below (or type them), they fill the gaps in order; the last one checks the word. A clean answer
+ * is 2 points, after a hint 1.
+ */
 export function GapsGame({ words, onFinish, options }: GameProps) {
   const { t } = useTranslation()
   const sound = useSound()
@@ -43,28 +48,47 @@ export function GapsGame({ words, onFinish, options }: GameProps) {
     return { word, mask: hideLetters(word.word) }
   }, [deal])
   const [card, setCard] = useState(make)
-  const [value, setValue] = useState('')
+  // The letters put into the gaps so far, in order.
+  const [filled, setFilled] = useState<string[]>([])
   const [hinted, setHinted] = useState(false)
   const [right, setRight] = useState<boolean | null>(null)
   const scoreRef = useRef(0)
   const [score, setScore] = useState(0)
-  const left = useCountdown(options?.seconds ?? GAPS_SECONDS, () => onFinish(scoreRef.current))
+  const report = useRef({ right: 0, hints: 0 })
+  const left = useCountdown(options?.seconds ?? GAPS_SECONDS, () => onFinish(scoreRef.current, report.current))
 
   function next() {
     setCard(make())
-    setValue('')
+    setFilled([])
     setHinted(false)
     setRight(null)
   }
 
-  function submit(event: FormEvent) {
-    event.preventDefault()
-    if (right !== null || left === 0 || !value.trim()) return
+  const gaps = card.mask.filter((ch) => ch === '_').length
+  /** The word as it stands: the shown letters, and the gaps filled so far. */
+  const shown = (() => {
+    let k = 0
+    return card.mask.map((ch) => (ch === '_' ? (filled[k++] ?? '_') : ch))
+  })()
+
+  function put(letter: string) {
+    if (right !== null || left === 0 || filled.length >= gaps) return
+    const next = [...filled, letter.toLowerCase()]
+    setFilled(next)
+    if (next.length === gaps) {
+      let k = 0
+      check(card.mask.map((ch) => (ch === '_' ? next[k++]! : ch)).join(''))
+    }
+  }
+
+  function check(value: string) {
     const ok = checkTyped(value, card.word.word) === 'exact'
     sound(ok ? 'correct' : 'wrong')
     if (!ok) missed(card.word)
     if (ok) {
       scoreRef.current += hinted ? 1 : 2
+      report.current.right += 1
+      if (hinted) report.current.hints += 1
       setScore(scoreRef.current)
     }
     setRight(ok)
@@ -72,11 +96,32 @@ export function GapsGame({ words, onFinish, options }: GameProps) {
   }
 
   function hint() {
-    const at = card.mask.indexOf('_')
+    // The first gap not filled yet opens.
+    let k = 0
+    const at = card.mask.findIndex((ch) => ch === '_' && k++ === filled.length)
     if (at < 0) return
     setHinted(true)
     setCard({ ...card, mask: card.mask.map((ch, i) => (i === at ? [...card.word.word][i]! : ch)) })
+    if (filled.length === gaps - 1) {
+      let j = 0
+      check(card.mask.map((ch, i) => (i === at ? [...card.word.word][i]! : ch === '_' ? filled[j++]! : ch)).join(''))
+    }
   }
+
+  // Letters typed on a keyboard go in too; Backspace takes the last one back.
+  const keys = useRef({ put, back: () => right === null && setFilled((f) => f.slice(0, -1)) })
+  keys.current = { put, back: () => right === null && setFilled((f) => f.slice(0, -1)) }
+  useEffect(() => {
+    const listener = (event: KeyboardEvent) => {
+      if (event.ctrlKey || event.metaKey || event.altKey) return
+      if (event.key === 'Backspace') {
+        event.preventDefault()
+        keys.current.back()
+      } else if (event.key.length === 1 && lettersOnly(event.key.toUpperCase())) keys.current.put(event.key)
+    }
+    window.addEventListener('keydown', listener)
+    return () => window.removeEventListener('keydown', listener)
+  }, [])
 
   return (
     <div className="flex flex-col gap-4">
@@ -87,30 +132,40 @@ export function GapsGame({ words, onFinish, options }: GameProps) {
           className={cx('relative rounded-control border border-transparent px-5 py-2 font-display text-3xl font-semibold tracking-[0.18em] break-all sm:text-4xl', right === true && 'is-right', right === false && 'is-wrong')}
           aria-label={t('games.gaps.masked')}
         >
-          {right === false ? card.word.word : card.mask.join('')}
+          {right === false
+            ? card.word.word
+            : shown.map((ch, i) => (
+                <span key={i} className={cx(card.mask[i] === '_' && (ch === '_' ? 'text-subtle' : 'text-accent'))}>
+                  {ch}
+                </span>
+              ))}
         </p>
         <p lang="uk" className="text-lg text-muted">{card.word.translation}</p>
-        <form onSubmit={submit} className="flex w-full max-w-sm gap-2">
-          <input
-            className="input text-center text-lg"
-            lang="en"
-            autoFocus
-            autoComplete="off"
-            autoCapitalize="off"
-            spellCheck={false}
-            value={value}
-            onChange={(event) => setValue(event.target.value)}
-            placeholder={t('games.gaps.placeholder')}
-            aria-label={t('games.gaps.placeholder')}
-          />
-          <button type="submit" className="btn btn-primary px-4" aria-label={t('games.check')}>
-            <ArrowRight className="size-5" />
+        {/* The alphabet: a tap puts the letter into the next gap. */}
+        <div className="flex w-full max-w-xl flex-wrap justify-center gap-1.5" aria-label={t('games.gaps.letters')}>
+          {alphabet().map((letter) => (
+            <button
+              key={letter}
+              type="button"
+              lang="en"
+              disabled={right !== null}
+              onClick={() => put(letter)}
+              className="grid h-11 w-9 place-items-center rounded-md bg-elevated font-display text-base font-bold ring-1 ring-line transition-colors hover:ring-accent active:bg-accent/20 sm:w-10"
+            >
+              {letter}
+            </button>
+          ))}
+        </div>
+        <div className="flex flex-wrap justify-center gap-2">
+          <button type="button" className="btn btn-ghost h-9 px-3 text-sm" onClick={() => setFilled((f) => f.slice(0, -1))} disabled={right !== null || filled.length === 0}>
+            <Delete className="size-4" />
+            {t('games.sentence.undo')}
           </button>
-        </form>
-        <button type="button" className="btn btn-ghost h-9 px-3 text-sm" onClick={hint} disabled={right !== null || !card.mask.includes('_')}>
-          <Lightbulb className="size-4 text-coin" />
-          {t('games.gaps.hint')}
-        </button>
+          <button type="button" className="btn btn-ghost h-9 px-3 text-sm" onClick={hint} disabled={right !== null || filled.length >= gaps}>
+            <Lightbulb className="size-4 text-coin" />
+            {t('games.gaps.hint')}
+          </button>
+        </div>
       </Card>
     </div>
   )

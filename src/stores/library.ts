@@ -165,6 +165,9 @@ export const useLibrary = create<LibraryState>()((set, get) => ({
   },
 
   saveWord: async (input, existing) => {
+    // The linked Notion tables have to be known first: a word saved before they are would stay
+    // only here (no Notion page), as happened to the first word added after a listening round.
+    if (!existing && !get().loaded) await get().load()
     const source = existing ? null : sourceFor(get().sources, 'words')
     if (existing) {
       const { error } = await client()
