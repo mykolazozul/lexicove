@@ -1282,7 +1282,8 @@
       "account_required": "Necesitas una cuenta para conectar Notion.",
       "unauthorized": "Inicia sesión.",
       "too_many_sources": "Se pueden vincular hasta 10 tablas."
-    }
+    },
+    "openInNotion": "Abrir en Notion"
   },
   "admin": {
     "storage": {
@@ -1603,7 +1604,12 @@
       "not_in_cloud": "Este libro solo está en el dispositivo de su dueño.",
       "not_found": "Este enlace ya no funciona.",
       "failed": "No se pudo añadir el libro. Inténtalo de nuevo."
-    }
+    },
+    "title": "Compartir",
+    "general": "Al chat general",
+    "friends": "A un amigo",
+    "elsewhere": "Otras apps o copiar el enlace",
+    "sent": "Enviado al chat"
   },
   "person": {
     "decks_one": "Barajas · {{count}}",

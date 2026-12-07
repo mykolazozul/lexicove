@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { AnimatePresence, motion } from 'motion/react'
 import { ArrowLeft, BookText, Captions, Check, CloudOff, Download, Headphones, ImagePlus, Loader2, Monitor, Palette, PenLine, Plus, Share, Sparkles, Trash2, Upload, X } from '../components/icons'
-import { createShare, saveToDevice, sendLink } from '../lib/reader/share'
+import { createShare, saveToDevice } from '../lib/reader/share'
 import { confirmDialog } from '../components/Confirm'
 import { Field, Modal } from '../components/Modal'
 import { ReaderView } from '../components/reader/ReaderView'
@@ -16,6 +16,7 @@ import { subtitlePages, youTubeId } from '../lib/reader/subtitles'
 import { supabase } from '../lib/supabase'
 import { LANG_INFO, TARGET_LANGS, targetLang, type TargetLang } from '../lib/target'
 import { useLibrary } from '../stores/library'
+import { shareLink } from '../components/ShareSheet'
 import { useReader, useReaderLook, type Place, type ReaderDoc, type ReaderTheme } from '../stores/reader'
 import { toast } from '../stores/toast'
 
@@ -178,8 +179,7 @@ function DocCard({ doc, here, onOpen }: { doc: ReaderDoc; here: boolean; onOpen:
     setBusy('share')
     try {
       const url = await createShare(doc.id, '', 0, 0)
-      const sent = await sendLink(url, t('reader.share.bookText', { title: doc.title }))
-      if (sent === 'copied') toast(t('reader.share.copied'), 'ok', '🔗')
+      shareLink(url, t('reader.share.bookText', { title: doc.title }))
     } catch {
       toast(t('errors.generic'), 'error')
     } finally {
@@ -478,8 +478,7 @@ export function ReadPage() {
             onClick={async () => {
               try {
                 const url = await createShare(doc.id, '', doc.progress.chapter ?? 0, doc.progress.block ?? 0)
-                const sent = await sendLink(url, t('reader.share.placeText', { title: doc.title }))
-                if (sent === 'copied') toast(t('reader.share.copied'), 'ok', '🔗')
+                shareLink(url, t('reader.share.placeText', { title: doc.title }))
               } catch {
                 toast(t('errors.generic'), 'error')
               }

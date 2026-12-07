@@ -1,12 +1,13 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { AlertTriangle, Info, Loader2, Plus, RefreshCw, Unplug, X } from '../icons'
+import { AlertTriangle, ExternalLink, Info, Loader2, Plus, RefreshCw, Unplug, X } from '../icons'
 import { canConnectHere, notionCall, notionRedirectUri } from '../../lib/notion'
 import { useLibrary, type Source } from '../../stores/library'
 import { BrandIcon } from '../BrandIcon'
 import { confirmDialog } from '../Confirm'
 import { Badge, Card } from '../ui'
 import { notionErrorText } from './notionErrors'
+import { supabase } from '../../lib/supabase'
 
 export function relativeTime(iso: string, locale: string): string {
   const seconds = Math.round((Date.parse(iso) - Date.now()) / 1000)
@@ -38,6 +39,19 @@ export function NotionPanel({
   const { t, i18n } = useTranslation()
   const { notion, sources, words, rules, syncing, sync, load, refreshNotion, removeSource } = useLibrary()
   const [connecting, setConnecting] = useState(false)
+  // Each linked table's page in Notion (supabase/functions/notion-links).
+  const [links, setLinks] = useState<Record<string, string>>({})
+  const sourceIds = sources.map((source) => source.id).join(',')
+  useEffect(() => {
+    if (!supabase || !sourceIds) return
+    let live = true
+    void supabase.functions.invoke<{ links: Record<string, string> }>('notion-links', { body: {} }).then(({ data }) => {
+      if (live && data?.links) setLinks(data.links)
+    })
+    return () => {
+      live = false
+    }
+  }, [sourceIds])
 
   if (!notion) {
     return (
@@ -126,6 +140,9 @@ export function NotionPanel({
   }
 
   const workspace = notion.workspace?.workspace_name || t('notion.workspaceFallback')
+  // The name of a table (and of the workspace, for the first word table) opens it in Notion.
+  const home = sources.find((source) => source.kind === 'words' && links[source.id]) ?? sources.find((source) => links[source.id])
+  const homeLink = home ? links[home.id] : undefined
   const counts = (source: Source) =>
     (source.kind === 'words' ? words : rules).filter((item) => item.source_id === source.id).length
 
@@ -136,7 +153,16 @@ export function NotionPanel({
           <BrandIcon provider="notion" className="size-5" />
         </span>
         <div className="min-w-0 flex-1">
-          <h3 className="truncate font-semibold">{t('notion.connectedTo', { name: workspace })}</h3>
+          <h3 className="truncate font-semibold">
+            {homeLink ? (
+              <a href={homeLink} target="_blank" rel="noreferrer noopener" className="inline-flex items-center gap-1 hover:text-accent hover:underline" title={t('notion.openInNotion')}>
+                {t('notion.connectedTo', { name: workspace })}
+                <ExternalLink className="size-3.5 shrink-0 opacity-60" />
+              </a>
+            ) : (
+              t('notion.connectedTo', { name: workspace })
+            )}
+          </h3>
           <p className="text-xs text-muted">
             {sources.length === 0 ? t('notion.noSources') : t('notion.sourcesCount', { count: sources.length })}
           </p>
@@ -169,7 +195,14 @@ export function NotionPanel({
             <li key={source.id} className="flex items-center gap-3 px-4 py-3">
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="truncate font-medium">{source.title || t('notion.untitled')}</span>
+                  {links[source.id] ? (
+                    <a href={links[source.id]} target="_blank" rel="noreferrer noopener" className="inline-flex min-w-0 items-center gap-1 truncate font-medium hover:text-accent hover:underline" title={t('notion.openInNotion')}>
+                      <span className="truncate">{source.title || t('notion.untitled')}</span>
+                      <ExternalLink className="size-3.5 shrink-0 opacity-60" />
+                    </a>
+                  ) : (
+                    <span className="truncate font-medium">{source.title || t('notion.untitled')}</span>
+                  )}
                   <Badge tone={source.kind === 'words' ? 'accent' : 'coin'}>{t(`notion.kinds.${source.kind}`)}</Badge>
                 </div>
                 <p className="mt-0.5 text-xs text-muted">

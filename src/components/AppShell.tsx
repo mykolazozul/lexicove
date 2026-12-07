@@ -27,6 +27,7 @@ import { Logo, LogoMark } from './Logo'
 import { AppBanner } from './AppBanner'
 import { Onboarding } from './Onboarding'
 import { Toaster } from './Toaster'
+import { ShareSheet } from './ShareSheet'
 import { confirmDialog } from './Confirm'
 import { NotificationBell } from './NotificationBell'
 import { unreadTotal, useChats } from '../lib/chats'
@@ -195,6 +196,7 @@ export function AppShell() {
       </main>
       <BottomBar />
       <Toaster />
+      <ShareSheet />
       {/* Not over the trial lesson a guest is sent straight into: the tour waits for the next page. */}
       {pathname !== '/learn/trial' && <Onboarding />}
       {userId && (

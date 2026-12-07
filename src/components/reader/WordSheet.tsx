@@ -8,7 +8,8 @@ import { Checkbox } from '../ui'
 import { normalize, translate } from '../../lib/dictionary'
 import { countAdded, requestSync } from '../../lib/focusSync'
 import { momentLink } from '../../lib/videos'
-import { createShare, sendLink } from '../../lib/reader/share'
+import { createShare } from '../../lib/reader/share'
+import { shareLink } from '../ShareSheet'
 import { bookExample, clipSentence, joinExplanation, joinTranslations, tidyPronunciation } from '../../lib/reader/entry'
 import { quick, realExamples, smart, translateSentence, type Example, type Quick, type SmartAnswer } from '../../lib/reader/lookup'
 import { moreAbout, type MoreAboutWord } from '../../lib/reader/more'
@@ -270,8 +271,7 @@ export function WordSheet({
     if (!doc) return
     try {
       const url = await createShare(doc.id, quote, tapped.at?.chapter ?? 0, tapped.at?.block ?? 0)
-      const sent = await sendLink(url, `«${quote.slice(0, 200)}» — ${doc.title}`)
-      if (sent === 'copied') toast(t('reader.share.copied'), 'ok', '🔗')
+      shareLink(url, `«${quote.slice(0, 200)}» — ${doc.title}`)
     } catch {
       toast(t('errors.generic'), 'error')
     }

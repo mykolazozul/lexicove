@@ -17,7 +17,7 @@ type LangInfo = {
 }
 
 export const LANG_INFO: Record<TargetLang, LangInfo> = {
-  en: { flag: '🇬🇧', name: 'English', speech: 'en-US', extra: '' },
+  en: { flag: '🇺🇸', name: 'English', speech: 'en-US', extra: '' },
   es: { flag: '🇪🇸', name: 'Español', speech: 'es-ES', extra: 'ÁÉÍÓÚÜÑ' },
   de: { flag: '🇩🇪', name: 'Deutsch', speech: 'de-DE', extra: 'ÄÖÜ' },
 }

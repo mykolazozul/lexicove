@@ -34,7 +34,8 @@ export function GamesPage() {
             <h2 className="font-display text-xl font-semibold">{t('games.title')}</h2>
             <p className="mt-1 text-sm text-muted">{t('games.subtitle')}</p>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
+          {/* Fixed widths, so picking another level (a longer or shorter name) doesn't move the block. */}
+          <div className="flex flex-wrap items-center gap-2 sm:w-[30rem] sm:flex-nowrap sm:justify-end">
             {!viewer.isGuest && (
               <Segmented
                 label={t('games.source')}
@@ -46,11 +47,14 @@ export function GamesPage() {
                 ]}
               />
             )}
-            {usesDeck && (
+            {/* Kept in place (only hidden) when not used, so nothing beside it moves. */}
+            {(usesDeck || !viewer.isGuest) && (
               <Select
                 label={t('games.level')}
                 value={level}
                 onChange={setLevel}
+                disabled={!usesDeck}
+                className={cx('w-full sm:w-64', !usesDeck && 'max-sm:hidden sm:invisible')}
                 options={DECK_LEVELS.map((value) => ({ value, label: t(`duels.levels.${value}`) }))}
               />
             )}

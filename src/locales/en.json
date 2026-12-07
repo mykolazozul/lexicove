@@ -1281,7 +1281,8 @@
       "account_required": "You need an account to connect Notion.",
       "unauthorized": "Please sign in.",
       "too_many_sources": "Up to 10 tables can be linked."
-    }
+    },
+    "openInNotion": "Open in Notion"
   },
   "admin": {
     "storage": {
@@ -1602,7 +1603,12 @@
       "not_in_cloud": "This book is only on its owner's device.",
       "not_found": "This link no longer works.",
       "failed": "The book couldn't be added. Try again."
-    }
+    },
+    "title": "Share",
+    "general": "To the general chat",
+    "friends": "To a friend",
+    "elsewhere": "Other apps or copy the link",
+    "sent": "Sent to the chat"
   },
   "person": {
     "decks_one": "Decks · {{count}}",
