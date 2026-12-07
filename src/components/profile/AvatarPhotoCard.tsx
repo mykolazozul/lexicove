@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ImagePlus, Loader2, Trash2 } from '../icons'
 import { Card, Avatar } from '../ui'
+import { ImageCropper } from '../ImageCropper'
 import { cx } from '../../lib/cx'
 import { supabase } from '../../lib/supabase'
 import { useAuth } from '../../stores/auth'
@@ -9,21 +10,8 @@ import { useProfile } from '../../stores/profile'
 import { toast } from '../../stores/toast'
 
 const GOOGLE = /^https:\/\/lh\d\.googleusercontent\.com\//
-/** A GIF keeps its frames, so it goes up as it is (up to 3 MB); other pictures become a 512 px WebP. */
+/** A GIF keeps its frames, so it goes up as it is (up to 3 MB); other pictures are cropped to a 512 px WebP. */
 const GIF_LIMIT = 3 * 1024 * 1024
-
-async function squareWebp(file: File): Promise<Blob> {
-  const bitmap = await createImageBitmap(file)
-  const side = Math.min(bitmap.width, bitmap.height)
-  const canvas = document.createElement('canvas')
-  canvas.width = canvas.height = Math.min(512, side)
-  // The middle square of the picture.
-  canvas.getContext('2d')!.drawImage(bitmap, (bitmap.width - side) / 2, (bitmap.height - side) / 2, side, side, 0, 0, canvas.width, canvas.height)
-  bitmap.close()
-  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/webp', 0.88))
-  if (!blob) throw new Error('bad_image')
-  return blob
-}
 
 /**
  * The profile photo: the Google one, one's own picture or GIF, or none (the first letter). The
@@ -37,6 +25,7 @@ export function AvatarPhotoCard() {
   const googlePhoto = [meta?.avatar_url, meta?.picture].find((url) => url && GOOGLE.test(url))
   const input = useRef<HTMLInputElement>(null)
   const [busy, setBusy] = useState<string | null>(null)
+  const [cropping, setCropping] = useState<File | null>(null)
   if (!profile) return null
   const current = profile.avatar_url
   const history = (profile.avatar_history ?? []).filter((url) => url !== current)
@@ -57,14 +46,20 @@ export function AvatarPhotoCard() {
     }
   }
 
-  async function upload(file: File) {
-    if (!supabase || !profile) return
+  /** A picked picture: a GIF goes up as it is (cropping would stop it moving); others are cropped first. */
+  function pick(file: File) {
     if (!file.type.startsWith('image/')) return toast(t('avatarPhoto.notImage'), 'error')
+    if (file.type === 'image/gif') return void upload(file)
+    setCropping(file)
+  }
+
+  async function upload(file: Blob) {
+    if (!supabase || !profile) return
     const gif = file.type === 'image/gif'
     if (gif && file.size > GIF_LIMIT) return toast(t('avatarPhoto.gifTooBig'), 'error')
     setBusy('upload')
     try {
-      const blob = gif ? file : await squareWebp(file)
+      const blob = file
       const path = `${profile.id}/${crypto.randomUUID().replace(/-/g, '')}.${gif ? 'gif' : 'webp'}`
       const { error } = await supabase.storage.from('avatars').upload(path, blob, { contentType: gif ? 'image/gif' : 'image/webp', cacheControl: '31536000' })
       if (error) throw error
@@ -142,7 +137,15 @@ export function AvatarPhotoCard() {
         onChange={(event) => {
           const file = event.target.files?.[0]
           event.target.value = ''
-          if (file) void upload(file)
+          if (file) pick(file)
+        }}
+      />
+      <ImageCropper
+        file={cropping}
+        onCancel={() => setCropping(null)}
+        onDone={(blob) => {
+          setCropping(null)
+          void upload(blob)
         }}
       />
     </Card>

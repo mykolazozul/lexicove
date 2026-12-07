@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { AnimatePresence } from 'motion/react'
 import { ArrowLeft, ArrowRight, ExternalLink, ImagePlus, Loader2 } from '../icons'
 import { PdfPage } from './PdfPage'
+import { ReaderAloud } from './ReaderAloud'
 import { toast } from '../../stores/toast'
 import { WordSheet, type Tapped } from './WordSheet'
 import { normalize } from '../../lib/dictionary'
@@ -476,6 +477,18 @@ export function ReaderView({
           </div>
         )}
       </div>
+      {book && !embedded && (
+        <ReaderAloud
+          chapters={chapters}
+          chapter={Math.min(chapter, Math.max(0, chapters.length - 1))}
+          lang={doc.lang}
+          go={go}
+          scroller={scroller}
+          article={article}
+          original={original && doc.kind === 'pdf'}
+          hidden={Boolean(tapped) || (showPhoto && Boolean(image))}
+        />
+      )}
       <AnimatePresence>
         {tapped && (
           <WordSheet

@@ -2362,6 +2362,11 @@
         "medium": "probable",
         "low": "dudoso"
       }
+    },
+    "aloud": {
+      "start": "Leer en voz alta",
+      "title": "Lectura en voz alta",
+      "stop": "Dejar de leer"
     }
   },
   "appBanner": {
@@ -3058,7 +3063,7 @@
         "text": "Da 10 respuestas correctas."
       },
       "answers_500": {
-        "title": "En calor",
+        "title": "Quinientas respuestas",
         "text": "Da 500 respuestas."
       },
       "answers_10000": {
@@ -3102,7 +3107,7 @@
         "text": "Cumple tu meta diaria 365 días."
       },
       "modes_3": {
-        "title": "Explorador",
+        "title": "Curioso",
         "text": "Prueba 3 modos de estudio distintos."
       },
       "words_10": {
@@ -3114,7 +3119,7 @@
         "text": "Reúne 100 palabras."
       },
       "words_1000": {
-        "title": "Bibliotecario",
+        "title": "Mil palabras",
         "text": "Reúne 1.000 palabras."
       },
       "words_2000": {
@@ -3142,7 +3147,7 @@
         "text": "Gana 3 duelos."
       },
       "duel_win_25": {
-        "title": "Duelista",
+        "title": "Luchador de duelos",
         "text": "Gana 25 duelos."
       },
       "duel_win_100": {
@@ -3182,7 +3187,7 @@
         "text": "Logra tu primer récord en un juego."
       },
       "records_25": {
-        "title": "Plusmarquista",
+        "title": "Coleccionista de récords",
         "text": "Logra 25 récords en juegos."
       },
       "records_50": {
@@ -3194,7 +3199,7 @@
         "text": "Gana 3 juegos con amigos."
       },
       "room_win_25": {
-        "title": "Rey de la sala",
+        "title": "Señor de las salas",
         "text": "Gana 25 juegos con amigos."
       },
       "coop_win_5": {
@@ -3215,7 +3220,18 @@
       }
     },
     "rate": "Lo tiene el {{rate}}% de la gente en Lexicove",
-    "rateHint": "La parte de la gente de aquí que ya lo consiguió"
+    "rateHint": "La parte de la gente de aquí que ya lo consiguió",
+    "groups": {
+      "learning": "Aprendizaje",
+      "habit": "Hábito",
+      "words": "Palabras",
+      "level": "Niveles",
+      "games": "Juegos",
+      "friends": "Con amigos",
+      "secret": "Secretos",
+      "other": "Otros"
+    },
+    "rateShort": "{{rate}}% de la gente"
   },
   "community": {
     "onlineNow": "En línea ahora",
@@ -3737,5 +3753,13 @@
     "delete": "Eliminar el grupo",
     "deleteAsk": "¿Eliminar este grupo?",
     "deleteText": "El grupo y todos sus mensajes desaparecen para todos sus miembros. No se puede deshacer."
+  },
+  "crop": {
+    "title": "Recorta la foto",
+    "done": "Listo",
+    "zoom": "Zoom",
+    "zoomIn": "Acercar",
+    "zoomOut": "Alejar",
+    "hint": "Arrastra la foto para elegir lo que queda en el círculo. Haz zoom con el control, la rueda o dos dedos."
   }
 }

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Check, ImagePlus, Loader2, LogOut, Search, Trash2, Users } from '../icons'
 import { Modal } from '../Modal'
+import { ImageCropper } from '../ImageCropper'
 import { confirmDialog } from '../Confirm'
 import { PersonAvatar } from './People'
 import { admin } from '../../lib/admin'
@@ -39,6 +40,7 @@ export function GroupDialog({ open, group, onClose, onCreated }: { open: boolean
   const [query, setQuery] = useState('')
   const [found, setFound] = useState<Person[]>([])
   const [busy, setBusy] = useState<string | null>(null)
+  const [cropping, setCropping] = useState<File | null>(null)
   const file = useRef<HTMLInputElement>(null)
 
   // Start from the group as it is (or empty for a new one) each time the dialog opens.
@@ -79,10 +81,16 @@ export function GroupDialog({ open, group, onClose, onCreated }: { open: boolean
     })
   }
 
-  async function pickLogo(picked: File) {
+  /** A GIF goes up as it is; other pictures are cropped first. */
+  function chooseLogo(picked: File) {
+    if (picked.type.startsWith('image/') && picked.type !== 'image/gif') return setCropping(picked)
+    void pickLogo(picked)
+  }
+
+  async function pickLogo(picked: Blob, cropped = false) {
     setBusy('logo')
     try {
-      setLogo(await uploadLogo(picked, me))
+      setLogo(await uploadLogo(picked, me, cropped))
     } catch (error) {
       const code = error instanceof Error ? error.message : ''
       toast(t(code === 'gif_too_big' ? 'avatarPhoto.gifTooBig' : code === 'not_image' ? 'avatarPhoto.notImage' : 'groups.failed'), 'error')
@@ -195,7 +203,7 @@ export function GroupDialog({ open, group, onClose, onCreated }: { open: boolean
               onChange={(e) => {
                 const picked = e.target.files?.[0]
                 e.target.value = ''
-                if (picked) void pickLogo(picked)
+                if (picked) chooseLogo(picked)
               }}
             />
           </div>
@@ -247,6 +255,14 @@ export function GroupDialog({ open, group, onClose, onCreated }: { open: boolean
           )}
         </div>
       </div>
+      <ImageCropper
+        file={cropping}
+        onCancel={() => setCropping(null)}
+        onDone={(blob) => {
+          setCropping(null)
+          void pickLogo(blob, true)
+        }}
+      />
     </Modal>
   )
 }

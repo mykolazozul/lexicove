@@ -22,13 +22,13 @@ async function rpc<T>(name: string, args: Record<string, unknown>): Promise<T> {
   return data as T
 }
 
-/** A GIF goes up as it is (up to 3 MB); other pictures become a 256 px square WebP. */
-export async function uploadLogo(file: File, userId: string): Promise<string> {
+/** A GIF goes up as it is (up to 3 MB); a cropped picture as it comes; others become a 256 px square WebP. */
+export async function uploadLogo(file: Blob, userId: string, cropped = false): Promise<string> {
   if (!file.type.startsWith('image/')) throw new Error('not_image')
   const gif = file.type === 'image/gif'
   if (gif && file.size > 3 * 1024 * 1024) throw new Error('gif_too_big')
   let blob: Blob = file
-  if (!gif) {
+  if (!gif && !cropped) {
     const bitmap = await createImageBitmap(file)
     const side = Math.min(bitmap.width, bitmap.height)
     const canvas = document.createElement('canvas')

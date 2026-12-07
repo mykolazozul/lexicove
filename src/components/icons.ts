@@ -131,3 +131,4 @@ export { ArrowDownRightIcon as ArrowDownRight } from '@phosphor-icons/react/dist
 export { ChartLineUpIcon as ChartLine } from '@phosphor-icons/react/dist/csr/ChartLineUp'
 export { CheckCircleIcon as CheckCircle } from '@phosphor-icons/react/dist/csr/CheckCircle'
 export { SubtitlesIcon as Captions } from '@phosphor-icons/react/dist/csr/Subtitles'
+export { MinusIcon as Minus } from '@phosphor-icons/react/dist/csr/Minus'

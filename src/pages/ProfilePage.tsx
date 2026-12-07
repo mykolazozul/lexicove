@@ -10,7 +10,7 @@ import { useViewer } from '../lib/viewer'
 import { useEconomy, useEquipped, type Achievement, type UserStats } from '../stores/economy'
 import { useLibrary } from '../stores/library'
 import { useStudy } from '../stores/study'
-import { AchievementTile } from '../components/AchievementTile'
+import { AchievementTile, groupAchievements } from '../components/AchievementTile'
 import { BadgeButton } from '../components/BadgePicker'
 import { Emoji } from '../components/Emoji'
 
@@ -234,16 +234,28 @@ export function ProfilePage() {
               ]}
             />
           </Card>
-          <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
-            {achievements.filter((achievement) => filter === 'all' || (filter === 'done') === unlocked.has(achievement.id)).map((achievement) => (
-              <AchievementTile
-                key={achievement.id}
-                achievement={achievement}
-                unlockedAt={unlocked.get(achievement.id)}
-                current={metricValue(achievement, stats, viewer.level, summary?.learned ?? 0)}
-              />
+          <div className="flex flex-col gap-5">
+            {groupAchievements(achievements.filter((achievement) => filter === 'all' || (filter === 'done') === unlocked.has(achievement.id))).map((group) => (
+              <div key={group.key}>
+                <h3 className="mb-2 flex items-baseline gap-2 text-sm font-semibold">
+                  {t(`achievements.groups.${group.key}`)}
+                  <span className="text-xs font-normal text-subtle tabular-nums">
+                    {group.items.filter((a) => unlocked.has(a.id)).length}/{group.items.length}
+                  </span>
+                </h3>
+                <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+                  {group.items.map((achievement) => (
+                    <AchievementTile
+                      key={achievement.id}
+                      achievement={achievement}
+                      unlockedAt={unlocked.get(achievement.id)}
+                      current={metricValue(achievement, stats, viewer.level, summary?.learned ?? 0)}
+                    />
+                  ))}
+                </ul>
+              </div>
             ))}
-          </ul>
+          </div>
         </section>
       </Reveal>
     </div>

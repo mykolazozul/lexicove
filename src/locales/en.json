@@ -2352,6 +2352,11 @@
         "medium": "likely",
         "low": "unsure"
       }
+    },
+    "aloud": {
+      "start": "Read aloud",
+      "title": "Reading aloud",
+      "stop": "Stop reading"
     }
   },
   "appBanner": {
@@ -3048,7 +3053,7 @@
         "text": "Give 10 right answers."
       },
       "answers_500": {
-        "title": "Warmed up",
+        "title": "Five hundred answers",
         "text": "Give 500 answers."
       },
       "answers_10000": {
@@ -3092,7 +3097,7 @@
         "text": "Reach your daily goal on 365 days."
       },
       "modes_3": {
-        "title": "Explorer",
+        "title": "Curious",
         "text": "Try 3 different study modes."
       },
       "words_10": {
@@ -3104,7 +3109,7 @@
         "text": "Collect 100 words."
       },
       "words_1000": {
-        "title": "Librarian",
+        "title": "A thousand words",
         "text": "Collect 1,000 words."
       },
       "words_2000": {
@@ -3132,7 +3137,7 @@
         "text": "Win 3 duels."
       },
       "duel_win_25": {
-        "title": "Duelist",
+        "title": "Duel fighter",
         "text": "Win 25 duels."
       },
       "duel_win_100": {
@@ -3172,7 +3177,7 @@
         "text": "Set your first game record."
       },
       "records_25": {
-        "title": "Record holder",
+        "title": "Record collector",
         "text": "Set 25 game records."
       },
       "records_50": {
@@ -3184,7 +3189,7 @@
         "text": "Win 3 games with friends."
       },
       "room_win_25": {
-        "title": "King of the room",
+        "title": "Lord of the rooms",
         "text": "Win 25 games with friends."
       },
       "coop_win_5": {
@@ -3205,7 +3210,18 @@
       }
     },
     "rate": "{{rate}}% of people on Lexicove have it",
-    "rateHint": "The share of people here who have already earned it"
+    "rateHint": "The share of people here who have already earned it",
+    "groups": {
+      "learning": "Learning",
+      "habit": "Habit",
+      "words": "Words",
+      "level": "Levels",
+      "games": "Games",
+      "friends": "With friends",
+      "secret": "Secret",
+      "other": "Other"
+    },
+    "rateShort": "{{rate}}% of people"
   },
   "community": {
     "onlineNow": "Online now",
@@ -3724,5 +3740,13 @@
     "delete": "Delete the group",
     "deleteAsk": "Delete this group?",
     "deleteText": "The group and all its messages go for everyone in it. This can’t be undone."
+  },
+  "crop": {
+    "title": "Crop the photo",
+    "done": "Done",
+    "zoom": "Zoom",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "hint": "Drag the photo to choose what goes in the circle. Zoom with the slider, the wheel or two fingers."
   }
 }
