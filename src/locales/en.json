@@ -412,6 +412,14 @@
         "easy": "Easy",
         "normal": "Normal",
         "hard": "Hard"
+      },
+      "mode": "Mode",
+      "modes": {
+        "choice": "Pick the form",
+        "type": "Type the forms",
+        "truefalse": "True or false",
+        "sentence": "In a sentence",
+        "listen": "By ear"
       }
     },
     "noVoice": "This game needs your device’s voice, and this browser has none. Open Lexicove in Chrome, Edge or Safari to play it.",
@@ -519,6 +527,11 @@
         "name": "Word family",
         "short": "Build new words from a root: help → helpful, helpless",
         "rules": "A root and what the new word should mean: pick the prefix or suffix that makes it. One point a word, 60 seconds. Families of your own words come first."
+      },
+      "verbs": {
+        "name": "Irregular verbs",
+        "short": "go – went – gone: five modes to learn all three forms",
+        "rules": "Pick a mode first: choose the form out of four, type both forms, true or false, fill the gap in a sentence, or by ear. A point for each right answer, 90 seconds. Easy plays the 40 most common verbs, usual 90, hard all 150."
       }
     },
     "truefalse": {
@@ -601,7 +614,25 @@
         "over": "too much"
       }
     },
-    "noBestYet": "No record yet in this setup"
+    "noBestYet": "No record yet in this setup",
+    "verbs": {
+      "englishOnly": "Irregular verbs are for English only.",
+      "check": "Check",
+      "right": "Right",
+      "wrong": "Wrong",
+      "again": "Listen again",
+      "forms": {
+        "past": "Past Simple (2nd form)",
+        "participle": "Past Participle (3rd form)"
+      },
+      "hints": {
+        "choice": "Pick the asked form of the verb.",
+        "type": "Type the 2nd and 3rd forms. Enter moves to the next field.",
+        "truefalse": "Are all three forms right?",
+        "sentence": "Put the verb in the right form.",
+        "listen": "Listen to the form and type the verb it comes from."
+      }
+    }
   },
   "crash": {
     "title": "Something went wrong",
@@ -2587,7 +2618,14 @@
       "color_gold": "Gold name",
       "color_gradient": "Rainbow name",
       "streak_freeze": "Streak freeze",
-      "double_xp": "Double XP"
+      "double_xp": "Double XP",
+      "name_glitch_soft": "Soft glitch",
+      "name_neon": "Neon",
+      "name_shine": "Golden shine",
+      "name_glitch": "Hard glitch",
+      "name_wave": "Wave",
+      "name_fire": "Fire name",
+      "name_holo": "Hologram"
     },
     "describe": {
       "avatar": "An animated avatar instead of a letter in your profile, menus and leaderboards.",

@@ -1218,6 +1218,151 @@
     background-position: 300% 0;
   }
 }
+
+/* ---------- Name effects from the shop (DisplayName, data.effect) ---------- */
+.name-fx {
+  position: relative;
+  display: inline-block;
+}
+/* Glitch: two coloured copies of the name (from data-text) that drift apart and fade back in.
+   Every step is eased and each loop starts and ends at rest, so nothing snaps or cuts off. */
+.name-glitch-soft,
+.name-glitch {
+  color: var(--fg);
+}
+.name-glitch-soft::before,
+.name-glitch-soft::after,
+.name-glitch::before,
+.name-glitch::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  mix-blend-mode: screen;
+  will-change: transform, opacity;
+}
+.name-glitch-soft::before {
+  color: #22d3ee;
+  animation: glitch-soft-a 6s ease-in-out infinite;
+}
+.name-glitch-soft::after {
+  color: #f472b6;
+  animation: glitch-soft-b 6s ease-in-out infinite;
+}
+.name-glitch::before {
+  color: #22d3ee;
+  animation: glitch-hard-a 3.2s ease-in-out infinite;
+}
+.name-glitch::after {
+  color: #f472b6;
+  animation: glitch-hard-b 3.2s ease-in-out infinite;
+}
+@keyframes glitch-soft-a {
+  0%, 78%, 100% { opacity: 0; transform: translateX(0); }
+  84% { opacity: 0.55; transform: translateX(-1px); }
+  90% { opacity: 0.4; transform: translateX(0.5px); }
+}
+@keyframes glitch-soft-b {
+  0%, 80%, 100% { opacity: 0; transform: translateX(0); }
+  86% { opacity: 0.5; transform: translateX(1px); }
+  92% { opacity: 0.35; transform: translateX(-0.5px); }
+}
+@keyframes glitch-hard-a {
+  0%, 100% { opacity: 0.25; transform: translate(0, 0); }
+  20% { opacity: 0.6; transform: translate(-1.5px, 0); }
+  45% { opacity: 0.4; transform: translate(1px, -0.5px); }
+  70% { opacity: 0.65; transform: translate(-2px, 0.5px); }
+}
+@keyframes glitch-hard-b {
+  0%, 100% { opacity: 0.25; transform: translate(0, 0); }
+  25% { opacity: 0.55; transform: translate(1.5px, 0); }
+  55% { opacity: 0.45; transform: translate(-1px, 0.5px); }
+  80% { opacity: 0.6; transform: translate(2px, -0.5px); }
+}
+:is([data-theme="daylight"], [data-theme="arcade"], [data-theme="mono"]) :is(.name-glitch-soft, .name-glitch)::before,
+:is([data-theme="daylight"], [data-theme="arcade"], [data-theme="mono"]) :is(.name-glitch-soft, .name-glitch)::after {
+  mix-blend-mode: multiply;
+}
+/* Neon: a soft glowing tube that breathes. */
+.name-neon {
+  color: #fdf4ff;
+  text-shadow: 0 0 2px #fff, 0 0 6px #f0abfc, 0 0 12px #d946ef;
+  animation: neon-breathe 4s ease-in-out infinite;
+}
+@keyframes neon-breathe {
+  0%, 100% { text-shadow: 0 0 2px #fff, 0 0 6px #f0abfc, 0 0 12px #d946ef; }
+  50% { text-shadow: 0 0 1px #fff, 0 0 4px #f0abfc, 0 0 8px rgb(217 70 239 / 0.6); }
+}
+/* Shine: gold with a light passing over it. */
+.name-shine {
+  background: linear-gradient(100deg, #f59e0b 0%, #fbbf24 40%, #fff7d6 50%, #fbbf24 60%, #f59e0b 100%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: name-shine 4s ease-in-out infinite alternate;
+}
+@keyframes name-shine {
+  from { background-position: 120% 0; }
+  to { background-position: -120% 0; }
+}
+/* Fire: warm colours rising with a flickering glow. */
+.name-fire {
+  background: linear-gradient(0deg, #ef4444, #f97316 40%, #fde047);
+  background-size: 100% 200%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 4px rgb(249 115 22 / 0.55));
+  animation: name-fire 2.4s ease-in-out infinite alternate;
+}
+@keyframes name-fire {
+  from { background-position: 0 0; filter: drop-shadow(0 0 3px rgb(249 115 22 / 0.45)); }
+  to { background-position: 0 100%; filter: drop-shadow(0 -1px 7px rgb(239 68 68 / 0.6)); }
+}
+/* Wave: letters bob one after another. */
+.name-wave {
+  color: #67e8f9;
+}
+.name-wave > span {
+  display: inline-block;
+  animation: name-wave 2.4s ease-in-out infinite;
+  white-space: pre;
+}
+@keyframes name-wave {
+  0%, 60%, 100% { transform: translateY(0); }
+  30% { transform: translateY(-0.12em); }
+}
+/* Holo: a holographic foil that shifts through cool colours. */
+.name-holo {
+  background: linear-gradient(115deg, #c4b5fd, #67e8f9, #f9a8d4, #fde68a, #a7f3d0, #c4b5fd);
+  background-size: 400% 400%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 6px rgb(196 181 253 / 0.45));
+  animation: name-holo 7s ease-in-out infinite alternate;
+}
+@keyframes name-holo {
+  from { background-position: 0% 50%; }
+  to { background-position: 100% 50%; }
+}
+:is([data-theme="daylight"], [data-theme="arcade"], [data-theme="mono"]) .name-neon {
+  color: #a21caf;
+  text-shadow: 0 0 6px rgb(217 70 239 / 0.45);
+}
+:is([data-theme="daylight"], [data-theme="arcade"], [data-theme="mono"]) .name-wave {
+  color: #0891b2;
+}
+@media (prefers-reduced-motion: reduce) {
+  .name-fx,
+  .name-fx::before,
+  .name-fx::after,
+  .name-wave > span {
+    animation: none !important;
+  }
+}
 @keyframes chest-wobble {
   0%,
   70%,

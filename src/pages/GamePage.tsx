@@ -20,7 +20,7 @@ import { gameReward, type GameReward } from '../lib/gameBests'
 import { PlayWithFriends } from '../components/games/PlayWithFriends'
 
 /** Set before a game starts: its length for timed games, and the crossword's size. */
-export type GameOptions = { seconds?: number; size?: 'small' | 'normal' | 'big'; level?: GameLevel }
+export type GameOptions = { seconds?: number; size?: 'small' | 'normal' | 'big'; level?: GameLevel; mode?: string }
 /** How hard a round is: more cards, words or speed (the usual one is 'normal'). */
 export type GameLevel = 'easy' | 'normal' | 'hard'
 /** A game's setting by difficulty: [easy, normal, hard]. */
@@ -49,6 +49,7 @@ export const GAME_COMPONENTS: Record<GameId, ComponentType<GameProps>> = {
   gaps: lazy(importFresh(() => import('../components/games/MoreGames').then((m) => ({ default: m.GapsGame })))),
   translate: lazy(importFresh(() => import('../components/games/MoreGames').then((m) => ({ default: m.TranslateGame })))),
   sentence: lazy(importFresh(() => import('../components/games/MoreGames').then((m) => ({ default: m.SentenceGame })))),
+  verbs: lazy(importFresh(() => import('../components/games/VerbsGame').then((m) => ({ default: m.VerbsGame })))),
   family: lazy(importFresh(() => import('../components/games/FamilyGame').then((m) => ({ default: m.FamilyGame })))),
 }
 

@@ -8,7 +8,7 @@ import { makeCloze, shuffle, type StudyWord } from './study'
 import { supabase } from './supabase'
 import { deckTranslation, LANG_INFO, lettersOnly, targetLang } from './target'
 
-export type GameId = 'pairs' | 'speed' | 'rain' | 'balloons' | 'wordle' | 'crossword' | 'search' | 'anagrams' | 'truefalse' | 'memory' | 'listen' | 'context' | 'gaps' | 'translate' | 'sentence' | 'odd' | 'family'
+export type GameId = 'pairs' | 'speed' | 'rain' | 'balloons' | 'wordle' | 'crossword' | 'search' | 'anagrams' | 'truefalse' | 'memory' | 'listen' | 'context' | 'gaps' | 'translate' | 'sentence' | 'odd' | 'family' | 'verbs'
 
 export type GameMeta = {
   id: GameId
@@ -35,6 +35,8 @@ export type GameMeta = {
   ownList?: boolean
   /** Only when learning English. */
   english?: boolean
+  /** Ways to play it, picked before it starts; the first is the usual one. */
+  modes?: string[]
 }
 
 export const GAMES: GameMeta[] = [
@@ -55,14 +57,16 @@ export const GAMES: GameMeta[] = [
   { id: 'sentence', emoji: '🧱', better: 'higher', needs: 3, examples: true, seconds: 90 },
   { id: 'odd', emoji: '🧐', better: 'higher', needs: 4, topics: true, seconds: 60 },
   { id: 'family', emoji: '🌳', better: 'higher', needs: 1, seconds: 60, ownList: true, english: true },
+  { id: 'verbs', emoji: '🔁', better: 'higher', needs: 1, seconds: 90, ownList: true, english: true, levels: true, modes: ['choice', 'type', 'truefalse', 'sentence', 'listen'] },
 ]
 
 /**
  * Which setup a round was played in, for its records: '' the usual one, otherwise its time and
  * crossword size ("t30", "big", "t120"). A record counts only against the same setup.
  */
-export function gameVariant(meta: GameMeta, options: { seconds?: number; size?: 'small' | 'normal' | 'big'; level?: 'easy' | 'normal' | 'hard' } = {}): string {
+export function gameVariant(meta: GameMeta, options: { seconds?: number; size?: 'small' | 'normal' | 'big'; level?: 'easy' | 'normal' | 'hard'; mode?: string } = {}): string {
   const parts: string[] = []
+  if (meta.modes && options.mode && options.mode !== meta.modes[0] && meta.modes.includes(options.mode)) parts.push(`m${options.mode}`)
   if (meta.levels && options.level && options.level !== 'normal') parts.push(options.level)
   if (meta.seconds && options.seconds && options.seconds !== meta.seconds) parts.push(`t${options.seconds}`)
   if (meta.sizes && options.size && options.size !== 'normal') parts.push(options.size)
@@ -91,6 +95,7 @@ export function variantLabel(variant: string, t: (key: string, options?: Record<
         return seconds >= 60 && seconds % 60 === 0 ? t('games.setup.minutes', { count: seconds / 60 }) : t('games.setup.seconds', { count: seconds })
       }
       if (part === 'easy' || part === 'hard') return t(`games.setup.levels.${part}`)
+      if (part.startsWith('m')) return t(`games.setup.modes.${part.slice(1)}`)
       return t(`games.setup.sizes.${part}`)
     })
     .join(' · ')

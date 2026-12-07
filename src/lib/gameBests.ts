@@ -58,17 +58,48 @@ export async function syncBests(): Promise<void> {
   }
 }
 
+let pinsSyncing = false
+
+/** Pinned games follow the account: the account's list wins; a first list from this device goes up. */
+export async function syncPins(): Promise<void> {
+  const uid = await account()
+  if (!supabase || !uid) return
+  const { data, error } = await supabase.from('game_pins').select('games').maybeSingle()
+  if (error) return
+  const remote = (data?.games as string[] | undefined)?.filter((id) => gameMeta(id as GameId)) as GameId[] | undefined
+  const local = useGames.getState().pinned
+  if (remote) {
+    if (remote.join() !== local.join()) {
+      pinsSyncing = true
+      useGames.setState({ pinned: remote })
+      pinsSyncing = false
+    }
+  } else if (local.length) void supabase.rpc('game_pins_save', { p_games: local })
+}
+
 /** From now on a new best goes to the account as soon as it is set. */
 export function keepBestsSynced(): void {
   if (started) return
   started = true
   useGames.subscribe((state, previous) => {
+    if (state.pinned !== previous.pinned && !pinsSyncing && supabase) {
+      void signedIn().then(async (yes) => {
+        if (yes) await supabase?.rpc('game_pins_save', { p_games: state.pinned })
+      })
+    }
     if (syncing || state.best === previous.best) return
     for (const [key, score] of Object.entries(state.best) as Array<[string, number]>) {
       if (previous.best[key] !== score) void push(key, score)
     }
   })
   void syncBests()
+  void syncPins()
+  // Another device may have pinned something meanwhile.
+  const again = () => {
+    if (document.visibilityState === 'visible') void syncPins()
+  }
+  document.addEventListener('visibilitychange', again)
+  window.addEventListener('focus', again)
 }
 
 export type GameReward = { xp: number; coins: number; best: boolean; first: boolean; all: boolean; tired: boolean }

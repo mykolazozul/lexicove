@@ -21,6 +21,8 @@ export type ShopItem = {
     theme?: string
     pack?: string
     color?: string
+    /** A name effect: glitch-soft, glitch, neon, shine, wave, fire, holo (see .name-fx in index.css). */
+    effect?: string
     minutes?: number
   }
   requires_achievement: string | null

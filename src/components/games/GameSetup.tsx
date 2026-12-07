@@ -5,21 +5,23 @@ import { Modal } from '../Modal'
 import { cx } from '../../lib/cx'
 import { DECK_LEVELS, useGames, type GameMeta, type GameWord } from '../../lib/games'
 import type { GameOptions } from '../../pages/GamePage'
+import { speechReady } from '../../lib/speech'
 
 /** The time choices offered around a game's own length. */
 export function timeChoices(base: number): number[] {
   return [...new Set([30, Math.round(base / 2 / 15) * 15, base, base * 2, 180].filter((s) => s >= 30 && s <= 180))].sort((a, b) => a - b)
 }
 
-function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
+function Chip({ on, onClick, children, disabled }: { on: boolean; onClick: () => void; children: React.ReactNode; disabled?: boolean }) {
   return (
     <button
       type="button"
       role="radio"
       aria-checked={on}
       onClick={onClick}
+      disabled={disabled}
       className={cx(
-        'min-h-9 rounded-full border px-3 py-1.5 text-sm font-semibold transition-colors',
+        'min-h-9 disabled:cursor-not-allowed disabled:opacity-40 rounded-full border px-3 py-1.5 text-sm font-semibold transition-colors',
         on ? 'border-accent bg-accent/12 text-fg ring-2 ring-accent/20' : 'border-line bg-surface text-muted hover:text-fg',
       )}
     >
@@ -91,6 +93,19 @@ export function GameSetup({
           </button>
         </div>
       </div>
+      )}
+
+      {meta.modes && (
+        <div>
+          <p className="mb-2 text-xs font-semibold tracking-wide text-subtle uppercase">{t('games.setup.mode')}</p>
+          <div role="radiogroup" aria-label={t('games.setup.mode')} className="flex flex-wrap gap-1.5">
+            {meta.modes.map((mode) => (
+              <Chip key={mode} on={(options.mode ?? meta.modes![0]) === mode} disabled={mode === 'listen' && !speechReady()} onClick={() => onOptions({ ...options, mode })}>
+                {t(`games.setup.modes.${mode}`)}
+              </Chip>
+            ))}
+          </div>
+        </div>
       )}
 
       {meta.seconds && (

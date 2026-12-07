@@ -413,6 +413,14 @@
         "easy": "Fácil",
         "normal": "Normal",
         "hard": "Difícil"
+      },
+      "mode": "Modo",
+      "modes": {
+        "choice": "Elegir la forma",
+        "type": "Escribir las formas",
+        "truefalse": "Verdadero o falso",
+        "sentence": "En una frase",
+        "listen": "De oído"
       }
     },
     "noVoice": "Este juego necesita la voz del dispositivo y este navegador no tiene ninguna. Abre Lexicove en Chrome, Edge o Safari para jugar.",
@@ -520,6 +528,11 @@
         "name": "Familia de palabras",
         "short": "Forma palabras nuevas desde una raíz: help → helpful, helpless",
         "rules": "Una raíz y lo que debe significar la palabra nueva: elige el prefijo o sufijo que la forma. Un punto por palabra, 60 segundos. Primero las familias de tus propias palabras."
+      },
+      "verbs": {
+        "name": "Verbos irregulares",
+        "short": "go – went – gone: cinco modos para aprender las tres formas",
+        "rules": "Elige un modo antes de empezar: elegir la forma entre cuatro, escribir ambas formas, verdadero o falso, completar una frase o de oído. Un punto por respuesta correcta, 90 segundos. Fácil juega los 40 verbos más comunes, normal 90 y difícil los 150."
       }
     },
     "truefalse": {
@@ -602,7 +615,25 @@
         "over": "demasiado"
       }
     },
-    "noBestYet": "Aún sin récord con esta configuración"
+    "noBestYet": "Aún sin récord con esta configuración",
+    "verbs": {
+      "englishOnly": "Los verbos irregulares son solo para inglés.",
+      "check": "Comprobar",
+      "right": "Correcto",
+      "wrong": "Incorrecto",
+      "again": "Escuchar otra vez",
+      "forms": {
+        "past": "Past Simple (2.ª forma)",
+        "participle": "Past Participle (3.ª forma)"
+      },
+      "hints": {
+        "choice": "Elige la forma pedida del verbo.",
+        "type": "Escribe la 2.ª y la 3.ª forma. Enter pasa al siguiente campo.",
+        "truefalse": "¿Son correctas las tres formas?",
+        "sentence": "Pon el verbo en la forma correcta.",
+        "listen": "Escucha la forma y escribe el verbo del que viene."
+      }
+    }
   },
   "crash": {
     "title": "Algo salió mal",
@@ -2597,7 +2628,14 @@
       "color_gold": "Nombre dorado",
       "color_gradient": "Nombre arcoíris",
       "streak_freeze": "Congelar racha",
-      "double_xp": "XP doble"
+      "double_xp": "XP doble",
+      "name_glitch_soft": "Glitch suave",
+      "name_neon": "Neón",
+      "name_shine": "Brillo dorado",
+      "name_glitch": "Glitch fuerte",
+      "name_wave": "Onda",
+      "name_fire": "Nombre de fuego",
+      "name_holo": "Holograma"
     },
     "describe": {
       "avatar": "Un avatar animado en lugar de una letra en tu perfil, menús y clasificaciones.",

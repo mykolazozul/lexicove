@@ -54,27 +54,42 @@ export function UserAvatar({
 }) {
   const body = avatarBody({ name, url, size, avatar, frame })
   if (level === undefined || size < 28) return body
-  const badge = Math.max(16, Math.round(size * 0.4))
+  // A soft tinted tag at the top right, with a tiny "lv", so it reads as a level and not as a count
+  // of unread messages (those are solid round badges).
+  const height = Math.max(16, Math.round(size * 0.32))
+  const tone = levelTone(level)
   return (
     <span className="relative inline-block shrink-0" style={{ width: size, height: size }}>
       {body}
       <span
-        className={cx('level-badge absolute grid place-items-center rounded-full font-display font-bold text-white tabular-nums ring-2 ring-[var(--bg)]', levelTone(level))}
-        style={{ width: badge, height: badge, right: -badge * 0.18, bottom: -badge * 0.14, fontSize: Math.max(9, badge * 0.52) }}
+        className="absolute inline-flex items-baseline gap-px rounded-[0.4rem] border font-display font-semibold leading-none tabular-nums backdrop-blur-sm"
+        style={{
+          height,
+          top: -height * 0.22,
+          right: -height * 0.4,
+          padding: `0 ${Math.round(height * 0.28)}px`,
+          alignItems: 'center',
+          fontSize: Math.max(10, height * 0.62),
+          color: tone,
+          background: `color-mix(in oklab, ${tone} 16%, var(--elevated))`,
+          borderColor: `color-mix(in oklab, ${tone} 45%, transparent)`,
+        }}
         aria-label={`Level ${level}`}
+        title={`Level ${level}`}
       >
+        {size >= 44 && <span className="opacity-70" style={{ fontSize: '0.72em' }}>lv</span>}
         {level}
       </span>
     </span>
   )
 }
 
-/** The badge warms up with the level: violet, blue, gold, then a glowing fire. */
+/** The tag warms up with the level: violet, blue, gold, then fire. */
 export function levelTone(level: number): string {
-  if (level >= 30) return 'bg-gradient-to-br from-fire to-coin shadow-[0_0_10px_var(--fire)]'
-  if (level >= 15) return 'bg-gradient-to-br from-coin to-fire/80 shadow-[0_0_8px_color-mix(in_oklab,var(--coin)_60%,transparent)]'
-  if (level >= 6) return 'bg-gradient-to-br from-accent-2 to-accent'
-  return 'bg-gradient-to-br from-accent to-accent/70'
+  if (level >= 30) return 'var(--fire)'
+  if (level >= 15) return 'var(--coin)'
+  if (level >= 6) return 'var(--accent-2)'
+  return 'var(--accent)'
 }
 
 function avatarBody({ name, url, size, avatar, frame }: { name: string; url?: string | null; size: number; avatar?: ShopItem; frame?: ShopItem }) {
@@ -102,7 +117,26 @@ export function Banner({ banner, className, children }: { banner?: ShopItem; cla
 /** A name in the equipped colour; "gradient" is an animated rainbow. */
 export function DisplayName({ name, color, className }: { name: string; color?: ShopItem; className?: string }) {
   const value = color?.data.color
+  const effect = color?.data.effect
   if (value === 'gradient') return <span className={cx('name-gradient', className)}>{name}</span>
+  if (effect && /^[a-z-]+$/.test(effect)) {
+    if (effect === 'wave') {
+      return (
+        <span className={cx('name-fx name-wave', className)} aria-label={name}>
+          {Array.from(name).map((letter, index) => (
+            <span key={index} aria-hidden="true" style={{ animationDelay: `${index * 0.08}s` }}>
+              {letter}
+            </span>
+          ))}
+        </span>
+      )
+    }
+    return (
+      <span className={cx('name-fx', `name-${effect}`, className)} data-text={name}>
+        {name}
+      </span>
+    )
+  }
   return (
     <span className={className} style={value ? { color: value } : undefined}>
       {name}
