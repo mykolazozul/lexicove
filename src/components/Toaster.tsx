@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom'
 import { AnimatePresence, motion } from 'motion/react'
 import { useNavigate } from 'react-router'
 import { useTranslation } from 'react-i18next'
@@ -24,7 +25,8 @@ export function Toaster() {
   const dismiss = useToasts((s) => s.dismiss)
   const navigate = useNavigate()
 
-  return (
+  // On the page's top level, so the toasts show over open panels and dialogs too.
+  return createPortal(
     <div
       className="pointer-events-none fixed right-3 bottom-24 left-3 z-[100] flex flex-col items-end gap-2.5 sm:left-auto sm:w-[22rem] lg:right-6 lg:bottom-6"
       aria-live="polite"
@@ -82,6 +84,7 @@ export function Toaster() {
           )
         })}
       </AnimatePresence>
-    </div>
+    </div>,
+    document.body,
   )
 }

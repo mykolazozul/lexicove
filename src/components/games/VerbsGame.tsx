@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { ArrowRight, Check, Volume2, X } from '../icons'
 import { Card } from '../ui'
 import { TimerBar, useCountdown } from './QuizGames'
-import { byLevel, type GameProps } from '../../pages/GamePage'
+import type { GameProps } from '../../pages/GamePage'
 import { useSound } from '../../lib/cosmetics'
 import { cx } from '../../lib/cx'
 import { speak, speechReady } from '../../lib/speech'
@@ -15,6 +15,7 @@ import {
   statementFor,
   VERB_COUNTS,
   verbsFor,
+  verbsFromRoom,
   type Verb,
   type VerbForm,
   type VerbMode,
@@ -35,12 +36,13 @@ export function VerbsGame(props: GameProps) {
 
 type Verdict = { right: boolean; verb: Verb } | null
 
-function VerbRounds({ onFinish, options }: GameProps) {
+function VerbRounds({ words, onFinish, options }: GameProps) {
   const { t, i18n } = useTranslation()
   const sound = useSound()
   const mode: VerbMode = (options?.mode as VerbMode | undefined) ?? 'choice'
   const total = options?.seconds ?? VERB_SECONDS
-  const verbs = useMemo(() => verbsFor(byLevel(options, [...VERB_COUNTS] as [number, number, number]), Math.random), [options])
+  // A duel with friends brings its own verbs, the same for everyone; otherwise the level's, shuffled.
+  const verbs = useMemo(() => verbsFromRoom(words) ?? verbsFor(VERB_COUNTS[options?.level ?? 'normal'], Math.random), [words, options])
   const [at, setAt] = useState(0)
   const verb = verbs[at % verbs.length]!
   const scoreRef = useRef(0)

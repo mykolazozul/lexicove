@@ -201,6 +201,11 @@
       "all": "All",
       "done": "Unlocked",
       "open": "In progress"
+    },
+    "preview": {
+      "title": "Preview: {{name}}",
+      "text": "This is how everyone will see your profile once you buy and wear it. For now only you see it.",
+      "toShop": "Back to the shop"
     }
   },
   "duels": {
@@ -382,7 +387,8 @@
       "levels": {
         "easy": "Easy",
         "normal": "Normal",
-        "hard": "Hard"
+        "hard": "Hard",
+        "all": "All"
       },
       "mode": "Mode",
       "modes": {
@@ -502,7 +508,7 @@
       "verbs": {
         "name": "Irregular verbs",
         "short": "go – went – gone: five modes to learn all three forms",
-        "rules": "Pick a mode first: choose the form out of four, type both forms, true or false, fill the gap in a sentence, or by ear. A point for each right answer, 90 seconds. Easy plays the 40 most common verbs, usual 90, hard all 150."
+        "rules": "Pick a mode first: choose the form out of four, type both forms, true or false, fill the gap in a sentence, or by ear. A point for each right answer, 90 seconds. Easy plays the 40 most common verbs, usual 90, hard 150, and All the full list with the rare ones (221)."
       }
     },
     "truefalse": {
@@ -2652,7 +2658,9 @@
       "quest_not_finished": "This quest isn’t finished yet",
       "already_claimed": "Reward already claimed",
       "unknown": "That didn’t work. Please try again."
-    }
+    },
+    "previewMessage": "Hi! This is how my name looks in the chat.",
+    "previewOnProfile": "See it on your profile"
   },
   "quests": {
     "title": "Quests",

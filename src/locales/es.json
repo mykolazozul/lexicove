@@ -202,6 +202,11 @@
       "all": "Todos",
       "done": "Desbloqueados",
       "open": "En curso"
+    },
+    "preview": {
+      "title": "Vista previa: {{name}}",
+      "text": "Así verán todos tu perfil cuando lo compres y lo lleves. Por ahora solo lo ves tú.",
+      "toShop": "Volver a la tienda"
     }
   },
   "duels": {
@@ -383,7 +388,8 @@
       "levels": {
         "easy": "Fácil",
         "normal": "Normal",
-        "hard": "Difícil"
+        "hard": "Difícil",
+        "all": "Todos"
       },
       "mode": "Modo",
       "modes": {
@@ -503,7 +509,7 @@
       "verbs": {
         "name": "Verbos irregulares",
         "short": "go – went – gone: cinco modos para aprender las tres formas",
-        "rules": "Elige un modo antes de empezar: elegir la forma entre cuatro, escribir ambas formas, verdadero o falso, completar una frase o de oído. Un punto por respuesta correcta, 90 segundos. Fácil juega los 40 verbos más comunes, normal 90 y difícil los 150."
+        "rules": "Elige un modo antes de empezar: elegir la forma entre cuatro, escribir ambas formas, verdadero o falso, completar una frase o de oído. Un punto por respuesta correcta, 90 segundos. Fácil juega los 40 verbos más comunes, normal 90, difícil 150 y Todos la lista completa con los raros (221)."
       }
     },
     "truefalse": {
@@ -2662,7 +2668,9 @@
       "quest_not_finished": "Esta misión aún no está terminada",
       "already_claimed": "Recompensa ya reclamada",
       "unknown": "No ha funcionado. Inténtalo de nuevo."
-    }
+    },
+    "previewMessage": "¡Hola! Así se ve mi nombre en el chat.",
+    "previewOnProfile": "Verlo en tu perfil"
   },
   "quests": {
     "title": "Misiones",

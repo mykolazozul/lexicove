@@ -11,6 +11,7 @@ import { pickRoomWords, ROOM_MAX, RoomError, rooms, type RoomMode } from '../../
 import { useLibrary } from '../../stores/library'
 import { toast } from '../../stores/toast'
 import { Emoji } from '../Emoji'
+import { VERB_COUNTS, verbsForRoom } from '../../lib/irregularVerbs'
 
 /** The player's own words for a game when there are enough, otherwise the mixed starter deck. */
 async function wordsFor(meta: GameMeta): Promise<GameWord[]> {
@@ -106,7 +107,9 @@ export function RoomSetupModal({
     setMode('versus')
   }, [open]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const modes: Array<{ value: RoomMode; icon: typeof Swords }> = [
+  // Irregular verbs are played as a duel: the same verbs for everyone, the best score wins.
+  const verbsDuel = chosen?.id === 'verbs'
+  const modes: Array<{ value: RoomMode; icon: typeof Swords }> = verbsDuel ? [{ value: 'versus', icon: Swords }] : [
     { value: 'versus', icon: Swords },
     { value: 'coop', icon: Users },
     { value: 'race', icon: Zap },
@@ -118,6 +121,12 @@ export function RoomSetupModal({
     setBusy(true)
     try {
       // A race is always played on translations (the speed round's words), whatever game was open.
+      if (chosen.id === 'verbs') {
+        const id = await rooms.create('verbs', verbsForRoom(VERB_COUNTS.normal, Math.random), picked, 'versus')
+        onClose()
+        navigate(`/play/${id}`)
+        return
+      }
       const play = mode === 'race' ? gameMeta('speed')! : chosen
       const pool = words && play.id === game?.id ? words : await wordsFor(play)
       if (pool.length < Math.max(play.needs, mode === 'race' ? 4 : 0)) throw new RoomError('bad_words')
@@ -150,7 +159,7 @@ export function RoomSetupModal({
           <section>
             <p className="type-overline mb-2">{t('rooms.whichGame')}</p>
             <div role="radiogroup" aria-label={t('rooms.whichGame')} className="grid grid-cols-3 gap-2 sm:grid-cols-5">
-              {GAMES.filter((g) => !g.voice && !g.ownList).map((g) => (
+              {GAMES.filter((g) => !g.voice && (!g.ownList || g.id === 'verbs')).map((g) => (
                 <button
                   key={g.id}
                   type="button"

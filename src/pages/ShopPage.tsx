@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { Check, Coins, Lock, Sparkles } from '../components/icons'
+import { Check, Coins, Eye, Lock, Sparkles } from '../components/icons'
 import { Banner, DisplayName, ItemPreview, TitleBadge, UserAvatar } from '../components/cosmetics'
 import { BadgeButton } from '../components/BadgePicker'
 import { ShopChests } from '../components/chests/ShopChests'
@@ -340,6 +340,7 @@ function TryOn({
 }) {
   const { t } = useTranslation()
   const viewer = useViewer()
+  const navigate = useNavigate()
   const look: Equipped = { ...equipped }
   const slot = item ? SLOT_OF[item.kind] : undefined
   if (item && slot) look[slot] = item
@@ -392,6 +393,30 @@ function TryOn({
             <div className="grid place-items-center py-2">
               <ItemPreview item={item} name={viewer.name} url={viewer.avatarUrl} equipped={equipped} />
             </div>
+          )}
+          {item.kind === 'name_color' && (
+            // The name where others see it: in the chat and in a leaderboard.
+            <div className="flex flex-col gap-2 rounded-card border border-line bg-surface p-3">
+              <div className="flex items-start gap-2.5">
+                <UserAvatar name={viewer.name} url={viewer.avatarUrl} size={32} avatar={look.avatar} frame={look.frame} />
+                <div className="min-w-0">
+                  <DisplayName name={viewer.name} color={look.nameColor} className="text-sm font-semibold" />
+                  <p className="text-sm text-muted">{t('shop.previewMessage')}</p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2.5 rounded-control bg-accent/8 px-2.5 py-2">
+                <span className="w-5 text-center font-display text-sm font-semibold text-coin">1</span>
+                <UserAvatar name={viewer.name} url={viewer.avatarUrl} size={24} avatar={look.avatar} frame={look.frame} />
+                <DisplayName name={viewer.name} color={look.nameColor} className="min-w-0 flex-1 truncate text-sm font-semibold" />
+                <span className="text-sm font-semibold tabular-nums">1 240 XP</span>
+              </div>
+            </div>
+          )}
+          {slot && slot !== 'cardBack' && slot !== 'sound' && (
+            <button type="button" className="btn btn-secondary self-start" onClick={() => navigate(`/profile?preview=${item.id}`)}>
+              <Eye className="size-4" />
+              {t('shop.previewOnProfile')}
+            </button>
           )}
           <p className="text-sm text-muted">{t(`shop.describe.${item.kind}`)}</p>
         </div>

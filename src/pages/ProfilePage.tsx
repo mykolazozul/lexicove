@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { Brush, ChartLine, Sparkles, UserPlus } from '../components/icons'
+import { Brush, ChartLine, Eye, ShoppingBag, Sparkles, UserPlus, X } from '../components/icons'
 import { formatNumber } from '../components/charts'
 import { Banner, DisplayName, TitleBadge, UserAvatar } from '../components/cosmetics'
 import { Badge, Card, ProgressBar, Reveal, SectionTitle, Segmented } from '../components/ui'
@@ -43,11 +43,29 @@ function LevelRing({ value, max, size, children }: { value: number; max: number;
   )
 }
 
+/** Which part of the look a shop item changes, for the preview. */
+const PREVIEW_SLOTS: Partial<Record<string, 'avatar' | 'frame' | 'banner' | 'title' | 'nameColor'>> = {
+  avatar: 'avatar',
+  frame: 'frame',
+  banner: 'banner',
+  title: 'title',
+  name_color: 'nameColor',
+}
+
 export function ProfilePage() {
   const { t, i18n } = useTranslation()
   const viewer = useViewer()
-  const equipped = useEquipped()
-  const { stats, achievements, unlocked, loadMine } = useEconomy()
+  const worn = useEquipped()
+  const { stats, achievements, unlocked, loadMine, items, catalogLoaded, loadCatalog } = useEconomy()
+  // ?preview=<item>: the profile as it would look with a shop item on, before buying it.
+  const [params, setParams] = useSearchParams()
+  const previewId = params.get('preview')
+  const preview = previewId ? items.find((item) => item.id === previewId) : undefined
+  const previewSlot = preview ? PREVIEW_SLOTS[preview.kind] : undefined
+  const equipped = preview && previewSlot ? { ...worn, [previewSlot]: preview } : worn
+  useEffect(() => {
+    if (previewId && !catalogLoaded) void loadCatalog()
+  }, [previewId, catalogLoaded, loadCatalog])
   const { summary } = useStudy()
   const [filter, setFilter] = useState<'all' | 'done' | 'open'>('all')
 
@@ -71,6 +89,22 @@ export function ProfilePage() {
 
   return (
     <div className="flex flex-col gap-10">
+      {preview && previewSlot && (
+        <div className="sticky top-2 z-30 -mb-6 flex flex-wrap items-center gap-3 rounded-card border border-accent/40 bg-elevated/95 px-4 py-3 shadow-[var(--shadow-card)] backdrop-blur">
+          <Eye className="size-5 shrink-0 text-accent" />
+          <p className="min-w-0 flex-1 text-sm">
+            <span className="font-semibold">{t('profile.preview.title', { name: t(`shop.items.${preview.id}`) })}</span>
+            <span className="block text-muted">{t('profile.preview.text')}</span>
+          </p>
+          <Link to="/shop" className="btn btn-primary h-9 px-3 text-sm">
+            <ShoppingBag className="size-4" />
+            {t('profile.preview.toShop')}
+          </Link>
+          <button type="button" className="btn btn-ghost h-9 px-2" onClick={() => setParams({})} aria-label={t('common.close')} title={t('common.close')}>
+            <X className="size-4" />
+          </button>
+        </div>
+      )}
       <Reveal>
         <Card padding="p-0" className="overflow-hidden">
           <Banner banner={equipped.banner} className="relative h-32 sm:h-44">

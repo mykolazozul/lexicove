@@ -23,10 +23,10 @@ import { Emoji } from '../components/Emoji'
 /** Set before a game starts: its length for timed games, and the crossword's size. */
 export type GameOptions = { seconds?: number; size?: 'small' | 'normal' | 'big'; level?: GameLevel; mode?: string }
 /** How hard a round is: more cards, words or speed (the usual one is 'normal'). */
-export type GameLevel = 'easy' | 'normal' | 'hard'
+export type GameLevel = 'easy' | 'normal' | 'hard' | 'all'
 /** A game's setting by difficulty: [easy, normal, hard]. */
 export function byLevel<T>(options: GameOptions | undefined, values: [T, T, T]): T {
-  return values[options?.level === 'easy' ? 0 : options?.level === 'hard' ? 2 : 1]
+  return values[options?.level === 'easy' ? 0 : options?.level === 'hard' || options?.level === 'all' ? 2 : 1]
 }
 /** What a game tells about a round besides its score: right answers and hints taken (for the reward). */
 export type GameReport = { right: number; hints?: number }
@@ -191,7 +191,7 @@ export function GameShell({ meta, embedded = false }: { meta: GameMeta; embedded
                   <Play className="size-5" />
                   {t('games.start')}
                 </button>
-                {!viewer.isGuest && !embedded && !meta.ownList && <PlayWithFriends meta={meta} words={words} />}
+                {!viewer.isGuest && !embedded && (!meta.ownList || meta.id === 'verbs') && <PlayWithFriends meta={meta} words={words} />}
               </div>
               {!meta.ownList && <p className="text-xs text-subtle">{fromDeck ? t('games.fromDeck', { count: words.length }) : t('games.fromMine', { count: words.length })}</p>}
             </>

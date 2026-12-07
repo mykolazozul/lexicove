@@ -125,7 +125,7 @@ export function GameSetup({
         <div>
           <p className="mb-2 text-xs font-semibold tracking-wide text-subtle uppercase">{t('games.setup.level')}</p>
           <div role="radiogroup" aria-label={t('games.setup.level')} className="flex flex-wrap gap-1.5">
-            {(['easy', 'normal', 'hard'] as const).map((value) => (
+            {(meta.allLevel ? (['easy', 'normal', 'hard', 'all'] as const) : (['easy', 'normal', 'hard'] as const)).map((value) => (
               <Chip key={value} on={(options.level ?? 'normal') === value} onClick={() => onOptions({ ...options, level: value })}>
                 {t(`games.setup.levels.${value}`)}
               </Chip>

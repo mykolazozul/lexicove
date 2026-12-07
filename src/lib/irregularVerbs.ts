@@ -1,7 +1,7 @@
 // English irregular verbs for the Irregular verbs game (src/components/games/VerbsGame.tsx).
 // Each row: base, past simple, past participle (a "/" gives forms that are both right), Ukrainian,
 // Spanish. Rows are ordered by how common the verb is: the easy level plays the first 40, the
-// usual one the first 90, the hard one all of them.
+// usual one the first 90, the hard one 150, and "all" every one of them, the rare ones too.
 
 export type Verb = { base: string; past: string[]; participle: string[]; uk: string; es: string }
 
@@ -156,14 +156,86 @@ const ROWS: Array<[string, string, string, string, string]> = [
   ['bid', 'bid', 'bid', 'пропонувати ціну', 'pujar'],
   ['forecast', 'forecast', 'forecast', 'прогнозувати', 'pronosticar'],
   ['stick', 'stuck', 'stuck', 'приклеювати', 'pegar'],
+  // Rarer and compound verbs: only the "all" level plays these.
+  ['mistake', 'mistook', 'mistaken', 'помилятися, плутати', 'confundir'],
+  ['overtake', 'overtook', 'overtaken', 'обганяти', 'adelantar'],
+  ['rewrite', 'rewrote', 'rewritten', 'переписувати', 'reescribir'],
+  ['misunderstand', 'misunderstood', 'misunderstood', 'неправильно зрозуміти', 'malinterpretar'],
+  ['withhold', 'withheld', 'withheld', 'утримувати, приховувати', 'retener'],
+  ['withstand', 'withstood', 'withstood', 'витримувати', 'resistir'],
+  ['uphold', 'upheld', 'upheld', 'підтримувати, відстоювати', 'mantener, defender'],
+  ['undo', 'undid', 'undone', 'скасовувати, розв’язувати', 'deshacer'],
+  ['overdo', 'overdid', 'overdone', 'перестаратися', 'exagerar'],
+  ['oversleep', 'overslept', 'overslept', 'проспати', 'quedarse dormido'],
+  ['overhear', 'overheard', 'overheard', 'підслухати', 'oír por casualidad'],
+  ['outdo', 'outdid', 'outdone', 'перевершити', 'superar'],
+  ['outgrow', 'outgrew', 'outgrown', 'вирости з', 'quedarse pequeño'],
+  ['outrun', 'outran', 'outrun', 'обігнати', 'dejar atrás'],
+  ['foretell', 'foretold', 'foretold', 'передрікати', 'predecir'],
+  ['spill', 'spilt/spilled', 'spilt/spilled', 'розливати', 'derramar'],
+  ['spoil', 'spoilt/spoiled', 'spoilt/spoiled', 'псувати', 'estropear'],
+  ['shed', 'shed', 'shed', 'скидати, проливати', 'derramar, mudar'],
+  ['fit', 'fit/fitted', 'fit/fitted', 'пасувати, підходити', 'encajar'],
+  ['prove', 'proved', 'proven/proved', 'доводити', 'demostrar'],
+  ['sew', 'sewed', 'sewn/sewed', 'шити', 'coser'],
+  ['mow', 'mowed', 'mown/mowed', 'косити', 'cortar el césped'],
+  ['speed', 'sped/speeded', 'sped/speeded', 'мчати', 'acelerar'],
+  ['rid', 'rid', 'rid', 'позбавляти', 'librar'],
+  ['wet', 'wet/wetted', 'wet/wetted', 'мочити', 'mojar'],
+  ['lean', 'leant/leaned', 'leant/leaned', 'спиратися, нахилятися', 'apoyarse'],
+  ['dwell', 'dwelt/dwelled', 'dwelt/dwelled', 'мешкати, зосереджуватися', 'morar'],
+  ['knit', 'knit/knitted', 'knit/knitted', 'в’язати', 'tejer'],
+  ['string', 'strung', 'strung', 'нанизувати', 'ensartar'],
+  ['stride', 'strode', 'stridden', 'крокувати', 'dar zancadas'],
+  ['swell', 'swelled', 'swollen/swelled', 'набрякати', 'hincharse'],
+  ['thrive', 'thrived/throve', 'thrived/thriven', 'процвітати', 'prosperar'],
+  ['forsake', 'forsook', 'forsaken', 'покидати', 'abandonar'],
+  ['behold', 'beheld', 'beheld', 'узріти', 'contemplar'],
+  ['abide', 'abode/abided', 'abode/abided', 'дотримуватися, терпіти', 'acatar'],
+  ['wed', 'wed/wedded', 'wed/wedded', 'одружуватися', 'casarse'],
+  ['slay', 'slew', 'slain', 'убивати', 'matar'],
+  ['smite', 'smote', 'smitten', 'вражати', 'golpear'],
+  ['cleave', 'cleft/clove', 'cleft/cloven', 'розколювати', 'hender'],
+  ['hew', 'hewed', 'hewn/hewed', 'рубати', 'talar'],
+  ['rend', 'rent', 'rent', 'роздирати', 'desgarrar'],
+  ['beget', 'begot', 'begotten', 'породжувати', 'engendrar'],
+  ['beseech', 'besought/beseeched', 'besought/beseeched', 'благати', 'suplicar'],
+  ['befall', 'befell', 'befallen', 'спіткати', 'acontecer'],
+  ['shear', 'sheared', 'shorn/sheared', 'стригти', 'esquilar'],
+  ['sling', 'slung', 'slung', 'жбурляти, вішати через плече', 'lanzar'],
+  ['slink', 'slunk', 'slunk', 'крастися', 'escabullirse'],
+  ['slit', 'slit', 'slit', 'розрізати', 'rajar'],
+  ['strew', 'strewed', 'strewn/strewed', 'розкидати', 'esparcir'],
+  ['plead', 'pled/pleaded', 'pled/pleaded', 'благати, заявляти в суді', 'alegar'],
+  ['partake', 'partook', 'partaken', 'брати участь', 'participar'],
+  ['babysit', 'babysat', 'babysat', 'доглядати дитину', 'cuidar niños'],
+  ['proofread', 'proofread', 'proofread', 'вичитувати', 'corregir pruebas'],
+  ['input', 'input/inputted', 'input/inputted', 'вводити (дані)', 'introducir'],
+  ['override', 'overrode', 'overridden', 'скасовувати, переважати', 'anular'],
+  ['mislay', 'mislaid', 'mislaid', 'загубити, поклавши не туди', 'extraviar'],
+  ['unwind', 'unwound', 'unwound', 'розмотувати, відпочивати', 'relajarse'],
+  ['overthrow', 'overthrew', 'overthrown', 'скидати (владу)', 'derrocar'],
+  ['sunburn', 'sunburnt/sunburned', 'sunburnt/sunburned', 'обгоріти на сонці', 'quemarse al sol'],
+  ['overcast', 'overcast', 'overcast', 'затьмарювати', 'nublar'],
+  ['forgo', 'forwent', 'forgone', 'відмовлятися від', 'renunciar'],
+  ['inlay', 'inlaid', 'inlaid', 'інкрустувати', 'incrustar'],
+  ['retell', 'retold', 'retold', 'переказувати', 'volver a contar'],
+  ['rebuild', 'rebuilt', 'rebuilt', 'відбудовувати', 'reconstruir'],
+  ['redo', 'redid', 'redone', 'переробляти', 'rehacer'],
+  ['remake', 'remade', 'remade', 'переробляти, знімати рімейк', 'rehacer'],
+  ['resell', 'resold', 'resold', 'перепродувати', 'revender'],
+  ['repay', 'repaid', 'repaid', 'повертати борг', 'devolver'],
+  ['outbid', 'outbid', 'outbid', 'перебити ціну', 'pujar más'],
+  ['misspell', 'misspelt/misspelled', 'misspelt/misspelled', 'писати з помилкою', 'escribir mal'],
+  ['handwrite', 'handwrote', 'handwritten', 'писати від руки', 'escribir a mano'],
 ]
 
 const split = (forms: string) => forms.split('/')
 
-export const VERBS: Verb[] = ROWS.map(([base, past, participle, uk, es]) => ({ base, past: split(past), participle: split(participle), uk, es }))
+export const VERBS: Verb[] = ROWS.filter((row, index) => ROWS.findIndex((other) => other[0] === row[0]) === index).map(([base, past, participle, uk, es]) => ({ base, past: split(past), participle: split(participle), uk, es }))
 
-/** How many of the verbs each level plays: easy, usual, hard. */
-export const VERB_COUNTS = [40, 90, VERBS.length] as const
+/** How many of the verbs each level plays: easy, usual, hard, and all of them with the rare ones. */
+export const VERB_COUNTS = { easy: 40, normal: 90, hard: 150, all: VERBS.length } as const
 
 export type VerbForm = 'past' | 'participle'
 export type VerbMode = 'choice' | 'type' | 'truefalse' | 'sentence' | 'listen'
@@ -248,4 +320,25 @@ export function sentenceFor(verb: Verb, random: () => number): { text: string; f
   const frames = form === 'past' ? PAST_FRAMES : PARTICIPLE_FRAMES
   const frame = frames[Math.floor(random() * frames.length)]!
   return { text: frame.replace('{base}', verb.base), form, answers: verb[form] }
+}
+
+/** Marks the words of a duel room as irregular verbs (see verbsForRoom / verbsFromRoom). */
+const ROOM_MARK = 'irregular-verb'
+
+/**
+ * The verbs of a duel with friends, as room words: everyone in the room plays the same verbs in
+ * the same order. A room holds 80 words at most, so it takes 60 of the level's verbs.
+ */
+export function verbsForRoom(count: number, random: () => number): Array<{ id: string; word: string; translation: string; pronunciation: string; examples: string; explanation: string; category: string }> {
+  return verbsFor(count, random)
+    .slice(0, 60)
+    .map((verb) => ({ id: verb.base, word: verb.base, translation: `${verb.past.join('/')} · ${verb.participle.join('/')}`, pronunciation: '', examples: '', explanation: '', category: ROOM_MARK }))
+}
+
+/** The verbs of a duel room, in its order; null when the words aren't a duel's verbs. */
+export function verbsFromRoom(words: ReadonlyArray<{ word: string; category?: string }>): Verb[] | null {
+  if (!words.length || words.some((w) => w.category !== ROOM_MARK)) return null
+  const byBase = new Map(VERBS.map((verb) => [verb.base, verb]))
+  const list = words.map((w) => byBase.get(w.word)).filter((verb): verb is Verb => Boolean(verb))
+  return list.length ? list : null
 }
