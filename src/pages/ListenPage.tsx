@@ -29,6 +29,7 @@ import { useLibrary } from '../stores/library'
 import { useReader, type ReaderDoc } from '../stores/reader'
 import { toast } from '../stores/toast'
 import type { Chapter } from '../lib/reader/parse'
+import { Comprehension } from '../components/listen/Comprehension'
 
 const COUNT = 8
 const MODES: ListenMode[] = ['dictation', 'gaps', 'which', 'order']
@@ -247,6 +248,8 @@ export function ListenPage() {
             </Link>
           </div>
         </Card>
+        {/* Did the meaning come through, beyond the words? Gemini's three questions. */}
+        {!viewer.isGuest && <Comprehension sentences={items.map((i) => i.sentence)} lang={doc.lang} />}
       </div>
     )
   }

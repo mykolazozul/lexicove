@@ -102,9 +102,32 @@ export function startFriendPulse(): () => void {
   const timer = setInterval(() => void beat(), 15_000)
   const back = () => void beat()
   document.addEventListener('visibilitychange', back)
+
+  // Live: a note for me (a record beaten, an invite, a friend request) or a new chat message comes
+  // over the socket at once; the 15-second pulse stays as the safety net and for who's online.
+  let live: ReturnType<NonNullable<typeof supabase>['channel']> | null = null
+  let chatsSoon: ReturnType<typeof setTimeout> | null = null
+  void supabase?.auth.getSession().then(({ data }) => {
+    const uid = data.session?.user.id
+    if (!uid || stopped || !supabase) return
+    live = supabase
+      .channel('me:' + uid)
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'notes', filter: 'user_id=eq.' + uid }, () => void beat())
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'chat_messages' }, (payload) => {
+        // A burst of messages is one reload of the list.
+        if ((payload.new as { user_id?: string }).user_id === uid || chatsSoon) return
+        chatsSoon = setTimeout(() => {
+          chatsSoon = null
+          void useChats.getState().load()
+        }, 600)
+      })
+      .subscribe()
+  })
   return () => {
     stopped = true
     clearInterval(timer)
+    if (chatsSoon) clearTimeout(chatsSoon)
     document.removeEventListener('visibilitychange', back)
+    if (live) void supabase?.removeChannel(live)
   }
 }

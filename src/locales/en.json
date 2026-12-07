@@ -3370,5 +3370,22 @@
     "unread_other": "{{count}} new messages",
     "open": "The general room and your private chats",
     "back": "Back to chats"
+  },
+  "comprehension": {
+    "title": "Did you get the meaning?",
+    "subtitle": "Three questions on what you heard, made and checked by Gemini",
+    "start": "Ask me 3 questions",
+    "making": "Gemini is reading the passage…",
+    "off": "Questions on the passage need Gemini.",
+    "addKey": "Add your free key in Settings",
+    "failed": "Gemini didn’t answer. Try again in a moment.",
+    "ownWords": "Answer in your own words, one or two sentences. Gemini checks the meaning, not the grammar.",
+    "placeholder": "Your answer…",
+    "check": "Check my answer",
+    "right": "Right",
+    "partly": "Partly right",
+    "wrong": "Not quite",
+    "better": "Said well",
+    "result": "{{right}} of {{total}} — understood"
   }
 }

@@ -3381,5 +3381,22 @@
     "unread_other": "{{count}} mensajes nuevos",
     "open": "La sala general y tus chats privados",
     "back": "Volver a los chats"
+  },
+  "comprehension": {
+    "title": "¿Captaste el sentido?",
+    "subtitle": "Tres preguntas sobre lo que oíste, hechas y corregidas por Gemini",
+    "start": "Hazme 3 preguntas",
+    "making": "Gemini está leyendo el fragmento…",
+    "off": "Las preguntas de comprensión necesitan Gemini.",
+    "addKey": "Añade tu clave gratuita en Ajustes",
+    "failed": "Gemini no respondió. Inténtalo de nuevo en un momento.",
+    "ownWords": "Responde con tus palabras, una o dos frases. Gemini revisa el sentido, no la gramática.",
+    "placeholder": "Tu respuesta…",
+    "check": "Revisar mi respuesta",
+    "right": "Correcto",
+    "partly": "En parte",
+    "wrong": "No del todo",
+    "better": "Bien dicho",
+    "result": "{{right}} de {{total}}: entendido"
   }
 }

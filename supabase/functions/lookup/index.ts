@@ -10,6 +10,10 @@
 //
 // "examples": real sentences with human translations from Tatoeba (no key; it has no CORS, so
 // it goes through here).
+//
+// "quiz": three questions on a passage heard in the listening practice — two to choose from and
+// one to answer in one's own words; "grade": Gemini checks that answer against the passage.
+// Same keys and daily share as "smart"; quizzes are cached for everyone.
 
 import { createClient } from 'npm:@supabase/supabase-js@2'
 
@@ -72,8 +76,8 @@ Deno.serve(async (req) => {
     if (!who.user || who.user.is_anonymous) throw new HttpError(401, 'unauthorized')
 
     const text = await req.text()
-    if (text.length > 4000) throw new HttpError(413, 'too_large')
-    const body = JSON.parse(text || '{}') as { action?: unknown; word?: unknown; sentence?: unknown; target?: unknown; from?: unknown; key?: unknown }
+    if (text.length > 12000) throw new HttpError(413, 'too_large')
+    const body = JSON.parse(text || '{}') as { action?: unknown; word?: unknown; sentence?: unknown; target?: unknown; from?: unknown; key?: unknown; passage?: unknown; question?: unknown; answer?: unknown; sample?: unknown }
 
     if (body.action === 'key') {
       const key = typeof body.key === 'string' ? body.key.trim() : ''
@@ -84,6 +88,31 @@ Deno.serve(async (req) => {
       const { error } = await admin.rpc('ai_store_key', { p_user: who.user.id, p_key: key })
       if (error) throw error
       return reply(200, { ok: true })
+    }
+
+    if (body.action === 'quiz' || body.action === 'grade') {
+      const passage = typeof body.passage === 'string' ? body.passage.trim().replace(/\s+/g, ' ').slice(0, 6000) : ''
+      if (passage.length < 80) throw new HttpError(400, 'too_short')
+      const quizFrom = typeof body.from === 'string' && body.from in SOURCES ? body.from : 'en'
+      const quizTarget = typeof body.target === 'string' && body.target in LANGUAGES ? body.target : 'uk'
+      const key = await keyFor(who.user.id)
+      if (!key.key) return reply(200, { available: false })
+      if (body.action === 'quiz') {
+        const cacheKey = await sha256(`quiz1|${quizFrom}|${quizTarget}|${passage}`)
+        const { data: cached } = await admin.from('lookup_cache').select('result').eq('key', cacheKey).maybeSingle()
+        if (cached) return reply(200, { available: true, result: cached.result })
+        if (!(await take(who.user.id, key.own))) return reply(200, { available: true, limited: true })
+        const result = await quiz(key.key, passage, SOURCES[quizFrom]!.name, LANGUAGES[quizTarget]!.name)
+        if (!result) return reply(200, { available: true, failed: true })
+        await admin.from('lookup_cache').upsert({ key: cacheKey, result })
+        return reply(200, { available: true, result })
+      }
+      const question = clip(body.question, 400)
+      const answer = clip(body.answer, 600)
+      if (!question || !answer) throw new HttpError(400, 'bad_answer')
+      if (!(await take(who.user.id, key.own))) return reply(200, { available: true, limited: true })
+      const result = await grade(key.key, passage, question, answer, clip(body.sample, 400), SOURCES[quizFrom]!.name, LANGUAGES[quizTarget]!.name)
+      return reply(200, result ? { available: true, result } : { available: true, failed: true })
     }
 
     const word = typeof body.word === 'string' ? body.word.trim().replace(/\s+/g, ' ') : ''
@@ -124,6 +153,106 @@ Deno.serve(async (req) => {
     return reply(status, { error: error instanceof HttpError ? error.code : 'internal_error' })
   }
 })
+
+/** The key to use: one's own, or the owner's for the people allowed it. */
+async function keyFor(user: string): Promise<{ key: string | null; own: boolean }> {
+  const { data: keys, error } = await admin.rpc('ai_key_for', { p_user: user })
+  if (error) throw error
+  const own = (keys as { key: string | null } | null)?.key ?? null
+  const shared = (keys as { owner_key?: boolean } | null)?.owner_key ? (Deno.env.get('GEMINI_API_KEY') ?? null) : null
+  return { key: own ?? shared, own: Boolean(own) }
+}
+
+/** One look-up from the day's share. */
+async function take(user: string, own: boolean): Promise<boolean> {
+  const { data, error } = await admin.rpc('lookup_take', { p_user: user, p_limit: own ? DAILY_OWN : DAILY_SHARED })
+  if (error) throw error
+  return Boolean(data)
+}
+
+/** Asks the models in turn (a busy or over-limit one makes way for the next) for JSON of a schema. */
+async function askJson(key: string, prompt: string, schema: unknown): Promise<unknown | null> {
+  const model = Deno.env.get('GEMINI_MODEL') || 'gemini-flash-latest'
+  const models = [...new Set([model, 'gemini-flash-lite-latest', 'gemini-2.5-flash', 'gemini-2.5-flash-lite'])]
+  for (const name of models) {
+    const response = await ask(key, name, prompt, schema)
+    if (response.ok) {
+      const data = (await response.json()) as { candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }> }
+      try {
+        return JSON.parse(data.candidates?.[0]?.content?.parts?.map((p) => p.text ?? '').join('') ?? '')
+      } catch {
+        return null
+      }
+    }
+    console.error('gemini', name, response.status, (await response.text()).slice(0, 200))
+    if (![404, 429, 500, 503].includes(response.status)) return null
+  }
+  return null
+}
+
+type Quiz = {
+  choice: Array<{ question: string; options: string[]; answer: number; why: string }>
+  open: { question: string; sample: string }
+}
+
+async function quiz(key: string, passage: string, source: string, language: string): Promise<Quiz | null> {
+  const prompt = [
+    `A learner whose language is ${language} has just listened to this ${source} passage: "${passage}".`,
+    `Write three ${source} questions that check they understood it (the meaning, not single words), in simple ${source} that a learner can follow.`,
+    `"choice": two questions, each with "options" — four short answers, exactly one right ("answer" is its index, 0 to 3) — and "why": one sentence in ${language} saying why, quoting the passage.`,
+    `"open": one question to answer in one's own words in one or two sentences, with "sample": a good short answer in ${source}.`,
+    'Ask only about what the passage says.',
+  ].join(' ')
+  const schema = {
+    type: 'OBJECT',
+    properties: {
+      choice: {
+        type: 'ARRAY',
+        items: {
+          type: 'OBJECT',
+          properties: { question: { type: 'STRING' }, options: { type: 'ARRAY', items: { type: 'STRING' } }, answer: { type: 'INTEGER' }, why: { type: 'STRING' } },
+          required: ['question', 'options', 'answer', 'why'],
+        },
+      },
+      open: { type: 'OBJECT', properties: { question: { type: 'STRING' }, sample: { type: 'STRING' } }, required: ['question', 'sample'] },
+    },
+    required: ['choice', 'open'],
+  }
+  const raw = (await askJson(key, prompt, schema)) as Partial<Quiz> | null
+  if (!raw || !Array.isArray(raw.choice) || !raw.open) return null
+  const choice = raw.choice
+    .map((c) => ({
+      question: clip(c?.question, 300),
+      options: Array.isArray(c?.options) ? c.options.map((o) => clip(o, 200)).filter(Boolean).slice(0, 4) : [],
+      answer: Number(c?.answer),
+      why: clip(c?.why, 400),
+    }))
+    .filter((c) => c.question && c.options.length === 4 && Number.isInteger(c.answer) && c.answer >= 0 && c.answer < 4)
+    .slice(0, 2)
+  const open = { question: clip(raw.open.question, 300), sample: clip(raw.open.sample, 400) }
+  return choice.length && open.question ? { choice, open } : null
+}
+
+type Grade = { score: number; feedback: string; better: string }
+
+async function grade(key: string, passage: string, question: string, answer: string, sample: string, source: string, language: string): Promise<Grade | null> {
+  const prompt = [
+    `A learner whose language is ${language} listened to this ${source} passage: "${passage}".`,
+    `Question: "${question}". A good answer would be like: "${sample}". The learner answered: "${answer}".`,
+    'Judge whether the answer shows they understood, not grammar. "score": 2 if right, 1 if partly, 0 if wrong or off the point.',
+    `"feedback": one or two kind sentences in ${language}: what was right, what was missed, and one language mistake if any.`,
+    `"better": the learner's answer said correctly in natural ${source}, keeping their idea (or the right answer if theirs was wrong).`,
+  ].join(' ')
+  const schema = {
+    type: 'OBJECT',
+    properties: { score: { type: 'INTEGER' }, feedback: { type: 'STRING' }, better: { type: 'STRING' } },
+    required: ['score', 'feedback', 'better'],
+  }
+  const raw = (await askJson(key, prompt, schema)) as Partial<Grade> | null
+  if (!raw) return null
+  const score = Math.max(0, Math.min(2, Math.round(Number(raw.score) || 0)))
+  return { score, feedback: clip(raw.feedback, 600), better: clip(raw.better, 400) }
+}
 
 async function sha256(text: string): Promise<string> {
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text))
@@ -166,7 +295,7 @@ async function gemini(key: string, word: string, sentence: string, language: str
   return readSmart(response, word, passage)
 }
 
-function ask(key: string, model: string, prompt: string): Promise<Response> {
+function ask(key: string, model: string, prompt: string, schema: unknown = SMART_SCHEMA): Promise<Response> {
   return fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
@@ -175,23 +304,25 @@ function ask(key: string, model: string, prompt: string): Promise<Response> {
       generationConfig: {
         temperature: 0.2,
         responseMimeType: 'application/json',
-        responseSchema: {
-          type: 'OBJECT',
-          properties: {
-            lemma: { type: 'STRING' },
-            translation: { type: 'STRING' },
-            alternatives: { type: 'ARRAY', items: { type: 'STRING' } },
-            partOfSpeech: { type: 'STRING' },
-            level: { type: 'STRING' },
-            meaning: { type: 'STRING' },
-            note: { type: 'STRING' },
-            examples: { type: 'ARRAY', items: { type: 'OBJECT', properties: { en: { type: 'STRING' }, tr: { type: 'STRING' } }, required: ['en', 'tr'] } },
-          },
-          required: ['lemma', 'translation', 'meaning', 'examples'],
-        },
+        responseSchema: schema,
       },
     }),
   })
+}
+
+const SMART_SCHEMA = {
+  type: 'OBJECT',
+  properties: {
+    lemma: { type: 'STRING' },
+    translation: { type: 'STRING' },
+    alternatives: { type: 'ARRAY', items: { type: 'STRING' } },
+    partOfSpeech: { type: 'STRING' },
+    level: { type: 'STRING' },
+    meaning: { type: 'STRING' },
+    note: { type: 'STRING' },
+    examples: { type: 'ARRAY', items: { type: 'OBJECT', properties: { en: { type: 'STRING' }, tr: { type: 'STRING' } }, required: ['en', 'tr'] } },
+  },
+  required: ['lemma', 'translation', 'meaning', 'examples'],
 }
 
 async function readSmart(response: Response, word: string, passage: boolean): Promise<Smart | null> {
