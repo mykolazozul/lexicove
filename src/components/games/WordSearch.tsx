@@ -6,7 +6,7 @@ import { GameBar } from './QuizGames'
 import { useSound } from '../../lib/cosmetics'
 import { cx } from '../../lib/cx'
 import { buildWordSearch, lineBetween, snapLine } from '../../lib/games'
-import type { GameProps } from '../../pages/GamePage'
+import { byLevel, type GameProps } from '../../pages/GamePage'
 
 const COLOURS = ['bg-accent/30', 'bg-success/30', 'bg-coin/30', 'bg-fire/30', 'bg-accent-2/30', 'bg-xp/30', 'bg-danger/25']
 
@@ -14,10 +14,11 @@ const COLOURS = ['bg-accent/30', 'bg-success/30', 'bg-coin/30', 'bg-fire/30', 'b
  * The English words hide in a square of letters; the clues are their translations. Tap the first
  * letter of a word, then its last. The time is the score.
  */
-export function WordSearch({ words, onFinish }: GameProps) {
+export function WordSearch({ words, onFinish, options }: GameProps) {
   const { t } = useTranslation()
   const sound = useSound()
-  const puzzle = useMemo(() => buildWordSearch(words.map((w) => ({ word: w.word, clue: w.translation })), 10, 7), [words])
+  const [size, count] = byLevel(options, [[8, 5], [10, 7], [12, 9]] as [number, number][] as unknown as [[number, number], [number, number], [number, number]])
+  const puzzle = useMemo(() => buildWordSearch(words.map((w) => ({ word: w.word, clue: w.translation })), size, count), [words, size, count])
   const started = useRef(Date.now())
   const [seconds, setSeconds] = useState(0)
   const [found, setFound] = useState<string[]>([])

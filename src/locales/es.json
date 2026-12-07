@@ -407,7 +407,13 @@
       "use_one": "Jugar con {{count}} palabra",
       "use_other": "Jugar con {{count}} palabras",
       "ownRecord": "{{setup}} tiene sus propios récords: tú y tus amigos solo se comparan con la misma configuración.",
-      "usualRecord": "Configuración habitual: los récords cuentan para la clasificación."
+      "usualRecord": "Configuración habitual: los récords cuentan para la clasificación.",
+      "level": "Dificultad",
+      "levels": {
+        "easy": "Fácil",
+        "normal": "Normal",
+        "hard": "Difícil"
+      }
     },
     "noVoice": "Este juego necesita la voz del dispositivo y este navegador no tiene ninguna. Abre Lexicove en Chrome, Edge o Safari para jugar.",
     "replayMisses": "Repetir errores · {{count}}",

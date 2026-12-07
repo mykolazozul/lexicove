@@ -406,7 +406,13 @@
       "use_one": "Play {{count}} word",
       "use_other": "Play {{count}} words",
       "ownRecord": "{{setup}} has records of its own: you and your friends are compared only in the same setup.",
-      "usualRecord": "The usual setup: records here count for the leaderboard."
+      "usualRecord": "The usual setup: records here count for the leaderboard.",
+      "level": "Difficulty",
+      "levels": {
+        "easy": "Easy",
+        "normal": "Normal",
+        "hard": "Hard"
+      }
     },
     "noVoice": "This game needs your device’s voice, and this browser has none. Open Lexicove in Chrome, Edge or Safari to play it.",
     "replayMisses": "Replay mistakes · {{count}}",

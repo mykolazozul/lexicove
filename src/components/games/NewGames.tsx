@@ -10,7 +10,7 @@ import { makeCloze, pickDistractors, shuffle } from '../../lib/study'
 import type { GameWord } from '../../lib/games'
 import { missed } from '../../lib/gameMisses'
 import { useConfusions, wordByOption } from '../../lib/confusions'
-import type { GameProps } from '../../pages/GamePage'
+import { byLevel, type GameProps } from '../../pages/GamePage'
 
 // Three games built on what learners say works best: recalling a word yourself (Memory),
 // hearing it (Listen and pick) and meeting it in a sentence (Context).
@@ -22,19 +22,19 @@ const MEMORY_PAIRS = 6
 type MemoryCard = { key: string; pair: string; text: string; lang: 'en' | 'uk' }
 
 /** Cards face down: turn two at a time and find each word with its translation. The time is the score. */
-export function MemoryGame({ words, onFinish }: GameProps) {
+export function MemoryGame({ words, onFinish, options }: GameProps) {
   const { t } = useTranslation()
   const sound = useSound()
   const { seconds, elapsed } = useStopwatch()
   const cards = useMemo<MemoryCard[]>(() => {
-    const picked = distinctByTranslation(words, MEMORY_PAIRS)
+    const picked = distinctByTranslation(words, byLevel(options, [4, MEMORY_PAIRS, 8]))
     return shuffle(
       picked.flatMap((word) => [
         { key: `${word.id}-en`, pair: word.id, text: word.word, lang: 'en' as const },
         { key: `${word.id}-uk`, pair: word.id, text: word.translation, lang: 'uk' as const },
       ]),
     )
-  }, [words])
+  }, [words, options])
   const [open, setOpen] = useState<string[]>([])
   const [found, setFound] = useState<Set<string>>(new Set())
   const [moves, setMoves] = useState(0)

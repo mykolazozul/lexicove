@@ -20,7 +20,13 @@ import { gameReward, type GameReward } from '../lib/gameBests'
 import { PlayWithFriends } from '../components/games/PlayWithFriends'
 
 /** Set before a game starts: its length for timed games, and the crossword's size. */
-export type GameOptions = { seconds?: number; size?: 'small' | 'normal' | 'big' }
+export type GameOptions = { seconds?: number; size?: 'small' | 'normal' | 'big'; level?: GameLevel }
+/** How hard a round is: more cards, words or speed (the usual one is 'normal'). */
+export type GameLevel = 'easy' | 'normal' | 'hard'
+/** A game's setting by difficulty: [easy, normal, hard]. */
+export function byLevel<T>(options: GameOptions | undefined, values: [T, T, T]): T {
+  return values[options?.level === 'easy' ? 0 : options?.level === 'hard' ? 2 : 1]
+}
 /** What a game tells about a round besides its score: right answers and hints taken (for the reward). */
 export type GameReport = { right: number; hints?: number }
 export type GameProps = { words: GameWord[]; onFinish: (score: number, report?: GameReport) => void; options?: GameOptions }

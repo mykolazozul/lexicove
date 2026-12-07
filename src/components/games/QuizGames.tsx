@@ -8,7 +8,7 @@ import { normalize, pickDistractors, shuffle } from '../../lib/study'
 import type { GameWord } from '../../lib/games'
 import { missed } from '../../lib/gameMisses'
 import { useConfusions, wordByOption } from '../../lib/confusions'
-import type { GameProps } from '../../pages/GamePage'
+import { byLevel, type GameProps } from '../../pages/GamePage'
 
 /** Seconds since the game started, ticking. */
 export function useStopwatch() {
@@ -66,7 +66,7 @@ const PAIR_ROUNDS = 3
 const PAIRS_PER_ROUND = 6
 
 /** Three boards of six words and their translations; the time is the score, plus three seconds a slip. */
-export function MatchPairs({ words, onFinish }: GameProps) {
+export function MatchPairs({ words, onFinish, options }: GameProps) {
   const { t } = useTranslation()
   const sound = useSound()
   const { seconds, elapsed } = useStopwatch()
@@ -74,9 +74,9 @@ export function MatchPairs({ words, onFinish }: GameProps) {
   const [mistakes, setMistakes] = useState(0)
   // A new board each round.
   const board = useMemo(() => {
-    const pairs = distinctByTranslation(words, PAIRS_PER_ROUND)
+    const pairs = distinctByTranslation(words, byLevel(options, [4, PAIRS_PER_ROUND, 8]))
     return { round, pairs, left: shuffle(pairs), right: shuffle(pairs) }
-  }, [round, words])
+  }, [round, words, options])
   const [matched, setMatched] = useState<Set<string>>(new Set())
   const [picked, setPicked] = useState<{ left?: string; right?: string }>({})
   const [wrong, setWrong] = useState<{ left: string; right: string } | null>(null)

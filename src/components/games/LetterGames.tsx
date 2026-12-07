@@ -9,7 +9,7 @@ import { scramble, wordleMarks, type GameWord, type Mark } from '../../lib/games
 import { missed } from '../../lib/gameMisses'
 import { shuffle } from '../../lib/study'
 import { LANG_INFO, lettersOnly, useTargetLang } from '../../lib/target'
-import type { GameProps } from '../../pages/GamePage'
+import { byLevel, type GameProps } from '../../pages/GamePage'
 
 const ROWS = ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM']
 
@@ -107,9 +107,10 @@ function Hint({ word }: { word: GameWord }) {
 const ANAGRAM_ROUNDS = 10
 
 /** Ten scrambled words: 10 points each, up to 5 more for a quick answer. */
-export function Anagrams({ words, onFinish }: GameProps) {
+export function Anagrams({ words, onFinish, options }: GameProps) {
   const { t } = useTranslation()
-  const queue = useMemo(() => shuffle(words).slice(0, ANAGRAM_ROUNDS), [words])
+  const rounds = byLevel(options, [6, ANAGRAM_ROUNDS, 14])
+  const queue = useMemo(() => shuffle(words).slice(0, rounds), [words, rounds])
   const [index, setIndex] = useState(0)
   const [score, setScore] = useState(0)
   const scoreRef = useRef(0)

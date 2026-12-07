@@ -29,6 +29,8 @@ export type GameMeta = {
   seconds?: number
   /** The crossword can be small, usual or big. */
   sizes?: boolean
+  /** Can be played easier or harder (more cards, words, speed). */
+  levels?: boolean
   /** Plays from its own list, not the player's words (no choice of words before it starts). */
   ownList?: boolean
   /** Only when learning English. */
@@ -36,16 +38,16 @@ export type GameMeta = {
 }
 
 export const GAMES: GameMeta[] = [
-  { id: 'pairs', emoji: '🧩', better: 'lower', needs: 6 },
+  { id: 'pairs', emoji: '🧩', better: 'lower', needs: 6, levels: true },
   { id: 'speed', emoji: '⚡', better: 'higher', needs: 4, seconds: 60 },
-  { id: 'rain', emoji: '🌧️', better: 'higher', needs: 6 },
+  { id: 'rain', emoji: '🌧️', better: 'higher', needs: 6, levels: true },
   { id: 'balloons', emoji: '🎈', better: 'higher', needs: 3, letters: [3, 12] },
   { id: 'wordle', emoji: '🟩', better: 'higher', needs: 1, letters: [5, 5] },
   { id: 'crossword', emoji: '✏️', better: 'lower', needs: 6, letters: [3, 10], sizes: true },
-  { id: 'search', emoji: '🔎', better: 'lower', needs: 6, letters: [3, 9] },
-  { id: 'anagrams', emoji: '🔤', better: 'higher', needs: 5, letters: [3, 10] },
+  { id: 'search', emoji: '🔎', better: 'lower', needs: 6, letters: [3, 9], levels: true },
+  { id: 'anagrams', emoji: '🔤', better: 'higher', needs: 5, letters: [3, 10], levels: true },
   { id: 'truefalse', emoji: '✅', better: 'higher', needs: 4, seconds: 60 },
-  { id: 'memory', emoji: '🃏', better: 'lower', needs: 6 },
+  { id: 'memory', emoji: '🃏', better: 'lower', needs: 6, levels: true },
   { id: 'listen', emoji: '🎧', better: 'higher', needs: 4, voice: true, seconds: 60 },
   { id: 'context', emoji: '📝', better: 'higher', needs: 4, examples: true, seconds: 60 },
   { id: 'gaps', emoji: '🧷', better: 'higher', needs: 4, letters: [3, 12], seconds: 75 },
@@ -59,8 +61,9 @@ export const GAMES: GameMeta[] = [
  * Which setup a round was played in, for its records: '' the usual one, otherwise its time and
  * crossword size ("t30", "big", "t120"). A record counts only against the same setup.
  */
-export function gameVariant(meta: GameMeta, options: { seconds?: number; size?: 'small' | 'normal' | 'big' } = {}): string {
+export function gameVariant(meta: GameMeta, options: { seconds?: number; size?: 'small' | 'normal' | 'big'; level?: 'easy' | 'normal' | 'hard' } = {}): string {
   const parts: string[] = []
+  if (meta.levels && options.level && options.level !== 'normal') parts.push(options.level)
   if (meta.seconds && options.seconds && options.seconds !== meta.seconds) parts.push(`t${options.seconds}`)
   if (meta.sizes && options.size && options.size !== 'normal') parts.push(options.size)
   return parts.join('-')
@@ -87,6 +90,7 @@ export function variantLabel(variant: string, t: (key: string, options?: Record<
         const seconds = Number(part.slice(1))
         return seconds >= 60 && seconds % 60 === 0 ? t('games.setup.minutes', { count: seconds / 60 }) : t('games.setup.seconds', { count: seconds })
       }
+      if (part === 'easy' || part === 'hard') return t(`games.setup.levels.${part}`)
       return t(`games.setup.sizes.${part}`)
     })
     .join(' · ')

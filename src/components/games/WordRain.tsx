@@ -9,7 +9,7 @@ import { cx } from "../../lib/cx";
 import { checkTyped, normalize, shuffle } from "../../lib/study";
 import type { GameWord } from "../../lib/games";
 import { missed as noteMiss } from "../../lib/gameMisses";
-import type { GameProps } from "../../pages/GamePage";
+import { byLevel, type GameProps } from "../../pages/GamePage";
 
 type Drop = { id: number; word: GameWord; left: number; seconds: number };
 
@@ -20,7 +20,7 @@ const MAX_DROPS = 5;
  * Translations fall from the top; type the English word before one lands. Three misses end it,
  * and the rain gets faster with every catch.
  */
-export function WordRain({ words, onFinish }: GameProps) {
+export function WordRain({ words, onFinish, options }: GameProps) {
   const { t } = useTranslation();
   const sound = useSound();
   const [drops, setDrops] = useState<Drop[]>([]);
@@ -52,7 +52,8 @@ export function WordRain({ words, onFinish }: GameProps) {
           id: nextId.current++,
           word,
           left: 4 + Math.random() * 56,
-          seconds: Math.max(4.5, 9 - scoreRef.current * 0.2),
+          // Easy falls slower, hard faster; all speed up as the score grows.
+          seconds: Math.max(byLevel(options, [6, 4.5, 3.5]), byLevel(options, [11, 9, 7]) - scoreRef.current * 0.2),
         };
         setDrops((list) => [...list, drop]);
       }

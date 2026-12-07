@@ -161,3 +161,14 @@ describe('what a round pays for', () => {
     expect(rewardedAnswers(crossword, 200)).toBe(0)
   })
 })
+
+describe('difficulty', () => {
+  const memory = GAMES.find((g) => g.id === 'memory')!
+  const speed = GAMES.find((g) => g.id === 'speed')!
+  it('an easier or harder round is a setup of its own', () => {
+    expect(gameVariant(memory, { level: 'normal' })).toBe('')
+    expect(gameVariant(memory, { level: 'hard' })).toBe('hard')
+    // A game without levels ignores one.
+    expect(gameVariant(speed, { level: 'hard' })).toBe('')
+  })
+})
