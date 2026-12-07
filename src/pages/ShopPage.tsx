@@ -1,7 +1,7 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { Check, Coins, Eye, Lock, Sparkles } from '../components/icons'
+import { Check, Coins, Eye, HelpCircle, Lock, Sparkles } from '../components/icons'
 import { Banner, DisplayName, ItemPreview, TitleBadge, UserAvatar } from '../components/cosmetics'
 import { BadgeButton } from '../components/BadgePicker'
 import { ShopChests } from '../components/chests/ShopChests'
@@ -122,8 +122,7 @@ export function ShopPage() {
   return (
     <div className="flex flex-col gap-6">
       <Reveal>
-        <Card glow className="overflow-hidden">
-          <div className="pointer-events-none absolute -top-24 -right-16 -z-10 size-72 rounded-full bg-coin/20 blur-3xl" />
+        <Card glow className="relative z-10">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h2 className="font-display text-2xl font-semibold tracking-tight">{t('shop.title')}</h2>
@@ -131,19 +130,13 @@ export function ShopPage() {
             </div>
             <div className="flex items-center gap-3 rounded-card border border-coin/25 bg-coin/10 px-5 py-3">
               <Coins className="size-7 text-coin" strokeWidth={2.2} />
-              <div>
+              <div className="flex-1">
                 <div className="font-display text-2xl font-semibold tabular-nums">{viewer.coins.toLocaleString()}</div>
-                <div className="text-xs text-muted">{t('shop.balance')}</div>
+                <div className="text-xs whitespace-nowrap text-muted">{t('shop.balance')}</div>
               </div>
+              <EarnHelp />
             </div>
           </div>
-          <ul className="mt-5 flex flex-wrap gap-2 text-xs">
-            {(t('shop.earn', { returnObjects: true }) as string[]).map((line) => (
-              <li key={line} className="rounded-full border border-line bg-surface px-3 py-1.5 text-muted">
-                {line}
-              </li>
-            ))}
-          </ul>
         </Card>
       </Reveal>
 
@@ -422,5 +415,54 @@ function TryOn({
         </div>
       )}
     </Modal>
+  )
+}
+
+/** How Coins are earned: behind a "?" on the balance, shown on hover or a tap. */
+function EarnHelp() {
+  const { t } = useTranslation()
+  const [open, setOpen] = useState(false)
+  const box = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!open) return
+    const close = (event: MouseEvent | TouchEvent) => {
+      if (!box.current?.contains(event.target as Node)) setOpen(false)
+    }
+    const onKey = (event: KeyboardEvent) => event.key === 'Escape' && setOpen(false)
+    window.addEventListener('mousedown', close)
+    window.addEventListener('touchstart', close)
+    window.addEventListener('keydown', onKey)
+    return () => {
+      window.removeEventListener('mousedown', close)
+      window.removeEventListener('touchstart', close)
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [open])
+  return (
+    <div ref={box} className="relative ml-2" onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        aria-label={t('shop.howToEarn')}
+        title={t('shop.howToEarn')}
+        className="grid size-8 place-items-center rounded-full border border-coin/40 text-coin transition-colors hover:bg-coin/15"
+      >
+        <HelpCircle className="size-4.5" />
+      </button>
+      {open && (
+        <div role="tooltip" className="absolute top-full right-0 z-30 mt-2 w-72 rounded-card border border-line bg-elevated p-3 shadow-[var(--shadow-card)]">
+          <p className="mb-2 text-sm font-semibold">{t('shop.howToEarn')}</p>
+          <ul className="flex flex-col gap-1.5 text-sm text-muted">
+            {(t('shop.earn', { returnObjects: true }) as string[]).map((line) => (
+              <li key={line} className="flex gap-2">
+                <Coins className="mt-0.5 size-3.5 shrink-0 text-coin" />
+                {line}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
   )
 }

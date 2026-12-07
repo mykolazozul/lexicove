@@ -246,3 +246,44 @@ export function useSpeechReady(): boolean {
   }, [])
   return ready
 }
+
+/**
+ * Reads one line in a language's voice and says when it is over (for reading a book aloud, a
+ * sentence after another). `onWord` gets where each word starts, where the voice tells it.
+ * Returns a stop that also keeps onEnd from firing.
+ */
+export function speakLine(
+  text: string,
+  { rate = 0.95, lang = targetLang(), onEnd, onWord }: { rate?: number; lang?: TargetLang; onEnd: () => void; onWord?: (charIndex: number) => void },
+): () => void {
+  if (!canSpeak || !text.trim()) {
+    const timer = window.setTimeout(onEnd, 0)
+    return () => window.clearTimeout(timer)
+  }
+  const synth = window.speechSynthesis
+  if (synth.speaking || synth.pending) synth.cancel()
+  if (!voice) pickVoice()
+  const utterance = new SpeechSynthesisUtterance(text)
+  utterance.lang = LANG_INFO[lang].speech
+  const chosen = lang !== 'en' ? voiceForLang(lang) : voiceFor('us')
+  if (chosen) utterance.voice = chosen
+  utterance.rate = rate
+  let live = true
+  utterance.onboundary = (event) => {
+    if (live && event.name === 'word') onWord?.(event.charIndex)
+  }
+  utterance.onend = utterance.onerror = () => {
+    if (speaking === utterance) speaking = null
+    if (live) {
+      live = false
+      onEnd()
+    }
+  }
+  speaking = utterance
+  if (synth.paused) synth.resume()
+  synth.speak(utterance)
+  return () => {
+    live = false
+    if (speaking === utterance) synth.cancel()
+  }
+}

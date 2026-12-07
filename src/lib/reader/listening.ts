@@ -40,7 +40,15 @@ export function scopeText(chapters: readonly Chapter[], scope: Exclude<ListenSco
   const chapter = chapters[Math.min(Math.max(0, at.chapter), chapters.length - 1)]
   if (!chapter) return []
   if (scope === 'book') return chapters.flatMap((c) => paragraphs(c.blocks).map((b) => b.text))
-  if (scope === 'chapter') return paragraphs(chapter.blocks).map((b) => b.text)
+  // The chapter the reader is in; when it has nothing to read (a title page, a PDF page of
+  // pictures), the next one that has.
+  if (scope === 'chapter') {
+    for (const c of chapters.slice(chapters.indexOf(chapter))) {
+      const texts = paragraphs(c.blocks).map((b) => b.text)
+      if (texts.some((text) => sentencesOf(text).some(listenable))) return texts
+    }
+    return []
+  }
   // From the spot onwards, on into the next chapters when this one ends there (a title page, the
   // last lines of a chapter).
   const index = chapters.indexOf(chapter)
@@ -224,4 +232,22 @@ export function vocabularyOf(texts: readonly string[]): string[] {
   }
   const twice = [...counts].filter(([, n]) => n >= 2).map(([w]) => w)
   return twice.length >= 40 ? twice : [...counts.keys()]
+}
+
+/** Every paragraph from the reader's spot to the end of the book, with where each one is (to read it aloud). */
+export function textFrom(chapters: readonly Chapter[], at: { chapter: number; block: number }): Array<{ text: string; chapter: number; block: number }> {
+  const out: Array<{ text: string; chapter: number; block: number }> = []
+  chapters.forEach((chapter, c) => {
+    if (c < at.chapter) return
+    chapter.blocks.forEach((block, b) => {
+      if (c === at.chapter && b < at.block) return
+      if (block.text.trim() && (block.kind === 'p' || block.kind === 'h')) out.push({ text: block.text, chapter: c, block: b })
+    })
+  })
+  return out
+}
+
+/** How many sentences there are to hear in some text. */
+export function countSentences(texts: readonly string[]): number {
+  return texts.reduce((sum, text) => sum + sentencesOf(text).filter(listenable).length, 0)
 }

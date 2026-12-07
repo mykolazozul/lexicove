@@ -1,9 +1,9 @@
 import { useTranslation } from 'react-i18next'
-import { CalendarDays, Coins } from './icons'
+import { CalendarDays, Coins, Users } from './icons'
 import { formatNumber } from './charts'
 import { Card, ProgressBar } from './ui'
 import { cx } from '../lib/cx'
-import type { Achievement } from '../stores/economy'
+import { useEconomy, type Achievement } from '../stores/economy'
 import { Emoji } from './Emoji'
 
 /** One achievement: open with its date, or still to do with how far along it is. */
@@ -11,6 +11,7 @@ export function AchievementTile({ achievement, unlockedAt, current }: { achievem
   const { t, i18n } = useTranslation()
   const done = Boolean(unlockedAt)
   const secret = achievement.hidden && !done
+  const rate = useEconomy((st) => st.rates[achievement.id])
 
   return (
     <li>
@@ -46,6 +47,12 @@ export function AchievementTile({ achievement, unlockedAt, current }: { achievem
               </span>
             </div>
           ) : null}
+          {rate !== undefined && (
+            <p className="mt-1.5 inline-flex items-center gap-1 text-xs text-subtle" title={t('achievements.rateHint')}>
+              <Users className="size-3.5" />
+              {t('achievements.rate', { rate: rate.toLocaleString(i18n.language) })}
+            </p>
+          )}
         </div>
       </Card>
     </li>

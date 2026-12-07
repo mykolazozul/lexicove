@@ -2660,7 +2660,8 @@
       "unknown": "That didn’t work. Please try again."
     },
     "previewMessage": "Hi! This is how my name looks in the chat.",
-    "previewOnProfile": "See it on your profile"
+    "previewOnProfile": "See it on your profile",
+    "howToEarn": "How to earn Coins"
   },
   "quests": {
     "title": "Quests",
@@ -3041,8 +3042,170 @@
       "early_bird": {
         "title": "Early bird",
         "text": "Study between 5 and 7 am."
+      },
+      "correct_10": {
+        "title": "First hits",
+        "text": "Give 10 right answers."
+      },
+      "answers_500": {
+        "title": "Warmed up",
+        "text": "Give 500 answers."
+      },
+      "answers_10000": {
+        "title": "Ten thousand",
+        "text": "Give 10,000 answers."
+      },
+      "correct_10000": {
+        "title": "Diamond aim",
+        "text": "Give 10,000 right answers."
+      },
+      "learned_50": {
+        "title": "Fifty in the bag",
+        "text": "Learn 50 words."
+      },
+      "learned_250": {
+        "title": "A sturdy tree",
+        "text": "Learn 250 words."
+      },
+      "streak_14": {
+        "title": "Two weeks straight",
+        "text": "Study 14 days in a row."
+      },
+      "streak_60": {
+        "title": "The summit",
+        "text": "Study 60 days in a row."
+      },
+      "goal_3": {
+        "title": "Three goals",
+        "text": "Reach your daily goal on 3 days."
+      },
+      "goal_25": {
+        "title": "A habit",
+        "text": "Reach your daily goal on 25 days."
+      },
+      "goal_100": {
+        "title": "A hundred goals",
+        "text": "Reach your daily goal on 100 days."
+      },
+      "goal_365": {
+        "title": "A year of goals",
+        "text": "Reach your daily goal on 365 days."
+      },
+      "modes_3": {
+        "title": "Explorer",
+        "text": "Try 3 different study modes."
+      },
+      "words_10": {
+        "title": "First page",
+        "text": "Collect 10 words."
+      },
+      "words_100": {
+        "title": "A notebook",
+        "text": "Collect 100 words."
+      },
+      "words_1000": {
+        "title": "Librarian",
+        "text": "Collect 1,000 words."
+      },
+      "words_2000": {
+        "title": "Word treasury",
+        "text": "Collect 2,000 words."
+      },
+      "level_3": {
+        "title": "Sprout",
+        "text": "Reach level 3."
+      },
+      "level_15": {
+        "title": "Bright star",
+        "text": "Reach level 15."
+      },
+      "level_20": {
+        "title": "Constellation",
+        "text": "Reach level 20."
+      },
+      "level_35": {
+        "title": "Comet",
+        "text": "Reach level 35."
+      },
+      "duel_win_3": {
+        "title": "Three wins",
+        "text": "Win 3 duels."
+      },
+      "duel_win_25": {
+        "title": "Duelist",
+        "text": "Win 25 duels."
+      },
+      "duel_win_100": {
+        "title": "Unbeatable",
+        "text": "Win 100 duels."
+      },
+      "games_1": {
+        "title": "First game",
+        "text": "Play your first game."
+      },
+      "games_25": {
+        "title": "Gamer",
+        "text": "Play 25 games."
+      },
+      "games_50": {
+        "title": "Fifty games",
+        "text": "Play 50 games."
+      },
+      "games_250": {
+        "title": "Arcade master",
+        "text": "Play 250 games."
+      },
+      "games_500": {
+        "title": "Game legend",
+        "text": "Play 500 games."
+      },
+      "games_6": {
+        "title": "Variety",
+        "text": "Play 6 different games."
+      },
+      "games_every": {
+        "title": "Every single one",
+        "text": "Play all 18 games."
+      },
+      "records_1": {
+        "title": "First record",
+        "text": "Set your first game record."
+      },
+      "records_25": {
+        "title": "Record holder",
+        "text": "Set 25 game records."
+      },
+      "records_50": {
+        "title": "Book of records",
+        "text": "Set 50 game records."
+      },
+      "room_win_3": {
+        "title": "Life of the party",
+        "text": "Win 3 games with friends."
+      },
+      "room_win_25": {
+        "title": "King of the room",
+        "text": "Win 25 games with friends."
+      },
+      "coop_win_5": {
+        "title": "Team",
+        "text": "Win 5 co-op games with friends."
+      },
+      "coop_win_20": {
+        "title": "Inseparable",
+        "text": "Win 20 co-op games with friends."
+      },
+      "verbs_master": {
+        "title": "Irregular verbs master",
+        "text": "Score 40 in Irregular verbs."
+      },
+      "family_master": {
+        "title": "Word family expert",
+        "text": "Score 25 in Word family."
       }
-    }
+    },
+    "rate": "{{rate}}% of people on Lexicove have it",
+    "rateHint": "The share of people here who have already earned it"
   },
   "community": {
     "onlineNow": "Online now",
@@ -3427,7 +3590,18 @@
     "pickNone": "None",
     "pickHint": "Tap the words you want to keep.",
     "addedCount_one": "{{count}} word added",
-    "addedCount_other": "{{count}} words added"
+    "addedCount_other": "{{count}} words added",
+    "picked_one": "{{count}} sentence of {{total}} in this part",
+    "picked_other": "{{count}} sentences of {{total}} in this part",
+    "aloud": {
+      "title": "Listen to the book",
+      "text": "One tap and the book is read in its own language from where you stopped. What is being read lights up. Tap a sentence to start there.",
+      "play": "Listen",
+      "pause": "Pause",
+      "back": "Previous sentence",
+      "next": "Next sentence",
+      "where": "Sentence {{at}} of {{count}}"
+    }
   },
   "notes": {
     "title": "Notifications",

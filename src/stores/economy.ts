@@ -80,6 +80,8 @@ type EconomyState = {
   mineLoaded: boolean
   loadCatalog: () => Promise<void>
   loadMine: () => Promise<void>
+  /** What share of the people here (in percent) has each achievement. */
+  rates: Record<string, number>
   loadQuests: () => Promise<void>
   buy: (itemId: string) => Promise<void>
   equip: (slot: Slot, itemId: string | null) => Promise<void>
@@ -116,6 +118,7 @@ export const useEconomy = create<EconomyState>()((set, get) => ({
   stats: null,
   quests: [],
   mineLoaded: false,
+  rates: {},
 
   // The catalog is public, so guests can browse the shop too.
   loadCatalog: async () => {
@@ -135,6 +138,8 @@ export const useEconomy = create<EconomyState>()((set, get) => ({
       db.from('user_achievements').select('achievement_id, unlocked_at'),
       db.from('user_stats').select('*').maybeSingle(),
     ])
+    // The shares are a nice extra: the rest shows without them.
+    void db.rpc('achievement_rates').then(({ data }) => data && set({ rates: data as Record<string, number> }))
     if (inventory.error || unlocked.error || stats.error) return
     set({
       inventory: new Map(inventory.data.map((row) => [row.item_id as string, row.quantity as number])),

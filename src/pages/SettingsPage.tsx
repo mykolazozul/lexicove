@@ -73,7 +73,7 @@ export function SettingsPage() {
     <div className="mx-auto flex max-w-5xl flex-col gap-8">
       <SettingsNav guest={viewer.isGuest} />
       <Reveal delay={0.00}>
-        <section id="account" className="scroll-mt-24">
+        <section id="account" className="scroll-mt-32 lg:scroll-mt-36">
           <SectionTitle>{t('settings.account')}</SectionTitle>
           {!viewer.isGuest && (
             <div className="mb-3 flex flex-col gap-3">
@@ -117,7 +117,7 @@ export function SettingsPage() {
       </Reveal>
 
       <Reveal delay={0.03}>
-        <section id="learning" className="scroll-mt-24">
+        <section id="learning" className="scroll-mt-32 lg:scroll-mt-36">
           <SectionTitle>{t('settings.study')}</SectionTitle>
           <Card className="flex flex-col gap-5">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -200,7 +200,7 @@ export function SettingsPage() {
       </Reveal>
 
       <Reveal delay={0.06}>
-        <section id="sounds" className="scroll-mt-24">
+        <section id="sounds" className="scroll-mt-32 lg:scroll-mt-36">
           <SectionTitle>{t('settings.soundsAndAlerts')}</SectionTitle>
           <Card className="flex flex-col gap-5 [&>*:first-child]:border-t-0 [&>*:first-child]:pt-0">
             <div className="flex items-center gap-4 border-t border-line pt-5">
@@ -252,13 +252,13 @@ export function SettingsPage() {
       </Reveal>
 
       {!viewer.isGuest && (
-        <div id="notion" className="scroll-mt-24">
+        <div id="notion" className="scroll-mt-32 lg:scroll-mt-36">
           <NotionSettings />
         </div>
       )}
 
       <Reveal delay={0.09}>
-        <section id="interface" className="scroll-mt-24">
+        <section id="interface" className="scroll-mt-32 lg:scroll-mt-36">
           <SectionTitle>{t('settings.appearance')}</SectionTitle>
           <div className="mb-7 grid gap-5 sm:grid-cols-2">
             <div>
@@ -328,12 +328,12 @@ export function SettingsPage() {
         </section>
       </Reveal>
 
-      <div id="desktop" className="scroll-mt-24">
+      <div id="desktop" className="scroll-mt-32 lg:scroll-mt-36">
         {isTauri ? <DesktopSettings signedIn={!viewer.isGuest} /> : <DesktopDownload signedIn={!viewer.isGuest} />}
       </div>
 
       <Reveal delay={0.12}>
-        <section id="privacy" className="scroll-mt-24">
+        <section id="privacy" className="scroll-mt-32 lg:scroll-mt-36">
           <SectionTitle>{t('settings.privacy')}</SectionTitle>
           <Card className="flex items-center gap-4">
             <div className="min-w-0 flex-1">
@@ -841,7 +841,7 @@ function SettingsNav({ guest }: { guest: boolean }) {
     ['privacy', t('settings.privacy')],
   ] as const
   return (
-    <nav aria-label={t('settings.jump')} className="sticky top-14 z-20 -mx-1 flex gap-1.5 overflow-x-auto bg-bg/80 px-1 py-2 backdrop-blur [scrollbar-width:none] lg:top-2">
+    <nav aria-label={t('settings.jump')} className="sticky top-[calc(4rem+env(safe-area-inset-top))] z-10 -mx-1 flex gap-1.5 overflow-x-auto bg-bg/85 px-1 py-2 backdrop-blur [scrollbar-width:none] lg:top-20">
       {links.map(([id, label]) => (
         <a
           key={id}

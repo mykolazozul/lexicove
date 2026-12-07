@@ -9,6 +9,8 @@ import { translate } from '../lib/dictionary'
 import { bookExample } from '../lib/reader/entry'
 import {
   checkDictation,
+  countSentences,
+  textFrom,
   gapSentence,
   listenable,
   pickSentences,
@@ -31,6 +33,9 @@ import { toast } from '../stores/toast'
 import type { Chapter } from '../lib/reader/parse'
 import { Comprehension } from '../components/listen/Comprehension'
 import { Emoji } from '../components/Emoji'
+import { ReadAloud } from '../components/listen/ReadAloud'
+import { LangFlag } from '../components/LangFlag'
+import { LANG_INFO } from '../lib/target'
 
 const COUNT = 8
 const MODES: ListenMode[] = ['dictation', 'gaps', 'which', 'order']
@@ -101,6 +106,10 @@ export function ListenPage() {
     return scopeText(chapters, scope, at)
   }, [scope, selected, chapters, at])
   const sentences = useMemo(() => pickSentences(texts, COUNT), [texts])
+  /** All the sentences there are to hear in the chosen part (a few of them are picked). */
+  const inScope = useMemo(() => countSentences(texts), [texts])
+  /** The book from the reader's spot on, for reading it aloud. */
+  const aloud = useMemo(() => (chapters && at && scope !== 'text' ? textFrom(chapters, at) : selected ? [{ text: selected, chapter: 0, block: 0 }] : []), [chapters, at, scope, selected])
 
   /** The paragraphs one can step through for the "paragraph" scope. */
   function stepParagraph(by: 1 | -1) {
@@ -337,7 +346,8 @@ export function ListenPage() {
 
   // ---------- Setting it up ----------
   const scopes: ListenScope[] = [...(selected ? (['text'] as const) : []), 'page', 'paragraph', 'chapter', 'book']
-  const preview = texts.join(' ')
+  // What will be heard: the picked sentences themselves, so each choice shows its own.
+  const preview = sentences.join(' ')
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-4">
       {back}
@@ -349,6 +359,19 @@ export function ListenPage() {
         <p className="mt-1 text-sm text-muted">{t('listen.subtitle')}</p>
       </div>
       {!voice && <p className="rounded-control border border-coin/50 bg-coin/15 px-3 py-2 text-sm">{t('listen.noVoice')}</p>}
+      {voice && aloud.length > 0 && (
+        <Card glow className="flex flex-col gap-3">
+          <div className="flex items-center gap-2">
+            <h2 className="flex-1 font-display text-lg font-semibold">{t('listen.aloud.title')}</h2>
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-line px-2.5 py-1 text-xs font-semibold text-muted">
+              <LangFlag lang={doc.lang} className="h-3.5 w-5" />
+              {LANG_INFO[doc.lang].name}
+            </span>
+          </div>
+          <p className="-mt-1 text-sm text-muted">{t('listen.aloud.text')}</p>
+          <ReadAloud paragraphs={aloud} lang={doc.lang} />
+        </Card>
+      )}
       <Card className="flex flex-col gap-5">
         <div>
           <p className="mb-2 text-xs font-semibold tracking-wide text-subtle uppercase">{t('listen.what')}</p>
@@ -374,7 +397,7 @@ export function ListenPage() {
               </button>
             )}
           </div>
-          <p className="mt-1.5 text-xs text-subtle">{t('listen.sentences', { count: sentences.length })}</p>
+          <p className="mt-1.5 text-xs text-subtle">{inScope > sentences.length ? t('listen.picked', { count: sentences.length, total: inScope }) : t('listen.sentences', { count: sentences.length })}</p>
         </div>
 
         <div>

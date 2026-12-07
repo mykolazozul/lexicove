@@ -58,6 +58,7 @@ export { ClockCounterClockwiseIcon as History } from '@phosphor-icons/react/dist
 export { HouseIcon as House } from '@phosphor-icons/react/dist/csr/House'
 export { ImageSquareIcon as ImagePlus } from '@phosphor-icons/react/dist/csr/ImageSquare'
 export { InfoIcon as Info } from '@phosphor-icons/react/dist/csr/Info'
+export { QuestionIcon as HelpCircle } from '@phosphor-icons/react/dist/csr/Question'
 export { KeyIcon as KeyRound } from '@phosphor-icons/react/dist/csr/Key'
 export { KeyboardIcon as Keyboard } from '@phosphor-icons/react/dist/csr/Keyboard'
 export { MonitorIcon as Monitor } from '@phosphor-icons/react/dist/csr/Monitor'

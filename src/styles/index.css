@@ -2075,3 +2075,37 @@ body:has([data-dragging="true"]) .focus-drift {
     font-size: max(16px, 1em) !important;
   }
 }
+
+/* ---------- Reading a book aloud (src/components/listen/ReadAloud.tsx) ---------- */
+/* The sentence being read: a soft light sweeps across it as it is said. */
+.read-now {
+  background-image: linear-gradient(90deg, color-mix(in oklab, var(--accent) 26%, transparent), color-mix(in oklab, var(--accent-2) 22%, transparent));
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--accent) 30%, transparent);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  animation: read-sweep linear both;
+}
+@keyframes read-sweep {
+  from { background-size: 0% 100%; }
+  to { background-size: 100% 100%; }
+}
+.read-word {
+  border-radius: 0.25em;
+  background: color-mix(in oklab, var(--accent) 35%, transparent);
+  transition: background-color 120ms ease;
+}
+.read-pulse {
+  animation: read-pulse 2.4s ease-in-out infinite;
+}
+@keyframes read-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--accent) 45%, transparent); }
+  50% { box-shadow: 0 0 0 10px color-mix(in oklab, var(--accent) 0%, transparent); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .read-now,
+  .read-pulse {
+    animation: none;
+  }
+}
