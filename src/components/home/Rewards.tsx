@@ -14,6 +14,7 @@ import { useViewer } from '../../lib/viewer'
 import { EconomyError, useEconomy, type ChestReward, type Quest } from '../../stores/economy'
 import { localToday } from '../../stores/study'
 import { toast } from '../../stores/toast'
+import { Emoji } from '../Emoji'
 
 const QUEST_ICONS: Record<string, LucideIcon> = {
   answers: ListChecks,
@@ -205,7 +206,7 @@ export function ChestCard() {
                 +<CountUp to={reward.coins} />
                 <Coin size={30} />
               </div>
-              {reward.streak_freeze && <div className="mt-1 text-sm font-semibold text-accent-2">+1 🧊 {t('shop.items.streak_freeze')}</div>}
+              {reward.streak_freeze && <div className="mt-1 text-sm font-semibold text-accent-2">+1 <Emoji e="🧊" /> {t('shop.items.streak_freeze')}</div>}
             </motion.div>
           )}
         </AnimatePresence>

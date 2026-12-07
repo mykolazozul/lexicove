@@ -9,6 +9,7 @@ import { useViewer } from '../../lib/viewer'
 import { useLibrary } from '../../stores/library'
 import { Card, IconChip } from '../ui'
 import { deckTranslation, useTargetLang, type TargetLang } from '../../lib/target'
+import { EmojiText } from '../Emoji'
 
 type DayWord = {
   source: 'mine' | 'deck'
@@ -89,7 +90,7 @@ export function WordOfDayCard() {
           <h3 className="font-display text-lg font-semibold">{t('home.wordOfDay.title')}</h3>
           <p className="text-xs text-subtle">
             {new Date(`${word.day}T12:00:00`).toLocaleDateString(i18n.language, { day: 'numeric', month: 'long' })}
-            {word.category && ` · ${word.category}`}
+            {word.category && <> · <EmojiText text={word.category} /></>}
           </p>
         </div>
       </div>

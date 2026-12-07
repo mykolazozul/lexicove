@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Clock, FileUp, History, Play, Type, X } from '../icons'
 import { clock, cueAt, parseCaptions, thumbOf, type Cue, type VideoItem } from '../../lib/videos'
 import { wordAt } from '../../lib/reader/text'
+import { Emoji } from '../Emoji'
 
 /**
  * The subtitles of the video under the player: the line being said is lit and kept in view, a tap
@@ -154,7 +155,7 @@ export function VideoHome({
       <div className="grid h-full place-items-center p-6 text-center">
         <div className="flex max-w-xs flex-col items-center gap-2">
           <span className="text-4xl" aria-hidden="true">
-            ▶️
+            <Emoji e="▶️" />
           </span>
           <p className="text-sm text-muted">{hint}</p>
         </div>

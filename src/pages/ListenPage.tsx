@@ -30,6 +30,7 @@ import { useReader, type ReaderDoc } from '../stores/reader'
 import { toast } from '../stores/toast'
 import type { Chapter } from '../lib/reader/parse'
 import { Comprehension } from '../components/listen/Comprehension'
+import { Emoji } from '../components/Emoji'
 
 const COUNT = 8
 const MODES: ListenMode[] = ['dictation', 'gaps', 'which', 'order']
@@ -226,7 +227,7 @@ export function ListenPage() {
         <Card glow className="flex flex-col items-center gap-4 py-8 text-center">
           {percent >= 90 && <Confetti />}
           <span className="text-5xl" aria-hidden="true">
-            {percent >= 90 ? '🏆' : percent >= 60 ? '🎧' : '👂'}
+            <Emoji e={percent >= 90 ? '🏆' : percent >= 60 ? '🎧' : '👂'} />
           </span>
           <h1 className="font-display text-3xl font-semibold">{t('listen.result', { percent })}</h1>
           <p className="text-sm text-muted">{t(`listen.verdict.${percent >= 90 ? 'great' : percent >= 60 ? 'good' : 'more'}`)}</p>

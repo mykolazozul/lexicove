@@ -7,6 +7,7 @@ import type { Equipped, ShopItem } from '../stores/economy'
 import type { Theme } from '../stores/settings'
 import { Avatar } from './ui'
 import { AVATAR_ART } from './avatars/Art'
+import { Emoji } from './Emoji'
 
 /** A drawn avatar from the shop (src/components/avatars/Art.tsx), still: no idle animation. */
 function ArtAvatar({ art, size }: { art: string; size: number }) {
@@ -19,6 +20,9 @@ function ArtAvatar({ art, size }: { art: string; size: number }) {
   )
 }
 
+/** Emoji avatars of animals we have drawn show the drawing (src/components/avatars/Art.tsx). */
+const EMOJI_ART: Record<string, string> = { '🦊': 'fox', '🐱': 'cat', '🐼': 'panda', '🐧': 'penguin', '🦉': 'owl', '🐙': 'octopus', '🤖': 'robot', '🐲': 'dragon' }
+
 /** An emoji avatar from the shop on its own gradient, with the item's idle animation. */
 function EmojiAvatar({ item, size }: { item: ShopItem; size: number }) {
   const { emoji, from = '#8b5cf6', to = '#22d3ee', motion } = item.data
@@ -28,8 +32,8 @@ function EmojiAvatar({ item, size }: { item: ShopItem; size: number }) {
       style={{ width: size, height: size, background: `linear-gradient(135deg, ${from}, ${to})` }}
       aria-hidden="true"
     >
-      <span className={cx('inline-block leading-none', motion && `avatar-${motion}`)} style={{ fontSize: size * 0.56 }}>
-        {emoji}
+      <span className={cx('inline-block leading-none text-white', motion && `avatar-${motion}`)} style={{ fontSize: size * 0.56 }}>
+        <Emoji e={emoji} plain />
       </span>
     </span>
   )
@@ -95,8 +99,9 @@ export function levelTone(level: number): string {
 function avatarBody({ name, url, size, avatar, frame }: { name: string; url?: string | null; size: number; avatar?: ShopItem; frame?: ShopItem }) {
   const ring = frame?.data.style ? Math.max(2, Math.round(size * 0.055)) : 0
   const inner = size - ring * 2
-  const picture = avatar?.data.art && AVATAR_ART[avatar.data.art] ? (
-    <ArtAvatar art={avatar.data.art} size={inner} />
+  const art = avatar?.data.art ?? (avatar?.data.emoji ? EMOJI_ART[avatar.data.emoji] : undefined)
+  const picture = art && AVATAR_ART[art] ? (
+    <ArtAvatar art={art} size={inner} />
   ) : avatar?.data.emoji ? (
     <EmojiAvatar item={avatar} size={inner} />
   ) : (
@@ -164,9 +169,7 @@ export function VerifiedBadge({ className, badge }: { className?: string; badge?
   return (
     <span className={cx('inline-flex shrink-0 items-center', className)} title={t('profile.verified')} role="img" aria-label={t('profile.verified')}>
       {emoji ? (
-        <span className="text-[1em] leading-none" aria-hidden="true">
-          {emoji}
-        </span>
+        <Emoji e={emoji} className="text-[1em]" />
       ) : kind === 'seal' ? (
         <CheckCircle weight="fill" className="size-[1.15em] text-accent" />
       ) : (
@@ -277,6 +280,6 @@ export function ItemPreview({ item, name, url, equipped }: { item: ShopItem; nam
     case 'name_color':
       return <DisplayName name={name} color={item} className="font-display text-2xl font-semibold" />
     case 'boost':
-      return <span className="text-5xl drop-shadow-[0_6px_18px_rgb(0_0_0/0.35)]">{BOOST_ICONS[item.id] ?? '✨'}</span>
+      return <span className="text-5xl drop-shadow-[0_6px_18px_rgb(0_0_0/0.35)]"><Emoji e={BOOST_ICONS[item.id] ?? '✨'} /></span>
   }
 }

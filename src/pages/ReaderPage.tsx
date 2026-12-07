@@ -21,6 +21,7 @@ import { useLibrary } from '../stores/library'
 import { shareLink } from '../components/ShareSheet'
 import { useReader, useReaderLook, type Place, type ReaderDoc, type ReaderTheme } from '../stores/reader'
 import { toast } from '../stores/toast'
+import { Emoji } from '../components/Emoji'
 
 const formatSize = (bytes: number) => (bytes >= 1024 * 1024 ? `${(bytes / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`)
 
@@ -29,8 +30,8 @@ function SignInFirst() {
   const { t } = useTranslation()
   return (
     <Card className="mx-auto flex max-w-md flex-col items-center gap-4 py-10 text-center">
-      <span className="bg-gradient-accent grid size-16 place-items-center rounded-full text-3xl" aria-hidden="true">
-        📖
+      <span className="bg-gradient-accent grid size-16 place-items-center rounded-full text-on-accent" aria-hidden="true">
+        <Emoji e="📖" plain className="size-8" />
       </span>
       <h1 className="font-display text-2xl font-semibold">{t('reader.title')}</h1>
       <p className="text-muted">{t('reader.signIn')}</p>
@@ -201,7 +202,7 @@ function DocCard({ doc, here, onOpen }: { doc: ReaderDoc; here: boolean; onOpen:
     <Card className="group flex h-full flex-col gap-3" padding="p-4">
       <button type="button" onClick={onOpen} disabled={elsewhere} className="flex flex-1 items-start gap-3 text-left disabled:cursor-not-allowed">
         <span className="grid size-12 shrink-0 place-items-center rounded-control bg-accent/15 text-2xl" aria-hidden="true">
-          {doc.kind === 'photos' ? '📷' : doc.kind === 'subtitles' ? '🎬' : doc.kind === 'pdf' ? '📄' : '📘'}
+          <Emoji e={doc.kind === 'photos' ? '📷' : doc.kind === 'subtitles' ? '🎬' : doc.kind === 'pdf' ? '📄' : '📘'} />
         </span>
         <span className="min-w-0 flex-1">
           <span className="line-clamp-2 font-semibold">{doc.title}</span>
@@ -411,7 +412,7 @@ function AddDialog({ adding, onMorePhotos, onClose, onDone }: { adding: { files:
       <div className="flex flex-col gap-4">
         {adding && !adding.photos && (
           <p className="rounded-control bg-surface px-3 py-2 text-sm break-all">
-            📘 {adding.files[0]?.name} · {formatSize(adding.files[0]?.size ?? 0)}
+            <Emoji e="📘" /> {adding.files[0]?.name} · {formatSize(adding.files[0]?.size ?? 0)}
           </p>
         )}
         {adding?.photos && (

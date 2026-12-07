@@ -6,6 +6,7 @@ import { Card } from '../ui'
 import { cx } from '../../lib/cx'
 import { gradeAnswer, makeQuiz, passageOf, type Graded, type Quiz } from '../../lib/reader/comprehension'
 import { readTarget, type TargetLang } from '../../lib/target'
+import { Emoji } from '../Emoji'
 
 /**
  * After the listening: did the meaning come through? Gemini asks three questions on the passage —
@@ -111,7 +112,7 @@ export function Comprehension({ sentences, lang }: { sentences: readonly string[
                     </button>
                   ))}
                 </div>
-                {answered && <p className="rounded-control bg-surface px-3 py-2 text-sm text-muted">💡 {c.why}</p>}
+                {answered && <p className="rounded-control bg-surface px-3 py-2 text-sm text-muted"><Emoji e="💡" /> {c.why}</p>}
               </li>
             )
           })}
@@ -132,7 +133,7 @@ export function Comprehension({ sentences, lang }: { sentences: readonly string[
             />
             {graded ? (
               <div className={cx('flex flex-col gap-2 rounded-control border px-3 py-3 text-sm', graded.score === 2 ? 'border-success/40 bg-success/10' : graded.score === 1 ? 'border-coin/40 bg-coin/10' : 'border-danger/40 bg-danger/10')}>
-                <p className="font-semibold">{graded.score === 2 ? `✅ ${t('comprehension.right')}` : graded.score === 1 ? `🟡 ${t('comprehension.partly')}` : `❌ ${t('comprehension.wrong')}`}</p>
+                <p className="font-semibold"><Emoji e={graded.score === 2 ? '✅' : graded.score === 1 ? '🟡' : '❌'} /> {graded.score === 2 ? t('comprehension.right') : graded.score === 1 ? t('comprehension.partly') : t('comprehension.wrong')}</p>
                 <p>{graded.feedback}</p>
                 {graded.better && (
                   <p className="text-muted">

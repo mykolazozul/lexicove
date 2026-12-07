@@ -1,4 +1,5 @@
 import { Fragment } from 'react'
+import { Emoji, EmojiText } from './Emoji'
 
 const LINK = /(https?:\/\/[^\s)]+)/g
 
@@ -20,10 +21,18 @@ export function Linked({ text }: { text: string }) {
             onClick={(event) => event.stopPropagation()}
             className="text-accent underline-offset-2 hover:underline"
           >
-            {/youtu\.?be/.test(part) ? `▶ ${part.match(/[?&]t=(\d+)/) ? formatAt(Number(part.match(/[?&]t=(\d+)/)![1])) : 'YouTube'}` : part}
+            {/youtu\.?be/.test(part) ? (
+              <>
+                <Emoji e="▶" /> {part.match(/[?&]t=(\d+)/) ? formatAt(Number(part.match(/[?&]t=(\d+)/)![1])) : 'YouTube'}
+              </>
+            ) : (
+              part
+            )}
           </a>
         ) : (
-          <Fragment key={index}>{part}</Fragment>
+          <Fragment key={index}>
+            <EmojiText text={part} />
+          </Fragment>
         ),
       )}
     </>

@@ -9,6 +9,7 @@ import { checkTyped, gradeFor, normalize, similarity, type Builder, type StudyWo
 import { Badge } from '../ui'
 import { OptionButton, Prompt, SpeakButtons, type OptionState } from './parts'
 import { Linked } from '../Linked'
+import { EmojiText } from '../Emoji'
 
 export type QuestionResult = { correct: boolean; grade: Grade; expected?: string; note?: string; /** The option picked, in a multiple-choice question. */ picked?: string }
 
@@ -98,7 +99,7 @@ export function Flashcard({
               {word.pronunciation ? <span className="type-phonetic ml-2 normal-case tracking-normal">{word.pronunciation}</span> : null}
             </p>
             <p className="type-translation">{word.translation || '—'}</p>
-            {word.category && <Badge>{word.category}</Badge>}
+            {word.category && <Badge><EmojiText text={word.category} /></Badge>}
             {word.examples && (
               <p lang="en" className="type-example mt-1 whitespace-pre-line">
                 <Linked text={word.examples} />

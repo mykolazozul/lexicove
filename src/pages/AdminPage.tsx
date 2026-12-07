@@ -40,7 +40,7 @@ import {
   type AdminUser,
   type AuditEntry,
 } from '../lib/admin'
-import { TIER_ICONS, TIERS } from '../lib/community'
+import { TIERS } from '../lib/community'
 import { LOCALE_NAMES, type Locale } from '../lib/locale'
 import { REPO_URL } from '../lib/platform'
 import { useViewer } from '../lib/viewer'
@@ -261,13 +261,13 @@ function EconomyTab() {
         </Panel>
         <Panel title={t('admin.economy.leagues')} hint={t('admin.economy.leaguesHint')}>
           <BarList
-            items={data.leagues.map((row) => ({ label: `${TIER_ICONS[row.tier] ?? ''} ${t(`league.tiers.${TIERS[row.tier] ?? 'bronze'}`)}`, value: row.users }))}
+            items={data.leagues.map((row) => ({ label: t(`league.tiers.${TIERS[row.tier] ?? 'bronze'}`), value: row.users }))}
             caption={t('admin.economy.leagues')}
           />
         </Panel>
         <Panel title={t('admin.economy.achievements')} hint={t('admin.economy.achievementsHint')}>
           <BarList
-            items={data.achievements.slice(0, 10).map((row) => ({ label: `${row.icon} ${t(`achievements.items.${row.id}.title`)}`, value: row.unlocked }))}
+            items={data.achievements.slice(0, 10).map((row) => ({ label: t(`achievements.items.${row.id}.title`), value: row.unlocked }))}
             caption={t('admin.economy.achievements')}
           />
         </Panel>

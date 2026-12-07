@@ -6,6 +6,7 @@ import { errorText, UserCardModal, UserLine, WeekXp } from './People'
 import { community, TIER_COLORS, TIER_ICONS, TIERS, type FriendEntry, type League } from '../../lib/community'
 import { cx } from '../../lib/cx'
 import { toast } from '../../stores/toast'
+import { Emoji } from '../Emoji'
 
 function timeLeft(until: string, t: (key: string, options?: Record<string, unknown>) => string): string {
   const minutes = Math.max(0, Math.round((new Date(until).getTime() - Date.now()) / 60000))
@@ -47,7 +48,7 @@ export function LeagueView({ onMessage }: { onMessage: (userId: string) => void 
         <div className="pointer-events-none absolute -top-20 -right-12 -z-10 size-64 rounded-full opacity-30 blur-3xl" style={{ background: color }} />
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
           <span className="grid size-16 shrink-0 place-items-center rounded-card text-4xl" style={{ background: `color-mix(in oklab, ${color} 18%, transparent)` }}>
-            {TIER_ICONS[league.tier]}
+            <Emoji e={TIER_ICONS[league.tier]} />
           </span>
           <div className="min-w-0 flex-1">
             <h3 className="font-display text-xl font-semibold">{t('league.title', { tier: t(`league.tiers.${tier}`) })}</h3>
@@ -103,7 +104,7 @@ export function LeagueView({ onMessage }: { onMessage: (userId: string) => void 
                           promoted ? 'text-success' : demoted ? 'text-danger' : 'text-muted',
                         )}
                       >
-                        {member.rank <= 3 ? ['🥇', '🥈', '🥉'][member.rank - 1] : member.rank}
+                        {member.rank <= 3 ? <Emoji e={['🥇', '🥈', '🥉'][member.rank - 1]} className="text-base" /> : member.rank}
                       </span>
                       <UserLine user={member.user} size={32} onClick={() => setCard(member.user.id)} />
                       <WeekXp value={member.xp} />
@@ -152,12 +153,12 @@ function LastWeek({ last }: { last: NonNullable<League['last']> }) {
   const next = TIERS[Math.min(6, Math.max(0, last.tier + (last.outcome === 'promoted' ? 1 : last.outcome === 'demoted' ? -1 : 0)))] ?? tier
   return (
     <Card padding="p-4" className={cx('flex items-center gap-3', last.outcome === 'promoted' && 'ring-gradient')}>
-      <span className="text-3xl">{last.outcome === 'promoted' ? '🚀' : last.outcome === 'demoted' ? '📉' : '🛡️'}</span>
+      <span className="text-3xl"><Emoji e={last.outcome === 'promoted' ? '🚀' : last.outcome === 'demoted' ? '📉' : '🛡️'} /></span>
       <div className="min-w-0 flex-1 text-sm">
         <div className="font-semibold">{t('league.last.title', { rank: last.rank, tier: t(`league.tiers.${tier}`) })}</div>
         <div className="text-muted">{t(`league.last.${last.outcome}`, { tier: t(`league.tiers.${next}`) })}</div>
       </div>
-      {last.reward > 0 && <span className="shrink-0 font-display font-semibold text-coin">+{last.reward} 🪙</span>}
+      {last.reward > 0 && <span className="shrink-0 font-display font-semibold text-coin">+{last.reward} <Emoji e="🪙" /></span>}
     </Card>
   )
 }

@@ -21,6 +21,7 @@ import { useSettings } from '../../stores/settings'
 import { translationTarget } from '../../lib/locale'
 import { toast } from '../../stores/toast'
 import { readTarget, type TargetLang } from '../../lib/target'
+import { Emoji } from '../Emoji'
 
 /**
  * What was tapped or selected: a word (proper when it looks like a name), a phrase, or a whole
@@ -530,7 +531,7 @@ export function WordSheet({
                       </>
                     )}
                     <button type="button" className={chip} onClick={() => speak(headword, { rate: 0.55, lang })}>
-                      🐢 {t('reader.voices.slow')}
+                      <Emoji e="🐢" /> {t('reader.voices.slow')}
                     </button>
                   </div>
                 )}
@@ -591,11 +592,11 @@ export function WordSheet({
         ) : (
           <div className="flex flex-col gap-2">
           {tapped.proper && (
-            <p className="rounded-lg border border-coin/50 bg-coin/15 px-3 py-1.5 text-xs text-fg">⚠ {t('reader.properWarning')}</p>
+            <p className="rounded-lg border border-coin/50 bg-coin/15 px-3 py-1.5 text-xs text-fg"><Emoji e="⚠" /> {t('reader.properWarning')}</p>
           )}
           <div className="flex gap-2">
             <button type="button" onClick={() => void known()} className="btn btn-ghost h-11 shrink-0 px-3 text-sm" title={t('reader.knownHint')}>
-              👍 {t('reader.known')}
+              <Emoji e="👍" /> {t('reader.known')}
             </button>
             {doc && <button type="button" onClick={() => void later()} disabled={busy !== null || done === 'later'} className="btn btn-ghost h-11 shrink-0 px-3 text-sm" title={t('reader.laterHint')}>
               {busy === 'later' ? <Loader2 className="size-4 animate-spin" /> : <Clock className="size-4" />}

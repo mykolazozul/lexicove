@@ -8,6 +8,8 @@ import { PersonAvatar } from './community/People'
 import { cx } from '../lib/cx'
 import { ago, isUrgent, noteView, useNotes, type Note } from '../lib/notes'
 import { useProfile } from '../stores/profile'
+import { Emoji } from './Emoji'
+import { EmojiText } from './Emoji'
 
 /**
  * The bell in the header: how many notes are unread, and the list of them in a panel that slides
@@ -110,7 +112,7 @@ function NotificationPanel({ open, onClose }: { open: boolean; onClose: () => vo
               {loaded && shown.length === 0 && (
                 <li className="flex flex-col items-center gap-2 px-6 py-16 text-center text-sm text-muted">
                   <span className="text-4xl" aria-hidden="true">
-                    🔕
+                    <Emoji e="🔕" />
                   </span>
                   {filter === 'unread' ? t('notes.noneUnread') : t('notes.none')}
                 </li>
@@ -152,17 +154,17 @@ function NoteRow({ note, lang, onClose }: { note: Note; lang: string; onClose: (
             <PersonAvatar user={note.user} size={40} />
           ) : (
             <span className="grid size-10 place-items-center rounded-full bg-gradient-to-br from-accent/30 to-accent/5 text-xl ring-1 ring-accent/30" aria-hidden="true">
-              {view.icon}
+              <Emoji e={view.icon} />
             </span>
           )}
           {note.user && (
             <span className="absolute -right-1 -bottom-1 grid size-5 place-items-center rounded-full bg-elevated text-xs ring-1 ring-line" aria-hidden="true">
-              {view.icon}
+              <Emoji e={view.icon} />
             </span>
           )}
         </span>
         <span className="min-w-0 flex-1">
-          <span className={cx('block text-sm leading-snug', note.read ? 'text-muted' : 'font-medium text-fg')}>{view.text}</span>
+          <span className={cx('block text-sm leading-snug', note.read ? 'text-muted' : 'font-medium text-fg')}><EmojiText text={view.text} /></span>
           <span className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-subtle">
             {ago(note.created_at, lang)}
             {view.badge && (

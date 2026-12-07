@@ -10,6 +10,7 @@ import { GAMES, gameMeta, loadDeckWords, playable, type GameMeta, type GameWord 
 import { pickRoomWords, ROOM_MAX, RoomError, rooms, type RoomMode } from '../../lib/rooms'
 import { useLibrary } from '../../stores/library'
 import { toast } from '../../stores/toast'
+import { Emoji } from '../Emoji'
 
 /** The player's own words for a game when there are enough, otherwise the mixed starter deck. */
 async function wordsFor(meta: GameMeta): Promise<GameWord[]> {
@@ -136,7 +137,7 @@ export function RoomSetupModal({
     <Modal
       open={open}
       onClose={onClose}
-      title={chosen ? `${chosen.emoji} ${t(`games.items.${chosen.id}.name`)}` : t('rooms.pickGame')}
+      title={chosen ? t(`games.items.${chosen.id}.name`) : t('rooms.pickGame')}
       footer={
         <button type="button" className="btn btn-primary w-full" disabled={busy || !chosen || picked.length === 0} onClick={() => void create()}>
           {busy ? <Loader2 className="size-4 animate-spin" /> : <Users className="size-4" />}
@@ -165,7 +166,7 @@ export function RoomSetupModal({
                   )}
                 >
                   <span className="text-2xl" aria-hidden="true">
-                    {g.emoji}
+                    <Emoji e={g.emoji} />
                   </span>
                   <span className="line-clamp-2 text-xs leading-tight font-semibold">{t(`games.items.${g.id}.name`)}</span>
                 </button>

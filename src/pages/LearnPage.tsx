@@ -15,6 +15,7 @@ import { useViewer } from '../lib/viewer'
 import { useLibrary } from '../stores/library'
 import { useSettings } from '../stores/settings'
 import { useStudy } from '../stores/study'
+import { Emoji } from '../components/Emoji'
 
 export function LearnPage() {
   const { t } = useTranslation()
@@ -58,8 +59,8 @@ export function LearnPage() {
     return (
       <div className="flex flex-col gap-4">
         <Card glow className="flex flex-col items-center gap-4 py-10 text-center">
-          <span className="bg-gradient-accent grid size-16 place-items-center rounded-full text-3xl shadow-[var(--shadow-accent)]" aria-hidden="true">
-            🌱
+          <span className="bg-gradient-accent grid size-16 place-items-center rounded-full text-on-accent shadow-[var(--shadow-accent)]" aria-hidden="true">
+            <Emoji e="🌱" plain className="size-8" />
           </span>
           <h1 className="font-display text-2xl font-semibold">{t('trial.title')}</h1>
           <p className="max-w-md text-muted">{t('trial.intro')}</p>
@@ -147,7 +148,7 @@ export function LearnPage() {
         <Reveal delay={0.08}>
           <Link to="/learn/confusions" className="lift flex items-center gap-4 rounded-card border border-coin/40 bg-coin/8 p-4">
             <span className="grid size-11 shrink-0 place-items-center rounded-control bg-coin/15 text-xl" aria-hidden="true">
-              🔀
+              <Emoji e="🔀" />
             </span>
             <span className="min-w-0 flex-1">
               <span className="block font-semibold">{t('confusions.title')}</span>

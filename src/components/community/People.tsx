@@ -13,6 +13,7 @@ import { useViewer } from '../../lib/viewer'
 import { admin, ROLE_RANK } from '../../lib/admin'
 import { useLook } from '../../stores/economy'
 import { toast } from '../../stores/toast'
+import { EmojiText } from '../Emoji'
 
 export function errorText(t: (key: string, options?: Record<string, unknown>) => string, error: unknown): string {
   const code = error instanceof CommunityError ? error.code : 'unknown'
@@ -199,7 +200,7 @@ export function UserCardModal({
               { label: t('community.card.achievements'), value: `🏅 ${profile.achievements}` },
             ].map((stat) => (
               <li key={stat.label} className="rounded-control border border-line bg-surface px-3 py-2.5" title={stat.hint}>
-                <div className="font-display font-semibold tabular-nums">{stat.value}</div>
+                <div className="font-display font-semibold tabular-nums"><EmojiText text={String(stat.value)} /></div>
                 <div className="truncate text-xs text-muted">{stat.label}</div>
               </li>
             ))}

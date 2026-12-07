@@ -12,6 +12,7 @@ import { cx } from '../lib/cx'
 import { botProgress, duels, QUESTIONS, type DuelSide, type DuelState } from '../lib/duels'
 import { useProfile } from '../stores/profile'
 import { toast } from '../stores/toast'
+import { Emoji } from '../components/Emoji'
 
 const BACK = '/community?tab=duels'
 
@@ -402,7 +403,7 @@ function Result({ state }: { state: DuelState }) {
       {outcome === 'win' && <Confetti />}
       <Card glow className="flex flex-col items-center gap-3 py-8 text-center">
         <span className="text-5xl" aria-hidden="true">
-          {outcome === 'win' ? '🏆' : outcome === 'draw' ? '🤝' : '💪'}
+          <Emoji e={outcome === 'win' ? '🏆' : outcome === 'draw' ? '🤝' : '💪'} />
         </span>
         <h2 className="font-display text-3xl font-semibold">{t(`duels.outcome.${outcome}`)}</h2>
         <p className="text-muted">{t(`duels.outcomeText.${outcome}`)}</p>

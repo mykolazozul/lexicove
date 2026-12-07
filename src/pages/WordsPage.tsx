@@ -18,6 +18,7 @@ import { useViewer } from '../lib/viewer'
 import { LANG_INFO, useTargetLang } from '../lib/target'
 import { LangFlag } from '../components/LangFlag'
 import { useLibrary, type Rule, type Word } from '../stores/library'
+import { EmojiText } from '../components/Emoji'
 
 type Tab = 'words' | 'rules'
 type Toast = { text: string; tone: 'ok' | 'error' } | null
@@ -205,7 +206,7 @@ export function WordsPage() {
             </GroupChip>
             {groups.map((name) => (
               <GroupChip key={name} active={group === name} onClick={() => setGroup(group === name ? null : name)}>
-                {name}
+                <EmojiText text={name} />
               </GroupChip>
             ))}
           </div>
@@ -304,7 +305,7 @@ function ItemRow({ item, onOpen }: { item: Word | Rule; onOpen: () => void }) {
         </div>
         {subtitle && <p className="mt-0.5 line-clamp-1 text-sm text-muted">{subtitle}</p>}
       </div>
-      {group && <Badge className="hidden max-w-48 truncate sm:inline-flex">{group}</Badge>}
+      {group && <Badge className="hidden max-w-48 truncate sm:inline-flex"><EmojiText text={group} /></Badge>}
       {item.needs_push ? (
         <History className="size-4 shrink-0 text-coin" aria-label={t('words.pending')} />
       ) : item.source_id === null ? (
@@ -314,7 +315,7 @@ function ItemRow({ item, onOpen }: { item: Word | Rule; onOpen: () => void }) {
   )
 }
 
-function GroupChip({ active, onClick, children }: { active: boolean; onClick: () => void; children: string }) {
+function GroupChip({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
     <button
       type="button"

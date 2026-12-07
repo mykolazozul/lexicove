@@ -7,6 +7,7 @@ import { cx } from '../../lib/cx'
 import { formatScore, variantLabel, type GameMeta } from '../../lib/games'
 import type { PublicCard } from '../../lib/community'
 import { supabase } from '../../lib/supabase'
+import { Emoji } from '../Emoji'
 
 type Board = {
   rows: Array<{ place: number; score: number; me: boolean; user: PublicCard }>
@@ -104,7 +105,7 @@ export function GameLeaderboard({ meta, variant, refresh = 0 }: { meta: GameMeta
               >
                 <span className="truncate font-semibold">{row.variant ? variantLabel(row.variant, t) : t('board.usual')}</span>
                 <span className={cx('w-20 text-right font-display font-semibold tabular-nums', row.mine === null ? 'text-subtle' : iLead ? 'text-coin' : 'text-fg')}>
-                  {row.mine === null ? '—' : <>{iLead && row.friend ? '👑 ' : ''}{formatScore(meta, Number(row.mine), t)}</>}
+                  {row.mine === null ? '—' : <>{iLead && row.friend ? <><Emoji e="👑" />{' '}</> : ''}{formatScore(meta, Number(row.mine), t)}</>}
                 </span>
                 <span className="flex w-32 items-center justify-end gap-1.5 text-right">
                   {row.friend ? (
@@ -152,7 +153,7 @@ export function GameLeaderboard({ meta, variant, refresh = 0 }: { meta: GameMeta
               key={row.user.id}
               className={cx('flex items-center gap-3 rounded-control px-2 py-1.5', row.me ? 'bg-accent/10 ring-1 ring-accent/30' : row.place <= 3 && 'bg-surface/60')}
             >
-              <span className="w-7 shrink-0 text-center font-display text-sm font-semibold tabular-nums text-muted">{MEDALS[row.place - 1] ?? row.place}</span>
+              <span className="w-7 shrink-0 text-center font-display text-sm font-semibold tabular-nums text-muted">{MEDALS[row.place - 1] ? <Emoji e={MEDALS[row.place - 1]} className="text-base" /> : row.place}</span>
               <PersonAvatar user={row.user} size={32} />
               <span className="min-w-0 flex-1">
                 <PersonName user={row.user} />

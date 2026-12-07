@@ -11,6 +11,7 @@ import { shuffle } from '../lib/study'
 import { useTargetLang } from '../lib/target'
 import { useLibrary } from '../stores/library'
 import { LangFlag } from '../components/LangFlag'
+import { Emoji } from '../components/Emoji'
 
 type Round = { prompt: string; options: string[]; answer: string; key: string }
 
@@ -107,7 +108,7 @@ export function ConfusionsPage() {
           ) : (
             <>
               <span className="text-5xl" aria-hidden="true">
-                {drill.right === drill.rounds.length ? '🏆' : '🎯'}
+                <Emoji e={drill.right === drill.rounds.length ? '🏆' : '🎯'} />
               </span>
               <p className="font-display text-2xl font-semibold">{t('confusions.result', { right: drill.right, total: drill.rounds.length })}</p>
               <div className="flex gap-2">

@@ -10,6 +10,7 @@ import { useSound } from '../lib/cosmetics'
 import { loadDeckWords, type GameWord } from '../lib/games'
 import { pickDistractors, shuffle } from '../lib/study'
 import { useViewer } from '../lib/viewer'
+import { Emoji } from '../components/Emoji'
 
 /** How many words a trial lesson shows. */
 const TRIAL_WORDS = 5
@@ -104,7 +105,7 @@ export function TrialPage() {
         <Card glow className="flex flex-col items-center gap-4 py-8 text-center">
           {right === TRIAL_WORDS && <Confetti />}
           <span className="text-5xl" aria-hidden="true">
-            {right >= TRIAL_WORDS - 1 ? '🏆' : '🌱'}
+            <Emoji e={right >= TRIAL_WORDS - 1 ? '🏆' : '🌱'} />
           </span>
           <h1 className="font-display text-3xl font-semibold">{t('trial.result', { right, total: TRIAL_WORDS })}</h1>
           <ul className="flex flex-wrap justify-center gap-1.5">

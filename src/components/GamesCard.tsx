@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { ArrowRight } from './icons'
 import { GAMES } from '../lib/games'
 import { Card } from './ui'
+import { Emoji } from './Emoji'
 
 /** The way into the games from Home and Learn (on phones they aren't in the bottom bar). */
 export function GamesCard() {
@@ -11,7 +12,7 @@ export function GamesCard() {
     <Card className="flex h-full flex-col">
       <div className="flex flex-wrap gap-1.5 text-2xl" aria-hidden="true">
         {GAMES.slice(0, 5).map((game) => (
-          <span key={game.id}>{game.emoji}</span>
+          <Emoji key={game.id} e={game.emoji} />
         ))}
       </div>
       <h3 className="mt-4 font-display text-lg font-semibold">{t('games.cardTitle')}</h3>

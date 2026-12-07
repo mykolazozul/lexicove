@@ -16,6 +16,7 @@ import { useReader, type ReaderDoc } from '../stores/reader'
 import { useStudy } from '../stores/study'
 import { toast } from '../stores/toast'
 import type { Chapter } from '../lib/reader/parse'
+import { Emoji } from '../components/Emoji'
 
 const QUEST_SIZE = 8
 
@@ -172,7 +173,7 @@ export function QuestPage() {
         <Card glow className="flex flex-col items-center gap-4 py-8 text-center">
           {right === questions.length && <Confetti />}
           <span className="text-5xl" aria-hidden="true">
-            {right === questions.length ? '🏆' : '🗺️'}
+            <Emoji e={right === questions.length ? '🏆' : '🗺️'} />
           </span>
           <h1 className="font-display text-3xl font-semibold">{t('quest.result', { right, total: questions.length })}</h1>
           {missedMine > 0 && <p className="max-w-md text-sm text-muted">{t('quest.toReview', { count: missedMine })}</p>}

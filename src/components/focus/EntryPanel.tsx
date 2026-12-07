@@ -12,6 +12,7 @@ import { useLibrary, type Rule, type Word } from '../../stores/library'
 import { useSettings } from '../../stores/settings'
 import { translationTarget } from '../../lib/locale'
 import { toast } from '../../stores/toast'
+import { Emoji } from '../Emoji'
 
 type Kind = 'word' | 'rule'
 const EMPTY = { word: '', translation: '', pronunciation: '', examples: '', explanation: '', category: '' }
@@ -240,14 +241,14 @@ export function EntryPanel() {
               {t('focus.entry.hint')}
             </button>
             <button type="button" className="btn btn-ghost h-9 px-3 text-sm" disabled={!typed.trim() || busy !== null} onClick={() => void translateIt()}>
-              {busy === 'translate' ? <Loader2 className="size-4 animate-spin" /> : '🌐'}
+              {busy === 'translate' ? <Loader2 className="size-4 animate-spin" /> : <Emoji e="🌐" />}
               {t('focus.entry.translate')}
             </button>
           </>
         )}
         {isTauri && youtubeOn && show('tools') && (
           <button type="button" className="btn btn-ghost h-9 px-3 text-sm" disabled={busy !== null} onClick={() => void moment()}>
-            {busy === 'moment' ? <Loader2 className="size-4 animate-spin" /> : '🎬'}
+            {busy === 'moment' ? <Loader2 className="size-4 animate-spin" /> : <Emoji e="🎬" />}
             {t('focus.entry.moment')}
           </button>
         )}

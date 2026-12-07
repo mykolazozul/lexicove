@@ -6,6 +6,7 @@ import { useLibrary } from '../../stores/library'
 import { Modal } from '../Modal'
 import { Checkbox, IconChip, ProgressBar } from '../ui'
 import { targetLang } from '../../lib/target'
+import { Emoji } from '../Emoji'
 
 /** Picks a starter deck and copies its words into the user's list. */
 export function DecksDialog({
@@ -70,7 +71,7 @@ export function DecksDialog({
             <li key={id} className="flex flex-col rounded-card border border-line bg-surface p-4">
               <div className="flex items-center gap-3">
                 <IconChip tone={tone} className="text-xl">
-                  <span aria-hidden="true">{emoji}</span>
+                  <Emoji e={emoji} />
                 </IconChip>
                 <div className="min-w-0">
                   <h3 className="font-display font-semibold">{t(`words.decks.levels.${id}.name`)}</h3>

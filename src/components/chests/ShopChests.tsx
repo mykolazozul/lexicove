@@ -15,6 +15,7 @@ import { useViewer } from '../../lib/viewer'
 import { useEconomy, useEquipped, type ShopItem } from '../../stores/economy'
 import { useProfile } from '../../stores/profile'
 import { toast } from '../../stores/toast'
+import { Emoji } from '../Emoji'
 
 export type ChestKind = { id: string; tier: ChestTier; price: number }
 export type Prize = { prize: 'coins' | 'item' | 'freeze' | 'boost'; coins: number; rarity: string | null; item: ShopItem | null }
@@ -73,7 +74,7 @@ export function ShopChests() {
                   </li>
                 )}
                 <li>{pool.rarities.map((r) => t(`shop.rarity.${r}`)).join(' · ')}</li>
-                {pool.extras.length > 0 && <li>{pool.extras.map((e) => (e === 'freeze' ? '🧊' : '⚡')).join(' ')} {t('chests.boosts')}</li>}
+                {pool.extras.length > 0 && <li>{pool.extras.map((e) => <Emoji key={e} e={e === 'freeze' ? '🧊' : '⚡'} />)} {t('chests.boosts')}</li>}
               </ul>
               <button
                 type="button"
@@ -277,7 +278,7 @@ export function ChestOpening({ chest, onClose, open }: { chest: ChestKind; onClo
                 <p className="type-caption">{t('chests.inInventory')}</p>
               </>
             ) : (
-              <p className="type-heading">{prize.prize === 'freeze' ? `🧊 ${t('shop.items.streak_freeze')}` : `⚡ ${t('shop.items.double_xp')}`}</p>
+              <p className="type-heading">{prize.prize === 'freeze' ? <><Emoji e="🧊" /> {t('shop.items.streak_freeze')}</> : <><Emoji e="⚡" /> {t('shop.items.double_xp')}</>}</p>
             )}
             <div className="mt-3 flex gap-2">
               <button type="button" className="btn btn-primary" onClick={onClose}>
@@ -301,8 +302,8 @@ function TileFace({ tile }: { tile: Tile }) {
         {tile.coins?.toLocaleString()}
       </span>
     )
-  if (tile.kind === 'freeze') return <span className="text-4xl">🧊</span>
-  if (tile.kind === 'boost') return <span className="text-4xl">⚡</span>
+  if (tile.kind === 'freeze') return <span className="text-4xl"><Emoji e="🧊" /></span>
+  if (tile.kind === 'boost') return <span className="text-4xl"><Emoji e="⚡" /></span>
   return (
     <span className="pointer-events-none grid size-full origin-center scale-[0.62] place-items-center">
       <ItemPreview item={tile.item!} name={viewer.name} url={viewer.avatarUrl} equipped={equipped} />

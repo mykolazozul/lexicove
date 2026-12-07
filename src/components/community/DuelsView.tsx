@@ -17,6 +17,7 @@ import {
 import { useViewer } from '../../lib/viewer'
 import { toast } from '../../stores/toast'
 import { StakeLine } from './StakeLine'
+import { Emoji } from '../Emoji'
 
 /** Ranked games, practice with the bot and challenges between friends. */
 export function DuelsView() {
@@ -149,7 +150,7 @@ export function DuelsView() {
             <Card padding="p-0" className="divide-y divide-line overflow-hidden">
               {overview.leaders.map((row, index) => (
                 <div key={row.user.id} className={cx('flex items-center gap-3 px-4 py-2.5', row.me && 'bg-accent/8')}>
-                  <span className="w-6 text-center text-sm font-bold text-subtle tabular-nums">{index < 3 ? ['🥇', '🥈', '🥉'][index] : index + 1}</span>
+                  <span className="w-6 text-center text-sm font-bold text-subtle tabular-nums">{index < 3 ? <Emoji e={['🥇', '🥈', '🥉'][index]} className="text-base" /> : index + 1}</span>
                   <UserLine user={row.user} size={30} />
                   <span className="text-sm font-semibold tabular-nums">{row.rating}</span>
                 </div>

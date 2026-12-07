@@ -36,6 +36,8 @@ import { useEconomy, useEquipped } from '../stores/economy'
 import { useLibrary, type Rule } from '../stores/library'
 import { useProfile } from '../stores/profile'
 import { useStudy } from '../stores/study'
+import { Emoji } from '../components/Emoji'
+import { EmojiText } from '../components/Emoji'
 
 /** XP, Coins and achievements before the session, to show what it earned at the end. */
 type Snapshot = { xp: number; coins: number; unlocked: Set<string> | null }
@@ -388,7 +390,7 @@ function StepView({
         <TypeQuestion
           label={t('learn.prompts.typing')}
           prompt={step.word.translation}
-          extra={step.word.category ? <span className="text-sm text-subtle">{step.word.category}</span> : undefined}
+          extra={step.word.category ? <span className="text-sm text-subtle"><EmojiText text={step.word.category} /></span> : undefined}
           target={step.word.word}
           onResult={onResult}
         />
@@ -397,7 +399,7 @@ function StepView({
       return (
         <TypeQuestion
           label={t('learn.prompts.dictation')}
-          prompt={<span className="text-2xl text-muted">🎧</span>}
+          prompt={<span className="text-2xl text-muted"><Emoji e="🎧" /></span>}
           extra={<SpeakButtons text={step.word.word} slow auto />}
           target={step.word.word}
           onResult={onResult}
@@ -426,7 +428,7 @@ function StepView({
       return (
         <ChoiceQuestion
           label={t('learn.prompts.listening')}
-          prompt={<span className="text-2xl text-muted">🎧</span>}
+          prompt={<span className="text-2xl text-muted"><Emoji e="🎧" /></span>}
           extra={<SpeakButtons text={step.word.word} slow auto />}
           options={step.options}
           answer={step.word.word}
@@ -630,12 +632,12 @@ function Summary({
                   transition={{ delay: 0.35 + index * 0.1 }}
                   className={cx('glass flex items-center gap-3 rounded-control px-4 py-3 text-left', achievement && `rarity-${achievement.rarity}`)}
                 >
-                  <span className="text-2xl">{achievement?.icon ?? '🏅'}</span>
+                  <span className="text-2xl"><Emoji e={achievement?.icon ?? '🏅'} /></span>
                   <span className="min-w-0 flex-1">
                     <span className="block text-xs font-semibold text-muted uppercase">{t('learn.summary.achievement')}</span>
                     <span className="block truncate font-semibold">{t(`achievements.items.${id}.title`)}</span>
                   </span>
-                  {achievement && achievement.reward > 0 && <span className="text-sm font-semibold text-coin">+{achievement.reward} 🪙</span>}
+                  {achievement && achievement.reward > 0 && <span className="text-sm font-semibold text-coin">+{achievement.reward} <Emoji e="🪙" /></span>}
                 </motion.div>
               )
             })}

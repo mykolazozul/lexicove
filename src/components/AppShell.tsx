@@ -32,6 +32,7 @@ import { confirmDialog } from './Confirm'
 import { NotificationBell } from './NotificationBell'
 import { unreadTotal, useChats } from '../lib/chats'
 import { ProgressBar } from './ui'
+import { Emoji } from './Emoji'
 
 // Duel invites need the community code, so they load after the first screen.
 const RoomInvites = lazy(importFresh(() => import('./games/RoomInvites').then((module) => ({ default: module.RoomInvites }))))
@@ -309,7 +310,7 @@ function PinnedGames() {
           }
         >
           <span className="grid size-5 place-items-center text-base" aria-hidden="true">
-            {game.emoji}
+            <Emoji e={game.emoji} />
           </span>
           <span className="truncate">{t(`games.items.${game.id}.name`)}</span>
         </NavLink>

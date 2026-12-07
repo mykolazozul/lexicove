@@ -30,7 +30,7 @@ export function GamePanel() {
           label={t('focus.game.pick')}
           value={meta.id}
           onChange={setGame}
-          options={GAMES.map((g) => ({ value: g.id, label: `${g.emoji} ${t(`games.items.${g.id}.name`)}` }))}
+          options={GAMES.map((g) => ({ value: g.id, label: t(`games.items.${g.id}.name`) }))}
           className="min-w-48"
         />
       </div>

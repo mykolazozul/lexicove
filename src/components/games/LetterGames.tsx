@@ -10,6 +10,7 @@ import { missed } from '../../lib/gameMisses'
 import { shuffle } from '../../lib/study'
 import { LANG_INFO, lettersOnly, useTargetLang } from '../../lib/target'
 import { byLevel, type GameProps } from '../../pages/GamePage'
+import { EmojiText } from '../Emoji'
 
 const ROWS = ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM']
 
@@ -97,7 +98,7 @@ function Hint({ word }: { word: GameWord }) {
   return (
     <p className="text-center text-sm text-muted">
       {t('games.hint')}: <span lang="uk" className="font-semibold text-fg">{word.translation}</span>
-      {word.category && <span className="text-subtle"> · {word.category}</span>}
+      {word.category && <span className="text-subtle"> · <EmojiText text={word.category} /></span>}
     </p>
   )
 }

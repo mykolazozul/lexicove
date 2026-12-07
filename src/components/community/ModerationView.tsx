@@ -7,6 +7,7 @@ import { errorText, reasonText, UserCardModal, UserLine } from './People'
 import { community, type ChatRoom, type Report, type Sanction } from '../../lib/community'
 import { formatDateTime } from '../../lib/time'
 import { toast } from '../../stores/toast'
+import { Emoji } from '../Emoji'
 
 const SLOW_MODES = [0, 10, 30, 60, 300] as const
 
@@ -147,7 +148,7 @@ export function ModerationView() {
         <Card padding="p-0" className="divide-y divide-line overflow-hidden">
           {rooms.map((room) => (
             <div key={room.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
-              <span className="text-xl">{room.icon}</span>
+              <span className="text-xl"><Emoji e={room.icon} /></span>
               <span className="min-w-0 flex-1 font-medium">{t(`community.rooms.${room.id}.title`, { defaultValue: room.id })}</span>
               <span className="flex items-center gap-2 text-xs text-muted">
                 {t('community.chat.slowMode')}

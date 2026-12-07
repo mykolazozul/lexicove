@@ -18,6 +18,7 @@ import { useTargetLang } from '../lib/target'
 import { useProfile } from '../stores/profile'
 import { gameReward, type GameReward } from '../lib/gameBests'
 import { PlayWithFriends } from '../components/games/PlayWithFriends'
+import { Emoji } from '../components/Emoji'
 
 /** Set before a game starts: its length for timed games, and the crossword's size. */
 export type GameOptions = { seconds?: number; size?: 'small' | 'normal' | 'big'; level?: GameLevel; mode?: string }
@@ -162,14 +163,14 @@ export function GameShell({ meta, embedded = false }: { meta: GameMeta; embedded
           {t('games.all')}
         </Link>
         <span className="ml-auto text-sm font-semibold">
-          {meta.emoji} {t(`games.items.${meta.id}.name`)}
+          <Emoji e={meta.emoji} /> {t(`games.items.${meta.id}.name`)}
         </span>
       </div>}
 
       {phase === 'intro' && (
         <Card glow className="flex flex-col items-center gap-4 py-10 text-center">
-          <span className="bg-gradient-accent grid size-20 place-items-center rounded-full text-4xl shadow-[var(--shadow-accent)]" aria-hidden="true">
-            {meta.emoji}
+          <span className="bg-gradient-accent grid size-20 place-items-center rounded-full text-on-accent shadow-[var(--shadow-accent)]" aria-hidden="true">
+            <Emoji e={meta.emoji} plain className="size-10" />
           </span>
           <h2 className="font-display text-2xl font-semibold">{t(`games.items.${meta.id}.name`)}</h2>
           <p className="max-w-md text-muted">{t(`games.items.${meta.id}.rules`)}</p>
@@ -218,7 +219,7 @@ export function GameShell({ meta, embedded = false }: { meta: GameMeta; embedded
         <Card glow className="flex flex-col items-center gap-4 py-10 text-center">
           {result.newBest && <Confetti />}
           <span className="text-5xl" aria-hidden="true">
-            {result.newBest ? '🏆' : '🎯'}
+            <Emoji e={result.newBest ? '🏆' : '🎯'} />
           </span>
           <h2 className="font-display text-3xl font-semibold">{formatScore(meta, result.score, t)}</h2>
           <p className="text-muted">
@@ -228,7 +229,7 @@ export function GameShell({ meta, embedded = false }: { meta: GameMeta; embedded
             <div className="flex flex-col items-center gap-1.5">
               <div className="flex items-center gap-2 font-display text-lg font-semibold tabular-nums">
                 {reward.xp > 0 && <span className="rounded-full bg-accent/12 px-3 py-1 text-accent">+{reward.xp} XP</span>}
-                {reward.coins > 0 && <span className="rounded-full bg-coin/15 px-3 py-1 text-coin">+{reward.coins} 🪙</span>}
+                {reward.coins > 0 && <span className="rounded-full bg-coin/15 px-3 py-1 text-coin">+{reward.coins} <Emoji e="🪙" /></span>}
               </div>
               <p className="text-xs text-subtle">
                 {[reward.first && t('games.reward.first'), reward.best && reward.coins > 0 && t('games.reward.best'), reward.all && t('games.reward.all'), reward.tired && t('games.reward.tired')].filter(Boolean).join(' · ')}

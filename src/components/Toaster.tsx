@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { ArrowRight, Check, X } from './icons'
 import { cx } from '../lib/cx'
 import { useToasts, type Toast } from '../stores/toast'
+import { Emoji, EmojiText } from './Emoji'
 
 /** Each kind of message has its colour: the icon's tile, its glow and the bar of time left. */
 const TONES: Record<Toast['tone'], { tile: string; bar: string }> = {
@@ -55,9 +56,9 @@ export function Toaster() {
                   className="flex min-w-0 flex-1 items-center gap-3 text-left"
                 >
                   <span className={cx('grid size-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br text-xl ring-1', tone.tile)} aria-hidden="true">
-                    {toast.icon ?? (toast.tone === 'error' ? <X className="size-5 text-danger" /> : <Check className="size-5 text-success" />)}
+                    {toast.icon ? <Emoji e={toast.icon} className="text-xl" /> : (toast.tone === 'error' ? <X className="size-5 text-danger" /> : <Check className="size-5 text-success" />)}
                   </span>
-                  <span className={cx('min-w-0 flex-1 text-sm leading-snug font-medium', toast.tone === 'error' ? 'text-danger' : 'text-fg')}>{toast.text}</span>
+                  <span className={cx('min-w-0 flex-1 text-sm leading-snug font-medium', toast.tone === 'error' ? 'text-danger' : 'text-fg')}><EmojiText text={toast.text} /></span>
                   {toast.to && <ArrowRight className="size-4 shrink-0 text-accent" aria-hidden="true" />}
                 </button>
                 <button

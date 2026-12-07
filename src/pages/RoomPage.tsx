@@ -14,6 +14,7 @@ import { pickRoomWords, ROOM_MAX, RoomError, rooms, type Room, type RoomPlayer }
 import { useProfile } from '../stores/profile'
 import { toast } from '../stores/toast'
 import { GAME_COMPONENTS } from './GamePage'
+import { Emoji } from '../components/Emoji'
 
 /**
  * A game with friends (/play/<id>): the lobby while people join, the game itself with the
@@ -106,7 +107,7 @@ export function RoomPage() {
     <div className="flex flex-col gap-5">
       <div className="flex items-center gap-3">
         <span className="text-2xl" aria-hidden="true">
-          {room.mode === 'race' ? '⚡' : meta.emoji}
+          <Emoji e={room.mode === 'race' ? '⚡' : meta.emoji} />
         </span>
         <div className="min-w-0 flex-1">
           <h1 className="font-display text-xl font-semibold">{room.mode === 'race' ? t('rooms.race.title') : t(`games.items.${meta.id}.name`)}</h1>
@@ -219,14 +220,14 @@ export function RoomPage() {
                   : t('rooms.over')}
           </h2>
           {room.mode === 'coop' && <TeamGoal room={room} meta={meta} />}
-          {(room.mode === 'coop' || room.mode === 'duo' ? room.coop_won : room.winner === room.me) && <p className="text-center text-sm font-semibold text-coin">+10 🪙</p>}
+          {(room.mode === 'coop' || room.mode === 'duo' ? room.coop_won : room.winner === room.me) && <p className="text-center text-sm font-semibold text-coin">+10 <Emoji e="🪙" /></p>}
           <ol className="flex flex-col gap-2">
             {ranked.map(({ player, place }) => (
               <li
                 key={player.user.id}
                 className={cx('flex items-center gap-3 rounded-control border px-3 py-2.5', place === 1 ? 'border-coin/50 bg-coin/8' : 'border-line')}
               >
-                <span className="w-7 text-center font-display text-lg font-semibold tabular-nums">{place === 1 ? '🥇' : place === 2 ? '🥈' : place === 3 ? '🥉' : place}</span>
+                <span className="w-7 text-center font-display text-lg font-semibold tabular-nums">{place <= 3 ? <Emoji e={['🥇', '🥈', '🥉'][place - 1]} /> : place}</span>
                 <PersonAvatar user={player.user} size={32} />
                 <span className="min-w-0 flex-1">
                   <PersonName user={player.user} />

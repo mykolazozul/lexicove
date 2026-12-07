@@ -12,6 +12,7 @@ import { useLibrary } from '../stores/library'
 import { useStudy } from '../stores/study'
 import { AchievementTile } from '../components/AchievementTile'
 import { BadgeButton } from '../components/BadgePicker'
+import { Emoji } from '../components/Emoji'
 
 const RARITY_ORDER = { legendary: 0, epic: 1, rare: 2, common: 3 } as const
 
@@ -162,7 +163,7 @@ export function ProfilePage() {
                     style={{ background: 'radial-gradient(circle at 35% 30%, color-mix(in oklab, var(--rarity) 45%, transparent), color-mix(in oklab, var(--rarity) 12%, transparent))', boxShadow: '0 0 0 1px color-mix(in oklab, var(--rarity) 50%, transparent), 0 6px 16px -8px color-mix(in oklab, var(--rarity) 60%, transparent)' }}
                     aria-hidden="true"
                   >
-                    {a.icon}
+                    <Emoji e={a.icon} />
                   </span>
                   <div className="min-w-0">
                     <div className="truncate text-sm font-semibold">{t(`achievements.items.${a.id}.title`)}</div>

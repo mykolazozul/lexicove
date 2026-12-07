@@ -17,6 +17,8 @@ import { useViewer } from '../lib/viewer'
 import { useEconomy, useLook } from '../stores/economy'
 import { useProfile } from '../stores/profile'
 import { toast } from '../stores/toast'
+import { Emoji } from '../components/Emoji'
+import { EmojiText } from '../components/Emoji'
 
 /**
  * Someone's whole profile (/people/<id>). Anyone signed in sees the card and the numbers;
@@ -169,7 +171,7 @@ export function PersonPage() {
         <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
           {stats.map((stat) => (
             <li key={stat.label} className="rounded-control border border-line bg-surface px-3 py-3" title={stat.hint}>
-              <div className="font-display text-lg font-semibold tabular-nums">{stat.value}</div>
+              <div className="font-display text-lg font-semibold tabular-nums"><EmojiText text={String(stat.value)} /></div>
               <div className="truncate text-xs text-muted">{stat.label}</div>
               {stat.hint && <div className="truncate text-xs text-subtle">{stat.hint}</div>}
             </li>
@@ -199,12 +201,12 @@ export function PersonPage() {
               <Card padding="p-0" className="divide-y divide-line overflow-hidden">
                 {profile.decks!.map((deck) => (
                   <Link key={deck.id} to={`/decks?deck=${deck.id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-surface">
-                    <span className="text-xl" aria-hidden="true">🗂️</span>
+                    <span className="text-xl" aria-hidden="true"><Emoji e="🗂️" /></span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-semibold">{deck.title}</span>
                       <span className="block text-xs text-muted">
                         {t('person.deckWords', { count: deck.words })}
-                        {deck.level ? ` · ${deck.level.toUpperCase()}` : ''} · ♥ {deck.likes}
+                        {deck.level ? ` · ${deck.level.toUpperCase()}` : ''} · <Emoji e="♥" /> {deck.likes}
                       </span>
                     </span>
                     {deck.copied && <span className="rounded-full bg-success/12 px-2 py-0.5 text-xs font-semibold text-success">{t('person.taken')}</span>}
@@ -220,7 +222,7 @@ export function PersonPage() {
               <Card padding="p-0" className="divide-y divide-line overflow-hidden">
                 {profile.books!.map((book) => (
                   <Link key={book.token} to={`/s/${book.token}`} className="flex items-center gap-3 px-4 py-3 hover:bg-surface">
-                    <span className="text-xl" aria-hidden="true">{book.kind === 'pdf' ? '📄' : book.kind === 'photos' ? '📷' : '📘'}</span>
+                    <span className="text-xl" aria-hidden="true"><Emoji e={book.kind === 'pdf' ? '📄' : book.kind === 'photos' ? '📷' : '📘'} /></span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-semibold">{book.title}</span>
                       <span className="block truncate text-xs text-muted">{book.author || (book.cloud ? t('person.bookCloud') : t('person.bookDevice'))}</span>
@@ -240,7 +242,7 @@ export function PersonPage() {
                 {records.map((game) => (
                   <Link key={game.id} to={`/games/${game.id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-surface">
                     <span className="text-xl" aria-hidden="true">
-                      {game.emoji}
+                      <Emoji e={game.emoji} />
                     </span>
                     <span className="min-w-0 flex-1 truncate font-semibold">{t(`games.items.${game.id}.name`)}</span>
                     <span className="font-display font-semibold tabular-nums">{formatScore(game, profile.games![game.id]!, t)}</span>

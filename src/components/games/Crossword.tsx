@@ -8,6 +8,7 @@ import { cx } from '../../lib/cx'
 import { keepLetters } from '../../lib/target'
 import { buildCrossword, type Crossword as Puzzle, type CrosswordEntry, type Direction } from '../../lib/games'
 import type { GameProps } from '../../pages/GamePage'
+import { Emoji } from '../Emoji'
 
 const HINT_SECONDS = 15
 const key = (row: number, col: number) => `${row},${col}`
@@ -220,7 +221,7 @@ export function Crossword({ words, onFinish, shared, options }: GameProps & { sh
           >
             <span className="font-bold">{entry.number}.</span>{' '}
             {shared?.holder(entry) && !shared.revealed?.(entry) ? (
-              <span className="italic text-subtle">🔒 {t('rooms.duo.held', { name: shared.holder(entry) })}</span>
+              <span className="italic text-subtle"><Emoji e="🔒" /> {t('rooms.duo.held', { name: shared.holder(entry) })}</span>
             ) : (
               <span lang="uk">{entry.clue}</span>
             )}{' '}

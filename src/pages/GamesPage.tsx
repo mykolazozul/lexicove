@@ -8,6 +8,7 @@ import { cx } from '../lib/cx'
 import { useTargetLang } from '../lib/target'
 import { useViewer } from '../lib/viewer'
 import { useLibrary } from '../stores/library'
+import { Emoji } from '../components/Emoji'
 
 /** Nine word games, on the player's own words or a starter deck. */
 export function GamesPage() {
@@ -111,8 +112,8 @@ function GameCard({
     <Link to={`/games/${game.id}`} className="block h-full">
       <Card className="flex h-full flex-col gap-3 transition-transform hover:-translate-y-0.5">
         <div className="flex items-center gap-3 pr-10">
-          <span className="bg-gradient-accent grid size-12 shrink-0 place-items-center rounded-control text-2xl shadow-[var(--shadow-accent)]" aria-hidden="true">
-            {game.emoji}
+          <span className="bg-gradient-accent grid size-12 shrink-0 place-items-center rounded-control text-on-accent shadow-[var(--shadow-accent)]" aria-hidden="true">
+            <Emoji e={game.emoji} plain className="size-7" />
           </span>
           <h3 className="font-display text-lg font-semibold">{t(`games.items.${game.id}.name`)}</h3>
         </div>

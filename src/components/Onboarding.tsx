@@ -7,6 +7,7 @@ import { cx } from '../lib/cx'
 import { useViewer } from '../lib/viewer'
 import { useSettings } from '../stores/settings'
 import { Modal } from './Modal'
+import { Emoji } from './Emoji'
 
 const SLIDES = [
   { key: 'welcome', emoji: '👋' },
@@ -95,8 +96,8 @@ export function Onboarding() {
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
             className="flex flex-col items-center py-4 text-center"
           >
-            <span className="bg-gradient-accent grid size-20 place-items-center rounded-full text-4xl shadow-lg shadow-accent/20" aria-hidden="true">
-              {slide.emoji}
+            <span className="bg-gradient-accent grid size-20 place-items-center rounded-full text-on-accent shadow-lg shadow-accent/20" aria-hidden="true">
+              <Emoji e={slide.emoji} plain className="size-10" />
             </span>
             <h3 className="mt-6 font-display text-2xl font-semibold tracking-tight">{t(`onboarding.slides.${slide.key}.title`)}</h3>
             <p className="mt-3 max-w-md text-muted">{t(`onboarding.slides.${slide.key}.text`)}</p>

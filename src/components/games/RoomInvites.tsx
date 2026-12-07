@@ -8,6 +8,7 @@ import { gameMeta } from '../../lib/games'
 import { RoomError, rooms, type RoomInvite } from '../../lib/rooms'
 import { useAuth } from '../../stores/auth'
 import { toast } from '../../stores/toast'
+import { Emoji } from '../Emoji'
 
 /** An invite to play a game together pops up anywhere in the app, the moment it's sent. */
 export function RoomInvites() {
@@ -70,7 +71,7 @@ export function RoomInvites() {
             <div className="min-w-0 flex-1">
               <p className="font-semibold">{t('rooms.inviteTitle', { name: invite.host.display_name, game: t(`games.items.${meta.id}.name`) })}</p>
               <p className="text-xs text-muted">
-                {meta.emoji} {t('rooms.subtitle', { count: invite.players })}
+                <Emoji e={meta.emoji} /> {t('rooms.subtitle', { count: invite.players })}
               </p>
             </div>
             {invites.length > 1 && <span className="rounded-full bg-accent/15 px-2 py-0.5 text-xs font-bold text-accent">+{invites.length - 1}</span>}

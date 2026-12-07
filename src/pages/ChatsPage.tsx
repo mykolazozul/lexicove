@@ -14,6 +14,7 @@ import { useViewer } from '../lib/viewer'
 import { useProfile } from '../stores/profile'
 import { GroupDialog, GroupLogo } from '../components/community/GroupDialog'
 import { isAdmin } from '../lib/admin'
+import { Emoji } from '../components/Emoji'
 
 /**
  * Chats (/chats), laid out like a messenger: the conversations on the left (the public rooms, then
@@ -246,7 +247,7 @@ function ThreadRow({ thread, me, icon, online, active, onOpen }: { thread: Threa
             <PersonAvatar user={thread.partner} size={44} />
           ) : (
             <span className="grid size-11 place-items-center rounded-full bg-gradient-to-br from-accent/35 to-accent/5 text-2xl ring-1 ring-accent/30" aria-hidden="true">
-              {icon ?? '💬'}
+              <Emoji e={icon ?? '💬'} />
             </span>
           )}
           {online && <span className="absolute right-0 bottom-0 size-3 rounded-full bg-success ring-2 ring-[var(--bg)]" />}

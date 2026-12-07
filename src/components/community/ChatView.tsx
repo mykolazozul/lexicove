@@ -32,6 +32,7 @@ import { useProfile } from '../../stores/profile'
 import { toast } from '../../stores/toast'
 import { groupOf, groups, type GroupInfo } from '../../lib/groups'
 import { GroupDialog, GroupLogo } from './GroupDialog'
+import { Emoji, EmojiText } from '../Emoji'
 
 const MAX_LENGTH = 500
 
@@ -199,7 +200,7 @@ export function ChatView({
             </button>
           ) : (
             <>
-              <span className="text-2xl" aria-hidden="true">{currentRoom?.icon ?? '💬'}</span>
+              <span className="text-2xl" aria-hidden="true"><Emoji e={currentRoom?.icon ?? '💬'} /></span>
               <div className="min-w-0 flex-1">
                 <h3 className="truncate font-display font-semibold">{t(`community.rooms.${room}.title`, { defaultValue: room })}</h3>
                 <p className="truncate text-xs text-muted">{t(`community.rooms.${room}.text`, { defaultValue: '' })}</p>
@@ -502,7 +503,7 @@ function Body({ text }: { text: string }) {
             {part.value}
           </span>
         ) : (
-          <Fragment key={index}>{part.value}</Fragment>
+          <Fragment key={index}><EmojiText text={part.value} /></Fragment>
         ),
       )}
     </>
@@ -554,7 +555,7 @@ function MessageRow({
         <div className="mb-1 ml-12 flex min-w-0 items-center gap-1.5 text-xs text-subtle">
           <CornerUpLeft className="size-3 shrink-0" />
           <span className="font-semibold">{replyAuthor?.display_name ?? '…'}</span>
-          <span className="truncate">{reply.deleted_at ? t('community.chat.deleted') : reply.body || `📷 ${t('community.chat.photo')}`}</span>
+          <span className="truncate">{reply.deleted_at ? t('community.chat.deleted') : reply.body || <><Emoji e="📷" /> {t('community.chat.photo')}</>}</span>
         </div>
       )}
       <div className="flex gap-3">
@@ -614,7 +615,7 @@ function MessageRow({
                     mine.has(`${message.id}:${emoji}`) ? 'border-accent bg-accent/15 text-fg' : 'border-line text-muted hover:text-fg',
                   )}
                 >
-                  {emoji} {count}
+                  <Emoji e={emoji} /> {count}
                 </button>
               ))}
             </div>
@@ -648,13 +649,14 @@ function MessageRow({
             <button
               key={emoji}
               type="button"
-              className="grid size-8 place-items-center rounded-full text-lg transition-transform hover:scale-125"
+              className="grid size-8 place-items-center rounded-full text-xl transition-transform hover:scale-125"
+              aria-label={emoji}
               onClick={() => {
                 setPicking(false)
                 onReact(message, emoji)
               }}
             >
-              {emoji}
+              <Emoji e={emoji} />
             </button>
           ))}
         </div>

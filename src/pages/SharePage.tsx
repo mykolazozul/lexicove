@@ -9,6 +9,7 @@ import { addSharedBook, getShare, type SharedBook } from '../lib/reader/share'
 import { useAuth } from '../stores/auth'
 import { useReader } from '../stores/reader'
 import { toast } from '../stores/toast'
+import { Emoji } from '../components/Emoji'
 
 const EASE = [0.22, 1, 0.36, 1] as const
 
@@ -75,7 +76,7 @@ export function SharePage() {
               )}
               <div className="mt-6 flex items-center gap-3 border-t border-line pt-5">
                 <span className="grid size-11 shrink-0 place-items-center rounded-control bg-accent/15 text-xl" aria-hidden="true">
-                  {shared.kind === 'pdf' ? '📄' : shared.kind === 'photos' ? '📷' : '📘'}
+                  <Emoji e={shared.kind === 'pdf' ? '📄' : shared.kind === 'photos' ? '📷' : '📘'} />
                 </span>
                 <div className="min-w-0">
                   <div className="truncate font-semibold">{shared.title}</div>

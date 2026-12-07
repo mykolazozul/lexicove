@@ -4,6 +4,7 @@ import { formatNumber } from './charts'
 import { Card, ProgressBar } from './ui'
 import { cx } from '../lib/cx'
 import type { Achievement } from '../stores/economy'
+import { Emoji } from './Emoji'
 
 /** One achievement: open with its date, or still to do with how far along it is. */
 export function AchievementTile({ achievement, unlockedAt, current }: { achievement: Achievement; unlockedAt?: string; current: number | null }) {
@@ -19,7 +20,7 @@ export function AchievementTile({ achievement, unlockedAt, current }: { achievem
           style={{ background: done ? 'color-mix(in oklab, var(--rarity) 18%, transparent)' : 'var(--surface)', boxShadow: done ? 'inset 0 0 0 1px color-mix(in oklab, var(--rarity) 45%, transparent)' : undefined }}
           aria-hidden="true"
         >
-          {secret ? '❔' : achievement.icon}
+          <Emoji e={secret ? '❔' : achievement.icon} />
         </span>
         <div className="min-w-0 flex-1">
           <div className="flex items-baseline justify-between gap-2">
