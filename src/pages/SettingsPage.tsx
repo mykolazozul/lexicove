@@ -5,6 +5,7 @@ import { BellRing, Check, ChevronRight, Clock, Coins, Download, ExternalLink, Gi
 import { isAdmin } from '../lib/admin'
 import { siGithub } from 'simple-icons'
 import { DisplayNameCard, UsernameCard } from '../components/community/FriendsView'
+import { AvatarPhotoCard } from '../components/profile/AvatarPhotoCard'
 import { confirmDialog } from '../components/Confirm'
 import { PasswordCard } from '../components/PasswordCard'
 import { NotionPanel } from '../components/words/NotionPanel'
@@ -76,6 +77,7 @@ export function SettingsPage() {
           <SectionTitle>{t('settings.account')}</SectionTitle>
           {!viewer.isGuest && (
             <div className="mb-3 flex flex-col gap-3">
+              <AvatarPhotoCard />
               <DisplayNameCard />
               <UsernameCard />
               {viewer.email && <PasswordCard />}

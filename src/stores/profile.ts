@@ -11,6 +11,8 @@ export type Profile = {
   username: string | null
   display_name: string | null
   avatar_url: string | null
+  /** The last five profile photos, newest first (set_avatar keeps them). */
+  avatar_history?: string[]
   role: Role
   xp: number
   coins: number

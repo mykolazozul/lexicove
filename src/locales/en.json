@@ -3504,5 +3504,19 @@
     "wrong": "Not quite",
     "better": "Said well",
     "result": "{{right}} of {{total}} — understood"
+  },
+  "avatarPhoto": {
+    "title": "Profile photo",
+    "hint": "Your Google photo, a picture of your own or a GIF (up to 3 MB). The last 5 are kept to go back to.",
+    "upload": "Upload a photo or GIF",
+    "google": "Google photo",
+    "remove": "Remove the photo",
+    "recent": "Earlier ones",
+    "useAgain": "Use again",
+    "saved": "Profile photo updated",
+    "failed": "Could not change the photo. Try again.",
+    "notImage": "That is not a picture",
+    "gifTooBig": "The GIF is too big: up to 3 MB",
+    "shopAvatar": "You are wearing a shop avatar: the photo shows once you take it off in your Profile."
   }
 }

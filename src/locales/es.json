@@ -3515,5 +3515,19 @@
     "wrong": "No del todo",
     "better": "Bien dicho",
     "result": "{{right}} de {{total}}: entendido"
+  },
+  "avatarPhoto": {
+    "title": "Foto de perfil",
+    "hint": "Tu foto de Google, una imagen propia o un GIF (hasta 3 MB). Se guardan las 5 últimas para volver a ellas.",
+    "upload": "Subir foto o GIF",
+    "google": "Foto de Google",
+    "remove": "Quitar la foto",
+    "recent": "Anteriores",
+    "useAgain": "Usar de nuevo",
+    "saved": "Foto de perfil actualizada",
+    "failed": "No se pudo cambiar la foto. Inténtalo de nuevo.",
+    "notImage": "No es una imagen",
+    "gifTooBig": "El GIF es demasiado grande: hasta 3 MB",
+    "shopAvatar": "Llevas un avatar de la tienda: la foto se verá cuando te lo quites en tu Perfil."
   }
 }
