@@ -253,16 +253,17 @@ export function CoinBurst({ count = 16, run }: { count?: number; run: number }) 
           animate={{ x: [0, c.x, c.x * 1.25], y: [0, c.y, c.y + 140], opacity: [0, 1, 1, 0], rotate: c.spin, scale: 1 }}
           transition={{ duration: 1.3, delay: c.delay, ease: [0.2, 0.6, 0.4, 1], times: [0, 0.4, 1] }}
         >
-          <Coin size={c.size} />
+          <Coin size={c.size} centered />
         </motion.span>
       ))}
     </div>
   )
 }
 
-export function Coin({ size = 18 }: { size?: number }) {
+/** A coin that flies out of a chest; `centered` puts its middle on the spot it starts from. */
+export function Coin({ size = 18, centered = false }: { size?: number; centered?: boolean }) {
   return (
-    <svg viewBox="0 0 24 24" width={size} height={size} style={{ marginLeft: -size / 2, marginTop: -size / 2 }}>
+    <svg viewBox="0 0 24 24" width={size} height={size} className="shrink-0" style={centered ? { marginLeft: -size / 2, marginTop: -size / 2 } : undefined}>
       <circle cx="12" cy="12" r="11" fill="#d99a06" />
       <circle cx="12" cy="12" r="8.5" fill="#fbbf24" />
       <circle cx="12" cy="12" r="8.5" fill="none" stroke="#fde68a" strokeWidth="1.2" />

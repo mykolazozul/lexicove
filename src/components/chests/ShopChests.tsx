@@ -6,7 +6,8 @@ import { Confetti } from '../Confetti'
 import { ItemPreview } from '../cosmetics'
 import { Modal } from '../Modal'
 import { Card, SectionTitle } from '../ui'
-import { ChestArt, Coin, CoinBurst, CountUp, type ChestTier } from './Chest'
+import { ChestArt, CoinBurst, CountUp, type ChestTier } from './Chest'
+import { CoinIcon } from '../CoinIcon'
 import { cx } from '../../lib/cx'
 import { useChestSound } from '../../lib/chestSounds'
 import { useSound } from '../../lib/cosmetics'
@@ -70,7 +71,7 @@ export function ShopChests() {
               <ul className="mt-2 flex flex-col gap-0.5 text-xs text-muted">
                 {pool.coins[1] > 0 && (
                   <li className="inline-flex items-center justify-center gap-1">
-                    <Coin size={12} /> {pool.coins[0]}–{pool.coins[1]}
+                    <CoinIcon amount={pool.coins[1]} className="size-3.5 text-coin" /> {pool.coins[0]}–{pool.coins[1]}
                   </li>
                 )}
                 <li>{pool.rarities.map((r) => t(`shop.rarity.${r}`)).join(' · ')}</li>
@@ -83,7 +84,7 @@ export function ShopChests() {
                 onClick={() => setOpening(chest)}
                 title={short ? t('chests.short') : undefined}
               >
-                <Coin size={16} />
+                <CoinIcon amount={chest.price} className="size-4.5 text-coin" />
                 {chest.price.toLocaleString()}
               </button>
             </Card>
@@ -267,7 +268,7 @@ export function ChestOpening({ chest, onClose, open }: { chest: ChestKind; onClo
             {prize.prize === 'coins' ? (
               <div className="flex items-center gap-2 font-display text-4xl font-semibold text-coin">
                 +<CountUp to={prize.coins} />
-                <Coin size={30} />
+                <CoinIcon amount={prize.coins} className="size-9" />
               </div>
             ) : prize.prize === 'item' && prize.item ? (
               <>
@@ -298,7 +299,7 @@ function TileFace({ tile }: { tile: Tile }) {
   if (tile.kind === 'coins')
     return (
       <span className="flex flex-col items-center gap-1 font-display font-semibold text-coin tabular-nums">
-        <Coin size={30} />
+        <CoinIcon amount={tile.coins ?? 0} className="size-8" />
         {tile.coins?.toLocaleString()}
       </span>
     )

@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { AnimatePresence, motion } from 'motion/react'
 import { BookOpenCheck, Check, CheckCheck, Gift, Layers, ListChecks, Sparkles, Target, type LucideIcon } from '../icons'
 import { Confetti } from '../Confetti'
-import { ChestArt, Coin, CoinBurst, CountUp } from '../chests/Chest'
+import { ChestArt, CoinBurst, CountUp } from '../chests/Chest'
 import { Card, IconChip, ProgressBar } from '../ui'
 import { useChestSound } from '../../lib/chestSounds'
 import { useSound } from '../../lib/cosmetics'
@@ -205,7 +205,7 @@ export function ChestCard() {
             >
               <div className="flex items-center justify-center gap-2 font-display text-4xl font-semibold text-coin">
                 +<CountUp to={reward.coins} />
-                <Coin size={30} />
+                <CoinIcon amount={reward.coins} className="size-9" />
               </div>
               {reward.streak_freeze && <div className="mt-1 text-sm font-semibold text-accent-2">+1 <Emoji e="🧊" /> {t('shop.items.streak_freeze')}</div>}
             </motion.div>
