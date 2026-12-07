@@ -3401,7 +3401,8 @@
     "unread_one": "{{count}} mensaje nuevo",
     "unread_other": "{{count}} mensajes nuevos",
     "open": "La sala general y tus chats privados",
-    "back": "Volver a los chats"
+    "back": "Volver a los chats",
+    "newMessages": "Mensajes nuevos"
   },
   "comprehension": {
     "title": "¿Captaste el sentido?",

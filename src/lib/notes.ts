@@ -54,6 +54,16 @@ export const useNotes = create<NotesState>()((set, get) => ({
   },
 }))
 
+/**
+ * Notes that need an answer or are time-sensitive (an open invite, a friend request, a record just
+ * lost) are counted on the bell; the rest (an achievement, a request accepted, being verified) only
+ * light a small dot.
+ */
+export function isUrgent(note: Note): boolean {
+  if (note.kind === 'room_invite') return !note.status || note.status === 'open' || note.status === 'playing'
+  return note.kind === 'friend_request' || note.kind === 'record_beaten'
+}
+
 type T = (key: string, options?: Record<string, unknown>) => string
 
 /** How a note reads, its icon and where it leads (and, when it's from someone, their chat). */

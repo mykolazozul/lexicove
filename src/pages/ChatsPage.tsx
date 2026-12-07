@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { ImagePlus as ImageIcon, MessageCircle, Plus, Search } from '../components/icons'
@@ -46,7 +46,12 @@ export function ChatsPage() {
     return () => clearInterval(timer)
   }, [viewer.isGuest, load])
 
-  const open = (next: string) => setParams({ room: next })
+  // What was unread in each chat when it was opened: it opens at the first new message.
+  const unreadAtOpen = useRef<Record<string, number>>({})
+  const open = (next: string) => {
+    unreadAtOpen.current[next] = threads.find((th) => th.room === next)?.unread ?? 0
+    setParams({ room: next })
+  }
   const pals = friends.filter((f) => f.status === 'friend')
   const online = pals.filter((f) => f.online)
   const onlineIds = new Set(online.map((f) => f.user.id))
@@ -63,7 +68,7 @@ export function ChatsPage() {
   const current = room ?? 'general'
 
   return (
-    <div className="grid h-[calc(100dvh-10.5rem)] min-h-[26rem] w-full grid-cols-[minmax(0,1fr)] gap-4 lg:h-[calc(100dvh-8.5rem)] lg:grid-cols-[20rem_minmax(0,1fr)] xl:grid-cols-[22rem_minmax(0,1fr)]">
+    <div className="grid h-[calc(100dvh-9.875rem-env(safe-area-inset-bottom))] min-h-[22rem] w-full grid-cols-[minmax(0,1fr)] gap-4 lg:h-[calc(100dvh-8.75rem)] lg:grid-cols-[20rem_minmax(0,1fr)] xl:grid-cols-[22rem_minmax(0,1fr)]">
       <section className={cx('glass min-h-0 flex-col overflow-hidden rounded-card', room ? 'hidden lg:flex' : 'flex')} aria-label={t('chats.title')}>
         <header className="flex items-center gap-2 px-4 pt-4 pb-3">
           <h1 className="flex-1 font-display text-xl font-semibold">{t('chats.title')}</h1>
@@ -115,7 +120,7 @@ export function ChatsPage() {
       </section>
 
       <div className={cx('min-h-0', room ? 'flex' : 'hidden lg:flex')}>
-        <ChatView key={current} room={current} onRoom={open} onBack={room ? () => setParams({}) : undefined} className="min-h-0 w-full flex-1" />
+        <ChatView key={current} room={current} unreadAtOpen={unreadAtOpen.current[current]} onRoom={open} onBack={room ? () => setParams({}) : undefined} className="min-h-0 w-full flex-1" />
       </div>
 
       <Modal open={picking} onClose={() => setPicking(false)} title={t('chats.newTitle')}>

@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import {
   Activity,
@@ -59,6 +60,8 @@ export function AdminPage() {
   const { t } = useTranslation()
   const viewer = useViewer()
   const [tab, setTab] = useState<Tab>('overview')
+  // Where a tab puts its Refresh button: to the right of the tabs, on the same line.
+  const [actions, setActions] = useState<HTMLElement | null>(null)
 
   if (!isAdmin(viewer.role)) {
     return (
@@ -72,7 +75,9 @@ export function AdminPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <Reveal className="overflow-x-auto">
+      <AdminActions.Provider value={actions}>
+      <div className="flex flex-wrap items-center gap-3">
+      <Reveal className="min-w-0 max-w-full overflow-x-auto">
         <Segmented
           label={t('admin.title')}
           value={tab}
@@ -83,6 +88,8 @@ export function AdminPage() {
           }))}
         />
       </Reveal>
+      <div ref={setActions} className="ml-auto flex items-center" />
+      </div>
       {tab === 'overview' && <OverviewTab />}
       {tab === 'economy' && <EconomyTab />}
       {tab === 'moderation' && <ModerationView />}
@@ -91,6 +98,7 @@ export function AdminPage() {
       {tab === 'notion' && <NotionTab />}
       {tab === 'system' && <SystemTab />}
       {tab === 'audit' && <AuditTab />}
+      </AdminActions.Provider>
     </div>
   )
 }
@@ -123,9 +131,12 @@ function useLoad<T>(loader: () => Promise<T>) {
   return { data, error, loading, reload, loadedAt }
 }
 
+const AdminActions = createContext<HTMLElement | null>(null)
+
 function TabHeader({ loading, loadedAt, onReload }: { loading: boolean; loadedAt: string | null; onReload: () => void }) {
   const { t, i18n } = useTranslation()
-  return (
+  const slot = useContext(AdminActions)
+  const content = (
     <div className="flex items-center justify-end gap-3 text-xs text-subtle">
       {loadedAt && <span>{t('admin.updated', { time: relativeTime(loadedAt, i18n.language) })}</span>}
       <button type="button" className="btn btn-secondary h-9 px-3" onClick={onReload} disabled={loading}>
@@ -134,6 +145,7 @@ function TabHeader({ loading, loadedAt, onReload }: { loading: boolean; loadedAt
       </button>
     </div>
   )
+  return slot ? createPortal(content, slot) : content
 }
 
 function ErrorBox({ message }: { message: string }) {

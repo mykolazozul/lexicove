@@ -6,7 +6,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { Bell, CheckCheck, MessageCircle, X } from './icons'
 import { PersonAvatar } from './community/People'
 import { cx } from '../lib/cx'
-import { ago, noteView, useNotes, type Note } from '../lib/notes'
+import { ago, isUrgent, noteView, useNotes, type Note } from '../lib/notes'
 import { useProfile } from '../stores/profile'
 
 /**
@@ -16,7 +16,9 @@ import { useProfile } from '../stores/profile'
  */
 export function NotificationBell() {
   const { t } = useTranslation()
-  const { unread, load } = useNotes()
+  const { unread, items, load } = useNotes()
+  // Urgent notes are counted; light ones only show a dot.
+  const urgent = items.filter((n) => !n.read && isUrgent(n)).length
   const [open, setOpen] = useState(false)
 
   useEffect(() => {
@@ -36,10 +38,12 @@ export function NotificationBell() {
         className="relative grid size-9 place-items-center rounded-full text-fg/85 transition-colors duration-300 hover:bg-surface hover:text-fg sm:size-10"
       >
         <Bell className="size-5" />
-        {unread > 0 && (
-          <span className="absolute top-1 right-1 grid h-4 min-w-4 place-items-center rounded-full bg-danger px-1 text-[0.625rem] leading-none font-bold text-white ring-2 ring-bg tabular-nums">
-            {unread > 9 ? '9+' : unread}
+        {urgent > 0 ? (
+          <span className="bg-gradient-accent absolute top-0.5 right-0.5 grid h-4 min-w-4 place-items-center rounded-full px-1 text-[0.625rem] leading-none font-bold text-on-accent shadow-[0_0_10px_var(--accent)] ring-2 ring-bg tabular-nums">
+            {urgent > 9 ? '9+' : urgent}
           </span>
+        ) : (
+          unread > 0 && <span className="absolute top-1.5 right-1.5 size-2 rounded-full bg-accent shadow-[0_0_8px_var(--accent)] ring-2 ring-bg" aria-hidden="true" />
         )}
       </button>
       <NotificationPanel open={open} onClose={() => setOpen(false)} />
@@ -74,7 +78,7 @@ function NotificationPanel({ open, onClose }: { open: boolean; onClose: () => vo
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
             transition={{ type: 'spring', stiffness: 420, damping: 40 }}
-            className="pt-safe absolute top-0 right-0 flex h-full w-full max-w-sm flex-col border-l border-line/70 bg-elevated/95 shadow-[-24px_0_60px_-20px_rgb(0_0_0/0.6)] backdrop-blur-2xl"
+            className="pt-safe absolute top-0 right-0 flex h-full w-full max-w-sm flex-col overflow-hidden border-l border-accent/25 bg-[radial-gradient(120%_60%_at_100%_0%,color-mix(in_oklab,var(--accent)_22%,transparent),transparent_60%),radial-gradient(90%_50%_at_0%_100%,color-mix(in_oklab,var(--accent-2)_14%,transparent),transparent_60%)] bg-elevated/95 shadow-[-24px_0_60px_-20px_color-mix(in_oklab,var(--accent)_45%,transparent)] backdrop-blur-2xl"
           >
             <header className="flex items-center gap-2 border-b border-line/60 px-4 py-3">
               <h2 id={titleId} className="flex-1 font-display text-lg font-semibold">

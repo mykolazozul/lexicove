@@ -36,12 +36,12 @@ export function Toaster() {
               key={toast.id}
               layout
               role={toast.tone === 'error' ? 'alert' : 'status'}
-              initial={{ opacity: 0, x: 80, scale: 0.98 }}
-              animate={{ opacity: 1, x: 0, scale: 1 }}
-              exit={{ opacity: 0, x: 80, transition: { duration: 0.2 } }}
-              transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+              initial={{ opacity: 0, x: 32, scale: 0.98, filter: 'blur(4px)' }}
+              animate={{ opacity: 1, x: 0, scale: 1, filter: 'blur(0px)' }}
+              exit={{ opacity: 0, x: 24, scale: 0.98, transition: { duration: 0.35, ease: [0.4, 0, 0.2, 1] } }}
+              transition={{ type: 'spring', stiffness: 220, damping: 28, mass: 0.9 }}
               className={cx(
-                'pointer-events-auto relative w-full overflow-hidden rounded-2xl border border-white/10 bg-elevated/90 shadow-[0_18px_50px_-18px_rgb(0_0_0/0.7),0_0_0_1px_rgb(255_255_255/0.03)_inset] backdrop-blur-2xl backdrop-saturate-150',
+                'pointer-events-auto relative w-full overflow-hidden rounded-2xl border border-white/10 bg-elevated/90 shadow-[0_16px_40px_-20px_rgb(0_0_0/0.55),0_0_0_1px_rgb(255_255_255/0.03)_inset] backdrop-blur-2xl backdrop-saturate-150',
                 toast.tone === 'reward' && 'ring-gradient',
               )}
             >

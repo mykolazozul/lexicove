@@ -181,7 +181,8 @@ export function AppShell() {
       <div className="grain" aria-hidden="true" />
       <Sidebar />
       <TopBar />
-      <main className="w-full px-4 pt-4 pb-32 sm:px-6 lg:px-10 lg:pt-2 lg:pb-12">
+      {/* The chats fill the screen down to the tab bar, so they keep only a small margin under them. */}
+      <main className={cx('w-full px-4 pt-4 sm:px-6 lg:px-10 lg:pt-2 lg:pb-12', pathname.startsWith('/chats') ? 'pb-[calc(4.75rem+env(safe-area-inset-bottom))]' : 'pb-32')}>
         <AppBanner />
         <motion.div
           key={pathname}

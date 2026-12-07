@@ -3390,7 +3390,8 @@
     "unread_one": "{{count}} new message",
     "unread_other": "{{count}} new messages",
     "open": "The general room and your private chats",
-    "back": "Back to chats"
+    "back": "Back to chats",
+    "newMessages": "New messages"
   },
   "comprehension": {
     "title": "Did you get the meaning?",

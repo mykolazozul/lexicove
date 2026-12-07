@@ -113,7 +113,7 @@ export function ColumnChart({ points, caption, height = 168 }: { points: Point[]
           </div>
           {focus && active !== null && (
             <div
-              className="glass pointer-events-none absolute top-0 z-10 -translate-x-1/2 -translate-y-full rounded-control bg-elevated px-3 py-2 text-xs whitespace-nowrap"
+              className="pointer-events-none absolute top-0 z-20 -translate-x-1/2 -translate-y-[calc(100%+6px)] rounded-control border border-line bg-elevated px-3 py-2 text-xs whitespace-nowrap shadow-[0_10px_30px_-12px_rgb(0_0_0/0.7)]"
               style={{ left: `${((active + 0.5) / points.length) * 100}%` }}
             >
               <div className="text-muted">{focus.hint ?? focus.label}</div>

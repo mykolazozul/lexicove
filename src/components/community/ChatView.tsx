@@ -38,6 +38,7 @@ export function ChatView({
   onRoom,
   onBack,
   className,
+  unreadAtOpen,
 }: {
   initialRoom?: string | null
   /** The room shown, when the page around chooses it (the chats page). */
@@ -46,6 +47,8 @@ export function ChatView({
   /** Back to the list of chats (phones). */
   onBack?: () => void
   className?: string
+  /** How many messages were new when it was opened (the chats page knows). */
+  unreadAtOpen?: number
 }) {
   const { t } = useTranslation()
   const viewer = useViewer()
@@ -210,6 +213,7 @@ export function ChatView({
           onUser={setUserCard}
           onReport={setReporting}
           onToggleMine={setMine}
+          unreadAtOpen={unreadAtOpen}
         />
 
         <Composer
@@ -251,6 +255,7 @@ function MessageList({
   onUser,
   onReport,
   onToggleMine,
+  unreadAtOpen,
 }: {
   messages: ChatMessage[]
   cards: Map<string, PublicCard>
@@ -263,9 +268,37 @@ function MessageList({
   onUser: (id: string) => void
   onReport: (message: ChatMessage) => void
   onToggleMine: (update: (set: Set<string>) => Set<string>) => void
+  /** How many messages were new when the chat was opened: it opens at the first of them. */
+  unreadAtOpen?: number
 }) {
   const { t, i18n } = useTranslation()
   const scroller = useRef<HTMLDivElement>(null)
+  const content = useRef<HTMLDivElement>(null)
+  const firstNew = useRef<HTMLDivElement>(null)
+  // The index of the first message new since the last look (fixed when the chat opens).
+  const newFrom = useRef<number | null>(null)
+  if (newFrom.current === null && messages.length > 0) {
+    newFrom.current = unreadAtOpen && unreadAtOpen < messages.length ? messages.length - unreadAtOpen : -1
+  }
+  // For the first moments after opening, pictures still loading keep pushing the end down:
+  // the chat holds on to the bottom (or to the first new message) until they're in.
+  const settling = useRef(true)
+  useEffect(() => {
+    const timer = setTimeout(() => (settling.current = false), 2500)
+    return () => clearTimeout(timer)
+  }, [])
+  useEffect(() => {
+    const el = scroller.current
+    const box = content.current
+    if (!el || !box) return
+    const observer = new ResizeObserver(() => {
+      if (!settling.current) return
+      if (firstNew.current) firstNew.current.scrollIntoView({ block: 'start' })
+      else el.scrollTop = el.scrollHeight
+    })
+    observer.observe(box)
+    return () => observer.disconnect()
+  }, [])
   const [atBottom, setAtBottom] = useState(true)
   const [unseen, setUnseen] = useState(0)
   const previousCount = useRef(0)
@@ -278,7 +311,8 @@ function MessageList({
     const added = messages.length - previousCount.current
     const firstLoad = previousCount.current === 0
     previousCount.current = messages.length
-    if (firstLoad || atBottom) el.scrollTop = el.scrollHeight
+    if (firstLoad && firstNew.current) firstNew.current.scrollIntoView({ block: 'start' })
+    else if (firstLoad || atBottom) el.scrollTop = el.scrollHeight
     else if (added > 0 && messages[messages.length - 1]?.user_id !== me) setUnseen((n) => n + added)
   }, [messages, atBottom, me])
 
@@ -323,7 +357,8 @@ function MessageList({
 
   return (
     <div className="relative min-h-0 flex-1">
-      <div ref={scroller} onScroll={onScroll} className="h-full overflow-y-auto px-2 py-3 sm:px-3" role="log" aria-live="polite">
+      <div ref={scroller} onScroll={onScroll} onWheel={() => (settling.current = false)} onTouchMove={() => (settling.current = false)} className="h-full overflow-y-auto px-2 py-3 sm:px-3" role="log" aria-live="polite">
+        <div ref={content}>
         {hasMore && (
           <div className="mb-2 flex justify-center">
             <button type="button" className="btn btn-ghost h-8 text-xs" onClick={() => void onEarlier()}>
@@ -364,6 +399,13 @@ function MessageList({
                     <span className="h-px flex-1 bg-line" />
                   </div>
                 )}
+                {index === newFrom.current && (
+                  <div ref={firstNew} className="my-3 flex scroll-mt-4 items-center gap-3 text-xs font-semibold text-accent">
+                    <span className="h-px flex-1 bg-accent/40" />
+                    {t('chats.newMessages')}
+                    <span className="h-px flex-1 bg-accent/40" />
+                  </div>
+                )}
                 <MessageRow
                   message={message}
                   author={cards.get(message.user_id)}
@@ -382,6 +424,7 @@ function MessageList({
             )
           })
         )}
+        </div>
       </div>
       <AnimatePresence>
         {unseen > 0 && (
