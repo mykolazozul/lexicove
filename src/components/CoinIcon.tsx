@@ -1,31 +1,27 @@
 import type { ComponentType } from 'react'
 
-// Coins that grow with how many there are: one coin, two, a stack of three, a pile, a bag, a
-// chest. Drawn in the line style of the app's icons, in the text's colour (the coin colour).
+// Coins that grow with how many there are: one coin, two, three, a pile, a bag, a chest. Solid
+// gold coins (the text's colour) with a dark rim between them, so each coin reads on its own
+// even at the size of a line of text.
 
 type Props = { className?: string; strokeWidth?: number | string; weight?: unknown; 'aria-hidden'?: boolean }
 
-const TINT = { fill: 'currentColor', fillOpacity: 0.2 }
+const RIM = 'rgb(0 0 0 / 0.55)'
+const DETAIL = 'rgb(0 0 0 / 0.32)'
 
-/** A stack of `n` coins seen from the side, its top at `top`. */
-function Stack({ cx, top, n, rx = 6, ry = 2.2, h = 2.6 }: { cx: number; top: number; n: number; rx?: number; ry?: number; h?: number }) {
-  const bottom = top + n * h
+/** One coin seen face on: gold, a dark rim that parts it from the coins behind, an inner ring. */
+function Coin({ x, y, r }: { x: number; y: number; r: number }) {
   return (
     <g>
-      <path d={`M${cx - rx} ${top} V${bottom} A${rx} ${ry} 0 0 0 ${cx + rx} ${bottom} V${top}`} {...TINT} />
-      <path d={`M${cx - rx} ${top} V${bottom} A${rx} ${ry} 0 0 0 ${cx + rx} ${bottom} V${top}`} fill="none" />
-      {Array.from({ length: n - 1 }, (_, i) => (
-        <path key={i} d={`M${cx - rx} ${top + (i + 1) * h} A${rx} ${ry} 0 0 0 ${cx + rx} ${top + (i + 1) * h}`} fill="none" />
-      ))}
-      <ellipse cx={cx} cy={top} rx={rx} ry={ry} {...TINT} />
-      <ellipse cx={cx} cy={top} rx={rx} ry={ry} fill="none" />
+      <circle cx={x} cy={y} r={r} fill="currentColor" stroke={RIM} strokeWidth={1.3} />
+      <circle cx={x} cy={y} r={r * 0.6} fill="none" stroke={DETAIL} strokeWidth={Math.max(0.9, r * 0.17)} />
     </g>
   )
 }
 
-function Svg({ className, strokeWidth, children }: Props & { children: React.ReactNode }) {
+function Svg({ className, children }: Props & { children: React.ReactNode }) {
   return (
-    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth={Number(strokeWidth) > 2 ? 1.9 : 1.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
       {children}
     </svg>
   )
@@ -33,54 +29,55 @@ function Svg({ className, strokeWidth, children }: Props & { children: React.Rea
 
 const OneCoin = (p: Props) => (
   <Svg {...p}>
-    <circle cx="12" cy="12" r="7.5" {...TINT} />
-    <circle cx="12" cy="12" r="7.5" />
-    <circle cx="12" cy="12" r="4.6" />
-    <path d="M10.4 10.2a2.6 2.6 0 0 1 2-1" />
+    <Coin x={12} y={12} r={8.6} />
   </Svg>
 )
 
 const TwoCoins = (p: Props) => (
   <Svg {...p}>
-    <Stack cx={12} top={9.4} n={2} />
+    <Coin x={8.6} y={14} r={7} />
+    <Coin x={15.4} y={10} r={7} />
   </Svg>
 )
 
 const ThreeCoins = (p: Props) => (
   <Svg {...p}>
-    <Stack cx={12} top={8.1} n={3} />
+    <Coin x={6.8} y={15.6} r={5.8} />
+    <Coin x={17.2} y={15.6} r={5.8} />
+    <Coin x={12} y={8.4} r={5.8} />
   </Svg>
 )
 
 const Pile = (p: Props) => (
   <Svg {...p}>
-    <Stack cx={7.6} top={7.2} n={4} rx={4.4} ry={1.8} h={2.5} />
-    <Stack cx={16.6} top={12.2} n={2} rx={4.4} ry={1.8} h={2.5} />
+    <Coin x={5} y={18.4} r={4.4} />
+    <Coin x={12} y={18.4} r={4.4} />
+    <Coin x={19} y={18.4} r={4.4} />
+    <Coin x={8.5} y={12.2} r={4.4} />
+    <Coin x={15.5} y={12.2} r={4.4} />
+    <Coin x={12} y={6} r={4.4} />
   </Svg>
 )
 
 const Bag = (p: Props) => (
   <Svg {...p}>
-    <path d="M9.2 7.4h5.6l-1.4 2.2c3.9 1.4 6.4 4.6 6.4 8a2.9 2.9 0 0 1-2.9 2.9H7.1a2.9 2.9 0 0 1-2.9-2.9c0-3.4 2.5-6.6 6.4-8Z" {...TINT} />
-    <path d="M9.2 7.4h5.6l-1.4 2.2c3.9 1.4 6.4 4.6 6.4 8a2.9 2.9 0 0 1-2.9 2.9H7.1a2.9 2.9 0 0 1-2.9-2.9c0-3.4 2.5-6.6 6.4-8Z" />
-    <path d="M9.2 7.4 8.3 4.6h7.4l-.9 2.8" />
-    <path d="M10.6 9.6h2.8" />
-    <circle cx="12" cy="15.6" r="2.3" />
+    <path d="M8.6 6.2h6.8l-1.6 2.4c4 1.5 6.5 4.8 6.5 8.3a3 3 0 0 1-3 3H6.7a3 3 0 0 1-3-3c0-3.5 2.5-6.8 6.5-8.3Z" fill="currentColor" stroke={RIM} strokeWidth={1.2} strokeLinejoin="round" />
+    <path d="M8.6 6.2 7.6 3.3h8.8l-1 2.9" fill="currentColor" stroke={RIM} strokeWidth={1.2} strokeLinejoin="round" />
+    <path d="M10 8.6h4" stroke={DETAIL} strokeWidth={1.4} strokeLinecap="round" />
+    <Coin x={17.6} y={18.2} r={4.6} />
   </Svg>
 )
 
 const Chest = (p: Props) => (
   <Svg {...p}>
-    <path d="M3.5 11h17v7.5a1.5 1.5 0 0 1-1.5 1.5H5a1.5 1.5 0 0 1-1.5-1.5Z" {...TINT} />
-    <path d="M3.5 11h17v7.5a1.5 1.5 0 0 1-1.5 1.5H5a1.5 1.5 0 0 1-1.5-1.5Z" />
-    <path d="M3.5 11V9a4.5 4.5 0 0 1 4.5-4.5h8A4.5 4.5 0 0 1 20.5 9v2" />
-    <path d="M8 4.6V11M16 4.6V11" />
-    <rect x="10.4" y="9.6" width="3.2" height="3.8" rx="0.8" />
-    <path d="M12 11.2v.8" />
+    <path d="M2.8 11h18.4v7.6a1.8 1.8 0 0 1-1.8 1.8H4.6a1.8 1.8 0 0 1-1.8-1.8Z" fill="currentColor" stroke={RIM} strokeWidth={1.2} strokeLinejoin="round" />
+    <path d="M2.8 11V9a4.6 4.6 0 0 1 4.6-4.6h9.2A4.6 4.6 0 0 1 21.2 9v2Z" fill="currentColor" stroke={RIM} strokeWidth={1.2} strokeLinejoin="round" />
+    <path d="M7.6 4.6V20M16.4 4.6V20" stroke={DETAIL} strokeWidth={1.3} />
+    <rect x="10.2" y="9.4" width="3.6" height="4.2" rx="0.9" fill={DETAIL} />
   </Svg>
 )
 
-/** The amounts at which the picture grows, smallest first. */
+/** The amounts at which the picture grows, largest first. */
 const TIERS: Array<[number, ComponentType<Props>]> = [
   [20000, Chest],
   [5000, Bag],
