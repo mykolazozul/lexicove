@@ -268,8 +268,7 @@
     "kinds": {
       "ranked": "Clasificatorio",
       "friendly": "Amistoso",
-      "bot": "Práctica",
-      "tournament": "Torneo"
+      "bot": "Práctica"
     },
     "outcomeShort": {
       "win": "Victoria",
@@ -302,35 +301,7 @@
     "changeFriend": "Otro amigo",
     "noFriends": "Primero añade amigos en la pestaña Amigos.",
     "stakeTitle": "Apuesta",
-    "stakeHint": "Tienes {{coins}} monedas. La apuesta se os descuenta a los dos cuando tu amigo acepte.",
-    "tournament": {
-      "title": "Torneo de la semana",
-      "registration": "Inscripción hasta el {{date}} · {{count}} de {{max}} jugadores. Entrada gratuita.",
-      "running": "Ronda {{round}} de {{rounds}}, hasta el {{date}}.",
-      "finished": "El torneo ha terminado. El siguiente abre el lunes.",
-      "join": "Apuntarse",
-      "joined": "Estás dentro. El cuadro se sortea el miércoles.",
-      "joinedToast": "¡Te has apuntado al torneo!",
-      "leave": "Salir",
-      "left": "Has salido del torneo",
-      "bracket": "Cuadro",
-      "out": "Quedaste fuera en la ronda {{round}}. ¡Más suerte la semana que viene!",
-      "yourMatch": "Te espera tu partida de la ronda {{round}}.",
-      "through": "Has pasado. Espera a la siguiente ronda.",
-      "play": "Jugar la partida",
-      "notIn": "No estás en este torneo. La inscripción para el siguiente abre el lunes.",
-      "podium": "Ganadores",
-      "lastPodium": "Ganadores de la semana pasada",
-      "final": "Final",
-      "round": "Ronda {{round}}",
-      "later": "Aún sin decidir",
-      "bye": "Sin rival",
-      "matchTitle": "Partida de torneo",
-      "matchText": "Las mismas diez preguntas que tu rival y 150 segundos en total. Juega antes del {{date}} o la partida será para tu rival.",
-      "opponentPlayed": "Tu rival ya ha jugado su parte.",
-      "start": "Empezar",
-      "waiting": "Tu resultado está guardado. Tu rival tiene hasta el {{date}} para jugar."
-    }
+    "stakeHint": "Tienes {{coins}} monedas. La apuesta se os descuenta a los dos cuando tu amigo acepte."
   },
   "games": {
     "gaps": {
@@ -663,7 +634,7 @@
       },
       "compete": {
         "title": "Compite",
-        "text": "Ligas semanales, duelos uno contra uno y torneos. Gasta monedas en la tienda en marcos, banners y temas."
+        "text": "Ligas semanales y duelos uno contra uno. Gasta monedas en la tienda en marcos, banners y temas."
       }
     }
   },
@@ -2371,6 +2342,20 @@
       "copied": "Enlace copiado",
       "bookText": "Estoy leyendo «{{title}}» en Lexicove",
       "placeText": "Aquí voy en «{{title}}»"
+    },
+    "book": {
+      "find": "Encontrar el libro por la foto (Gemini)",
+      "looking": "Gemini está buscando el libro…",
+      "notFound": "No se pudo saber de qué libro es",
+      "maybe": "Quizá:",
+      "off": "Hace falta una clave de Gemini: añádela en Ajustes.",
+      "limited": "Hoy ya no quedan consultas a Gemini.",
+      "failed": "No se pudo consultar a Gemini. Inténtalo de nuevo.",
+      "confidence": {
+        "high": "seguro",
+        "medium": "probable",
+        "low": "dudoso"
+      }
     }
   },
   "appBanner": {
@@ -3055,10 +3040,6 @@
         "title": "Puntuación 400",
         "text": "Llega a 400 de puntuación en duelos."
       },
-      "tournament_win": {
-        "title": "Campeón de la semana",
-        "text": "Gana un torneo semanal."
-      },
       "early_bird": {
         "title": "Madrugador",
         "text": "Estudia entre las 5 y las 7 de la mañana."
@@ -3285,8 +3266,6 @@
       "duel_not_started": "El duelo aún no ha empezado",
       "duel_time_up": "Se acabó el tiempo",
       "wrong_question": "Esa pregunta ya ha pasado",
-      "registration_closed": "La inscripción al torneo está cerrada",
-      "tournament_full": "El torneo ya tiene 64 jugadores",
       "unknown": "Algo salió mal. Inténtalo de nuevo."
     }
   },

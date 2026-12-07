@@ -39,3 +39,24 @@ export function makeQuiz(passage: string, from: TargetLang, target: string): Pro
 export function gradeAnswer(passage: string, question: string, answer: string, sample: string, from: TargetLang, target: string): Promise<AiState<Graded>> {
   return call<Graded>({ action: 'grade', passage, question, answer, sample, from, target })
 }
+
+/** Which book a photographed page is from, as Gemini sees it (action "book"). */
+export type FoundBook = { found: boolean; title: string; author: string; year: string; confidence: 'high' | 'medium' | 'low'; reason: string; others: string[] }
+
+/** A photo made small enough to send (about 1,280 px on the long side, JPEG), as base64. */
+export async function photoForAi(file: File): Promise<{ data: string; mime: string }> {
+  const bitmap = await createImageBitmap(file)
+  const scale = Math.min(1, 1280 / Math.max(bitmap.width, bitmap.height))
+  const canvas = document.createElement('canvas')
+  canvas.width = Math.round(bitmap.width * scale)
+  canvas.height = Math.round(bitmap.height * scale)
+  canvas.getContext('2d')!.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
+  bitmap.close()
+  const url = canvas.toDataURL('image/jpeg', 0.82)
+  return { data: url.slice(url.indexOf(',') + 1), mime: 'image/jpeg' }
+}
+
+export async function findBook(file: File, target: string): Promise<AiState<FoundBook>> {
+  const { data, mime } = await photoForAi(file)
+  return call<FoundBook>({ action: 'book', image: data, mime, target })
+}

@@ -11,10 +11,12 @@ import { Card, Reveal, Segmented, Select, Slider, Switch } from '../components/u
 import { cloudUsage } from '../lib/reader/files'
 import { ACCEPT } from '../lib/reader/parse'
 import { useViewer } from '../lib/viewer'
+import { cx } from '../lib/cx'
 import { LangFlag } from '../components/LangFlag'
 import { subtitlePages, youTubeId } from '../lib/reader/subtitles'
 import { supabase } from '../lib/supabase'
-import { LANG_INFO, TARGET_LANGS, targetLang, type TargetLang } from '../lib/target'
+import { LANG_INFO, readTarget, TARGET_LANGS, targetLang, type TargetLang } from '../lib/target'
+import { findBook, type FoundBook } from '../lib/reader/comprehension'
 import { useLibrary } from '../stores/library'
 import { shareLink } from '../components/ShareSheet'
 import { useReader, useReaderLook, type Place, type ReaderDoc, type ReaderTheme } from '../stores/reader'
@@ -334,6 +336,26 @@ function AddDialog({ adding, onMorePhotos, onClose, onDone }: { adding: { files:
   const [busy, setBusy] = useState(false)
   const [progress, setProgress] = useState<string | null>(null)
   const [thumbs, setThumbs] = useState<string[]>([])
+  const [book, setBook] = useState<FoundBook | null>(null)
+  const [looking, setLooking] = useState(false)
+
+  /** Gemini looks at the first photo and names the book it comes from. */
+  async function lookUpBook() {
+    const photo = adding?.files[0]
+    if (!photo || looking) return
+    setLooking(true)
+    setBook(null)
+    try {
+      const reply = await findBook(photo, readTarget(targetLang()))
+      if (reply.state !== 'ok') return toast(t(`reader.book.${reply.state}`), 'error')
+      setBook(reply.result)
+      if (reply.result.found) setTitle([reply.result.title, reply.result.author].filter(Boolean).join(' — '))
+    } catch {
+      toast(t('reader.book.failed'), 'error')
+    } finally {
+      setLooking(false)
+    }
+  }
 
   useEffect(() => {
     if (!adding?.photos) return setThumbs([])
@@ -347,6 +369,7 @@ function AddDialog({ adding, onMorePhotos, onClose, onDone }: { adding: { files:
       setBusy(false)
       setProgress(null)
       setTitle('')
+      setBook(null)
     }
   }, [adding])
 
@@ -404,6 +427,39 @@ function AddDialog({ adding, onMorePhotos, onClose, onDone }: { adding: { files:
             <Field label={t('reader.photosName')}>
               <input className="input h-10 w-full" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={300} placeholder={t('reader.photosPlaceholder')} />
             </Field>
+            <div className="flex flex-col gap-2">
+              <button type="button" className="btn btn-secondary self-start" onClick={() => void lookUpBook()} disabled={busy || looking}>
+                {looking ? <Loader2 className="size-4 animate-spin" /> : <Sparkles className="size-4" />}
+                {looking ? t('reader.book.looking') : t('reader.book.find')}
+              </button>
+              {book && (
+                <div className="rounded-control border border-line bg-surface p-3 text-sm" aria-live="polite">
+                  {book.found ? (
+                    <p className="font-semibold">
+                      {book.title}
+                      {book.author && <span className="text-muted"> · {book.author}</span>}
+                      {book.year && <span className="text-subtle"> · {book.year}</span>}
+                      <span className={cx('ml-2 rounded-full px-2 py-0.5 text-xs font-semibold', book.confidence === 'high' ? 'bg-success/15 text-success' : book.confidence === 'medium' ? 'bg-coin/15 text-coin' : 'bg-line text-muted')}>
+                        {t(`reader.book.confidence.${book.confidence}`)}
+                      </span>
+                    </p>
+                  ) : (
+                    <p className="font-semibold">{t('reader.book.notFound')}</p>
+                  )}
+                  {book.reason && <p className="mt-1 text-muted">{book.reason}</p>}
+                  {book.others.length > 0 && (
+                    <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                      <span className="text-xs text-subtle">{t('reader.book.maybe')}</span>
+                      {book.others.map((other) => (
+                        <button key={other} type="button" className="rounded-full border border-line px-2.5 py-1 text-xs font-semibold hover:border-accent/60" onClick={() => setTitle(other)}>
+                          {other}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
           </>
         )}
         <div>

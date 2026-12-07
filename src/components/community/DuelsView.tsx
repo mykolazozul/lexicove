@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { Bot, Coins, Info, Loader2, Medal, Swords, Trophy, Users, X } from '../icons'
+import { Bot, Coins, Info, Loader2, Medal, Swords, Users, X } from '../icons'
 import { Modal } from '../Modal'
 import { Card, IconChip, SectionTitle, Segmented, Select } from '../ui'
 import { errorText, PersonAvatar, PersonName, UserLine } from './People'
@@ -11,19 +11,14 @@ import {
   DUEL_LEVELS,
   duels,
   STAKES,
-  TOURNAMENT_PRIZES,
-  TOURNAMENT_SIZE,
   type DuelLevel,
   type DuelOverview,
-  type Tournament,
-  type TournamentMatch,
 } from '../../lib/duels'
-import { formatDateTime } from '../../lib/time'
 import { useViewer } from '../../lib/viewer'
 import { toast } from '../../stores/toast'
 import { StakeLine } from './StakeLine'
 
-/** Ranked games, practice with the bot, challenges between friends and the weekly tournament. */
+/** Ranked games, practice with the bot and challenges between friends. */
 export function DuelsView() {
   const { t } = useTranslation()
   const navigate = useNavigate()
@@ -99,8 +94,6 @@ export function DuelsView() {
           </Card>
         </section>
       )}
-
-      <TournamentCard />
 
       <div className="grid gap-6 lg:grid-cols-2">
         <section>
@@ -416,182 +409,5 @@ export function ChallengeModal({ friend, onClose }: { friend?: PublicCard; onClo
         {chosen && <StakeLine stake={stake} level={level} />}
       </div>
     </Modal>
-  )
-}
-
-// ---------- Weekly tournament ----------
-
-function TournamentCard() {
-  const { t, i18n } = useTranslation()
-  const navigate = useNavigate()
-  const [tournament, setTournament] = useState<Tournament | null>(null)
-  const [busy, setBusy] = useState(false)
-  const [bracketOpen, setBracketOpen] = useState(false)
-
-  const load = useCallback(() => duels.tournament().then(setTournament).catch(() => {}), [])
-  useEffect(() => {
-    void load()
-  }, [load])
-
-  async function act(action: () => Promise<unknown>, done: string) {
-    setBusy(true)
-    try {
-      await action()
-      toast(done, 'ok')
-      await load()
-    } catch (error) {
-      toast(errorText(t, error), 'error')
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  if (!tournament) return <div className="h-40 animate-pulse rounded-card bg-surface" />
-
-  const me = tournament.players.find((player) => player.me)
-  const myMatch = tournament.matches.find(
-    (match) => match.round === tournament.current_round && match.duel_id && !match.winner,
-  )
-  const date = (iso: string | null) => (iso ? formatDateTime(iso, i18n.language) : '')
-
-  return (
-    <Card glow className="flex flex-col gap-4">
-      <div className="flex items-start gap-3">
-        <IconChip tone="coin" className="size-10">
-          <Trophy className="size-5" />
-        </IconChip>
-        <div className="min-w-0 flex-1">
-          <h3 className="font-display text-lg font-semibold">{t('duels.tournament.title')}</h3>
-          <p className="text-sm text-muted">
-            {tournament.status === 'registration'
-              ? t('duels.tournament.registration', { date: date(tournament.registration_ends_at), count: tournament.players.length, max: TOURNAMENT_SIZE })
-              : tournament.status === 'running'
-                ? t('duels.tournament.running', { round: tournament.current_round, rounds: tournament.rounds ?? 0, date: date(tournament.round_ends_at) })
-                : t('duels.tournament.finished')}
-          </p>
-        </div>
-        {tournament.matches.length > 0 && (
-          <button type="button" className="btn btn-ghost h-9 px-3 text-sm" onClick={() => setBracketOpen(true)}>
-            {t('duels.tournament.bracket')}
-          </button>
-        )}
-      </div>
-
-      <div className="flex flex-wrap gap-2 text-xs font-semibold">
-        {TOURNAMENT_PRIZES.map((prize, index) => (
-          <span key={prize} className="inline-flex items-center gap-1 rounded-full bg-coin/12 px-2.5 py-1 text-coin">
-            {['🥇', '🥈', '🥉'][index]} {prize}
-          </span>
-        ))}
-      </div>
-
-      {tournament.status === 'registration' &&
-        (tournament.joined ? (
-          <div className="flex flex-wrap items-center gap-3">
-            <p className="flex-1 text-sm text-success">{t('duels.tournament.joined')}</p>
-            <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => void act(duels.leaveTournament, t('duels.tournament.left'))}>
-              {t('duels.tournament.leave')}
-            </button>
-          </div>
-        ) : (
-          <button type="button" className="btn btn-primary self-start" disabled={busy} onClick={() => void act(duels.joinTournament, t('duels.tournament.joinedToast'))}>
-            {busy && <Loader2 className="size-4 animate-spin" />}
-            {t('duels.tournament.join')}
-          </button>
-        ))}
-
-      {tournament.status === 'running' && me && (
-        <div className="flex flex-wrap items-center gap-3 rounded-control border border-line bg-surface p-3">
-          <p className="flex-1 text-sm">
-            {me.eliminated_round
-              ? t('duels.tournament.out', { round: me.eliminated_round })
-              : myMatch
-                ? t('duels.tournament.yourMatch', { round: tournament.current_round })
-                : t('duels.tournament.through')}
-          </p>
-          {myMatch && !me.eliminated_round && (
-            <button type="button" className="btn btn-primary h-9 px-3" onClick={() => navigate(`/duel/${myMatch.duel_id}`)}>
-              <Swords className="size-4" />
-              {t('duels.tournament.play')}
-            </button>
-          )}
-        </div>
-      )}
-
-      {tournament.status === 'running' && !me && <p className="text-sm text-muted">{t('duels.tournament.notIn')}</p>}
-
-      {(tournament.status === 'finished' ? podiumOf(tournament) : tournament.last?.podium ?? []).length > 0 && (
-        <div>
-          <h4 className="mb-2 text-sm font-semibold text-muted">
-            {tournament.status === 'finished' ? t('duels.tournament.podium') : t('duels.tournament.lastPodium')}
-          </h4>
-          <div className="flex flex-col gap-2">
-            {(tournament.status === 'finished' ? podiumOf(tournament) : tournament.last?.podium ?? []).map((row) => (
-              <div key={row.user.id} className="flex items-center gap-3">
-                <span className="w-6 text-center">{['🥇', '🥈', '🥉'][row.place - 1]}</span>
-                <UserLine user={row.user} size={28} />
-                <span className="inline-flex items-center gap-1 text-sm font-semibold text-coin">
-                  <Coins className="size-3.5" />
-                  {row.prize}
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {bracketOpen && <BracketModal tournament={tournament} onClose={() => setBracketOpen(false)} />}
-    </Card>
-  )
-}
-
-function podiumOf(tournament: Tournament) {
-  return tournament.players
-    .filter((player) => player.place !== null && player.place <= 3)
-    .sort((a, b) => (a.place ?? 9) - (b.place ?? 9))
-    .map((player) => ({ user: player.user, place: player.place!, prize: player.prize }))
-}
-
-function BracketModal({ tournament, onClose }: { tournament: Tournament; onClose: () => void }) {
-  const { t } = useTranslation()
-  const cards = new Map(tournament.players.map((player) => [player.user.id, player.user]))
-  const rounds = Array.from({ length: tournament.rounds ?? 0 }, (_, i) => i + 1)
-
-  return (
-    <Modal open onClose={onClose} title={t('duels.tournament.bracket')} wide>
-      <div className="-mx-1 flex gap-4 overflow-x-auto px-1 pb-2">
-        {rounds.map((round) => {
-          const matches = tournament.matches.filter((match) => match.round === round)
-          return (
-            <div key={round} className="flex min-w-56 flex-col gap-3">
-              <h4 className="text-sm font-semibold text-muted">
-                {round === tournament.rounds ? t('duels.tournament.final') : t('duels.tournament.round', { round })}
-              </h4>
-              {matches.length === 0 ? (
-                <p className="text-xs text-subtle">{t('duels.tournament.later')}</p>
-              ) : (
-                matches.map((match) => <BracketMatch key={match.slot} match={match} cards={cards} />)
-              )}
-            </div>
-          )
-        })}
-      </div>
-    </Modal>
-  )
-}
-
-function BracketMatch({ match, cards }: { match: TournamentMatch; cards: Map<string, PublicCard> }) {
-  const { t } = useTranslation()
-  const row = (id: string | null, correct: number | null, done: boolean | null) => (
-    <div className={cx('flex items-center gap-2 px-3 py-2 text-sm', id && match.winner === id && 'bg-success/10 font-semibold')}>
-      {id && cards.get(id) ? <UserLine user={cards.get(id)!} size={22} /> : <span className="flex-1 text-subtle">{t('duels.tournament.bye')}</span>}
-      {correct !== null && <span className="text-xs text-muted tabular-nums">{done ? correct : '…'}</span>}
-    </div>
-  )
-  return (
-    <div className="divide-y divide-line overflow-hidden rounded-control border border-line bg-surface">
-      {row(match.a, match.a_correct, match.a_done)}
-      {row(match.b, match.b_correct, match.b_done)}
-    </div>
   )
 }

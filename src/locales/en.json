@@ -267,8 +267,7 @@
     "kinds": {
       "ranked": "Ranked",
       "friendly": "Friendly",
-      "bot": "Practice",
-      "tournament": "Tournament"
+      "bot": "Practice"
     },
     "outcomeShort": {
       "win": "Win",
@@ -301,35 +300,7 @@
     "changeFriend": "Another friend",
     "noFriends": "Add some friends on the Friends tab first.",
     "stakeTitle": "Stake",
-    "stakeHint": "You have {{coins}} coins. The stake is taken from both of you when your friend accepts.",
-    "tournament": {
-      "title": "Tournament of the week",
-      "registration": "Sign up until {{date}} · {{count}} of {{max}} players. Free to enter.",
-      "running": "Round {{round}} of {{rounds}}, until {{date}}.",
-      "finished": "The tournament is over. The next one opens on Monday.",
-      "join": "Join",
-      "joined": "You’re in. The bracket is drawn on Wednesday.",
-      "joinedToast": "You’re signed up for the tournament!",
-      "leave": "Leave",
-      "left": "You left the tournament",
-      "bracket": "Bracket",
-      "out": "You went out in round {{round}}. Better luck next week!",
-      "yourMatch": "Your round {{round}} match is waiting.",
-      "through": "You’re through. Wait for the next round.",
-      "play": "Play the match",
-      "notIn": "You’re not in this tournament. Registration for the next one opens on Monday.",
-      "podium": "Winners",
-      "lastPodium": "Last week’s winners",
-      "final": "Final",
-      "round": "Round {{round}}",
-      "later": "Not decided yet",
-      "bye": "No opponent",
-      "matchTitle": "Tournament match",
-      "matchText": "The same ten questions as your opponent, and 150 seconds in all. Play before {{date}}, or the match goes to your opponent.",
-      "opponentPlayed": "Your opponent has already played their part.",
-      "start": "Start",
-      "waiting": "Your score is saved. Your opponent has until {{date}} to play."
-    }
+    "stakeHint": "You have {{coins}} coins. The stake is taken from both of you when your friend accepts."
   },
   "games": {
     "gaps": {
@@ -662,7 +633,7 @@
       },
       "compete": {
         "title": "Compete",
-        "text": "Weekly leagues, one on one duels and tournaments. Spend coins in the shop on avatars, frames and themes."
+        "text": "Weekly leagues and one on one duels. Spend coins in the shop on avatars, frames and themes."
       }
     }
   },
@@ -2361,6 +2332,20 @@
       "copied": "Link copied",
       "bookText": "I'm reading “{{title}}” in Lexicove",
       "placeText": "Here's where I am in “{{title}}”"
+    },
+    "book": {
+      "find": "Find the book from the photo (Gemini)",
+      "looking": "Gemini is looking for the book…",
+      "notFound": "Could not tell which book this is",
+      "maybe": "Maybe:",
+      "off": "This needs a Gemini key: add one in Settings.",
+      "limited": "No Gemini requests left for today.",
+      "failed": "Could not ask Gemini. Try again.",
+      "confidence": {
+        "high": "sure",
+        "medium": "likely",
+        "low": "unsure"
+      }
     }
   },
   "appBanner": {
@@ -3045,10 +3030,6 @@
         "title": "Rating 400",
         "text": "Reach a rating of 400 in duels."
       },
-      "tournament_win": {
-        "title": "Champion of the week",
-        "text": "Win a weekly tournament."
-      },
       "early_bird": {
         "title": "Early bird",
         "text": "Study between 5 and 7 am."
@@ -3275,8 +3256,6 @@
       "duel_not_started": "The duel hasn’t started yet",
       "duel_time_up": "Time’s up",
       "wrong_question": "That question is already behind you",
-      "registration_closed": "Tournament registration is closed",
-      "tournament_full": "The tournament already has 64 players",
       "unknown": "Something went wrong. Please try again."
     }
   },

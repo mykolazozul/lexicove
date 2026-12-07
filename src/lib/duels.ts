@@ -1,4 +1,4 @@
-// Duels, the rating and weekly tournaments. Questions, answers, timing and coins all live in
+// Duels and the rating. Questions, answers, timing and coins all live in
 // database functions (supabase/migrations/*_duels.sql); the app only shows what they return and
 // never sees a right answer before it has sent its own.
 
@@ -11,7 +11,7 @@ export const STAKES = [0, 10, 25, 50, 100] as const
 export const QUESTIONS = 10
 export const SECONDS_PER_QUESTION = 15
 
-export type DuelKind = 'ranked' | 'friendly' | 'bot' | 'tournament'
+export type DuelKind = 'ranked' | 'friendly' | 'bot'
 export type DuelStatus = 'waiting' | 'active' | 'finished' | 'cancelled' | 'declined' | 'expired'
 export type Outcome = 'win' | 'loss' | 'draw'
 
@@ -21,8 +21,6 @@ export type DuelSide = {
   correct: number
   time_ms: number
   rating: number | null
-  /** Tournament duels only: whether this player has started their run. */
-  started?: boolean | null
 }
 
 export type DuelQuestion = {
@@ -46,7 +44,6 @@ export type DuelState = {
   /** When the caller's clock starts and runs out. */
   starts_at: string | null
   ends_at: string | null
-  round_ends_at: string | null
   outcome: Outcome | null
   rating_change: number | null
   me: DuelSide
@@ -79,7 +76,6 @@ export type DuelOverview = {
     wins: number
     losses: number
     draws: number
-    tournament_wins: number
     rank: number | null
   }
   queued: boolean
@@ -90,52 +86,12 @@ export type DuelOverview = {
   leaders: Array<{ user: PublicCard; rating: number; wins: number; me: boolean }>
 }
 
-export type TournamentMatch = {
-  round: number
-  slot: number
-  a: string | null
-  b: string | null
-  winner: string | null
-  /** Only for the caller's own matches. */
-  duel_id: string | null
-  a_correct: number | null
-  b_correct: number | null
-  a_done: boolean | null
-  b_done: boolean | null
-}
 
-export type Tournament = {
-  id: string
-  week_start: string
-  status: 'registration' | 'running' | 'finished'
-  registration_ends_at: string
-  ends_at: string
-  rounds: number | null
-  current_round: number
-  round_ends_at: string | null
-  now: string
-  joined: boolean
-  players: Array<{
-    user: PublicCard
-    rating: number
-    seed: number | null
-    place: number | null
-    prize: number
-    eliminated_round: number | null
-    me: boolean
-  }>
-  matches: TournamentMatch[]
-  last: { week_start: string; podium: Array<{ user: PublicCard; place: number; prize: number }> } | null
-}
-
-export const TOURNAMENT_PRIZES = [300, 150, 75] as const
-export const TOURNAMENT_SIZE = 64
 
 const CODES = [
   'sign_in_first', 'banned', 'too_many_duels', 'already_in_duel', 'not_enough_coins', 'opponent_not_enough_coins',
   'friends_only', 'bad_opponent', 'bad_stake', 'bad_level', 'too_many_invites', 'no_such_invite', 'invite_expired',
-  'no_such_duel', 'duel_not_active', 'duel_not_started', 'duel_time_up', 'wrong_question', 'registration_closed',
-  'tournament_full',
+  'no_such_duel', 'duel_not_active', 'duel_not_started', 'duel_time_up', 'wrong_question',
 ]
 
 function client() {
@@ -161,13 +117,8 @@ export const duels = {
   respond: (id: string, accept: boolean) => rpc<void>('duel_respond', { p_duel: id, p_accept: accept }),
   cancel: (id: string) => rpc<void>('duel_cancel', { p_duel: id }),
   rematch: (id: string) => rpc<string>('duel_rematch', { p_duel: id }),
-  /** Starts the caller's own run in a tournament duel. */
-  begin: (id: string) => rpc<void>('duel_begin', { p_duel: id }),
   answer: (id: string, idx: number, choice: number) =>
     rpc<{ correct: boolean; answer: number }>('duel_answer', { p_duel: id, p_idx: idx, p_choice: choice }),
-  tournament: () => rpc<Tournament>('tournament_bracket'),
-  joinTournament: () => rpc<void>('tournament_join'),
-  leaveTournament: () => rpc<void>('tournament_leave'),
 
   /** Changes to one duel: the opponent's progress, the start and the result. */
   watch(id: string, onChange: () => void): () => void {

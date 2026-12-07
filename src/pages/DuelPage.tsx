@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, type Dispatch, type SetStateA
 import { Link, useNavigate, useParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { AnimatePresence, motion } from 'motion/react'
-import { ArrowLeft, Bot, Check, Clock, Coins, Loader2, RotateCcw, Swords, Trophy, X } from '../components/icons'
+import { ArrowLeft, Bot, Check, Clock, Coins, Loader2, RotateCcw, Swords, X } from '../components/icons'
 import { Confetti } from '../components/Confetti'
 import { errorText, PersonAvatar, PersonName } from '../components/community/People'
 import { StakeLine } from '../components/community/StakeLine'
@@ -10,7 +10,6 @@ import { Card, ProgressBar } from '../components/ui'
 import { useSound } from '../lib/cosmetics'
 import { cx } from '../lib/cx'
 import { botProgress, duels, QUESTIONS, type DuelSide, type DuelState } from '../lib/duels'
-import { formatDateTime } from '../lib/time'
 import { useProfile } from '../stores/profile'
 import { toast } from '../stores/toast'
 
@@ -137,7 +136,6 @@ function DuelBody({
   if (state.status === 'cancelled' || state.status === 'declined' || state.status === 'expired') return <Closed status={state.status} />
   if (state.status === 'finished') return <Result state={state} />
 
-  if (state.kind === 'tournament' && !startsAt) return <TournamentIntro state={state} reload={reload} />
   if (startsAt !== null && now() < startsAt) return <Countdown state={state} seconds={Math.ceil((startsAt - now()) / 1000)} />
   if (state.me.answered >= QUESTIONS || (endsAt !== null && now() > endsAt)) {
     return <WaitingForOpponent state={state} now={now} />
@@ -206,46 +204,6 @@ function Closed({ status }: { status: 'cancelled' | 'declined' | 'expired' }) {
       <Link to={BACK} className="btn btn-secondary">
         {t('duels.back')}
       </Link>
-    </Card>
-  )
-}
-
-function TournamentIntro({ state, reload }: { state: DuelState; reload: () => Promise<void> }) {
-  const { t, i18n } = useTranslation()
-  const [busy, setBusy] = useState(false)
-  return (
-    <Card glow className="flex flex-col items-center gap-4 py-10 text-center">
-      <Trophy className="size-12 text-coin" />
-      <h2 className="font-display text-2xl font-semibold">{t('duels.tournament.matchTitle')}</h2>
-      {state.opponent.user && (
-        <div className="flex items-center gap-3">
-          <PersonAvatar user={state.opponent.user} size={40} />
-          <PersonName user={state.opponent.user} />
-        </div>
-      )}
-      <p className="max-w-sm text-muted">
-        {t('duels.tournament.matchText', { date: state.round_ends_at ? formatDateTime(state.round_ends_at, i18n.language) : '' })}
-      </p>
-      {state.opponent.started && <p className="text-sm text-accent">{t('duels.tournament.opponentPlayed')}</p>}
-      <button
-        type="button"
-        className="btn btn-primary"
-        disabled={busy}
-        onClick={async () => {
-          setBusy(true)
-          try {
-            await duels.begin(state.id)
-            await reload()
-          } catch (err) {
-            toast(errorText(t, err), 'error')
-          } finally {
-            setBusy(false)
-          }
-        }}
-      >
-        {busy ? <Loader2 className="size-4 animate-spin" /> : <Swords className="size-4" />}
-        {t('duels.tournament.start')}
-      </button>
     </Card>
   )
 }
@@ -400,7 +358,7 @@ function opponentNow(state: DuelState, now: number): DuelSide {
 }
 
 function WaitingForOpponent({ state, now }: { state: DuelState; now: () => number }) {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
   const opponent = opponentNow(state, now())
   return (
     <div className="flex flex-col gap-5">
@@ -409,15 +367,8 @@ function WaitingForOpponent({ state, now }: { state: DuelState; now: () => numbe
         <Loader2 className="size-8 animate-spin text-accent" />
         <h2 className="font-display text-xl font-semibold">{t('duels.yourScore', { correct: state.me.correct, total: QUESTIONS })}</h2>
         <p className="max-w-sm text-muted">
-          {state.kind === 'tournament'
-            ? t('duels.tournament.waiting', { date: state.round_ends_at ? formatDateTime(state.round_ends_at, i18n.language) : '' })
-            : t('duels.waitingOpponent')}
+          {t('duels.waitingOpponent')}
         </p>
-        {state.kind === 'tournament' && (
-          <Link to={BACK} className="btn btn-secondary mt-2">
-            {t('duels.back')}
-          </Link>
-        )}
       </Card>
     </div>
   )
@@ -490,12 +441,10 @@ function Result({ state }: { state: DuelState }) {
       )}
 
       <div className="flex flex-wrap justify-center gap-2">
-        {state.kind !== 'tournament' && (
-          <button type="button" className="btn btn-primary" disabled={busy} onClick={() => void rematch()}>
-            {busy ? <Loader2 className="size-4 animate-spin" /> : <RotateCcw className="size-4" />}
-            {t('duels.rematch')}
-          </button>
-        )}
+        <button type="button" className="btn btn-primary" disabled={busy} onClick={() => void rematch()}>
+          {busy ? <Loader2 className="size-4 animate-spin" /> : <RotateCcw className="size-4" />}
+          {t('duels.rematch')}
+        </button>
         <Link to={BACK} className="btn btn-secondary">
           {t('duels.back')}
         </Link>

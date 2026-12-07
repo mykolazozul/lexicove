@@ -14,6 +14,9 @@
 // "quiz": three questions on a passage heard in the listening practice — two to choose from and
 // one to answer in one's own words; "grade": Gemini checks that answer against the passage.
 // Same keys and daily share as "smart"; quizzes are cached for everyone.
+//
+// "book": Gemini looks at a photographed page and says which book it is from (title, author),
+// with how sure it is. Same keys and daily share.
 
 import { createClient } from 'npm:@supabase/supabase-js@2'
 
@@ -76,8 +79,22 @@ Deno.serve(async (req) => {
     if (!who.user || who.user.is_anonymous) throw new HttpError(401, 'unauthorized')
 
     const text = await req.text()
-    if (text.length > 12000) throw new HttpError(413, 'too_large')
-    const body = JSON.parse(text || '{}') as { action?: unknown; word?: unknown; sentence?: unknown; target?: unknown; from?: unknown; key?: unknown; passage?: unknown; question?: unknown; answer?: unknown; sample?: unknown }
+    // A photo of a page (action "book") may be up to about 1 MB; everything else is small.
+    if (text.length > 1_400_000) throw new HttpError(413, 'too_large')
+    const body = JSON.parse(text || '{}') as { action?: unknown; word?: unknown; sentence?: unknown; target?: unknown; from?: unknown; key?: unknown; passage?: unknown; question?: unknown; answer?: unknown; sample?: unknown; image?: unknown; mime?: unknown }
+    if (body.action !== 'book' && text.length > 12000) throw new HttpError(413, 'too_large')
+
+    if (body.action === 'book') {
+      const image = typeof body.image === 'string' ? body.image : ''
+      const mime = typeof body.mime === 'string' && /^image\/(jpeg|png|webp)$/.test(body.mime) ? body.mime : ''
+      if (!mime || image.length < 1000 || !/^[A-Za-z0-9+/=]+$/.test(image)) throw new HttpError(400, 'bad_image')
+      const bookTarget = typeof body.target === 'string' && body.target in LANGUAGES ? body.target : 'uk'
+      const key = await keyFor(who.user.id)
+      if (!key.key) return reply(200, { available: false })
+      if (!(await take(who.user.id, key.own))) return reply(200, { available: true, limited: true })
+      const result = await findBook(key.key, image, mime, LANGUAGES[bookTarget]!.name)
+      return reply(200, result ? { available: true, result } : { available: true, failed: true })
+    }
 
     if (body.action === 'key') {
       const key = typeof body.key === 'string' ? body.key.trim() : ''
@@ -171,11 +188,21 @@ async function take(user: string, own: boolean): Promise<boolean> {
 }
 
 /** Asks the models in turn (a busy or over-limit one makes way for the next) for JSON of a schema. */
-async function askJson(key: string, prompt: string, schema: unknown): Promise<unknown | null> {
+async function askJson(key: string, prompt: string, schema: unknown, image?: { mime: string; data: string }): Promise<unknown | null> {
   const model = Deno.env.get('GEMINI_MODEL') || 'gemini-flash-latest'
-  const models = [...new Set([model, 'gemini-flash-lite-latest', 'gemini-2.5-flash', 'gemini-2.5-flash-lite'])]
+  // A photo goes first to the light model, which answers quickly. (The 2.5 models are gone.)
+  const models = image
+    ? ['gemini-flash-lite-latest', 'gemini-3.5-flash-lite', 'gemini-flash-latest']
+    : [...new Set([model, 'gemini-flash-lite-latest', 'gemini-3.5-flash-lite'])]
   for (const name of models) {
-    const response = await ask(key, name, prompt, schema)
+    let response: Response
+    try {
+      response = await ask(key, name, prompt, schema, image)
+    } catch (error) {
+      // Too slow (see ask): the next model is tried.
+      console.error('gemini', name, String(error).slice(0, 120))
+      continue
+    }
     if (response.ok) {
       const data = (await response.json()) as { candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }> }
       try {
@@ -188,6 +215,47 @@ async function askJson(key: string, prompt: string, schema: unknown): Promise<un
     if (![404, 429, 500, 503].includes(response.status)) return null
   }
   return null
+}
+
+type Book = { found: boolean; title: string; author: string; year: string; confidence: 'high' | 'medium' | 'low'; reason: string; others: string[] }
+
+const BOOK_SCHEMA = {
+  type: 'OBJECT',
+  properties: {
+    found: { type: 'BOOLEAN' },
+    title: { type: 'STRING' },
+    author: { type: 'STRING' },
+    year: { type: 'STRING' },
+    confidence: { type: 'STRING', enum: ['high', 'medium', 'low'] },
+    reason: { type: 'STRING' },
+    others: { type: 'ARRAY', items: { type: 'STRING' } },
+  },
+  required: ['found', 'title', 'author', 'year', 'confidence', 'reason', 'others'],
+}
+
+/** Which book a photographed page comes from, as far as the model can tell. */
+async function findBook(key: string, image: string, mime: string, language: string): Promise<Book | null> {
+  const prompt = [
+    'This is a photo of a page (or part of a page) from a book.',
+    'Read its text, names of characters and places, and any running heads or page furniture, and say which published book it comes from.',
+    'Answer in JSON. "found": false when you cannot tell with reasonable confidence; never invent a book.',
+    '"title": the book’s title in its original language (empty if not found). "author": the author (empty if not found). "year": the year it was first published, or empty.',
+    '"confidence": high, medium or low.',
+    `"reason": one or two sentences in ${language} on what gave it away (a character, a phrase, a place), or why it could not be told.`,
+    '"others": up to two other likely books as "Title — Author", only when unsure; otherwise an empty list.',
+  ].join(' ')
+  const raw = (await askJson(key, prompt, BOOK_SCHEMA, { mime, data: image })) as Partial<Book> | null
+  if (!raw || typeof raw.found !== 'boolean') return null
+  const text = (value: unknown, max: number) => (typeof value === 'string' ? value.trim().slice(0, max) : '')
+  return {
+    found: raw.found && Boolean(text(raw.title, 200)),
+    title: text(raw.title, 200),
+    author: text(raw.author, 200),
+    year: text(raw.year, 12),
+    confidence: raw.confidence === 'high' || raw.confidence === 'medium' ? raw.confidence : 'low',
+    reason: text(raw.reason, 500),
+    others: Array.isArray(raw.others) ? raw.others.map((o) => text(o, 200)).filter(Boolean).slice(0, 2) : [],
+  }
 }
 
 type Quiz = {
@@ -281,10 +349,16 @@ async function gemini(key: string, word: string, sentence: string, language: str
         `"examples": 3 natural ${source} sentences with this sense, each with its ${language} translation ("en" holds the ${source} one, "tr" the translation).`,
       ].join(' ')
   // When a model is busy ("high demand", 503) or over its limit, the next one is tried.
-  const models = [...new Set([model, 'gemini-flash-lite-latest', 'gemini-2.5-flash', 'gemini-2.5-flash-lite'])]
+  const models = [...new Set([model, 'gemini-flash-lite-latest', 'gemini-3.5-flash-lite'])]
   let response: Response | null = null
   for (const name of models) {
-    response = await ask(key, name, prompt)
+    try {
+      response = await ask(key, name, prompt)
+    } catch (error) {
+      console.error('gemini', name, String(error).slice(0, 120))
+      response = null
+      continue
+    }
     if (response.ok || ![404, 429, 500, 503].includes(response.status)) break
     console.error('gemini', name, response.status, (await response.text()).slice(0, 200))
   }
@@ -295,18 +369,20 @@ async function gemini(key: string, word: string, sentence: string, language: str
   return readSmart(response, word, passage)
 }
 
-function ask(key: string, model: string, prompt: string, schema: unknown = SMART_SCHEMA): Promise<Response> {
+function ask(key: string, model: string, prompt: string, schema: unknown = SMART_SCHEMA, image?: { mime: string; data: string }): Promise<Response> {
   return fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
     body: JSON.stringify({
-      contents: [{ role: 'user', parts: [{ text: prompt }] }],
+      contents: [{ role: 'user', parts: image ? [{ inline_data: { mime_type: image.mime, data: image.data } }, { text: prompt }] : [{ text: prompt }] }],
       generationConfig: {
         temperature: 0.2,
         responseMimeType: 'application/json',
         responseSchema: schema,
       },
     }),
+    // Never longer than 35 s a try, so a slow model can't use up the function's whole time.
+    signal: AbortSignal.timeout(35_000),
   })
 }
 
