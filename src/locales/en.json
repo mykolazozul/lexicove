@@ -3518,5 +3518,29 @@
     "notImage": "That is not a picture",
     "gifTooBig": "The GIF is too big: up to 3 MB",
     "shopAvatar": "You are wearing a shop avatar: the photo shows once you take it off in your Profile."
+  },
+  "groups": {
+    "new": "Group",
+    "newTitle": "New group",
+    "name": "Group name",
+    "namePlaceholder": "For example: Reading club",
+    "nameRule": "The name is 2 to 48 characters",
+    "logo": "Group logo: a photo or GIF",
+    "removeLogo": "Remove the logo",
+    "members_one": "{{count}} member",
+    "members_other": "{{count}} members",
+    "search": "Search people by name",
+    "nobody": "Nobody found",
+    "create": "Create the group",
+    "save": "Save",
+    "saved": "Group saved",
+    "created": "Group created",
+    "failed": "Something went wrong. Try again.",
+    "leave": "Leave the group",
+    "leaveAsk": "Leave this group?",
+    "maker": "made it",
+    "delete": "Delete the group",
+    "deleteAsk": "Delete this group?",
+    "deleteText": "The group and all its messages go for everyone in it. This can’t be undone."
   }
 }

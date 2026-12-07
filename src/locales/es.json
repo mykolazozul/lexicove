@@ -3529,5 +3529,30 @@
     "notImage": "No es una imagen",
     "gifTooBig": "El GIF es demasiado grande: hasta 3 MB",
     "shopAvatar": "Llevas un avatar de la tienda: la foto se verá cuando te lo quites en tu Perfil."
+  },
+  "groups": {
+    "new": "Grupo",
+    "newTitle": "Nuevo grupo",
+    "name": "Nombre del grupo",
+    "namePlaceholder": "Por ejemplo: Club de lectura",
+    "nameRule": "El nombre tiene de 2 a 48 caracteres",
+    "logo": "Logo del grupo: foto o GIF",
+    "removeLogo": "Quitar el logo",
+    "members_one": "{{count}} miembro",
+    "members_many": "{{count}} miembros",
+    "members_other": "{{count}} miembros",
+    "search": "Buscar personas por nombre",
+    "nobody": "No se encontró a nadie",
+    "create": "Crear el grupo",
+    "save": "Guardar",
+    "saved": "Grupo guardado",
+    "created": "Grupo creado",
+    "failed": "Algo salió mal. Inténtalo de nuevo.",
+    "leave": "Salir del grupo",
+    "leaveAsk": "¿Salir de este grupo?",
+    "maker": "lo creó",
+    "delete": "Eliminar el grupo",
+    "deleteAsk": "¿Eliminar este grupo?",
+    "deleteText": "El grupo y todos sus mensajes desaparecen para todos sus miembros. No se puede deshacer."
   }
 }

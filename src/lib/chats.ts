@@ -7,8 +7,10 @@ import { supabase } from './supabase'
 
 export type Thread = {
   room: string
-  kind: 'room' | 'dm'
+  kind: 'room' | 'dm' | 'group'
   partner: PublicCard | null
+  /** A group chat's name and logo. */
+  group?: { id: string; name: string; logo: string | null } | null
   last: { body: string; image: boolean; deleted: boolean; user: string; at: string } | null
   unread: number
   /** Muted until then (far in the future: for good); null when not muted. */

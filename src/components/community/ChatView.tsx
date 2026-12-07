@@ -30,6 +30,8 @@ import { useViewer } from '../../lib/viewer'
 import { ROLE_RANK } from '../../lib/admin'
 import { useProfile } from '../../stores/profile'
 import { toast } from '../../stores/toast'
+import { groupOf, groups, type GroupInfo } from '../../lib/groups'
+import { GroupDialog, GroupLogo } from './GroupDialog'
 
 const MAX_LENGTH = 500
 
@@ -158,6 +160,14 @@ export function ChatView({
   const partner = dmPartner(room, me)
   const partnerCard = partner ? (friends.find((f) => f.user.id === partner)?.user ?? cards.get(partner)) : undefined
   const currentRoom = rooms.find((r) => r.id === room)
+  const groupId = groupOf(room)
+  const [group, setGroup] = useState<GroupInfo | null>(null)
+  const [groupOpen, setGroupOpen] = useState(false)
+  const loadGroup = useCallback(() => {
+    if (!groupId) return setGroup(null)
+    groups.info(groupId).then(setGroup).catch(() => setGroup(null))
+  }, [groupId])
+  useEffect(() => loadGroup(), [loadGroup])
 
   if (status && !status.rules_accepted) return <RulesGate onAccepted={refreshStatus} />
 
@@ -167,7 +177,7 @@ export function ChatView({
 
       <Card padding="p-0" className={cx('flex min-h-[24rem] flex-col overflow-hidden', className ? 'h-full' : 'h-[calc(100dvh-17rem)] lg:h-[calc(100dvh-12rem)]')}>
         <header className="flex items-center gap-3 border-b border-line px-4 py-3">
-          {(partnerCard || onBack) && (
+          {(partnerCard || onBack || groupId) && (
             <button
               type="button"
               onClick={() => (onBack ? onBack() : setRoom('general'))}
@@ -179,6 +189,14 @@ export function ChatView({
           )}
           {partnerCard ? (
             <UserLine user={partnerCard} size={32} onClick={() => setUserCard(partnerCard.id)} subtitle={t('community.chat.dmHint')} />
+          ) : groupId ? (
+            <button type="button" onClick={() => setGroupOpen(true)} className="flex min-w-0 flex-1 items-center gap-3 rounded-control text-left hover:opacity-90">
+              <GroupLogo name={group?.name ?? ''} logo={group?.logo} size={36} />
+              <span className="min-w-0 flex-1">
+                <span className="block truncate font-display font-semibold">{group?.name ?? '…'}</span>
+                <span className="block truncate text-xs text-muted">{group ? t('groups.members', { count: group.members.length }) : ''}</span>
+              </span>
+            </button>
           ) : (
             <>
               <span className="text-2xl" aria-hidden="true">{currentRoom?.icon ?? '💬'}</span>
@@ -201,6 +219,20 @@ export function ChatView({
             </>
           )}
         </header>
+        {groupId && (
+          <GroupDialog
+            open={groupOpen}
+            group={group}
+            onClose={() => {
+              setGroupOpen(false)
+              loadGroup()
+            }}
+            onCreated={(next) => {
+              setGroupOpen(false)
+              setRoom(next)
+            }}
+          />
+        )}
 
         <MessageList
           messages={messages}

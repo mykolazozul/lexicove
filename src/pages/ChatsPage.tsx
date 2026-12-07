@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { Bell, BellOff, Check, ImagePlus as ImageIcon, MessageCircle, Plus, Search } from '../components/icons'
+import { Bell, BellOff, Check, ImagePlus as ImageIcon, MessageCircle, Plus, Search, Users } from '../components/icons'
 import { Modal } from '../components/Modal'
 import { GuestNotice } from '../components/GuestNotice'
 import { ChatView } from '../components/community/ChatView'
@@ -12,6 +12,8 @@ import { cx } from '../lib/cx'
 import { formatTime } from '../lib/time'
 import { useViewer } from '../lib/viewer'
 import { useProfile } from '../stores/profile'
+import { GroupDialog, GroupLogo } from '../components/community/GroupDialog'
+import { isAdmin } from '../lib/admin'
 
 /**
  * Chats (/chats), laid out like a messenger: the conversations on the left (the public rooms, then
@@ -30,6 +32,7 @@ export function ChatsPage() {
   const [friends, setFriends] = useState<FriendEntry[]>([])
   const [query, setQuery] = useState('')
   const [picking, setPicking] = useState(false)
+  const [making, setMaking] = useState(false)
 
   useEffect(() => {
     if (viewer.isGuest) return
@@ -59,7 +62,7 @@ export function ChatsPage() {
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase()
     if (!q) return threads
-    return threads.filter((th) => (th.partner?.display_name ?? t(`community.rooms.${th.room}.title`, { defaultValue: th.room })).toLowerCase().includes(q))
+    return threads.filter((th) => (th.group?.name ?? th.partner?.display_name ?? t(`community.rooms.${th.room}.title`, { defaultValue: th.room })).toLowerCase().includes(q))
   }, [threads, query, t])
 
   if (viewer.isGuest) return <GuestNotice title={t('community.guestTitle')} text={t('community.guestText')} />
@@ -72,6 +75,12 @@ export function ChatsPage() {
       <section className={cx('glass min-h-0 flex-col overflow-hidden rounded-card', room ? 'hidden lg:flex' : 'flex')} aria-label={t('chats.title')}>
         <header className="flex items-center gap-2 px-4 pt-4 pb-3">
           <h1 className="flex-1 font-display text-xl font-semibold">{t('chats.title')}</h1>
+          {isAdmin(viewer.role) && (
+            <button type="button" className="btn btn-secondary h-9 px-3 text-sm" onClick={() => setMaking(true)} title={t('groups.newTitle')}>
+              <Users className="size-4" />
+              <span className="max-sm:sr-only">{t('groups.new')}</span>
+            </button>
+          )}
           <button type="button" className="btn btn-primary h-9 px-3 text-sm" onClick={() => setPicking(true)} disabled={pals.length === 0}>
             <Plus className="size-4" />
             {t('chats.new')}
@@ -123,6 +132,15 @@ export function ChatsPage() {
         <ChatView key={current} room={current} unreadAtOpen={unreadAtOpen.current[current]} onRoom={open} onBack={room ? () => setParams({}) : undefined} className="min-h-0 w-full flex-1" />
       </div>
 
+      <GroupDialog
+        open={making}
+        onClose={() => setMaking(false)}
+        onCreated={(next) => {
+          setMaking(false)
+          open(next)
+        }}
+      />
+
       <Modal open={picking} onClose={() => setPicking(false)} title={t('chats.newTitle')}>
         <ul className="flex max-h-[60vh] flex-col gap-1 overflow-y-auto">
           {pals.map((f) => (
@@ -152,7 +170,7 @@ export function ChatsPage() {
 
 function ThreadRow({ thread, me, icon, online, active, onOpen }: { thread: Thread; me: string; icon?: string; online: boolean; active: boolean; onOpen: () => void }) {
   const { t, i18n } = useTranslation()
-  const name = thread.partner?.display_name ?? t(`community.rooms.${thread.room}.title`, { defaultValue: thread.room })
+  const name = thread.group?.name ?? thread.partner?.display_name ?? t(`community.rooms.${thread.room}.title`, { defaultValue: thread.room })
   const last = thread.last
   const preview = !last
     ? t(thread.kind === 'dm' ? 'chats.sayHi' : 'chats.empty')
@@ -222,7 +240,9 @@ function ThreadRow({ thread, me, icon, online, active, onOpen }: { thread: Threa
       >
         {active && <span className="absolute top-3 bottom-3 left-0 w-1 rounded-full bg-gradient-accent" aria-hidden="true" />}
         <span className="relative shrink-0">
-          {thread.partner ? (
+          {thread.group ? (
+            <GroupLogo name={thread.group.name} logo={thread.group.logo} size={44} />
+          ) : thread.partner ? (
             <PersonAvatar user={thread.partner} size={44} />
           ) : (
             <span className="grid size-11 place-items-center rounded-full bg-gradient-to-br from-accent/35 to-accent/5 text-2xl ring-1 ring-accent/30" aria-hidden="true">
