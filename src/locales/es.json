@@ -905,7 +905,15 @@
         "es-419": "Español (Latinoamérica)"
       }
     },
-    "languageAndTranslation": "Idioma y traducción"
+    "languageAndTranslation": "Idioma y traducción",
+    "voice": {
+      "title": "Voz",
+      "hint": "La voz con la que se leen palabras y libros. Las más naturales de este dispositivo van primero.",
+      "natural": "Natural",
+      "listen": "Escuchar",
+      "none": "Este dispositivo no tiene voz para este idioma.",
+      "tip": "Las voces gratuitas más naturales: en Microsoft Edge (las «Natural»), en Chrome (Google), en iPhone (Mejorada; añádelas en Ajustes → Accesibilidad → Contenido leído)."
+    }
   },
   "welcome": {
     "line1": "Tus palabras.",
@@ -2105,7 +2113,10 @@
       "forget": "Quitar"
     },
     "swap": "Intercambiar",
-    "fullscreenPhone": "En iPhone un sitio no puede ir a pantalla completa. Añade Lexicove a la pantalla de inicio (Compartir → Añadir a pantalla de inicio): así se abre sin la barra del navegador."
+    "fullscreenPhone": "En iPhone un sitio no puede ir a pantalla completa. Añade Lexicove a la pantalla de inicio (Compartir → Añadir a pantalla de inicio): así se abre sin la barra del navegador.",
+    "askTitle": "¿Abrir el modo Enfoque?",
+    "askText": "Se abre en toda la pantalla. Puedes volver cuando quieras.",
+    "askGo": "Abrir"
   },
   "reader": {
     "textLang": "Idioma del texto",

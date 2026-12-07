@@ -2,6 +2,10 @@ import { useEffect, useState } from 'react'
 import { LANG_INFO, targetLang, type TargetLang } from './target'
 import { isTauri } from './platform'
 import { recorded, rememberAudio } from './recordings'
+import { useSettings } from '../stores/settings'
+import { voiceScore } from './voices'
+
+export { voiceScore }
 
 // Text-to-speech and speech recognition from the browser itself: free, no server involved.
 // Voice quality depends on the device. Recognition exists in Chrome, Edge and Safari; it is
@@ -12,14 +16,25 @@ export const canSpeak = typeof window !== 'undefined' && 'speechSynthesis' in wi
 
 let voice: SpeechSynthesisVoice | null = null
 
+/** The device's voices for a language, the most natural first. */
+export function voicesFor(lang: TargetLang): SpeechSynthesisVoice[] {
+  if (!canSpeak) return []
+  const tag = lang === 'en' ? 'en-us' : LANG_INFO[lang].speech.toLowerCase()
+  return window.speechSynthesis
+    .getVoices()
+    .filter((v) => v.lang.toLowerCase().replace('_', '-').startsWith(lang))
+    .sort((a, b) => voiceScore(b, tag) - voiceScore(a, tag))
+}
+
+/** The voice to speak a language with: the one chosen in Settings, else the most natural. */
+function chosenVoice(lang: TargetLang): SpeechSynthesisVoice | null {
+  const name = useSettings.getState().voices[lang]
+  const list = voicesFor(lang)
+  return (name && list.find((v) => v.name === name)) || list[0] || null
+}
+
 function pickVoice() {
-  const voices = window.speechSynthesis.getVoices()
-  const english = voices.filter((v) => v.lang.toLowerCase().startsWith('en'))
-  voice =
-    english.find((v) => /^en-us$/i.test(v.lang) && /natural|neural|google|samantha|aria|jenny/i.test(v.name)) ??
-    english.find((v) => /^en-us$/i.test(v.lang)) ??
-    english[0] ??
-    null
+  voice = chosenVoice('en')
 }
 
 if (canSpeak) {
@@ -32,19 +47,12 @@ let speaking: SpeechSynthesisUtterance | null = null
 
 /** The device's best voice for a language other than English. */
 function voiceForLang(lang: TargetLang): SpeechSynthesisVoice | null {
-  const tag = LANG_INFO[lang].speech.toLowerCase()
-  const all = window.speechSynthesis.getVoices().filter((v) => v.lang.toLowerCase().replace('_', '-').startsWith(lang))
-  return (
-    all.find((v) => v.lang.toLowerCase().replace('_', '-') === tag && /natural|neural|google/i.test(v.name)) ??
-    all.find((v) => v.lang.toLowerCase().replace('_', '-') === tag) ??
-    all[0] ??
-    null
-  )
+  return chosenVoice(lang)
 }
 
 /** A voice for British or American English, if the device has one. */
 function voiceFor(accent: 'us' | 'gb'): SpeechSynthesisVoice | null {
-  if (accent === 'us') return voice
+  if (accent === 'us') return chosenVoice('en') ?? voice
   const british = window.speechSynthesis.getVoices().filter((v) => /^en[-_]gb$/i.test(v.lang))
   return british.find((v) => /natural|neural|google|daniel|serena|sonia|libby/i.test(v.name)) ?? british[0] ?? null
 }

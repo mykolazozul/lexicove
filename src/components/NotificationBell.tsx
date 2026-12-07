@@ -33,7 +33,7 @@ export function NotificationBell() {
         }}
         aria-label={unread ? t('notes.titleUnread', { count: unread }) : t('notes.title')}
         title={t('notes.title')}
-        className="relative grid size-9 place-items-center rounded-full text-muted transition-colors duration-300 hover:bg-surface hover:text-fg sm:size-10"
+        className="relative grid size-9 place-items-center rounded-full text-fg/85 transition-colors duration-300 hover:bg-surface hover:text-fg sm:size-10"
       >
         <Bell className="size-5" />
         {unread > 0 && (

@@ -904,7 +904,15 @@
         "es-419": "Español (Latinoamérica)"
       }
     },
-    "languageAndTranslation": "Language and translation"
+    "languageAndTranslation": "Language and translation",
+    "voice": {
+      "title": "Voice",
+      "hint": "The voice words and books are read with. The most natural ones on this device come first.",
+      "natural": "Natural",
+      "listen": "Listen",
+      "none": "This device has no voice for this language.",
+      "tip": "The most natural free voices: in Microsoft Edge (the \"Natural\" ones), in Chrome (Google), on iPhone (Enhanced; add them in Settings → Accessibility → Spoken Content)."
+    }
   },
   "welcome": {
     "line1": "Your words.",
@@ -2095,7 +2103,10 @@
       "forget": "Remove"
     },
     "swap": "Swap places",
-    "fullscreenPhone": "On iPhone a site can't go full screen. Add Lexicove to the home screen (Share → Add to Home Screen): it opens without the browser bar there."
+    "fullscreenPhone": "On iPhone a site can't go full screen. Add Lexicove to the home screen (Share → Add to Home Screen): it opens without the browser bar there.",
+    "askTitle": "Open Focus mode?",
+    "askText": "It opens on the whole screen. You can come back any time.",
+    "askGo": "Open"
   },
   "reader": {
     "textLang": "Language of the text",

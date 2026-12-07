@@ -39,6 +39,8 @@ type SettingsState = {
   deckTr: 'auto' | 'uk' | 'en' | 'es'
   /** Creaks, ticks and coin jingles when a chest opens (src/lib/chestSounds.ts). */
   chestSounds: boolean
+  /** The device voice chosen for each language, by its name (src/lib/speech.ts); the best one otherwise. */
+  voices: Partial<Record<string, string>>
   /** Toasts when a friend comes online or beats your record (src/lib/friendPulse.ts). */
   friendAlerts: boolean
   /** Desktop sidebar folded to icons (Ctrl+ or the button at its foot). */
@@ -70,6 +72,7 @@ type SettingsState = {
   setTarget: (target: 'en' | 'es' | 'de') => void
   setDeckTr: (deckTr: 'auto' | 'uk' | 'en' | 'es') => void
   setChestSounds: (chestSounds: boolean) => void
+  setVoice: (lang: string, name: string | null) => void
   setFriendAlerts: (friendAlerts: boolean) => void
   setSidebarFolded: (sidebarFolded: boolean) => void
   setVibration: (vibration: boolean) => void
@@ -96,6 +99,7 @@ export const useSettings = create<SettingsState>()(
       target: 'en',
       deckTr: 'auto',
       chestSounds: true,
+      voices: {},
       friendAlerts: true,
       sidebarFolded: false,
       vibration: true,
@@ -116,6 +120,7 @@ export const useSettings = create<SettingsState>()(
       setTarget: (target) => set({ target }),
       setDeckTr: (deckTr) => set({ deckTr }),
       setChestSounds: (chestSounds) => set({ chestSounds }),
+      setVoice: (lang, name) => set((state) => ({ voices: { ...state.voices, [lang]: name ?? undefined } })),
       setFriendAlerts: (friendAlerts) => set({ friendAlerts }),
       setSidebarFolded: (sidebarFolded) => set({ sidebarFolded }),
       setVibration: (vibration) => set({ vibration }),
@@ -131,7 +136,7 @@ export const useSettings = create<SettingsState>()(
     }),
     {
       name: 'lexicove-settings',
-      partialize: ({ theme, uiStyle, appleStyle, analytics, sounds, target, deckTr, chestSounds, vibration, timeFormat, locale, translateTo, dailyGoal, onboarded, cardEvery, quiet, quietHours, hotkey }) => ({
+      partialize: ({ theme, uiStyle, appleStyle, analytics, sounds, target, deckTr, chestSounds, voices, vibration, timeFormat, locale, translateTo, dailyGoal, onboarded, cardEvery, quiet, quietHours, hotkey }) => ({
         theme,
         uiStyle,
         appleStyle,
@@ -140,6 +145,7 @@ export const useSettings = create<SettingsState>()(
         target,
         deckTr,
         chestSounds,
+        voices,
         vibration,
         timeFormat,
         locale,

@@ -1,8 +1,8 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
-import { Link, NavLink, Outlet, useLocation } from 'react-router'
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { motion } from 'motion/react'
-import { Coins, Flame, PanelLeft, Settings, Shield, Sparkles, Target, Zap, type LucideIcon } from './icons'
+import { Coins, Flame, PanelLeft, Settings, Shield, Sparkles, Zap, type LucideIcon } from './icons'
 import { isAdmin } from '../lib/admin'
 import { NAV, type NavKey } from '../app/nav'
 import { community } from '../lib/community'
@@ -27,6 +27,7 @@ import { Logo, LogoMark } from './Logo'
 import { AppBanner } from './AppBanner'
 import { Onboarding } from './Onboarding'
 import { Toaster } from './Toaster'
+import { confirmDialog } from './Confirm'
 import { NotificationBell } from './NotificationBell'
 import { unreadTotal, useChats } from '../lib/chats'
 import { ProgressBar } from './ui'
@@ -314,10 +315,25 @@ function PinnedGames() {
   )
 }
 
+/** Focus mode takes the whole screen: a click on it asks first. */
+function useAskFocus() {
+  const { t } = useTranslation()
+  const navigate = useNavigate()
+  const { pathname } = useLocation()
+  return (event: { preventDefault: () => void }) => {
+    event.preventDefault()
+    void confirmDialog({ title: t('focus.askTitle'), text: t('focus.askText'), confirm: t('focus.askGo') }).then((ok) => {
+      if (ok) void navigate('/focus', { state: { from: pathname } })
+    })
+  }
+}
+
 function SidebarLink({ to, icon: Icon, label, badge = 0 }: { to: string; icon: LucideIcon; label: string; badge?: number }) {
+  const askFocus = useAskFocus()
   return (
     <NavLink
       to={to}
+      onClick={to === '/focus' ? askFocus : undefined}
       end={to === '/'}
       title={label}
       aria-label={label}
@@ -376,22 +392,12 @@ function TopBar() {
             <span className="h-5 w-px bg-line" aria-hidden="true" />
             <Stat icon={Sparkles} value={viewer.level} label={t('common.level', { level: viewer.level })} tone="text-xp"  to="/profile" />
           </div>
-          {/* Focus mode: in the sidebar on wide screens, here on phones and tablets. */}
-          <Link
-            to="/focus"
-            state={{ from: pathname }}
-            aria-label={t('focus.title')}
-            title={t('focus.title')}
-            className="grid size-9 place-items-center rounded-full text-accent transition-colors duration-300 hover:bg-surface sm:size-10 lg:hidden"
-          >
-            <Target className="size-5" />
-          </Link>
           {!viewer.isGuest && <NotificationBell />}
           <Link
             to="/settings"
             aria-label={t('nav.settings')}
             title={t('nav.settings')}
-            className="grid size-9 place-items-center rounded-full text-muted transition-colors duration-300 hover:bg-surface hover:text-fg sm:size-10 lg:hidden"
+            className="grid size-9 place-items-center rounded-full text-fg/85 transition-colors duration-300 hover:bg-surface hover:text-fg sm:size-10 lg:hidden"
           >
             <Settings className="size-5" />
           </Link>
@@ -447,6 +453,7 @@ function Stat({ icon: Icon, value, label, tone, to, className }: { icon: LucideI
 function BottomBar() {
   const { t } = useTranslation()
   const { pathname } = useLocation()
+  const askFocus = useAskFocus()
   return (
     <nav
       aria-label={t('nav.main')}
@@ -458,9 +465,10 @@ function BottomBar() {
             <NavLink
               to={to}
               end={to === '/'}
+              onClick={to === '/focus' ? askFocus : undefined}
               className={({ isActive }) =>
                 cx(
-                  'flex h-full flex-col items-center justify-center gap-1 text-xs font-semibold transition-colors',
+                  'flex h-full flex-col items-center justify-center gap-1 text-[0.625rem] font-semibold transition-colors min-[400px]:text-[0.6875rem]',
                   isActive || also?.some((path) => pathname.startsWith(path)) ? 'text-fg' : 'text-subtle',
                 )
               }
@@ -471,13 +479,13 @@ function BottomBar() {
                 <>
                   <span
                     className={cx(
-                      'grid h-7 w-12 place-items-center rounded-full transition-colors',
+                      'grid h-7 w-11 place-items-center rounded-full transition-colors',
                       isActive && 'bg-accent/15',
                     )}
                   >
                     <Icon className={cx('size-5', isActive && 'text-accent')} strokeWidth={isActive ? 2.4 : 2} />
                   </span>
-                  <span className="max-w-full truncate text-[11px] tracking-tight min-[400px]:px-0.5 min-[400px]:text-xs min-[400px]:tracking-normal">{t(`nav.${key}`)}</span>
+                  <span className="max-w-full truncate text-[10px] tracking-tight min-[400px]:text-[11px]">{t(`nav.${key}`)}</span>
                 </>
                 )
               }}

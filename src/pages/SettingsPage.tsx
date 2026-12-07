@@ -31,6 +31,7 @@ import { clockTime } from '../lib/time'
 import { QUIET_HOURS, parseQuietHours, type QuietHours } from '../lib/quietHours'
 import { openInDesktopApp } from '../lib/desktopSignIn'
 import { AiKeyCard } from '../components/AiKeyCard'
+import { VoicePicker } from '../components/VoicePicker'
 import { FocusKeyPicker } from '../components/focus/LookDrawer'
 import { useViewer } from '../lib/viewer'
 import { useAuth } from '../stores/auth'
@@ -207,6 +208,13 @@ export function SettingsPage() {
                 <p className="mt-0.5 text-sm text-muted">{t('settings.soundsHint')}</p>
               </div>
               <Switch checked={sounds} onChange={setSounds} label={t('settings.sounds')} />
+            </div>
+            <div className="flex flex-col gap-3 border-t border-line pt-5">
+              <div>
+                <div className="font-semibold">{t('settings.voice.title')}</div>
+                <p className="mt-0.5 text-sm text-muted">{t('settings.voice.hint')}</p>
+              </div>
+              <VoicePicker />
             </div>
             <div className="flex items-center gap-4 border-t border-line pt-5">
               <Gift className="size-5 shrink-0 text-muted" />

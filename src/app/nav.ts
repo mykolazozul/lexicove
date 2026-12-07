@@ -19,7 +19,7 @@ export type NavItem = {
   key: NavKey
   to: string
   icon: LucideIcon
-  /** Shown in the phone's bottom bar (it fits six). */
+  /** Shown in the phone's bottom bar (it fits seven). */
   inBottomBar: boolean
   /** Other sections that light this item up in the bottom bar, where they have no item of their own. */
   also?: string[]
@@ -31,8 +31,8 @@ export const NAV: NavItem[] = [
   { key: 'words', to: '/words', icon: BookOpen, inBottomBar: true },
   // Books and photographed pages, read with a tap to translate (signed-in users).
   { key: 'reader', to: '/reader', icon: BookText, inBottomBar: true },
-  // Focus mode (F8): on phones it opens from the button in the top bar.
-  { key: 'focus', to: '/focus', icon: Target, inBottomBar: false },
+  // Focus mode (F8): in the phone's bottom bar too.
+  { key: 'focus', to: '/focus', icon: Target, inBottomBar: true },
   { key: 'games', to: '/games', icon: Gamepad2, inBottomBar: true },
   // On phones Statistics opens from the profile.
   { key: 'stats', to: '/stats', icon: ChartLine, inBottomBar: false },
