@@ -13,6 +13,7 @@ import { useViewer } from '../lib/viewer'
 import { useLibrary } from '../stores/library'
 import { useReader } from '../stores/reader'
 import { useStudy } from '../stores/study'
+import { coinIconFor } from '../components/CoinIcon'
 
 function greetingKey(hour: number) {
   if (hour >= 5 && hour < 12) return 'morning'
@@ -181,7 +182,7 @@ export function HomePage() {
                 </Stat>
                 <Stat icon={Trophy} tone="success" label={t('home.stats.learned')} value={String(summary?.learned ?? 0)} />
                 <Stat icon={Target} tone="accent-2" label={t('home.stats.accuracy')} value={accuracy} />
-                <Stat icon={Coins} tone="coin" label={t('home.stats.coins')} value={viewer.coins.toLocaleString()} />
+                <Stat icon={coinIconFor(viewer.coins) as typeof Coins} tone="coin" label={t('home.stats.coins')} value={viewer.coins.toLocaleString()} />
               </dl>
             </Card>
           </Reveal>

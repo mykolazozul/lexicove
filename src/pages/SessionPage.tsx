@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { AnimatePresence, motion } from 'motion/react'
-import { ArrowRight, Check, CircleCheck, CircleX, Coins, RotateCcw, Sparkles, Timer, Trophy, Volume2, X } from '../components/icons'
+import { ArrowRight, Check, CircleCheck, CircleX, RotateCcw, Sparkles, Timer, Trophy, Volume2, X } from '../components/icons'
 import { MODES, NEW_PER_LESSON, SESSION_SIZE } from '../app/modes'
 import { useConfusions, wordByOption } from '../lib/confusions'
 
@@ -38,8 +38,9 @@ import { useProfile } from '../stores/profile'
 import { useStudy } from '../stores/study'
 import { Emoji } from '../components/Emoji'
 import { EmojiText } from '../components/Emoji'
+import { CoinIcon } from '../components/CoinIcon'
 
-/** XP, Coins and achievements before the session, to show what it earned at the end. */
+/** XP and achievements before the session, to show what it earned at the end. */
 type Snapshot = { xp: number; coins: number; unlocked: Set<string> | null }
 
 function snapshot(): Snapshot {
@@ -598,7 +599,7 @@ function Summary({
                 <Sparkles className="size-4" />+{rewards.xp} XP
               </motion.span>
               <motion.span initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ delay: 0.1 }} className="inline-flex items-center gap-1.5 rounded-full border border-coin/30 bg-coin/12 px-4 py-2 font-display font-semibold text-coin tabular-nums">
-                <Coins className="size-4" />+{rewards.coins}
+                <CoinIcon amount={rewards.coins} className="size-4" />+{rewards.coins}
               </motion.span>
             </>
           ) : (

@@ -14,6 +14,7 @@ import { EconomyError, useEconomy, useEquipped, type Equipped, type ItemKind, ty
 import { useProfile, type Slot } from '../stores/profile'
 import { useSettings, type Theme } from '../stores/settings'
 import { toast } from '../stores/toast'
+import { CoinIcon } from '../components/CoinIcon'
 
 // Avatars left the shop (supabase/migrations/20261128100000_shop_refresh.sql).
 const KINDS: ItemKind[] = ['frame', 'banner', 'theme', 'title', 'name_color', 'card_back', 'sound', 'boost']
@@ -129,7 +130,7 @@ export function ShopPage() {
               <p className="mt-1.5 max-w-xl text-muted">{t('shop.subtitle')}</p>
             </div>
             <div className="flex items-center gap-3 rounded-card border border-coin/25 bg-coin/10 px-5 py-3">
-              <Coins className="size-7 text-coin" strokeWidth={2.2} />
+              <CoinIcon amount={viewer.coins} className="size-8 text-coin" />
               <div className="flex-1">
                 <div className="font-display text-2xl font-semibold tabular-nums">{viewer.coins.toLocaleString()}</div>
                 <div className="text-xs whitespace-nowrap text-muted">{t('shop.balance')}</div>

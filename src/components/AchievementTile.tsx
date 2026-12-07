@@ -1,10 +1,11 @@
 import { useTranslation } from 'react-i18next'
-import { Check, Coins, Users } from './icons'
+import { Check, Users } from './icons'
 import { formatNumber } from './charts'
 import { ProgressBar } from './ui'
 import { cx } from '../lib/cx'
 import { useEconomy, type Achievement } from '../stores/economy'
 import { Emoji } from './Emoji'
+import { CoinIcon } from './CoinIcon'
 
 /** The groups achievements are shown in, by what they count. */
 export const ACHIEVEMENT_GROUPS: Array<{ key: string; metrics: string[] }> = [
@@ -60,7 +61,7 @@ export function AchievementTile({ achievement, unlockedAt, current }: { achievem
         <div className="flex items-baseline gap-2">
           <span className="min-w-0 flex-1 truncate text-sm font-semibold">{secret ? t('achievements.secret') : t(`achievements.items.${achievement.id}.title`)}</span>
           <span className="inline-flex shrink-0 items-center gap-0.5 text-xs font-semibold text-coin">
-            <Coins className="size-3" />
+            <CoinIcon amount={achievement.reward} className="size-3.5" />
             {achievement.reward}
           </span>
         </div>

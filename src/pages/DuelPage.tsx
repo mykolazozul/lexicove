@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, type Dispatch, type SetStateA
 import { Link, useNavigate, useParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { AnimatePresence, motion } from 'motion/react'
-import { ArrowLeft, Bot, Check, Clock, Coins, Loader2, RotateCcw, Swords, X } from '../components/icons'
+import { ArrowLeft, Bot, Check, Clock, Loader2, RotateCcw, Swords, X } from '../components/icons'
 import { Confetti } from '../components/Confetti'
 import { errorText, PersonAvatar, PersonName } from '../components/community/People'
 import { StakeLine } from '../components/community/StakeLine'
@@ -13,6 +13,7 @@ import { botProgress, duels, QUESTIONS, type DuelSide, type DuelState } from '..
 import { useProfile } from '../stores/profile'
 import { toast } from '../stores/toast'
 import { Emoji } from '../components/Emoji'
+import { CoinIcon } from '../components/CoinIcon'
 
 const BACK = '/community?tab=duels'
 
@@ -415,7 +416,7 @@ function Result({ state }: { state: DuelState }) {
           )}
           {pot > 0 && (
             <span className="inline-flex items-center gap-1 rounded-full bg-coin/15 px-3 py-1 text-sm font-semibold text-coin">
-              <Coins className="size-4" />+{pot}
+              <CoinIcon amount={pot} className="size-4" />+{pot}
             </span>
           )}
         </div>

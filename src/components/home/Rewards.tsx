@@ -3,7 +3,7 @@ import { Link } from 'react-router'
 import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 import { AnimatePresence, motion } from 'motion/react'
-import { BookOpenCheck, Check, CheckCheck, Coins, Gift, Layers, ListChecks, Sparkles, Target, type LucideIcon } from '../icons'
+import { BookOpenCheck, Check, CheckCheck, Gift, Layers, ListChecks, Sparkles, Target, type LucideIcon } from '../icons'
 import { Confetti } from '../Confetti'
 import { ChestArt, Coin, CoinBurst, CountUp } from '../chests/Chest'
 import { Card, IconChip, ProgressBar } from '../ui'
@@ -15,6 +15,7 @@ import { EconomyError, useEconomy, type ChestReward, type Quest } from '../../st
 import { localToday } from '../../stores/study'
 import { toast } from '../../stores/toast'
 import { Emoji } from '../Emoji'
+import { CoinIcon } from '../CoinIcon'
 
 const QUEST_ICONS: Record<string, LucideIcon> = {
   answers: ListChecks,
@@ -125,11 +126,11 @@ function QuestList({ quests, busy, onClaim }: { quests: Quest[]; busy: string | 
               <Check className="size-5 shrink-0 text-success" aria-label={t('quests.done')} />
             ) : done ? (
               <button type="button" className="btn btn-primary h-8 shrink-0 px-3 text-xs" disabled={busy === quest.id} onClick={() => onClaim(quest)}>
-                <Coins className="size-3.5" />+{quest.reward}
+                <CoinIcon amount={quest.reward} className="size-3.5" />+{quest.reward}
               </button>
             ) : (
               <span className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-coin tabular-nums">
-                <Coins className="size-3.5" />{quest.reward}
+                <CoinIcon amount={quest.reward} className="size-3.5" />{quest.reward}
               </span>
             )}
           </li>

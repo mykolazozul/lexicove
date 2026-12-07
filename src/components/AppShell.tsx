@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { motion } from 'motion/react'
-import { Coins, Flame, PanelLeft, Settings, Shield, Sparkles, Zap, type LucideIcon } from './icons'
+import { Flame, PanelLeft, Settings, Shield, Sparkles, Zap, type LucideIcon } from './icons'
 import { isAdmin } from '../lib/admin'
 import { NAV, type NavKey } from '../app/nav'
 import { community } from '../lib/community'
@@ -33,6 +33,7 @@ import { NotificationBell } from './NotificationBell'
 import { unreadTotal, useChats } from '../lib/chats'
 import { ProgressBar } from './ui'
 import { Emoji } from './Emoji'
+import { CoinIcon, coinIconFor } from './CoinIcon'
 
 // Duel invites need the community code, so they load after the first screen.
 const RoomInvites = lazy(importFresh(() => import('./games/RoomInvites').then((module) => ({ default: module.RoomInvites }))))
@@ -277,7 +278,7 @@ function Sidebar() {
               <span className="block text-xs text-muted">{t('common.level', { level: viewer.level })}</span>
             </span>
             <span className="inline-flex items-center gap-1 text-xs font-bold text-coin tabular-nums">
-              <Coins className="size-3.5" strokeWidth={2.4} />
+              <CoinIcon amount={viewer.coins} className="size-4" />
               {viewer.coins.toLocaleString()}
             </span>
           </span>
@@ -392,7 +393,7 @@ function TopBar() {
           <div className="flex h-9 items-center rounded-full border border-line bg-surface text-sm font-bold tabular-nums sm:h-10">
             <Stat icon={Flame} value={viewer.streak} label={t('common.streak')} tone={viewer.streak > 0 ? 'text-fire' : 'text-subtle'} />
             <span className="h-5 w-px bg-line" aria-hidden="true" />
-            <Stat icon={Coins} value={viewer.coins} label={t('common.coins')} tone="text-coin" to="/shop" />
+            <Stat icon={coinIconFor(viewer.coins) as LucideIcon} value={viewer.coins} label={t('common.coins')} tone="text-coin" to="/shop" />
             <span className="h-5 w-px bg-line" aria-hidden="true" />
             <Stat icon={Sparkles} value={viewer.level} label={t('common.level', { level: viewer.level })} tone="text-xp"  to="/profile" />
           </div>
