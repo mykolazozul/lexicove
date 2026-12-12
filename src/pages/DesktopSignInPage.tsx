@@ -54,7 +54,11 @@ function Start() {
       return
     }
     const redirectTo = `${window.location.origin}/desktop/signin/done?state=${state}`
-    void client.auth.signInWithOAuth({ provider, options: { redirectTo } }).then(({ error }) => error && setFailed(true))
+    // Off to the provider without a new history entry, so this tab can close itself at the end.
+    void client.auth.signInWithOAuth({ provider, options: { redirectTo, skipBrowserRedirect: true } }).then(({ data, error }) => {
+      if (error || !data.url) return setFailed(true)
+      window.location.replace(data.url)
+    })
   }, [])
 
   return (
@@ -111,6 +115,9 @@ function Done() {
       window.history.replaceState(null, '', '/desktop/signin/done')
       setLink(deepLink)
       window.location.href = deepLink
+      // Once the app has the link, the tab closes itself (browsers allow it only now and then;
+      // otherwise it says it can be closed).
+      setTimeout(() => window.close(), 1500)
     })()
   }, [])
 

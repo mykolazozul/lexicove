@@ -2690,13 +2690,15 @@
       "mode_cards": "Flashcards: {{count}} answers",
       "mode_choice": "Quiz: {{count}} answers",
       "mode_typing": "Spell it: {{count}} answers"
-    }
+    },
+    "hoursMinutes": "{{hours}} h {{minutes}} min",
+    "minutesOnly": "{{minutes}} min"
   },
   "chest": {
     "title": "Daily chest",
     "open": "Open",
     "guest": "Sign in to get a gift every day.",
-    "comeBack": "Next one in {{time}}"
+    "comeBack": "Next chest in {{time}}"
   },
   "about": {
     "more": {

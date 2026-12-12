@@ -37,7 +37,9 @@ function untilReset(weekly: boolean, t: TFunction): string {
   const minutes = Math.max(0, Math.round((next.getTime() - now.getTime()) / 60000))
   const days = Math.floor(minutes / 1440)
   const hours = Math.floor((minutes % 1440) / 60)
-  return days > 0 ? t('quests.daysHours', { days, hours }) : `${hours}:${String(minutes % 60).padStart(2, '0')}`
+  // In words, not as 10:15, which reads like a time of day.
+  if (days > 0) return t('quests.daysHours', { days, hours })
+  return hours > 0 ? t('quests.hoursMinutes', { hours, minutes: minutes % 60 }) : t('quests.minutesOnly', { minutes: minutes % 60 })
 }
 
 export function QuestsCard() {

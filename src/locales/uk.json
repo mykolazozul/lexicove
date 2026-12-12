@@ -2830,13 +2830,15 @@
       "mode_cards": "Картки: {{count}} відповідей",
       "mode_choice": "Тест: {{count}} відповідей",
       "mode_typing": "«Напиши слово»: {{count}} відповідей"
-    }
+    },
+    "hoursMinutes": "{{hours}} год {{minutes}} хв",
+    "minutesOnly": "{{minutes}} хв"
   },
   "chest": {
     "title": "Щоденна скриня",
     "open": "Відкрити",
     "guest": "Увійди, щоб щодня отримувати подарунок.",
-    "comeBack": "Наступна через {{time}}"
+    "comeBack": "Наступна скриня — через {{time}}"
   },
   "about": {
     "more": {

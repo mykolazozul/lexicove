@@ -2700,13 +2700,15 @@
       "mode_cards": "Tarjetas: {{count}} respuestas",
       "mode_choice": "Test: {{count}} respuestas",
       "mode_typing": "Escríbela: {{count}} respuestas"
-    }
+    },
+    "hoursMinutes": "{{hours}} h {{minutes}} min",
+    "minutesOnly": "{{minutes}} min"
   },
   "chest": {
     "title": "Cofre diario",
     "open": "Abrir",
     "guest": "Inicia sesión para recibir un regalo cada día.",
-    "comeBack": "El siguiente en {{time}}"
+    "comeBack": "El próximo cofre en {{time}}"
   },
   "about": {
     "more": {

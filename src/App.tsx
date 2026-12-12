@@ -251,6 +251,8 @@ function RequireViewer({ children }: { children: ReactNode }) {
 }
 
 let startupChecked = false
+/** When the page started: the logo plays only while the app is opening, not after a sign-in later on. */
+const OPENING_MS = 6000
 
 /**
  * While the logo plays on opening, checks the Notion connection (signed in) and, in the desktop
@@ -258,7 +260,9 @@ let startupChecked = false
  */
 function StartupChecks({ signedIn, children }: { signedIn: boolean; children: ReactNode }) {
   const { t } = useTranslation()
-  const [done, setDone] = useState(startupChecked)
+  // Signed in a while after opening (the sign-in page, the desktop app's browser sign-in): the
+  // checks still run, quietly, and nothing stands between the person and the app.
+  const [done, setDone] = useState(() => startupChecked || performance.now() > OPENING_MS)
   const [lines, setLines] = useState<Array<{ key: string; label: string; state: 'busy' | 'ok' | 'warn' }>>([])
 
   useEffect(() => {
@@ -305,16 +309,20 @@ function StartupChecks({ signedIn, children }: { signedIn: boolean; children: Re
 
 function Lazy({ children }: { children: ReactNode }) {
   return (
-    <Suspense
-      fallback={
-        <div className="grid min-h-60 place-items-center">
-          <LogoMark className="size-10 animate-pulse" />
-        </div>
-      }
-    >
+    <Suspense fallback={<PageLoading />}>
       {children}
     </Suspense>
   )
+}
+
+/** A page still loading: nothing for a moment (most pages come at once), then the logo. */
+function PageLoading() {
+  const [shown, setShown] = useState(false)
+  useEffect(() => {
+    const timer = setTimeout(() => setShown(true), 450)
+    return () => clearTimeout(timer)
+  }, [])
+  return <div className="grid min-h-60 place-items-center">{shown && <LogoMark className="size-10 animate-pulse" />}</div>
 }
 
 function Splash({ lines = [] }: { lines?: Array<{ key: string; label: string; state: 'busy' | 'ok' | 'warn' }> }) {
