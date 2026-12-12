@@ -5,8 +5,8 @@ import { cx } from '../../lib/cx'
 import { sentencesOf } from '../../lib/reader/listening'
 import { speakLine } from '../../lib/speech'
 import type { TargetLang } from '../../lib/target'
+import { rateOf, SpeedMenu } from '../SpeedMenu'
 
-const RATES = [0.8, 0.95, 1.15] as const
 
 type Line = { text: string; paragraph: number; chapter: number; block: number }
 
@@ -32,7 +32,8 @@ export function ReadAloud({
   )
   const [at, setAt] = useState(0)
   const [playing, setPlaying] = useState(false)
-  const [rate, setRate] = useState<number>(RATES[1])
+  const [speed, setSpeed] = useState(1)
+  const rate = rateOf(speed)
   const [word, setWord] = useState<number | null>(null)
   const stop = useRef<(() => void) | null>(null)
   const box = useRef<HTMLDivElement>(null)
@@ -116,20 +117,7 @@ export function ReadAloud({
         <button type="button" className="btn btn-ghost size-10 p-0" onClick={() => go(1)} aria-label={t('listen.aloud.next')} title={t('listen.aloud.next')}>
           <SkipForward className="size-4" />
         </button>
-        <div role="radiogroup" aria-label={t('listen.speed')} className="ml-auto flex gap-1">
-          {RATES.map((value) => (
-            <button
-              key={value}
-              type="button"
-              role="radio"
-              aria-checked={rate === value}
-              onClick={() => setRate(value)}
-              className={cx('min-h-9 rounded-full border px-3 text-sm font-semibold tabular-nums', rate === value ? 'border-accent bg-accent/12 text-fg' : 'border-line text-muted hover:text-fg')}
-            >
-              {value === RATES[1] ? '1×' : `${value === RATES[0] ? '0.8' : '1.2'}×`}
-            </button>
-          ))}
-        </div>
+        <SpeedMenu speed={speed} onChange={setSpeed} className="ml-auto" />
       </div>
       <p className="text-xs text-subtle">{t('listen.aloud.where', { at: at + 1, count: lines.length })}</p>
     </div>

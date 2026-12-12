@@ -1652,7 +1652,9 @@ html[data-frame] .h-dvh {
 /* ---------- Reader (src/components/reader/ReaderView.tsx) ---------- */
 
 /* Words already in the table, underlined without touching the text itself. */
+/* A soft tint as well: Safari draws a highlight's background but not its underline. */
 ::highlight(lexicove-known) {
+  background-color: color-mix(in oklab, var(--accent) 12%, transparent);
   text-decoration: underline dotted;
   text-decoration-color: color-mix(in oklab, var(--accent) 75%, transparent);
   text-underline-offset: 0.22em;

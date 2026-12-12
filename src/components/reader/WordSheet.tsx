@@ -11,7 +11,7 @@ import { momentLink } from '../../lib/videos'
 import { createShare } from '../../lib/reader/share'
 import { shareLink } from '../ShareSheet'
 import { bookExample, clipSentence, joinExplanation, joinTranslations, tidyPronunciation } from '../../lib/reader/entry'
-import { quick, realExamples, smart, translateSentence, type Example, type Quick, type SmartAnswer } from '../../lib/reader/lookup'
+import { articleGloss, quick, realExamples, smart, translateSentence, type Example, type Quick, type SmartAnswer } from '../../lib/reader/lookup'
 import { moreAbout, type MoreAboutWord } from '../../lib/reader/more'
 import { baseForms } from '../../lib/reader/text'
 import { canSpeak, speak } from '../../lib/speech'
@@ -137,7 +137,8 @@ export function WordSheet({
   const lemma = smartResult?.lemma || fast?.lemma || tapped.word.toLowerCase()
   const headword = asWritten ? tapped.word : lemma
   const twin = useMemo(() => findTwin(words, [tapped.word, lemma, ...baseForms(tapped.word)]), [words, tapped.word, lemma])
-  const found = smartResult?.translation || fast?.translation || ''
+  // An article keeps its real meaning, whatever the AI or the dictionary make of it.
+  const found = articleGloss(tapped.word, target, lang) || smartResult?.translation || fast?.translation || ''
   const translation = translationEdit ?? found
   const meaning = smartResult?.meaning || fast?.meaning || ''
   const source = video

@@ -13,6 +13,7 @@ import { useStudy } from '../stores/study'
 import { AchievementTile, groupAchievements } from '../components/AchievementTile'
 import { BadgeButton } from '../components/BadgePicker'
 import { Emoji } from '../components/Emoji'
+import { supabase } from '../lib/supabase'
 
 const RARITY_ORDER = { legendary: 0, epic: 1, rare: 2, common: 3 } as const
 
@@ -73,6 +74,12 @@ export function ProfilePage() {
     if (viewer.isGuest) return
     void loadMine()
   }, [viewer.isGuest, loadMine])
+  // How far along the game, friends and duel achievements are (for their bars).
+  const [progress, setProgress] = useState<Record<string, number>>({})
+  useEffect(() => {
+    if (viewer.isGuest || !supabase) return
+    void supabase.rpc('my_achievement_progress').then(({ data }) => data && setProgress(data as Record<string, number>))
+  }, [viewer.isGuest])
 
   const accuracy = summary && summary.accuracy_30d.total > 0 ? Math.round((summary.accuracy_30d.correct / summary.accuracy_30d.total) * 100) : null
   const figures = [
@@ -249,7 +256,7 @@ export function ProfilePage() {
                       key={achievement.id}
                       achievement={achievement}
                       unlockedAt={unlocked.get(achievement.id)}
-                      current={metricValue(achievement, stats, viewer.level, summary?.learned ?? 0)}
+                      current={metricValue(achievement, stats, viewer.level, summary?.learned ?? 0, progress)}
                     />
                   ))}
                 </ul>
@@ -263,7 +270,7 @@ export function ProfilePage() {
 }
 
 /** How far along an achievement's metric the person is, or null when there's no bar to show. */
-function metricValue(achievement: Achievement, stats: UserStats | null, level: number, learned: number): number | null {
+function metricValue(achievement: Achievement, stats: UserStats | null, level: number, learned: number, progress: Record<string, number>): number | null {
   switch (achievement.metric) {
     case 'answers':
       return stats?.answers_total ?? 0
@@ -282,7 +289,7 @@ function metricValue(achievement: Achievement, stats: UserStats | null, level: n
     case 'words':
       return useLibrary.getState().loaded ? useLibrary.getState().words.length : null
     default:
-      return null
+      return achievement.metric in progress ? Number(progress[achievement.metric]) : null
   }
 }
 

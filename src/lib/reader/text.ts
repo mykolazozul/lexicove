@@ -127,7 +127,7 @@ export type Spot = { word: string; start: number; end: number }
 export function sentenceWords(text: string, start: number, end = start): Spot[] {
   const sentence = sentenceAt(text, start, end)
   const from = Math.max(0, text.lastIndexOf(sentence.slice(0, 20), start + 1))
-  const until = from + sentence.length + 5
+  const until = from + sentence.length
   const spots: Spot[] = []
   for (const m of text.slice(from, until).matchAll(/[\p{L}][\p{L}\p{M}'’-]*/gu)) {
     const at = wordAt(text, from + m.index!)
@@ -136,17 +136,16 @@ export function sentenceWords(text: string, start: number, end = start): Spot[] 
   return spots
 }
 
-/** The next (or previous) word worth looking up in the same sentence, or null. */
-export function neighbour(text: string, current: { start: number; end: number }, step: 1 | -1, known: (word: string) => boolean): Spot | null {
+/**
+ * The word right next to the current one (after it, or before it) in the same sentence, or null
+ * at the sentence's edge. Every word counts, short ones (you, to, the) too; punctuation doesn't.
+ * The current word is found by where it starts, so a word that comes twice is never mixed up.
+ */
+export function neighbour(text: string, current: { start: number; end: number }, step: 1 | -1): Spot | null {
   const spots = sentenceWords(text, current.start, current.end)
   const here = spots.findIndex((s) => s.start === current.start)
-  for (let i = (here < 0 ? (step > 0 ? -1 : spots.length) : here) + step; i >= 0 && i < spots.length; i += step) {
-    const spot = spots[i]!
-    const lower = spot.word.toLowerCase()
-    if (lower.length < 3 || COMMON.has(lower) || /^\p{Lu}/u.test(spot.word) && i > 0 || known(lower)) continue
-    return spot
-  }
-  return null
+  if (here < 0) return null
+  return spots[here + step] ?? null
 }
 
 /** A small word (in, to, the…): not underlined, skipped by the card's arrows. */

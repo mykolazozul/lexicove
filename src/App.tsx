@@ -25,6 +25,8 @@ import { useAuth } from './stores/auth'
 import { useFocus } from './stores/focus'
 import { resolveTheme, useSettings } from './stores/settings'
 import { toast } from './stores/toast'
+import { Toaster } from './components/Toaster'
+import { ShareSheet } from './components/ShareSheet'
 
 // Bigger pages load on first visit, so the first screen downloads less.
 // A file gone after a new deploy reloads the page once (src/lib/reload.ts).
@@ -224,7 +226,15 @@ function RequireViewer({ children }: { children: ReactNode }) {
 
   if (!ready) return <Splash />
   if (!session && !localGuest) return <Navigate to="/welcome" replace />
-  return <StartupChecks signedIn={Boolean(session)}>{children}</StartupChecks>
+  // Toasts and the share sheet serve every signed-in page, the reader and focus mode too (they
+  // sit outside the app shell).
+  return (
+    <StartupChecks signedIn={Boolean(session)}>
+      {children}
+      <Toaster />
+      <ShareSheet />
+    </StartupChecks>
+  )
 }
 
 let startupChecked = false

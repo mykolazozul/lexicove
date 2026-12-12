@@ -161,28 +161,46 @@ export function ReaderView({
     for (const w of words) if (!w.word.includes(' ')) set.add(normalize(w.word))
     return set
   }, [words])
+  // In the text view and on a PDF's own page (its text layer, which draws a moment after the page).
   useEffect(() => {
     if (!supportsHighlights) return
     const highlights = (CSS as unknown as { highlights: Map<string, unknown> }).highlights
     highlights.delete('lexicove-known')
-    if (!look.marks || !article.current || !known.size) return
-    const ranges: Range[] = []
-    const walker = document.createTreeWalker(article.current, NodeFilter.SHOW_TEXT)
-    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-      for (const m of (node.textContent ?? '').matchAll(/[\p{L}'’-]+/gu)) {
-        // Small words (in, to, the…) aren't underlined even when they are in the table.
-        if (!isCommon(m[0]) && baseForms(m[0]).some((f) => known.has(f))) {
-          const r = new Range()
-          r.setStart(node, m.index!)
-          r.setEnd(node, m.index! + m[0].length)
-          ranges.push(r)
+    if (!look.marks || !known.size) return
+    const mark = () => {
+      const root = original ? scroller.current?.querySelector('.textLayer') : article.current
+      if (!root) return false
+      const ranges: Range[] = []
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        for (const m of (node.textContent ?? '').matchAll(/[\p{L}'’-]+/gu)) {
+          // Small words (in, to, the…) aren't underlined even when they are in the table.
+          if (!isCommon(m[0]) && baseForms(m[0]).some((f) => known.has(f))) {
+            const r = new Range()
+            r.setStart(node, m.index!)
+            r.setEnd(node, m.index! + m[0].length)
+            ranges.push(r)
+          }
         }
       }
+      const Highlight = (window as unknown as { Highlight: new (...r: Range[]) => unknown }).Highlight
+      highlights.set('lexicove-known', new Highlight(...ranges))
+      return ranges.length > 0 || !original
     }
-    const Highlight = (window as unknown as { Highlight: new (...r: Range[]) => unknown }).Highlight
-    highlights.set('lexicove-known', new Highlight(...ranges))
-    return () => void highlights.delete('lexicove-known')
-  }, [current, known, look.marks])
+    mark()
+    // The PDF's text layer comes in after the page is drawn: mark again when it changes.
+    let frame = 0
+    const observer = new MutationObserver(() => {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(() => void mark())
+    })
+    if (scroller.current) observer.observe(scroller.current, { childList: true, subtree: true })
+    return () => {
+      cancelAnimationFrame(frame)
+      observer.disconnect()
+      highlights.delete('lexicove-known')
+    }
+  }, [current, known, look.marks, original, pdfFile])
 
   // The photo of this page, for photographed documents.
   useEffect(() => {
@@ -247,19 +265,17 @@ export function ReaderView({
     return () => void highlights.delete('lexicove-tapped')
   }, [spot, tapped])
 
-  // The words already known (the table, "I know it"), skipped by the sheet's arrows.
-  const knownWords = useReader((s) => s.known)
+  // The words marked "I know it", for the word card.
   const loadKnown = useReader((s) => s.loadKnown)
   useEffect(() => {
     void loadKnown().catch(() => {})
   }, [loadKnown])
-  const isKnown = (word: string) => known.has(word) || knownWords.includes(word) || baseForms(word).some((f) => known.has(f) || knownWords.includes(f))
 
   /** The next or previous word worth a look in the same sentence, as a function to call. */
   function stepTo(step: 1 | -1): (() => void) | null {
     if (!spot) return null
     const block = article.current?.querySelector<HTMLElement>(`[data-block="${spot.block}"]`)
-    const next = block ? neighbour(block.textContent ?? '', spot, step, isKnown) : null
+    const next = block ? neighbour(block.textContent ?? '', spot, step) : null
     return block && next ? () => pick(block, next.start, next.end, next.word) : null
   }
 

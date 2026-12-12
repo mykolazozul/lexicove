@@ -6,10 +6,10 @@ import type { Chapter } from '../../lib/reader/parse'
 import { sentencesOf } from '../../lib/reader/listening'
 import { speakLine } from '../../lib/speech'
 import type { TargetLang } from '../../lib/target'
+import { rateOf, SpeedMenu } from '../SpeedMenu'
 
 type Highlights = { highlights: Map<string, unknown> }
 const supportsHighlights = typeof CSS !== 'undefined' && 'highlights' in CSS
-const RATES = [0.8, 0.95, 1.15]
 const NAMES = ['lexicove-reading', 'lexicove-reading-done', 'lexicove-reading-word'] as const
 
 /**
@@ -80,7 +80,8 @@ export function ReaderAloud({
   const [playing, setPlaying] = useState(false)
   const [line, setLine] = useState(0)
   const [word, setWord] = useState<number | null>(null)
-  const [rate, setRate] = useState(RATES[1]!)
+  const [speed, setSpeed] = useState(1)
+  const rate = rateOf(speed)
   const going = useRef(false)
 
   const lines = useMemo(
@@ -205,14 +206,7 @@ export function ReaderAloud({
       <button type="button" className="grid size-9 place-items-center rounded-full text-muted hover:bg-surface hover:text-fg" onClick={() => go1(1)} aria-label={t('listen.aloud.next')} title={t('listen.aloud.next')}>
         <SkipForward className="size-4" />
       </button>
-      <button
-        type="button"
-        className="h-9 min-w-12 rounded-full px-2 text-sm font-semibold text-muted tabular-nums hover:bg-surface hover:text-fg"
-        onClick={() => setRate((r) => RATES[(RATES.indexOf(r) + 1) % RATES.length]!)}
-        title={t('listen.speed')}
-      >
-        {rate === RATES[1] ? '1×' : rate === RATES[0] ? '0.8×' : '1.2×'}
-      </button>
+      <SpeedMenu speed={speed} onChange={setSpeed} up />
       <button type="button" className="grid size-9 place-items-center rounded-full text-muted hover:bg-surface hover:text-fg" onClick={stop} aria-label={t('reader.aloud.stop')} title={t('reader.aloud.stop')}>
         <X className="size-4" />
       </button>

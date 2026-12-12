@@ -53,17 +53,32 @@ describe('cleanOcr', () => {
 
 describe('neighbour', () => {
   const text = 'Such encounters are acts of happenstance; they can seem like a product of fate. Next one.'
-  it('steps to the next word worth looking up, skipping common and known ones', () => {
+  it('steps to the very next word, short ones and punctuation included', () => {
     const start = text.indexOf('encounters')
-    const next = neighbour(text, { start, end: start + 10 }, 1, () => false)
-    expect(next?.word).toBe('acts')
-    const skipKnown = neighbour(text, { start, end: start + 10 }, 1, (w) => w === 'acts')
-    expect(skipKnown?.word).toBe('happenstance')
+    expect(neighbour(text, { start, end: start + 10 }, 1)?.word).toBe('are')
+    expect(neighbour(text, { start, end: start + 10 }, -1)?.word).toBe('Such')
+    const semi = text.indexOf('happenstance')
+    expect(neighbour(text, { start: semi, end: semi + 12 }, 1)?.word).toBe('they')
   })
-  it('stays in the sentence', () => {
+  it('stops only at the edges of the sentence', () => {
     const start = text.indexOf('fate')
-    expect(neighbour(text, { start, end: start + 4 }, 1, () => false)).toBeNull()
-    expect(neighbour(text, { start, end: start + 4 }, -1, () => false)?.word).toBe('product')
+    expect(neighbour(text, { start, end: start + 4 }, 1)).toBeNull()
+    expect(neighbour(text, { start, end: start + 4 }, -1)?.word).toBe('of')
+    expect(neighbour(text, { start: 0, end: 4 }, -1)).toBeNull()
+  })
+  it('goes word by word back through the Who Moved My Cheese sentence', () => {
+    const line = 'I am thrilled to be telling you “the story behind the story” of Who Moved My Cheese? It is out.'
+    let at = { start: line.indexOf('the story'), end: line.indexOf('the story') + 3 }
+    const seen: string[] = []
+    for (let n = neighbour(line, at, -1); n; n = neighbour(line, at, -1)) {
+      seen.push(n.word)
+      at = { start: n.start, end: n.end }
+    }
+    expect(seen).toEqual(['you', 'telling', 'be', 'to', 'thrilled', 'am', 'I'])
+    // The second "the" goes back to "behind", not to the first "the".
+    const second = line.indexOf('the story', line.indexOf('behind'))
+    expect(neighbour(line, { start: second, end: second + 3 }, -1)?.word).toBe('behind')
+    expect(neighbour(line, { start: second, end: second + 3 }, 1)?.word).toBe('story')
   })
 })
 
