@@ -2123,3 +2123,12 @@ body:has([data-dragging="true"]) .focus-drift {
 ::highlight(lexicove-reading-word) {
   background-color: color-mix(in oklab, var(--accent) 24%, transparent);
 }
+
+/* Chess pieces drawn with the system's chess symbols, as text (never emoji), sized to the square. */
+.chess-glyph {
+  font-family: 'Segoe UI Symbol', 'Noto Sans Symbols 2', 'Apple Symbols', 'DejaVu Sans', 'Arial Unicode MS', serif;
+  font-size: 82cqw;
+  font-variant-emoji: text;
+  line-height: 1;
+  transform: translateY(-3%);
+}

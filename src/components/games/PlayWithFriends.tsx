@@ -27,7 +27,7 @@ function errorText(t: (key: string, options?: Record<string, unknown>) => string
 }
 
 /** Friends to pick, with who's online; `max` of them at most. */
-function FriendPicker({ picked, onChange, max, exclude = [] }: { picked: string[]; onChange: (ids: string[]) => void; max: number; exclude?: string[] }) {
+export function FriendPicker({ picked, onChange, max, exclude = [] }: { picked: string[]; onChange: (ids: string[]) => void; max: number; exclude?: string[] }) {
   const { t } = useTranslation()
   const [friends, setFriends] = useState<FriendEntry[] | null>(null)
   useEffect(() => {

@@ -1,0 +1,474 @@
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { Link } from 'react-router'
+import { useTranslation } from 'react-i18next'
+import { AnimatePresence, motion } from 'motion/react'
+import { ArrowLeft, Bot, Clock, Flag, Info, Palette, RotateCcw, UserRound } from '../icons'
+import { Modal } from '../Modal'
+import { Confetti } from '../Confetti'
+import { confirmDialog } from '../Confirm'
+import { Switch } from '../ui'
+import { PersonAvatar } from '../community/People'
+import { cx } from '../../lib/cx'
+import type { PublicCard } from '../../lib/community'
+import type { ChessMove, ChessState } from '../../lib/board/chess'
+import type { CheckersMove, CheckersState } from '../../lib/board/checkers'
+import type { DominoMove, DominoState } from '../../lib/board/dominoes'
+import { BOARD_THEMES, CHESS_SETS, DISC_COLORS, TABLES, TILE_SKINS, knock, useBoardLook, type BoardTheme, type DiscColor, type TableTheme, type TileSkin } from '../../lib/board/look'
+import { apply, botMove, endBy, sideToMove, slotToMove, timeLeft, type AnyMove, type End, type Session } from '../../lib/board/session'
+import { ChessView } from './ChessView'
+import { CheckersView } from './CheckersView'
+import { DominoView } from './DominoView'
+import { ChessPiece, Disc, DominoTile } from './Pieces'
+
+export type Seat = { name: string; card?: PublicCard | null; bot?: boolean }
+
+/** 3:05, or 0:09.4 in the last ten seconds. */
+function clockText(ms: number): string {
+  if (!Number.isFinite(ms)) return ''
+  const left = Math.max(0, ms)
+  if (left < 10_000) return `0:0${(left / 1000).toFixed(1)}`
+  const total = Math.ceil(left / 1000)
+  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`
+}
+
+/**
+ * A board game in progress, whoever plays it: the board, the players with their clocks, the bot
+ * thinking, and the end. `controls` are the slots this screen moves for (me, friends on this
+ * device, and the bots it runs); everything else arrives from outside (a friend online).
+ */
+export function BoardPlay({
+  session,
+  seats,
+  controls,
+  bots,
+  me,
+  onChange,
+  onResign,
+  onAgain,
+  onTimeout,
+  endOverride,
+  now: nowOf = Date.now,
+  title,
+}: {
+  session: Session
+  seats: Seat[]
+  controls: number[]
+  bots: number[]
+  me: number[]
+  onChange: (next: Session) => void
+  onResign?: () => void
+  onAgain?: () => void
+  onTimeout?: () => void
+  endOverride?: End | null
+  now?: () => number
+  title: string
+}) {
+  const { t } = useTranslation()
+  const [looking, setLooking] = useState(false)
+  const [reading, setReading] = useState(false)
+  const [tick, setTick] = useState(() => nowOf())
+  const [shown, setShown] = useState<number | null>(null)
+  const prev = useRef<Session | null>(null)
+  const current = useRef(session)
+  if (current.current !== session) {
+    prev.current = current.current
+    current.current = session
+  }
+  const end = endOverride ?? session.end
+  const turnSlot = slotToMove(session)
+  const side = sideToMove(session)
+  const myTurn = !end && controls.includes(turnSlot) && !bots.includes(turnSlot)
+  const thinking = !end && bots.includes(turnSlot)
+
+  // Which side of the board faces me: the side my first seat plays.
+  const mySide = session.sides.findIndex((members) => members.some((slot) => me.includes(slot)))
+  const flipped = session.game !== 'dominoes' && mySide === 1
+
+  // Friends sharing this device take turns at the dominoes: the next one's hand stays hidden
+  // until they say they're ready.
+  const localHumans = controls.filter((slot) => !bots.includes(slot))
+  const domino = session.game === 'dominoes'
+  const handSeat = domino ? (localHumans.includes(turnSlot) ? turnSlot : (localHumans[0] ?? 0)) : 0
+  const curtain = domino && localHumans.length > 1 && myTurn && shown !== turnSlot
+
+  function play(move: AnyMove) {
+    const next = apply(session, move, nowOf())
+    const takes =
+      session.game === 'chess'
+        ? Boolean((session.g as ChessState).board[(move as ChessMove).to]) || ((next.g as ChessState).history.at(-1) ?? '').includes('x')
+        : session.game === 'checkers'
+          ? (move as CheckersMove).taken.length > 0
+          : false
+    knock(next.end ? 'end' : takes ? 'take' : 'move')
+    onChange(next)
+  }
+
+  // A game starts at the top of the page, with the whole board in view.
+  useEffect(() => {
+    window.scrollTo({ top: 0 })
+  }, [])
+
+  // The bot's move, after a short pause so it can be followed.
+  useEffect(() => {
+    if (!thinking) return
+    const timer = setTimeout(() => play(botMove(session)), domino ? 750 : 450)
+    return () => clearTimeout(timer)
+  }, [session, thinking]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // The clock: redraw while it runs, and call it when the side to move runs out.
+  useEffect(() => {
+    if (!session.clock || end || session.clock.at === null) return
+    const timer = setInterval(() => setTick(nowOf()), 200)
+    return () => clearInterval(timer)
+  }, [session.clock, end, nowOf])
+  const sideLeft = timeLeft(session, side, tick)
+  useEffect(() => {
+    if (end || !session.clock || session.clock.at === null || sideLeft > 0) return
+    if (onTimeout) onTimeout()
+    else onChange({ ...session, end: endBy(session, turnSlot, 'timeout') })
+  }, [sideLeft <= 0]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const iWon = end ? end.winners.some((slot) => me.includes(slot)) : false
+  const iLost = end ? end.winners.length > 0 && !iWon && me.length > 0 : false
+  const hotSeat = localHumans.length > 1 && !domino
+
+  const sideName = (s: number) => {
+    if (domino) return seats[s]?.name ?? ''
+    const color = t(s === 0 ? 'tabletop.white' : 'tabletop.black')
+    const names = session.sides[s]!.map((slot) => seats[slot]?.name ?? '').join(' + ')
+    return `${names} · ${color}`
+  }
+
+  const endTitle = !end
+    ? ''
+    : end.winners.length === 0
+      ? t('tabletop.end.draw')
+      : hotSeat || me.length === 0
+        ? t('tabletop.end.won', { name: domino ? end.winners.map((s) => seats[s]?.name).join(' + ') : sideName(session.sides.findIndex((m) => m.includes(end.winners[0]!))) })
+        : iWon
+          ? t('tabletop.end.youWon')
+          : t('tabletop.end.youLost')
+
+  function playerBar(s: number) {
+    const slots = session.sides[s]!
+    const active = !end && side === s
+    const left = timeLeft(session, s, tick)
+    return (
+      <div className={cx('flex items-center gap-3 rounded-control border px-3 py-2 transition-colors', active ? 'border-accent bg-accent/10' : 'border-line bg-surface')}>
+        <div className="flex -space-x-2">
+          {slots.map((slot) => {
+            const seat = seats[slot]
+            return seat?.card ? (
+              <PersonAvatar key={slot} user={seat.card} size={32} />
+            ) : (
+              <span key={slot} className="grid size-8 place-items-center rounded-full bg-elevated text-muted ring-2 ring-surface">
+                {seat?.bot ? <Bot className="size-4" /> : <UserRound className="size-4" />}
+              </span>
+            )
+          })}
+        </div>
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm font-semibold">{sideName(s)}</p>
+          {active && slots.length > 1 && <p className="truncate text-xs text-accent">{t('tabletop.turnOf', { name: seats[turnSlot]?.name })}</p>}
+          {active && thinking && <p className="text-xs text-muted">{t('tabletop.thinking')}</p>}
+        </div>
+        {session.game !== 'dominoes' && <Material session={session} side={s} />}
+        {session.clock && (
+          <span className={cx('rounded-md px-2 py-1 font-mono text-sm font-bold tabular-nums', active ? (left < 10_000 ? 'bg-danger text-white' : 'bg-fg text-bg') : 'bg-elevated text-muted')}>
+            {clockText(left)}
+          </span>
+        )}
+      </div>
+    )
+  }
+
+  let board: ReactNode
+  if (session.game === 'chess')
+    board = <ChessView state={session.g as ChessState} prev={prev.current && prev.current.game === 'chess' ? (prev.current.g as ChessState) : null} flipped={flipped} canMove={myTurn} onMove={play} />
+  else if (session.game === 'checkers') board = <CheckersView state={session.g as CheckersState} flipped={flipped} canMove={myTurn} onMove={play} />
+  else
+    board = (
+      <div className="relative">
+        <DominoView state={session.g as DominoState} seat={handSeat} names={seats.map((s) => s.name)} canMove={myTurn && !curtain} onMove={(m: DominoMove) => play(m)} />
+        {curtain && (
+          <div className="absolute inset-0 z-10 grid place-items-center rounded-card bg-bg/90 backdrop-blur">
+            <div className="flex flex-col items-center gap-3 text-center">
+              <p className="font-display text-xl font-semibold">{t('tabletop.passDevice', { name: seats[turnSlot]?.name })}</p>
+              <button type="button" className="btn btn-primary" onClick={() => setShown(turnSlot)}>
+                {t('tabletop.showHand')}
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+    )
+
+  const top = domino ? null : flipped ? 0 : 1
+  const bottom = domino ? null : flipped ? 1 : 0
+  const history = session.game === 'chess' ? (session.g as ChessState).history : []
+
+  return (
+    <div className="mx-auto flex w-full max-w-6xl flex-col gap-4">
+      <div className="flex items-center gap-2">
+        <Link to="/games?tab=board" className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-fg">
+          <ArrowLeft className="size-4" />
+          {t('tabletop.allGames')}
+        </Link>
+        <h1 className="min-w-0 flex-1 truncate text-center font-display text-lg font-semibold">{title}</h1>
+        <button type="button" className="grid size-9 place-items-center rounded-full text-muted hover:bg-surface hover:text-fg" onClick={() => setReading(true)} aria-label={t('tabletop.rulesTitle')} title={t('tabletop.rulesTitle')}>
+          <Info className="size-5" />
+        </button>
+        <button type="button" className="grid size-9 place-items-center rounded-full text-muted hover:bg-surface hover:text-fg" onClick={() => setLooking(true)} aria-label={t('tabletop.look.title')} title={t('tabletop.look.title')}>
+          <Palette className="size-5" />
+        </button>
+        {onResign && !end && (
+          <button
+            type="button"
+            className="grid size-9 place-items-center rounded-full text-muted hover:bg-surface hover:text-danger"
+            aria-label={t('tabletop.resign')}
+            title={t('tabletop.resign')}
+            onClick={async () => {
+              if (await confirmDialog({ title: t('tabletop.resignConfirm'), confirm: t('tabletop.resign'), tone: 'danger' })) onResign()
+            }}
+          >
+            <Flag className="size-5" />
+          </button>
+        )}
+      </div>
+
+      <div className={cx('grid gap-4', session.game === 'chess' && 'lg:grid-cols-[minmax(0,40rem)_minmax(16rem,1fr)] lg:items-start')}>
+        {/* The board fits the screen's height too, with the two player bars above and below it. */}
+        <div className={cx('flex flex-col gap-3', !domino && 'mx-auto w-full max-w-[min(40rem,calc(100dvh-21rem))] min-w-[min(100%,18rem)] lg:max-w-[min(40rem,calc(100dvh-15rem))]')}>
+          {top !== null && playerBar(top)}
+          {domino && session.clock && (
+            <div className="flex flex-wrap justify-center gap-2">
+              {session.sides.map((_, s) => (
+                <span key={s} className={cx('inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold tabular-nums', side === s && !end ? 'bg-accent text-on-accent' : 'bg-surface text-muted')}>
+                  <Clock className="size-3.5" />
+                  {seats[s]?.name}: {clockText(timeLeft(session, s, tick))}
+                </span>
+              ))}
+            </div>
+          )}
+          <div className="relative">
+            {board}
+            <AnimatePresence>
+              {end && (
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  className="absolute inset-0 z-20 grid place-items-center rounded-card bg-black/50 p-4 backdrop-blur-[2px]"
+                >
+                  {iWon && <Confetti />}
+                  <motion.div
+                    initial={{ scale: 0.85, y: 12 }}
+                    animate={{ scale: 1, y: 0 }}
+                    transition={{ type: 'spring', stiffness: 380, damping: 26, delay: 0.25 }}
+                    className="glass ring-gradient flex max-w-sm flex-col items-center gap-3 rounded-card bg-elevated px-6 py-6 text-center"
+                  >
+                    <span className="text-5xl" aria-hidden="true">{end.winners.length === 0 ? '🤝' : iLost ? '😮‍💨' : '🏆'}</span>
+                    <h2 className="font-display text-2xl font-semibold">{endTitle}</h2>
+                    <p className="text-sm text-muted">{t(`tabletop.reasons.${end.reason}`, { defaultValue: '', name: end.winners.map((s) => seats[s]?.name).join(' + ') })}</p>
+                    <div className="flex flex-wrap justify-center gap-2">
+                      {onAgain && (
+                        <button type="button" className="btn btn-primary" onClick={onAgain}>
+                          <RotateCcw className="size-4" />
+                          {t('tabletop.again')}
+                        </button>
+                      )}
+                      <Link to="/games?tab=board" className="btn btn-secondary">
+                        {t('tabletop.allGames')}
+                      </Link>
+                    </div>
+                  </motion.div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+          {bottom !== null && playerBar(bottom)}
+          {!end && !domino && (
+            <p className={cx('text-center text-sm font-semibold', myTurn ? 'text-accent' : 'text-muted')} aria-live="polite">
+              {myTurn ? (hotSeat ? t('tabletop.turnOf', { name: sideName(side) }) : t('tabletop.yourTurn')) : thinking ? t('tabletop.thinking') : t('tabletop.waiting', { name: seats[turnSlot]?.name })}
+            </p>
+          )}
+          {!end && domino && (
+            <p className={cx('text-center text-sm font-semibold', myTurn ? 'text-accent' : 'text-muted')} aria-live="polite">
+              {myTurn ? t('tabletop.yourTurn') : thinking ? t('tabletop.botPlays', { name: seats[turnSlot]?.name }) : t('tabletop.waiting', { name: seats[turnSlot]?.name })}
+            </p>
+          )}
+        </div>
+
+        {session.game === 'chess' && (
+          <aside className="flex flex-col gap-3">
+            {session.game === 'chess' && (
+              <div className="rounded-card border border-line bg-surface p-4">
+                <p className="mb-2 text-xs font-semibold tracking-wide text-subtle uppercase">{t('tabletop.moves')}</p>
+                {history.length === 0 ? (
+                  <p className="text-sm text-subtle">{t('tabletop.noMoves')}</p>
+                ) : (
+                  <ol className="grid max-h-64 grid-cols-[2rem_1fr_1fr] gap-x-2 gap-y-1 overflow-y-auto font-mono text-sm">
+                    {Array.from({ length: Math.ceil(history.length / 2) }, (_, i) => (
+                      <li key={i} className="contents">
+                        <span className="text-subtle">{i + 1}.</span>
+                        <span>{history[i * 2]}</span>
+                        <span>{history[i * 2 + 1] ?? ''}</span>
+                      </li>
+                    ))}
+                  </ol>
+                )}
+              </div>
+            )}
+          </aside>
+        )}
+      </div>
+
+      <Modal open={reading} onClose={() => setReading(false)} title={`${t(`tabletop.games.${session.game}.name`)} · ${t(`tabletop.variants.${session.variant}.name`)}`}>
+        <div className="flex flex-col gap-3 text-sm">
+          <p>{t(`tabletop.variants.${session.variant}.rules`)}</p>
+          <p className="text-muted">{t(`tabletop.basics.${session.game}`)}</p>
+        </div>
+      </Modal>
+      <LookModal open={looking} onClose={() => setLooking(false)} game={session.game} />
+    </div>
+  )
+}
+
+/** Pieces taken from the other side so far (chess), or pieces left (draughts). */
+function Material({ session, side }: { session: Session; side: number }) {
+  const look = useBoardLook()
+  return useMemo(() => {
+    if (session.game === 'checkers') {
+      const g = session.g as CheckersState
+      const mine = g.board.filter((p) => p && (p.toLowerCase() === 'w') === (side === 0)).length
+      return <span className="text-xs font-semibold text-muted tabular-nums">● {mine}</span>
+    }
+    const g = session.g as ChessState
+    const full: Record<string, number> = { p: 8, n: 2, b: 2, r: 2, q: 1 }
+    const enemyUpper = side === 1
+    const taken: string[] = []
+    for (const type of ['q', 'r', 'b', 'n', 'p']) {
+      const have = g.board.filter((p) => p === (enemyUpper ? type.toUpperCase() : type)).length
+      for (let i = have; i < full[type]!; i++) taken.push(enemyUpper ? type.toUpperCase() : type)
+    }
+    if (!taken.length) return null
+    return (
+      <span className="flex max-w-28 flex-wrap justify-end -space-x-1.5 sm:max-w-40" aria-hidden="true">
+        {taken.slice(0, 15).map((p, i) => (
+          <span key={i} className="grid size-4 place-items-center [container-type:inline-size]">
+            <ChessPiece piece={p} set={look.chessSet} />
+          </span>
+        ))}
+      </span>
+    )
+  }, [session.g, side, look.chessSet]) // eslint-disable-line react-hooks/exhaustive-deps
+}
+
+/** Colours and pieces for the board games, with small previews. */
+export function LookModal({ open, onClose, game }: { open: boolean; onClose: () => void; game: Session['game'] }) {
+  const { t } = useTranslation()
+  const look = useBoardLook()
+  const swatch = (active: boolean, children: ReactNode, onClick: () => void, label: string) => (
+    <button type="button" onClick={onClick} aria-pressed={active} aria-label={label} title={label} className={cx('rounded-control border-2 p-1 transition-colors', active ? 'border-accent' : 'border-transparent hover:border-line')}>
+      {children}
+    </button>
+  )
+  return (
+    <Modal open={open} onClose={onClose} title={t('tabletop.look.title')}>
+      <div className="flex flex-col gap-5">
+        {game !== 'dominoes' && (
+          <section>
+            <h3 className="mb-2 text-sm font-semibold">{t('tabletop.look.board')}</h3>
+            <div className="flex flex-wrap gap-2">
+              {(Object.keys(BOARD_THEMES) as BoardTheme[]).map((id) =>
+                swatch(
+                  look.board === id,
+                  <span className="grid size-10 grid-cols-2 overflow-hidden rounded-md">
+                    {[0, 1, 2, 3].map((i) => (
+                      <span key={i} style={{ background: (i === 0 || i === 3 ? BOARD_THEMES[id].light : BOARD_THEMES[id].dark) }} />
+                    ))}
+                  </span>,
+                  () => look.set({ board: id }),
+                  t(`tabletop.look.themes.${id}`),
+                ),
+              )}
+            </div>
+          </section>
+        )}
+        {game === 'chess' && (
+          <section>
+            <h3 className="mb-2 text-sm font-semibold">{t('tabletop.look.pieces')}</h3>
+            <div className="flex flex-wrap gap-2">
+              {CHESS_SETS.map((id) =>
+                swatch(
+                  look.chessSet === id,
+                  <span className="flex gap-0.5 rounded-md px-1" style={{ background: BOARD_THEMES[look.board].light }}>
+                    {['N', 'q'].map((p) => (
+                      <span key={p} className="grid size-9 place-items-center [container-type:inline-size]">
+                        <ChessPiece piece={p} set={id} />
+                      </span>
+                    ))}
+                  </span>,
+                  () => look.set({ chessSet: id }),
+                  t(`tabletop.look.sets.${id}`),
+                ),
+              )}
+            </div>
+          </section>
+        )}
+        {game === 'checkers' && (
+          <section>
+            <h3 className="mb-2 text-sm font-semibold">{t('tabletop.look.discs')}</h3>
+            <div className="flex flex-wrap gap-2">
+              {(Object.keys(DISC_COLORS) as DiscColor[]).map((id) =>
+                swatch(
+                  look.discs === id,
+                  <span className="flex gap-1 rounded-md p-1" style={{ background: BOARD_THEMES[look.board].dark }}>
+                    {['w', 'B'].map((p) => (
+                      <span key={p} className="grid size-8 place-items-center">
+                        <Disc piece={p} colors={id} />
+                      </span>
+                    ))}
+                  </span>,
+                  () => look.set({ discs: id }),
+                  t(`tabletop.look.discColors.${id}`),
+                ),
+              )}
+            </div>
+          </section>
+        )}
+        {game === 'dominoes' && (
+          <>
+            <section>
+              <h3 className="mb-2 text-sm font-semibold">{t('tabletop.look.tiles')}</h3>
+              <div className="flex flex-wrap gap-2">
+                {(Object.keys(TILE_SKINS) as TileSkin[]).map((id) =>
+                  swatch(look.tiles === id, <DominoTile a={5} b={3} skin={id} size={20} />, () => look.set({ tiles: id }), t(`tabletop.look.skins.${id}`)),
+                )}
+              </div>
+            </section>
+            <section>
+              <h3 className="mb-2 text-sm font-semibold">{t('tabletop.look.table')}</h3>
+              <div className="flex flex-wrap gap-2">
+                {(Object.keys(TABLES) as TableTheme[]).map((id) =>
+                  swatch(look.table === id, <span className="block h-10 w-16 rounded-md" style={{ background: TABLES[id] }} />, () => look.set({ table: id }), t(`tabletop.look.tables.${id}`)),
+                )}
+              </div>
+            </section>
+          </>
+        )}
+        {game !== 'dominoes' && (
+          <section className="flex flex-col gap-3">
+            <label className="flex items-center justify-between gap-3 text-sm">
+              {t('tabletop.look.hints')}
+              <Switch checked={look.hints} onChange={(hints) => look.set({ hints })} label={t('tabletop.look.hints')} />
+            </label>
+            <label className="flex items-center justify-between gap-3 text-sm">
+              {t('tabletop.look.coords')}
+              <Switch checked={look.coords} onChange={(coords) => look.set({ coords })} label={t('tabletop.look.coords')} />
+            </label>
+          </section>
+        )}
+      </div>
+    </Modal>
+  )
+}

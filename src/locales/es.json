@@ -610,6 +610,11 @@
         "sentence": "Pon el verbo en la forma correcta.",
         "listen": "Escucha la forma y escribe el verbo del que viene."
       }
+    },
+    "tabs": {
+      "label": "Tipo de juegos",
+      "words": "Juegos de palabras",
+      "board": "Juegos de mesa"
     }
   },
   "crash": {
@@ -3803,5 +3808,268 @@
     "toBook": "Volver al libro",
     "basic": "También palabras simples",
     "basicHint": "Mostrar también las palabras más usadas (good, find, change), si estás empezando"
+  },
+  "tabletop": {
+    "boardLabel": "Tablero",
+    "promote": "¿En qué pieza se convierte el peón?",
+    "pieces": {
+      "q": "Dama",
+      "r": "Torre",
+      "b": "Alfil",
+      "n": "Caballo",
+      "k": "Rey"
+    },
+    "mustTake": "Capturar es obligatorio",
+    "white": "Blancas",
+    "black": "Negras",
+    "turnOf": "Turno: {{name}}",
+    "thinking": "El bot está pensando…",
+    "yourTurn": "Te toca",
+    "waiting": "Esperando la jugada de {{name}}",
+    "botPlays": "Juega {{name}}…",
+    "passDevice": "Pasa el dispositivo a {{name}}",
+    "showHand": "Mostrar mis fichas",
+    "allGames": "Todos los juegos",
+    "resign": "Rendirse",
+    "resignConfirm": "¿Rendirte y terminar la partida?",
+    "again": "Otra vez",
+    "end": {
+      "draw": "Tablas",
+      "won": "Gana: {{name}}",
+      "youWon": "¡Ganaste!",
+      "youLost": "Perdiste"
+    },
+    "reasons": {
+      "mate": "Jaque mate.",
+      "stalemate": "Ahogado: no quedan jugadas.",
+      "hill": "El rey llegó al centro.",
+      "checks": "Tres jaques.",
+      "noPieces": "No quedan piezas.",
+      "promoted": "Un peón llegó a la última fila.",
+      "repetition": "La misma posición se repitió tres veces.",
+      "fifty": "50 jugadas sin capturas ni movimientos de peón.",
+      "material": "Nadie tiene material para dar mate.",
+      "noMoves": "No quedan jugadas.",
+      "draw": "30 jugadas solo con damas y sin capturas.",
+      "out": "{{name}} colocó todas sus fichas.",
+      "blocked": "Nadie puede jugar: gana quien tenga menos puntos en la mano.",
+      "timeout": "Se acabó el tiempo.",
+      "resigned": "El rival se rindió."
+    },
+    "rulesTitle": "Reglas",
+    "moves": "Jugadas",
+    "noMoves": "Aún no hay jugadas",
+    "botName": "Bot ({{level}})",
+    "botN": "Bot {{n}}",
+    "playerN": "Jugador {{n}}",
+    "you": "Tú",
+    "levels": {
+      "easy": "fácil",
+      "normal": "medio",
+      "hard": "fuerte"
+    },
+    "games": {
+      "chess": {
+        "name": "Ajedrez",
+        "short": "Clásico y cinco reglas más: rey de la colina, tres jaques, ajedrez perdedor, batalla de peones y ventaja.",
+        "about": "Juega contra el bot en tres niveles, con un amigo al lado o en línea, o junto a un amigo contra el bot.",
+        "modes": "Bot · Dos en un dispositivo · Amigo en línea · Cooperativo · Reloj"
+      },
+      "checkers": {
+        "name": "Damas",
+        "short": "Ucranianas, inglesas, internacionales 10×10 y perdedoras.",
+        "about": "Capturar es obligatorio, damas que vuelan, varias capturas seguidas. Juega contra el bot, con un amigo al lado o en línea.",
+        "modes": "Bot · Dos en un dispositivo · Amigo en línea · Cooperativo · Reloj"
+      },
+      "dominoes": {
+        "name": "Dominó",
+        "short": "Con pozo, sin pozo y «Todos cincos» con puntos. De 2 a 4 jugadores, o por parejas.",
+        "about": "Forma una línea de fichas con números iguales. Gana quien coloque primero todas sus fichas.",
+        "modes": "Bots · Dos en un dispositivo · Amigos en línea · Parejas · Reloj"
+      }
+    },
+    "variants": {
+      "classic": {
+        "name": "Clásico",
+        "short": "Ajedrez normal con todas las reglas.",
+        "rules": "Ajedrez normal: el jaque mate gana. Con enroque, captura al paso y coronación. Tablas por ahogado, triple repetición y la regla de 50 jugadas."
+      },
+      "koth": {
+        "name": "Rey de la colina",
+        "short": "Lleva tu rey al centro y ganas.",
+        "rules": "Como el clásico, pero también ganas si tu rey llega a una de las cuatro casillas centrales: d4, e4, d5, e5."
+      },
+      "threeCheck": {
+        "name": "Tres jaques",
+        "short": "Quien dé tres jaques primero, gana.",
+        "rules": "Como el clásico, pero también ganas al dar jaque por tercera vez."
+      },
+      "antichess": {
+        "name": "Ajedrez perdedor",
+        "short": "Entrega todas tus piezas: capturar es obligatorio.",
+        "rules": "El objetivo es al revés: perder todas tus piezas. Si puedes capturar, debes hacerlo. El rey se puede capturar, no hay jaque ni enroque. Quedarse sin jugadas también gana."
+      },
+      "pawns": {
+        "name": "Batalla de peones",
+        "short": "Solo peones y reyes: gana quien llegue primero al final.",
+        "rules": "Solo hay peones y reyes. Gana quien lleve primero un peón a la última fila. Quedarse sin jugadas pierde."
+      },
+      "odds": {
+        "name": "Con ventaja",
+        "short": "Las negras juegan sin dama: para aprender.",
+        "rules": "Reglas clásicas, pero las negras no tienen dama. Buena práctica contra el bot: elige blancas y será más fácil."
+      },
+      "ukrainian": {
+        "name": "Ucranianas",
+        "short": "8×8, los peones capturan hacia atrás, la dama vuela.",
+        "rules": "Capturar es obligatorio, por cualquier camino. Los peones avanzan, pero capturan en ambos sentidos. La dama se mueve y captura a cualquier distancia. Un peón que corona durante la captura sigue capturando como dama."
+      },
+      "english": {
+        "name": "Inglesas",
+        "short": "8×8, los peones capturan solo hacia delante, la dama avanza una casilla.",
+        "rules": "Capturar es obligatorio. Los peones se mueven y capturan solo hacia delante. La dama se mueve y captura una casilla en cualquier dirección. Un peón que corona se detiene ahí."
+      },
+      "international": {
+        "name": "Internacionales",
+        "short": "Tablero 10×10, 20 piezas cada uno, captura máxima.",
+        "rules": "Tablero 10×10. Capturar es obligatorio, y por el camino que capture más piezas. Los peones capturan hacia atrás, la dama vuela. Solo corona el peón que termina su jugada en la última fila."
+      },
+      "giveaway": {
+        "name": "Perdedoras",
+        "short": "Reglas ucranianas, pero hay que entregar todas las piezas.",
+        "rules": "Damas ucranianas con el objetivo al revés: gana quien pierda primero todas sus piezas o no pueda mover."
+      },
+      "draw": {
+        "name": "Con pozo",
+        "short": "¿No tienes ficha que encaje? Roba del pozo.",
+        "rules": "Pon una ficha en un extremo de la línea con el mismo número. Si no tienes ninguna, roba del pozo hasta poder jugar. Gana quien coloque primero todas sus fichas."
+      },
+      "block": {
+        "name": "Sin pozo",
+        "short": "Si no tienes ficha que encaje, pasas.",
+        "rules": "No hay pozo: si no puedes jugar, pasas. Cuando todos se atascan, gana quien tenga menos puntos en la mano."
+      },
+      "fives": {
+        "name": "Todos cincos",
+        "short": "Puntos cuando los extremos suman 5, 10, 15…",
+        "rules": "Como con pozo, pero si después de tu jugada los extremos suman 5, 10, 15 o más, ganas esos puntos. Quien se queda sin fichas se lleva los puntos de las manos de los demás. Gana quien tenga más puntos."
+      }
+    },
+    "setup": {
+      "rules": "Reglas",
+      "opponent": "Con quién jugar",
+      "vsBot": "Contra el bot",
+      "local": "Dos en un dispositivo",
+      "friend": "Amigo en línea",
+      "coop": "Cooperativo contra el bot",
+      "botHint": "Un bot de tres niveles: el fácil se equivoca a veces, el fuerte piensa varias jugadas por delante.",
+      "localHint": "Juguen por turnos en un mismo teléfono o computadora.",
+      "friendHint": "Tu amigo recibe una invitación y juega desde su dispositivo.",
+      "coopHint": "Tú y un amigo comparten bando y mueven por turnos contra el bot.",
+      "botHintDomino": "Los bots ocupan los demás asientos.",
+      "localHintDomino": "Jueguen en un dispositivo: las fichas se ocultan antes de cada turno.",
+      "friendHintDomino": "Invita a tus amigos. Los bots ocupan los asientos libres.",
+      "coopHintDomino": "Por parejas: tú y un amigo contra dos bots.",
+      "players": "Jugadores",
+      "pairs": "Por parejas (2 contra 2)",
+      "color": "Tu color",
+      "random": "Al azar",
+      "level": "Nivel del bot",
+      "clock": "Reloj",
+      "clockInc": "{{min}} min + {{sec}} s",
+      "clockMin": "{{min}} min",
+      "noClock": "Sin reloj",
+      "pickFriends_one": "Elige un amigo",
+      "pickFriends_many": "Elige hasta {{count}} amigos",
+      "pickFriends_other": "Elige hasta {{count}} amigos",
+      "invite": "Invitar",
+      "start": "Empezar",
+      "resume": "Tienes una partida sin terminar ({{rules}}).",
+      "resumeButton": "Continuar"
+    },
+    "errors": {
+      "not_friends": "En línea solo puedes jugar con amigos.",
+      "match_gone": "Esta partida ya no existe.",
+      "stale": "La posición cambió, actualizando.",
+      "not_your_turn": "No es tu turno.",
+      "too_fast": "Demasiadas partidas nuevas. Inténtalo un poco más tarde.",
+      "bad_players": "No se pudo sentar a los jugadores.",
+      "offline": "Sin conexión.",
+      "unknown": "Algo salió mal."
+    },
+    "gone": "Esta partida no existe o no juegas en ella.",
+    "cancelled": "La partida se canceló.",
+    "lobby": "Esperando a que todos acepten…",
+    "join": "Jugar",
+    "decline": "Rechazar",
+    "cancel": "Cancelar",
+    "newGame": "Nueva partida",
+    "inviteTitle": "{{name}} te invita a jugar: {{game}}",
+    "myMatches": "Mis partidas",
+    "waitingShort": "Esperando",
+    "yourTurnShort": "Te toca",
+    "domino": {
+      "left": "Poner a la izquierda",
+      "right": "Poner a la derecha",
+      "partner": "pareja",
+      "tilesLeft_one": "{{count}} ficha",
+      "tilesLeft_many": "{{count}} fichas",
+      "tilesLeft_other": "{{count}} fichas",
+      "empty": "La mesa está vacía: primera jugada",
+      "stock": "Pozo: {{count}}",
+      "ends": "Extremos: {{sum}}",
+      "pairsPoints": "Puntos: tu pareja {{us}}, los rivales {{them}}",
+      "myPoints": "Tus puntos: {{points}}",
+      "hand": "Mis fichas",
+      "draw": "Robar del pozo",
+      "pass": "Pasar"
+    },
+    "look": {
+      "title": "Aspecto del juego",
+      "board": "Tablero",
+      "pieces": "Piezas",
+      "discs": "Damas",
+      "tiles": "Fichas",
+      "table": "Mesa",
+      "hints": "Mostrar jugadas posibles",
+      "coords": "Letras y números en el tablero",
+      "themes": {
+        "wood": "Madera",
+        "green": "Torneo",
+        "blue": "Azul",
+        "violet": "Lexicove",
+        "coral": "Coral",
+        "night": "Noche"
+      },
+      "sets": {
+        "solid": "Sólidas",
+        "outline": "Impresas",
+        "letters": "Letras"
+      },
+      "discColors": {
+        "classic": "Blancas y negras",
+        "red": "Rojas",
+        "wood": "De madera",
+        "violet": "Lexicove",
+        "gold": "Oro y plata"
+      },
+      "skins": {
+        "ivory": "Marfil",
+        "onyx": "Negras",
+        "violet": "Lexicove",
+        "rainbow": "Puntos de colores"
+      },
+      "tables": {
+        "felt": "Paño verde",
+        "wood": "Madera",
+        "navy": "Azul marino",
+        "dark": "Oscura"
+      }
+    },
+    "basics": {
+      "chess": "Cómo se mueven las piezas: el rey una casilla en cualquier dirección; la dama cualquier distancia en línea recta o en diagonal; la torre en línea recta; el alfil en diagonal; el caballo en forma de L y salta sobre las piezas; el peón avanza una casilla (dos desde su inicio) y captura en diagonal. Toca una pieza para ver adónde puede ir.",
+      "checkers": "Las piezas se mueven en diagonal solo por las casillas oscuras. Para capturar, salta sobre una pieza rival a la casilla libre de detrás, varias veces seguidas si puedes. Toca una pieza y luego la casilla adonde va.",
+      "dominoes": "El juego tiene 28 fichas, de 0–0 a 6–6. Empieza quien tenga el doble más alto. Toca una ficha que encaje; si encaja en los dos extremos, elige dónde ponerla."
+    }
   }
 }

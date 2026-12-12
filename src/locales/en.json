@@ -609,6 +609,11 @@
         "sentence": "Put the verb in the right form.",
         "listen": "Listen to the form and type the verb it comes from."
       }
+    },
+    "tabs": {
+      "label": "Kind of games",
+      "words": "Word games",
+      "board": "Board games"
     }
   },
   "crash": {
@@ -3786,5 +3791,266 @@
     "toBook": "Back to the book",
     "basic": "Simple words too",
     "basicHint": "Show the most used words as well (good, find, change), if you’re just starting"
+  },
+  "tabletop": {
+    "boardLabel": "Board",
+    "promote": "Promote the pawn to…",
+    "pieces": {
+      "q": "Queen",
+      "r": "Rook",
+      "b": "Bishop",
+      "n": "Knight",
+      "k": "King"
+    },
+    "mustTake": "Taking is a must",
+    "white": "White",
+    "black": "Black",
+    "turnOf": "To move: {{name}}",
+    "thinking": "The bot is thinking…",
+    "yourTurn": "Your move",
+    "waiting": "Waiting for {{name}} to move",
+    "botPlays": "{{name}} is playing…",
+    "passDevice": "Pass the device to {{name}}",
+    "showHand": "Show my tiles",
+    "allGames": "All games",
+    "resign": "Resign",
+    "resignConfirm": "Resign and end the game?",
+    "again": "Play again",
+    "end": {
+      "draw": "Draw",
+      "won": "Winner: {{name}}",
+      "youWon": "You won!",
+      "youLost": "You lost"
+    },
+    "reasons": {
+      "mate": "Checkmate.",
+      "stalemate": "Stalemate: no move left.",
+      "hill": "The king reached the centre.",
+      "checks": "Three checks.",
+      "noPieces": "No pieces left.",
+      "promoted": "A pawn reached the last rank.",
+      "repetition": "The same position came up three times.",
+      "fifty": "50 moves without a capture or a pawn move.",
+      "material": "Nobody has enough left to mate.",
+      "noMoves": "No moves left.",
+      "draw": "30 moves of kings only, with nothing taken.",
+      "out": "{{name}} played all their tiles.",
+      "blocked": "Nobody can play: the fewest pips in hand win.",
+      "timeout": "Time ran out.",
+      "resigned": "The other side resigned."
+    },
+    "rulesTitle": "Rules",
+    "moves": "Moves",
+    "noMoves": "No moves yet",
+    "botName": "Bot ({{level}})",
+    "botN": "Bot {{n}}",
+    "playerN": "Player {{n}}",
+    "you": "You",
+    "levels": {
+      "easy": "easy",
+      "normal": "medium",
+      "hard": "strong"
+    },
+    "games": {
+      "chess": {
+        "name": "Chess",
+        "short": "Classic chess and five other rule sets: king of the hill, three-check, antichess, pawn battle, odds.",
+        "about": "Play the bot at three levels, a friend beside you or online, or team up with a friend against the bot.",
+        "modes": "Bot · Two on one device · Friend online · Co-op · Clock"
+      },
+      "checkers": {
+        "name": "Draughts",
+        "short": "Ukrainian, English, international 10×10 and giveaway.",
+        "about": "Taking is a must, kings, several pieces taken in one move. Play the bot, a friend beside you or online.",
+        "modes": "Bot · Two on one device · Friend online · Co-op · Clock"
+      },
+      "dominoes": {
+        "name": "Dominoes",
+        "short": "Draw, block and All Fives with points. Two to four players, or in pairs.",
+        "about": "Build a line of tiles with matching numbers. Whoever plays all their tiles first wins.",
+        "modes": "Bots · Two on one device · Friends online · Pairs · Clock"
+      }
+    },
+    "variants": {
+      "classic": {
+        "name": "Classic",
+        "short": "Ordinary chess, every rule.",
+        "rules": "Ordinary chess: checkmate wins. Castling, en passant and promotion included. Draws by stalemate, threefold repetition and the 50-move rule."
+      },
+      "koth": {
+        "name": "King of the hill",
+        "short": "Bring your king to the centre and you win.",
+        "rules": "As classic chess, but you also win by putting your king on one of the four centre squares: d4, e4, d5, e5."
+      },
+      "threeCheck": {
+        "name": "Three-check",
+        "short": "Whoever gives three checks first wins.",
+        "rules": "As classic chess, but you also win by giving check for the third time."
+      },
+      "antichess": {
+        "name": "Antichess",
+        "short": "Give away all your pieces: taking is a must.",
+        "rules": "The aim is reversed: lose all your pieces. If you can take, you must. The king can be taken, there's no check and no castling. Having no move also wins."
+      },
+      "pawns": {
+        "name": "Pawn battle",
+        "short": "Only pawns and kings: first to the far end wins.",
+        "rules": "Only pawns and kings on the board. Whoever gets a pawn to the last rank first wins. Having no move loses."
+      },
+      "odds": {
+        "name": "Queen odds",
+        "short": "Black plays without a queen: for learning.",
+        "rules": "Classic rules, but black has no queen. Good practice against the bot: take white and it's easier."
+      },
+      "ukrainian": {
+        "name": "Ukrainian",
+        "short": "8×8, men take backwards too, flying kings.",
+        "rules": "Taking is a must, by any line. Men move forwards but take both ways. Kings move and take any distance. A man reaching the far row mid-capture becomes a king and goes on taking."
+      },
+      "english": {
+        "name": "English",
+        "short": "8×8, men take forwards only, kings move one square.",
+        "rules": "Taking is a must. Men move and take forwards only. Kings move and take one square any way. A man crowned stops there."
+      },
+      "international": {
+        "name": "International",
+        "short": "10×10 board, 20 pieces each, take the most.",
+        "rules": "10×10 board. Taking is a must, and it must be the line taking the most pieces. Men take backwards, kings fly. A man is crowned only if it ends its move on the last row."
+      },
+      "giveaway": {
+        "name": "Giveaway",
+        "short": "Ukrainian rules, but give all your pieces away.",
+        "rules": "Ukrainian draughts, with the aim reversed: whoever loses all their pieces or can't move first wins."
+      },
+      "draw": {
+        "name": "Draw",
+        "short": "No tile that fits? Take one from the stock.",
+        "rules": "Put a tile at an end of the line with the same number. With nothing that fits, take from the stock until you can play. Whoever plays all their tiles first wins."
+      },
+      "block": {
+        "name": "Block",
+        "short": "No tile that fits means you pass.",
+        "rules": "There's no stock: with nothing to play you pass. When everyone is stuck, the fewest pips in hand win."
+      },
+      "fives": {
+        "name": "All Fives",
+        "short": "Points when the ends add up to 5, 10, 15…",
+        "rules": "As Draw, but when the open ends add up to 5, 10, 15 or more after your play, you score that many. Whoever goes out takes the pips left in the others' hands. Most points wins."
+      }
+    },
+    "setup": {
+      "rules": "Rules",
+      "opponent": "Who to play",
+      "vsBot": "The bot",
+      "local": "Two on one device",
+      "friend": "A friend online",
+      "coop": "Co-op against the bot",
+      "botHint": "A bot at three levels: easy makes mistakes now and then, strong thinks several moves ahead.",
+      "localHint": "Take turns on one phone or computer.",
+      "friendHint": "Your friend gets an invite and plays from their own device.",
+      "coopHint": "You and a friend share a side, moving in turn, against the bot.",
+      "botHintDomino": "Bots take the other seats.",
+      "localHintDomino": "Play on one device: the tiles hide before each turn.",
+      "friendHintDomino": "Invite friends. Bots take any free seats.",
+      "coopHintDomino": "Pairs: you and a friend against two bots.",
+      "players": "Players",
+      "pairs": "In pairs (2 v 2)",
+      "color": "Your colour",
+      "random": "Random",
+      "level": "Bot level",
+      "clock": "Clock",
+      "clockInc": "{{min}} min + {{sec}} s",
+      "clockMin": "{{min}} min",
+      "noClock": "No clock",
+      "pickFriends_one": "Pick a friend",
+      "pickFriends_other": "Pick up to {{count}} friends",
+      "invite": "Invite",
+      "start": "Start",
+      "resume": "You have an unfinished game ({{rules}}).",
+      "resumeButton": "Continue"
+    },
+    "errors": {
+      "not_friends": "You can only play friends online.",
+      "match_gone": "This game is gone.",
+      "stale": "The position changed, refreshing.",
+      "not_your_turn": "It isn't your move.",
+      "too_fast": "Too many new games. Try again a little later.",
+      "bad_players": "Couldn't seat the players.",
+      "offline": "No connection.",
+      "unknown": "Something went wrong."
+    },
+    "gone": "This game doesn't exist or you're not in it.",
+    "cancelled": "The game was called off.",
+    "lobby": "Waiting for everyone to accept…",
+    "join": "Play",
+    "decline": "Decline",
+    "cancel": "Cancel",
+    "newGame": "New game",
+    "inviteTitle": "{{name}} invites you to {{game}}",
+    "myMatches": "My games",
+    "waitingShort": "Waiting",
+    "yourTurnShort": "Your move",
+    "domino": {
+      "left": "Play on the left",
+      "right": "Play on the right",
+      "partner": "partner",
+      "tilesLeft_one": "{{count}} tile",
+      "tilesLeft_other": "{{count}} tiles",
+      "empty": "The table is empty: first move",
+      "stock": "Stock: {{count}}",
+      "ends": "Ends: {{sum}}",
+      "pairsPoints": "Points: your pair {{us}}, the others {{them}}",
+      "myPoints": "Your points: {{points}}",
+      "hand": "My tiles",
+      "draw": "Take from the stock",
+      "pass": "Pass"
+    },
+    "look": {
+      "title": "Game look",
+      "board": "Board",
+      "pieces": "Pieces",
+      "discs": "Draughts",
+      "tiles": "Tiles",
+      "table": "Table",
+      "hints": "Show possible moves",
+      "coords": "Letters and numbers on the board",
+      "themes": {
+        "wood": "Wood",
+        "green": "Tournament",
+        "blue": "Blue",
+        "violet": "Lexicove",
+        "coral": "Coral",
+        "night": "Night"
+      },
+      "sets": {
+        "solid": "Solid",
+        "outline": "Printed",
+        "letters": "Letters"
+      },
+      "discColors": {
+        "classic": "White and black",
+        "red": "Red",
+        "wood": "Wooden",
+        "violet": "Lexicove",
+        "gold": "Gold and silver"
+      },
+      "skins": {
+        "ivory": "Ivory",
+        "onyx": "Black",
+        "violet": "Lexicove",
+        "rainbow": "Coloured pips"
+      },
+      "tables": {
+        "felt": "Green felt",
+        "wood": "Wood",
+        "navy": "Navy",
+        "dark": "Dark"
+      }
+    },
+    "basics": {
+      "chess": "How the pieces move: the king one square any way; the queen any distance straight or diagonally; the rook straight; the bishop diagonally; the knight in an L, jumping over pieces; the pawn one square forward (two from its start) and takes diagonally. Tap a piece to see where it can go.",
+      "checkers": "Pieces move diagonally on the dark squares only. To take, jump over an opponent’s piece to the free square behind it, several times in a row if you can. Tap a piece, then the square it goes to.",
+      "dominoes": "The set has 28 tiles, from 0–0 to 6–6. Whoever holds the highest double starts. Tap a tile that fits; if it fits both ends, choose where it goes."
+    }
   }
 }

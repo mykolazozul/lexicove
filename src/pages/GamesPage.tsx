@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { Link } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { Pin, Trophy } from '../components/icons'
 import { Card, Reveal, Segmented, Select } from '../components/ui'
@@ -9,6 +9,7 @@ import { useTargetLang } from '../lib/target'
 import { useViewer } from '../lib/viewer'
 import { useLibrary } from '../stores/library'
 import { Emoji } from '../components/Emoji'
+import { BoardHub } from '../components/board/BoardHub'
 
 /** Nine word games, on the player's own words or a starter deck. */
 export function GamesPage() {
@@ -26,9 +27,34 @@ export function GamesPage() {
   }, [viewer.isGuest, loaded, load])
 
   const usesDeck = viewer.isGuest || source === 'deck'
+  // Word games, or the ordinary board games (chess, draughts, dominoes).
+  const [params, setParams] = useSearchParams()
+  const tab = params.get('tab') === 'board' ? 'board' : 'words'
+  const tabs = (
+    <div className="flex justify-center sm:justify-start">
+      <Segmented
+        label={t('games.tabs.label')}
+        value={tab}
+        onChange={(value) => setParams(value === 'board' ? { tab: 'board' } : {}, { replace: true })}
+        options={[
+          { value: 'words', label: t('games.tabs.words') },
+          { value: 'board', label: t('games.tabs.board') },
+        ]}
+      />
+    </div>
+  )
+
+  if (tab === 'board')
+    return (
+      <div className="flex flex-col gap-6">
+        {tabs}
+        <BoardHub />
+      </div>
+    )
 
   return (
     <div className="flex flex-col gap-6">
+      {tabs}
       <Reveal>
         <Card className="flex flex-col gap-4 sm:flex-row sm:items-center">
           <div className="min-w-0 flex-1">

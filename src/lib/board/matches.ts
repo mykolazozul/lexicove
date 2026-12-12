@@ -1,0 +1,88 @@
+// Board games with friends online (supabase/migrations/20261212130000_board_games.sql): the
+// match row holds the whole Session; every move sends the new state with the version it was
+// played on, so two screens can never both move from the same position.
+
+import type { PublicCard } from '../community'
+import { supabase } from '../supabase'
+import type { BoardGame, Session } from './session'
+
+export type BoardPlayer = { user: PublicCard; slot: number; state: 'invited' | 'joined' | 'declined' | 'left' }
+export type Match = {
+  id: string
+  host: string
+  game: BoardGame
+  variant: string
+  slots: string[]
+  next: number
+  state: Session
+  status: 'lobby' | 'playing' | 'done' | 'cancelled'
+  result: 'over' | 'resigned' | 'timeout' | null
+  loser_slot: number | null
+  version: number
+  deadline: string | null
+  created_at: string
+  now: string
+  me: string
+  players: BoardPlayer[]
+}
+export type BoardInvite = { id: string; game: BoardGame; variant: string; host: PublicCard; created_at: string }
+export type MyMatch = { id: string; game: BoardGame; variant: string; status: 'lobby' | 'playing'; updated_at: string; my_turn: boolean; others: PublicCard[] }
+
+export class BoardError extends Error {
+  constructor(public code: string) {
+    super(code)
+  }
+}
+
+async function call<T>(name: string, args?: Record<string, unknown>): Promise<T> {
+  if (!supabase) throw new BoardError('offline')
+  const { data, error } = await supabase.rpc(name, args)
+  if (error) {
+    const known = ['not_friends', 'match_gone', 'stale', 'not_your_turn', 'too_fast', 'bad_players'].find((code) => error.message.includes(code))
+    throw new BoardError(known ?? 'unknown')
+  }
+  return data as T
+}
+
+/** The seats as the server keeps them: a user's id, or 'bot' (a friend on this device can't play online). */
+export function serverSlots(s: Session, me: string): string[] {
+  return s.slots.map((slot) => (slot.kind === 'bot' ? 'bot' : slot.kind === 'me' ? me : (slot.userId ?? 'bot')))
+}
+
+export const matches = {
+  create: (s: Session, me: string, next: number) =>
+    call<string>('board_create', { p_game: s.game, p_variant: s.variant, p_slots: serverSlots(s, me), p_state: s, p_next: next }),
+  respond: (id: string, accept: boolean) => call<void>('board_respond', { p_match: id, p_accept: accept }),
+  move: (id: string, version: number, state: Session, next: number, over: boolean, leftMs: number | null) =>
+    call<number>('board_move', { p_match: id, p_version: version, p_state: state, p_next: next, p_over: over, p_left_ms: leftMs === null || !Number.isFinite(leftMs) ? null : Math.round(leftMs) }),
+  resign: (id: string) => call<void>('board_resign', { p_match: id }),
+  flag: (id: string) => call<boolean>('board_flag', { p_match: id }),
+  state: (id: string) => call<Match | null>('board_state', { p_match: id }),
+  invites: () => call<BoardInvite[]>('board_invites'),
+  mine: () => call<MyMatch[]>('board_mine'),
+
+  /** Calls back whenever the match changes; the mover also nudges the others over the socket at once. */
+  watch(id: string, onChange: () => void): { stop: () => void; nudge: () => void } {
+    if (!supabase) return { stop: () => {}, nudge: () => {} }
+    const channel = supabase
+      .channel(`board:${id}`, { config: { broadcast: { self: false } } })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'board_matches', filter: `id=eq.${id}` }, onChange)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'board_players', filter: `match=eq.${id}` }, onChange)
+      .on('broadcast', { event: 'nudge' }, onChange)
+      .subscribe()
+    return {
+      stop: () => void supabase?.removeChannel(channel),
+      nudge: () => void channel.send({ type: 'broadcast', event: 'nudge', payload: {} }).catch(() => {}),
+    }
+  },
+
+  /** Calls back when someone invites me to a match. */
+  watchInvites(userId: string, onInvite: () => void): () => void {
+    if (!supabase) return () => {}
+    const channel = supabase
+      .channel(`board-invites:${userId}`)
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'board_players', filter: `user_id=eq.${userId}` }, onInvite)
+      .subscribe()
+    return () => void supabase?.removeChannel(channel)
+  },
+}

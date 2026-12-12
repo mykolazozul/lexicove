@@ -1,0 +1,163 @@
+// One board game being played (src/components/board/BoardPlay.tsx), whatever the game: who sits
+// where, whose turn it is, the clock, and the end. Sides are the teams: white and black in chess
+// and draughts (two friends can share a side in co-op, moving in turn), each player or each pair
+// in dominoes. Slots are the seats: me, a friend online, a friend on this device, or the bot.
+
+import { chessBotMove, chessResult, legalMoves, newChess, playChess, type ChessMove, type ChessState, type ChessVariant } from './chess'
+import { checkersBotMove, checkersResult, legalCheckers, newCheckers, playCheckers, type CheckersMove, type CheckersState, type CheckersVariant } from './checkers'
+import { dominoBotMove, newDominoes, playDominoes, teamOf, type DominoMove, type DominoState, type DominoVariant } from './dominoes'
+
+export type BoardGame = 'chess' | 'checkers' | 'dominoes'
+export const BOARD_GAMES: BoardGame[] = ['chess', 'checkers', 'dominoes']
+export type Level = 'easy' | 'normal' | 'hard'
+export type Variant = ChessVariant | CheckersVariant | DominoVariant
+export type AnyMove = ChessMove | CheckersMove | DominoMove
+export type AnyState = ChessState | CheckersState | DominoState
+
+export type Slot = { kind: 'me' | 'local' | 'bot' | 'user'; userId?: string }
+/** Time per side in ms, `inc` added after each move; `at` is when the current turn's time began. */
+export type Clock = { base: number; inc: number; left: number[]; at: number | null }
+export type End = { winners: number[]; reason: string }
+
+export type Session = {
+  game: BoardGame
+  variant: Variant
+  level: Level
+  slots: Slot[]
+  /** Which slots play for each side, in the order they take turns. */
+  sides: number[][]
+  g: AnyState
+  /** Turns taken so far (dominoes: plays and passes, not draws from the stock). */
+  turns: number
+  clock: Clock | null
+  end: End | null
+}
+
+export const VARIANTS: Record<BoardGame, Variant[]> = {
+  chess: ['classic', 'koth', 'threeCheck', 'antichess', 'pawns', 'odds'],
+  checkers: ['ukrainian', 'english', 'international', 'giveaway'],
+  dominoes: ['draw', 'block', 'fives'],
+}
+
+/** Time controls offered: none, or minutes per side with seconds added per move. */
+export const CLOCKS = [null, { base: 1, inc: 0 }, { base: 3, inc: 2 }, { base: 5, inc: 0 }, { base: 10, inc: 5 }] as const
+
+export function newSession(o: { game: BoardGame; variant: Variant; level: Level; slots: Slot[]; sides: number[][]; clock?: { base: number; inc: number } | null; pairs?: boolean }): Session {
+  const g: AnyState =
+    o.game === 'chess'
+      ? newChess(o.variant as ChessVariant)
+      : o.game === 'checkers'
+        ? newCheckers(o.variant as CheckersVariant)
+        : newDominoes(o.variant as DominoVariant, o.slots.length, o.pairs)
+  const clock = o.clock ? { base: o.clock.base * 60_000, inc: o.clock.inc * 1000, left: o.sides.map(() => o.clock!.base * 60_000), at: null } : null
+  return { game: o.game, variant: o.variant, level: o.level, slots: o.slots, sides: o.sides, g, turns: 0, clock, end: null }
+}
+
+/** The side whose turn it is. */
+export function sideToMove(s: Session): number {
+  if (s.game === 'dominoes') return (s.g as DominoState).turn
+  return (s.g as ChessState | CheckersState).turn === 'w' ? 0 : 1
+}
+
+/** The slot whose turn it is: in co-op, the side's players take turns. */
+export function slotToMove(s: Session): number {
+  const members = s.sides[sideToMove(s)]!
+  if (s.game === 'dominoes') return members[0]!
+  return members[Math.floor(s.turns / 2) % members.length]!
+}
+
+export function legal(s: Session): AnyMove[] {
+  if (s.end) return []
+  if (s.game === 'chess') return legalMoves(s.g as ChessState)
+  if (s.game === 'checkers') return legalCheckers(s.g as CheckersState)
+  return []
+}
+
+function engineEnd(s: Session): End | null {
+  if (s.game === 'chess') {
+    const r = chessResult(s.g as ChessState)
+    if (!r.over) return null
+    return { winners: r.winner === null ? [] : s.sides[r.winner === 'w' ? 0 : 1]!, reason: r.reason }
+  }
+  if (s.game === 'checkers') {
+    const r = checkersResult(s.g as CheckersState)
+    if (!r.over) return null
+    return { winners: r.winner === null ? [] : s.sides[r.winner === 'w' ? 0 : 1]!, reason: r.reason }
+  }
+  const d = s.g as DominoState
+  if (!d.over) return null
+  if (d.over.winner === null) return { winners: [], reason: d.over.reason }
+  const winners = s.slots.map((_, i) => i).filter((i) => teamOf(d, i) === d.over!.winner)
+  return { winners, reason: d.over.reason }
+}
+
+/** The players who lose when `slot` runs out of time or gives up: the rest win. */
+export function endBy(s: Session, loserSlot: number, reason: 'timeout' | 'resigned'): End {
+  const loserSide = s.sides.findIndex((members) => members.includes(loserSlot))
+  if (s.game === 'dominoes' && (s.g as DominoState).pairs) {
+    const team = teamOf(s.g as DominoState, loserSlot)
+    return { winners: s.slots.map((_, i) => i).filter((i) => teamOf(s.g as DominoState, i) !== team), reason }
+  }
+  return { winners: s.sides.flatMap((members, side) => (side === loserSide ? [] : members)), reason }
+}
+
+/** Plays a move; `now` (ms) runs the clock. */
+export function apply(s: Session, move: AnyMove, now = Date.now()): Session {
+  const side = sideToMove(s)
+  let g: AnyState
+  if (s.game === 'chess') g = playChess(s.g as ChessState, move as ChessMove)
+  else if (s.game === 'checkers') g = playCheckers(s.g as CheckersState, move as CheckersMove)
+  else g = playDominoes(s.g as DominoState, move as DominoMove)
+  const turn = s.game === 'dominoes' ? (move as DominoMove).kind !== 'draw' : true
+  let clock = s.clock
+  if (clock) {
+    const left = clock.left.slice()
+    if (clock.at !== null) left[side] = left[side]! - (now - clock.at)
+    if (turn && clock.at !== null) left[side] = left[side]! + clock.inc
+    clock = { ...clock, left, at: now }
+  }
+  const next: Session = { ...s, g, turns: s.turns + (turn ? 1 : 0), clock }
+  if (clock && clock.left[side]! <= 0) return { ...next, end: endBy(s, slotToMove(s), 'timeout') }
+  next.end = engineEnd(next)
+  return next
+}
+
+/** Time left now for a side. */
+export function timeLeft(s: Session, side: number, now = Date.now()): number {
+  if (!s.clock) return Infinity
+  const left = s.clock.left[side]!
+  if (s.end || s.clock.at === null || side !== sideToMove(s)) return left
+  return left - (now - s.clock.at)
+}
+
+export function botMove(s: Session): AnyMove {
+  if (s.game === 'chess') return chessBotMove(s.g as ChessState, s.level)
+  if (s.game === 'checkers') return checkersBotMove(s.g as CheckersState, s.level)
+  return dominoBotMove(s.g as DominoState, s.level)
+}
+
+/** Seats for a game: `opponent` decides who sits where. */
+export type Opponent = 'bot' | 'local' | 'friend' | 'coop'
+
+export function seatsFor(game: BoardGame, opponent: Opponent, o: { friends: string[]; players: number; pairs: boolean; me: string | null }): { slots: Slot[]; sides: number[][] } {
+  const meSlot: Slot = { kind: 'me', userId: o.me ?? undefined }
+  if (game !== 'dominoes') {
+    if (opponent === 'bot') return { slots: [meSlot, { kind: 'bot' }], sides: [[0], [1]] }
+    if (opponent === 'local') return { slots: [meSlot, { kind: 'local' }], sides: [[0], [1]] }
+    if (opponent === 'friend') return { slots: [meSlot, { kind: 'user', userId: o.friends[0] }], sides: [[0], [1]] }
+    // Co-op: me and a friend take turns on white against the bot.
+    return { slots: [meSlot, { kind: 'user', userId: o.friends[0] }, { kind: 'bot' }], sides: [[0, 1], [2]] }
+  }
+  const count = o.pairs ? 4 : Math.min(4, Math.max(2, o.players))
+  const slots: Slot[] = [meSlot]
+  if (opponent === 'local') for (let i = 1; i < count; i++) slots.push({ kind: 'local' })
+  else if (opponent === 'bot') for (let i = 1; i < count; i++) slots.push({ kind: 'bot' })
+  else if (opponent === 'coop') {
+    // Pairs: my partner (seat 2, opposite me) is my friend; the other pair are bots.
+    slots.push({ kind: 'bot' }, { kind: 'user', userId: o.friends[0] }, { kind: 'bot' })
+  } else {
+    for (const f of o.friends.slice(0, count - 1)) slots.push({ kind: 'user', userId: f })
+    while (slots.length < count) slots.push({ kind: 'bot' })
+  }
+  return { slots, sides: slots.map((_, i) => [i]) }
+}

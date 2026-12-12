@@ -53,6 +53,8 @@ const ConfusionsPage = page(() => import('./pages/ConfusionsPage'), 'ConfusionsP
 const TrialPage = page(() => import('./pages/TrialPage'), 'TrialPage')
 const QuestPage = page(() => import('./pages/QuestPage'), 'QuestPage')
 const BookVocabPage = page(() => import('./pages/BookVocabPage'), 'BookVocabPage')
+const BoardPage = page(() => import('./pages/BoardPage'), 'BoardPage')
+const BoardMatchPage = page(() => import('./pages/BoardMatchPage'), 'BoardMatchPage')
 const ChatsPage = page(() => import('./pages/ChatsPage'), 'ChatsPage')
 const ListenPage = page(() => import('./pages/ListenPage'), 'ListenPage')
 const ShopPage = page(() => import('./pages/ShopPage'), 'ShopPage')
@@ -150,6 +152,8 @@ const router = createBrowserRouter([
       { path: 'notion/callback', element: <Lazy><NotionCallbackPage /></Lazy> },
       { path: 'games', element: <Lazy><GamesPage /></Lazy> },
       { path: 'games/:id', element: <Lazy><GamePage /></Lazy> },
+      { path: 'board/match/:id', element: <Lazy><BoardMatchPage /></Lazy> },
+      { path: 'board/:game', element: <Lazy><BoardPage /></Lazy> },
       { path: 'shop', element: <Lazy><ShopPage /></Lazy> },
       { path: 'community', element: <Lazy><CommunityPage /></Lazy> },
       { path: 'chats', element: <Lazy><ChatsPage /></Lazy> },

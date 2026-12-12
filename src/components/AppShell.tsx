@@ -35,6 +35,7 @@ import { CoinIcon, coinIconFor } from './CoinIcon'
 
 // Duel invites need the community code, so they load after the first screen.
 const RoomInvites = lazy(importFresh(() => import('./games/RoomInvites').then((module) => ({ default: module.RoomInvites }))))
+const BoardInvites = lazy(importFresh(() => import('./board/BoardInvites').then((module) => ({ default: module.BoardInvites }))))
 const DuelInvites = lazy(importFresh(() => import('./community/DuelInvites').then((module) => ({ default: module.DuelInvites }))))
 
 export function AppShell() {
@@ -201,6 +202,7 @@ export function AppShell() {
         <Suspense fallback={null}>
           <DuelInvites />
           <RoomInvites />
+          <BoardInvites />
         </Suspense>
       )}
     </div>
