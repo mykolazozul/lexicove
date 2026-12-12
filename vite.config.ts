@@ -137,6 +137,12 @@ export default defineConfig({
           },
         ],
         navigateFallback: '/index.html',
+        // The desktop app's sign-in pages always come from the network: a browser holding an old
+        // copy of the site showed a black page there after a release, and the app never signed in.
+        navigateFallbackDenylist: [/^\/desktop\//],
+        // A new version takes over at once, so no tab keeps running an old one after a release.
+        skipWaiting: true,
+        clientsClaim: true,
         // Streak reminders (public/push-sw.js).
         importScripts: ['push-sw.js'],
       },
