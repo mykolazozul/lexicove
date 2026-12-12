@@ -1133,7 +1133,8 @@
     "nothingToStudy": "Nothing to study here yet",
     "nothingToStudyText": "The words for this mode are all reviewed. Come back later or pick another mode.",
     "needRules": "The quiz needs at least 4 rules with explanations.",
-    "saveError": "Couldn't save the answer: {{message}}"
+    "saveError": "Couldn't save the answer: {{message}}",
+    "fromBook": "From: {{title}}"
   },
   "words": {
     "tabs": {
@@ -3686,7 +3687,15 @@
     "mute": "Mute",
     "muteFor_one": "For {{count}} hour",
     "muteFor_other": "For {{count}} hours",
-    "muteForever": "Until I turn it back on"
+    "muteForever": "Until I turn it back on",
+    "addWord": "Add a word",
+    "addWordHint": "Tap a word to see its translation. For a few words in a row, tap the first and the last.",
+    "noWords": "This message has no words.",
+    "addThis": "Add to my words",
+    "wordSaved": "Added",
+    "wordThere": "This word is already in your words.",
+    "wordAdded": "“{{word}}” is now in your words",
+    "wordFrom": "chat with {{name}}"
   },
   "comprehension": {
     "title": "Did you get the meaning?",
@@ -3750,5 +3759,32 @@
     "zoomIn": "Zoom in",
     "zoomOut": "Zoom out",
     "hint": "Drag the photo to choose what goes in the circle. Zoom with the slider, the wheel or two fingers."
+  },
+  "vocab": {
+    "button": "Vocabulary",
+    "hint": "The book’s frequent words, worth learning before you read",
+    "title": "Book vocabulary",
+    "subtitle": "The words that come up most often ahead in “{{title}}” and that you don’t know yet. Learn them before reading and the reading gets much easier.",
+    "scope": "Where to take the words from",
+    "ahead": "From my chapter on",
+    "wholeBook": "Whole book",
+    "empty": "You already know every frequent word in this part of the book. Happy reading!",
+    "times_one": "{{count}} time",
+    "times_other": "{{count}} times",
+    "timesHint": "How many times the word comes up ahead in the book",
+    "learn": "Learn",
+    "know": "I know it",
+    "knowHint": "Don’t show this word again, in the book either",
+    "addAll_one": "Add {{count}} word",
+    "addAll_other": "Add {{count}} words",
+    "added_one": "{{count}} word added",
+    "added_other": "{{count}} words added",
+    "doneTitle_one": "{{count}} word in your words",
+    "doneTitle_other": "{{count}} words in your words",
+    "doneText": "Each word is saved with its sentence from the book. Go through them now in 5 minutes, then read: they’ll already be familiar.",
+    "learnNow": "Learn now",
+    "toBook": "Back to the book",
+    "basic": "Simple words too",
+    "basicHint": "Show the most used words as well (good, find, change), if you’re just starting"
   }
 }

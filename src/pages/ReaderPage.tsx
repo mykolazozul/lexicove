@@ -225,6 +225,10 @@ function DocCard({ doc, here, onOpen }: { doc: ReaderDoc; here: boolean; onOpen:
             <Sparkles className="size-3.5" />
             {t('quest.button')}
           </Link>
+          <Link to={`/vocab/${doc.id}`} className="inline-flex items-center gap-1.5 rounded-full bg-accent/12 px-3 py-1.5 text-xs font-semibold text-accent hover:bg-accent/20" title={t('vocab.hint')}>
+            <BookText className="size-3.5" />
+            {t('vocab.button')}
+          </Link>
           <Link to={`/listen/${doc.id}`} className="inline-flex items-center gap-1.5 rounded-full bg-accent/12 px-3 py-1.5 text-xs font-semibold text-accent hover:bg-accent/20" title={t('listen.hint')}>
             <Headphones className="size-3.5" />
             {t('listen.button')}
@@ -564,6 +568,12 @@ export function ReadPage() {
           <Link to={`/quest/${doc.id}`} title={t('quest.hint')} className="inline-flex h-9 items-center gap-1.5 rounded-full bg-accent/12 px-3 text-xs font-semibold text-accent hover:bg-accent/20">
             <Sparkles className="size-4" />
             <span className="hidden sm:inline">{t('quest.button')}</span>
+          </Link>
+        )}
+        {doc && !viewer.isGuest && (
+          <Link to={`/vocab/${doc.id}`} title={t('vocab.hint')} aria-label={t('vocab.button')} className="inline-flex h-9 items-center gap-1.5 rounded-full bg-accent/12 px-3 text-xs font-semibold text-accent hover:bg-accent/20">
+            <BookText className="size-4" />
+            <span className="hidden xl:inline">{t('vocab.button')}</span>
           </Link>
         )}
         {doc && !viewer.isGuest && (

@@ -3,7 +3,7 @@ import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { AnimatePresence, motion } from 'motion/react'
 import { create } from 'zustand'
-import { ArrowDown, ArrowLeft, CornerUpLeft, Flag, ImagePlus, Lock, MessageCircle, Send, ShieldAlert, SmilePlus, Timer, Trash2, X } from '../icons'
+import { ArrowDown, ArrowLeft, BookmarkPlus, CornerUpLeft, Flag, ImagePlus, Lock, MessageCircle, Send, ShieldAlert, SmilePlus, Timer, Trash2, X } from '../icons'
 import { Modal } from '../Modal'
 import { confirmDialog } from '../Confirm'
 import { Card, Checkbox, RadioCards } from '../ui'
@@ -33,6 +33,7 @@ import { toast } from '../../stores/toast'
 import { groupOf, groups, type GroupInfo } from '../../lib/groups'
 import { GroupDialog, GroupLogo } from './GroupDialog'
 import { Emoji, EmojiText } from '../Emoji'
+import { ChatWordModal } from './ChatWordModal'
 
 const MAX_LENGTH = 500
 
@@ -540,6 +541,8 @@ function MessageRow({
   const { t, i18n } = useTranslation()
   const [picking, setPicking] = useState(false)
   const [viewing, setViewing] = useState(false)
+  const [wording, setWording] = useState(false)
+  const viewer = useViewer()
   const setReply = useChatDraft((s) => s.setReply)
   const deleted = message.deleted_at !== null
   const time = formatTime(message.created_at, i18n.language)
@@ -631,6 +634,11 @@ function MessageRow({
           <IconAction label={t('community.chat.react')} onClick={() => setPicking((open) => !open)}>
             <SmilePlus className="size-4" />
           </IconAction>
+          {message.body && !viewer.isGuest && (
+            <IconAction label={t('chats.addWord')} onClick={() => setWording(true)}>
+              <BookmarkPlus className="size-4" />
+            </IconAction>
+          )}
           {!own && (
             <IconAction label={t('community.chat.report')} onClick={() => onReport(message)}>
               <Flag className="size-4" />
@@ -643,6 +651,7 @@ function MessageRow({
           )}
         </div>
       )}
+      {wording && <ChatWordModal text={message.body} from={author?.display_name ?? t('chats.title')} onClose={() => setWording(false)} />}
       {picking && (
         <div className="absolute top-6 right-2 z-20 grid grid-cols-8 gap-0.5 rounded-2xl border border-line bg-elevated p-1.5 shadow-[var(--shadow-card)]">
           {REACTIONS.map((emoji) => (

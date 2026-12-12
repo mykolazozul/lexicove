@@ -1134,7 +1134,8 @@
     "nothingToStudy": "Aquí no hay nada que estudiar todavía",
     "nothingToStudyText": "Las palabras de este modo ya están repasadas. Vuelve más tarde o elige otro modo.",
     "needRules": "El test necesita al menos 4 reglas con explicación.",
-    "saveError": "No se pudo guardar la respuesta: {{message}}"
+    "saveError": "No se pudo guardar la respuesta: {{message}}",
+    "fromBook": "De: {{title}}"
   },
   "words": {
     "tabs": {
@@ -3698,7 +3699,15 @@
     "mute": "Silenciar",
     "muteFor_one": "Durante {{count}} hora",
     "muteFor_other": "Durante {{count}} horas",
-    "muteForever": "Hasta que lo active"
+    "muteForever": "Hasta que lo active",
+    "addWord": "Añadir una palabra",
+    "addWordHint": "Toca una palabra para ver su traducción. Para varias seguidas, toca la primera y la última.",
+    "noWords": "Este mensaje no tiene palabras.",
+    "addThis": "Añadir a mis palabras",
+    "wordSaved": "Añadida",
+    "wordThere": "Esta palabra ya está en tus palabras.",
+    "wordAdded": "«{{word}}» ya está en tus palabras",
+    "wordFrom": "chat con {{name}}"
   },
   "comprehension": {
     "title": "¿Captaste el sentido?",
@@ -3763,5 +3772,36 @@
     "zoomIn": "Acercar",
     "zoomOut": "Alejar",
     "hint": "Arrastra la foto para elegir lo que queda en el círculo. Haz zoom con el control, la rueda o dos dedos."
+  },
+  "vocab": {
+    "button": "Vocabulario",
+    "hint": "Las palabras frecuentes del libro que conviene aprender antes de leer",
+    "title": "Vocabulario del libro",
+    "subtitle": "Las palabras que más aparecen a continuación en «{{title}}» y que aún no conoces. Apréndelas antes de leer y la lectura será mucho más fácil.",
+    "scope": "De dónde tomar las palabras",
+    "ahead": "Desde mi capítulo",
+    "wholeBook": "Todo el libro",
+    "empty": "Ya conoces todas las palabras frecuentes de esta parte del libro. ¡A leer!",
+    "times_one": "{{count}} vez",
+    "times_many": "{{count}} veces",
+    "times_other": "{{count}} veces",
+    "timesHint": "Cuántas veces aparece la palabra más adelante en el libro",
+    "learn": "Aprender",
+    "know": "La sé",
+    "knowHint": "No volver a mostrar esta palabra, tampoco en el libro",
+    "addAll_one": "Añadir {{count}} palabra",
+    "addAll_many": "Añadir {{count}} palabras",
+    "addAll_other": "Añadir {{count}} palabras",
+    "added_one": "{{count}} palabra añadida",
+    "added_many": "{{count}} palabras añadidas",
+    "added_other": "{{count}} palabras añadidas",
+    "doneTitle_one": "{{count}} palabra en tus palabras",
+    "doneTitle_many": "{{count}} palabras en tus palabras",
+    "doneTitle_other": "{{count}} palabras en tus palabras",
+    "doneText": "Cada palabra se guardó con su frase del libro. Repásalas ahora en 5 minutos y luego lee: ya te sonarán.",
+    "learnNow": "Aprender ahora",
+    "toBook": "Volver al libro",
+    "basic": "También palabras simples",
+    "basicHint": "Mostrar también las palabras más usadas (good, find, change), si estás empezando"
   }
 }

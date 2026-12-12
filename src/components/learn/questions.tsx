@@ -10,6 +10,22 @@ import { Badge } from '../ui'
 import { OptionButton, Prompt, SpeakButtons, type OptionState } from './parts'
 import { Linked } from '../Linked'
 import { EmojiText } from '../Emoji'
+import { bookLineOf } from '../../lib/reader/bookVocab'
+
+/** The word picked out in a sentence (its first form there: "wandered" for "wander"). */
+function marked(sentence: string, word: string): ReactNode {
+  const at = sentence.toLowerCase().indexOf(word.toLowerCase().slice(0, Math.max(3, word.length - 2)))
+  if (at < 0) return sentence
+  const end = sentence.slice(at).search(/[^\p{L}'’]/u)
+  const stop = end < 0 ? sentence.length : at + end
+  return (
+    <>
+      {sentence.slice(0, at)}
+      <span className="font-semibold text-fg">{sentence.slice(at, stop)}</span>
+      {sentence.slice(stop)}
+    </>
+  )
+}
 
 export type QuestionResult = { correct: boolean; grade: Grade; expected?: string; note?: string; /** The option picked, in a multiple-choice question. */ picked?: string }
 
@@ -63,6 +79,8 @@ export function Flashcard({
   }, [flipped])
   const now = useMemo(() => new Date(), [])
   const preview = useMemo(() => previewDue(progress, now), [progress, now])
+  // The sentence the word was met in, in a book: shown on the front, as the memory to recall it by.
+  const fromBook = useMemo(() => bookLineOf(word.examples ?? '', word.word), [word.examples, word.word])
 
   useKeys((key) => {
     if (!flipped && (key === ' ' || key === 'Enter')) setFlipped(true)
@@ -83,6 +101,12 @@ export function Flashcard({
             <h2 lang="en" className="type-word">{word.word}</h2>
             {word.pronunciation && <p className="type-phonetic">{word.pronunciation}</p>}
             <SpeakButtons text={word.word} auto />
+            {fromBook && (
+              <figure className="mt-2 flex max-w-[52ch] flex-col gap-1">
+                <blockquote lang="en" className="type-example text-muted">“{marked(fromBook.sentence, word.word)}”</blockquote>
+                <figcaption className="text-xs text-subtle">{t('learn.fromBook', { title: fromBook.source })}</figcaption>
+              </figure>
+            )}
             <button type="button" className="btn btn-primary mt-4" onClick={() => setFlipped(true)} tabIndex={flipped ? -1 : 0}>
               <Eye className="size-4" />
               {t('learn.show')}
