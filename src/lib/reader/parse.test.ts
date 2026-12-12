@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { authorOf, joinTitles, pdfAuthor, pdfBlocks } from './parse'
+import { authorOf, joinTitles, pdfAuthor, pdfBlocks, pdfLines } from './parse'
 
 describe('joinTitles', () => {
   it('joins a title split over two headings', () => {
@@ -46,5 +46,26 @@ describe('pdfAuthor', () => {
   })
   it('never takes the title for the author', () => {
     expect(pdfAuthor(cover(['Pride And Prejudice']), '')).toBe('')
+  })
+})
+
+describe('pdfLines', () => {
+  it('puts a line back together when its first letter comes last', () => {
+    const piece = (text: string, x: number, y: number, w = text.length * 6) => ({ text, x, y, w, h: 12 })
+    const lines = pdfLines([
+      piece('aw realized he had been held captive.', 99, 759),
+      piece('ad freed him.', 96, 745),
+      piece('H', 90, 759, 9),
+      piece('h', 90, 745, 6),
+      piece('Now he felt the cool breeze', 90, 718),
+    ])
+    expect(lines.map((l) => l.text)).toEqual(['Haw realized he had been held captive.', 'had freed him.', 'Now he felt the cool breeze'])
+  })
+  it('adds a space only where pieces stand apart', () => {
+    const lines = pdfLines([
+      { text: 'Hem', x: 10, y: 100, w: 20, h: 12 },
+      { text: 'and Haw', x: 34, y: 100, w: 40, h: 12 },
+    ])
+    expect(lines[0]!.text).toBe('Hem and Haw')
   })
 })

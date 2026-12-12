@@ -223,20 +223,11 @@ async function parsePdf(file: File): Promise<Book> {
   for (let n = 1; n <= pdf.numPages; n++) {
     const page = await pdf.getPage(n)
     const content = await page.getTextContent()
-    // Lines by their height on the page; a bigger gap between lines starts a new paragraph.
-    const lines: Array<{ y: number; text: string; h: number }> = []
-    for (const item of content.items as Array<{ str?: string; transform?: number[]; height?: number; hasEOL?: boolean }>) {
-      if (typeof item.str !== 'string' || !item.transform) continue
-      const y = Math.round(item.transform[5]!)
-      const last = lines.at(-1)
-      // Empty pieces (pdf.js adds them, with no height) don't start a line or set its type size.
-      if (last && Math.abs(last.y - y) < 2) {
-        last.text += item.str
-        if (item.str.trim()) last.h = Math.max(last.h, item.height ?? 0)
-      } else if (item.str.trim()) lines.push({ y, text: item.str, h: item.height ?? 10 })
-    }
+    const pieces = (content.items as Array<{ str?: string; transform?: number[]; width?: number; height?: number }>)
+      .filter((item) => typeof item.str === 'string' && item.str !== '' && item.transform)
+      .map((item) => ({ text: item.str!, x: item.transform![4]!, y: item.transform![5]!, w: item.width ?? 0, h: item.height ?? 0 }))
     page.cleanup()
-    pages.push(lines)
+    pages.push(pdfLines(pieces))
   }
   await pdf.cleanup()
   // The type size of the book's text, over all its pages (a cover is mostly big type).
@@ -248,6 +239,36 @@ async function parsePdf(file: File): Promise<Book> {
   })
   const metaAuthor = tidy(meta?.info?.Author ?? '')
   return { title: tidy(meta?.info?.Title ?? '') || fileTitle(file.name), author: pdfAuthor(chapters, metaAuthor), chapters }
+}
+
+/**
+ * The text pieces of a PDF page put into lines by where they stand, top to bottom and left to
+ * right. The order pdf.js gives them in can't be trusted: some books draw a line's first letter
+ * ("H" of "Had") long after the rest of it, which once lost those letters.
+ */
+export function pdfLines(pieces: Array<{ text: string; x: number; y: number; w: number; h: number }>): Array<{ y: number; text: string; h: number }> {
+  const rows: Array<{ y: number; parts: typeof pieces }> = []
+  for (const piece of [...pieces].sort((a, b) => b.y - a.y || a.x - b.x)) {
+    const row = rows.find((r) => Math.abs(r.y - piece.y) < 2)
+    if (row) row.parts.push(piece)
+    else rows.push({ y: piece.y, parts: [piece] })
+  }
+  return rows
+    .map((row) => {
+      const parts = row.parts.sort((a, b) => a.x - b.x)
+      let text = ''
+      let end = -Infinity
+      for (const part of parts) {
+        // A clear gap between two pieces is a space the PDF didn't write.
+        const gap = part.x - end
+        if (text && gap > Math.max(1.5, part.h * 0.2) && !/\s$/.test(text) && !/^\s/.test(part.text)) text += ' '
+        text += part.text
+        end = Math.max(end, part.x + part.w)
+      }
+      const sized = parts.filter((p) => p.text.trim())
+      return { y: Math.round(row.y), text, h: sized.length ? Math.max(...sized.map((p) => p.h)) : 10 }
+    })
+    .filter((line) => line.text.trim())
 }
 
 /** The usual type size of some lines, by how much text is set in it. */

@@ -68,12 +68,12 @@ export function ChatsPage() {
 
   if (viewer.isGuest) return <GuestNotice title={t('community.guestTitle')} text={t('community.guestText')} />
 
-  // On a wide screen a conversation is always open; on a phone only once picked.
+  // From a tablet up a conversation is always open; on a phone only once picked.
   const current = room ?? 'general'
 
   return (
-    <div className="grid h-[calc(100dvh-9.875rem-env(safe-area-inset-bottom))] min-h-[22rem] w-full grid-cols-[minmax(0,1fr)] gap-4 lg:h-[calc(100dvh-8.75rem)] lg:grid-cols-[20rem_minmax(0,1fr)] xl:grid-cols-[22rem_minmax(0,1fr)]">
-      <section className={cx('glass min-h-0 flex-col overflow-hidden rounded-card', room ? 'hidden lg:flex' : 'flex')} aria-label={t('chats.title')}>
+    <div className="grid h-[calc(100dvh-9.875rem-env(safe-area-inset-bottom))] min-h-[22rem] w-full grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-[17rem_minmax(0,1fr)] lg:h-[calc(100dvh-8.75rem)] lg:grid-cols-[20rem_minmax(0,1fr)] xl:grid-cols-[22rem_minmax(0,1fr)]">
+      <section className={cx('glass min-h-0 flex-col overflow-hidden rounded-card', room ? 'hidden md:flex' : 'flex')} aria-label={t('chats.title')}>
         <header className="flex items-center gap-2 px-4 pt-4 pb-3">
           <h1 className="flex-1 font-display text-xl font-semibold">{t('chats.title')}</h1>
           {isAdmin(viewer.role) && (
@@ -129,7 +129,7 @@ export function ChatsPage() {
         </ul>
       </section>
 
-      <div className={cx('min-h-0', room ? 'flex' : 'hidden lg:flex')}>
+      <div className={cx('min-h-0', room ? 'flex' : 'hidden md:flex')}>
         <ChatView key={current} room={current} unreadAtOpen={unreadAtOpen.current[current]} onRoom={open} onBack={room ? () => setParams({}) : undefined} className="min-h-0 w-full flex-1" />
       </div>
 
