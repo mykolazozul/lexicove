@@ -55,7 +55,7 @@ export function SquareBoard({
 
   return (
     <div className="relative aspect-square w-full touch-manipulation overflow-hidden rounded-card shadow-[0_10px_30px_rgb(0_0_0/0.35)] select-none" role="grid" aria-label={label}>
-      <div className="grid size-full" style={{ gridTemplateColumns: `repeat(${size}, 1fr)` }}>
+      <div className="grid size-full" style={{ gridTemplateColumns: `repeat(${size}, 1fr)`, gridTemplateRows: `repeat(${size}, 1fr)` }}>
         {squares.map((sq) => {
           const dark = (Math.floor(sq / size) + (sq % size)) % 2 === 0
           const isTarget = targets.includes(sq)

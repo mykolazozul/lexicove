@@ -1,13 +1,13 @@
 // Noughts and crosses on boards of several sizes, and the "board of boards" (ultimate):
-// - classic: 3×3, three in a row; four: 6×6, four in a row; five10/15/19: five in a row on a
+// - ttt3: 3×3, three in a row; ttt4: 6×6, four in a row; five10/15/19: five in a row on a
 //   10×10, 15×15 or 19×19 board.
 // - ultimate: nine small boards in a big one. The square you play in a small board sends the
 //   other player to the small board in the same place; winning a small board takes its square of
 //   the big board, three big squares in a row win. Sent to a finished board, you may play anywhere.
 // X (side 0) moves first. Cells are numbered row by row; ultimate: board * 9 + square.
 
-export type TttVariant = 'classic' | 'four' | 'five10' | 'five15' | 'five19' | 'ultimate'
-export const TTT_VARIANTS: TttVariant[] = ['classic', 'four', 'five10', 'five15', 'five19', 'ultimate']
+export type TttVariant = 'ttt3' | 'ttt4' | 'gomoku10' | 'gomoku15' | 'gomoku19' | 'ultimate'
+export const TTT_VARIANTS: TttVariant[] = ['ttt3', 'ttt4', 'gomoku10', 'gomoku15', 'gomoku19', 'ultimate']
 
 export type TttState = {
   variant: TttVariant
@@ -28,14 +28,14 @@ export type TttState = {
 }
 
 const SHAPES: Record<Exclude<TttVariant, 'ultimate'>, { size: number; win: number }> = {
-  classic: { size: 3, win: 3 },
-  four: { size: 6, win: 4 },
-  five10: { size: 10, win: 5 },
-  five15: { size: 15, win: 5 },
-  five19: { size: 19, win: 5 },
+  ttt3: { size: 3, win: 3 },
+  ttt4: { size: 6, win: 4 },
+  gomoku10: { size: 10, win: 5 },
+  gomoku15: { size: 15, win: 5 },
+  gomoku19: { size: 19, win: 5 },
 }
 
-export function newTtt(variant: TttVariant = 'classic'): TttState {
+export function newTtt(variant: TttVariant = 'ttt3'): TttState {
   if (variant === 'ultimate') return { variant, size: 9, win: 3, cells: new Array(81).fill(''), turn: 0, last: null, line: null, winner: null, over: false, boards: new Array(9).fill(''), forced: null, moves: 0 }
   const { size, win } = SHAPES[variant]
   return { variant, size, win, cells: new Array(size * size).fill(''), turn: 0, last: null, line: null, winner: null, over: false, boards: [], forced: null, moves: 0 }
@@ -197,7 +197,7 @@ export function tttBotMove(s: TttState, level: 'easy' | 'normal' | 'hard', rando
   if (moves.length === 1) return moves[0]!
   const slip = level === 'easy' ? 0.35 : level === 'normal' ? 0.08 : 0
   if (random() < slip) return moves[Math.floor(random() * moves.length)]!
-  if (s.variant === 'classic') return perfect(s).move
+  if (s.variant === 'ttt3') return perfect(s).move
   if (s.variant === 'ultimate') {
     const depth = level === 'hard' ? 4 : level === 'normal' ? 3 : 1
     let best = moves[0]!

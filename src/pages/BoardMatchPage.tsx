@@ -7,7 +7,8 @@ import { GameArt } from '../components/board/GameArt'
 import { PersonAvatar, PersonName } from '../components/community/People'
 import { Card } from '../components/ui'
 import { BoardError, matches, type Match } from '../lib/board/matches'
-import { endBy, newSession, sideToMove, slotToMove, timeLeft, type Session } from '../lib/board/session'
+import { endBy, newSession, sideToMove, slotToMove, timeLeft, type AnyMove, type Session } from '../lib/board/session'
+import type { ShipMove } from '../lib/board/battleship'
 import { toast } from '../stores/toast'
 
 /**
@@ -20,6 +21,7 @@ export function BoardMatchPage() {
   const navigate = useNavigate()
   const [match, setMatch] = useState<Match | null | undefined>(undefined)
   const [busy, setBusy] = useState(false)
+  const [fleet, setFleet] = useState<number[][] | null>(null)
   const offset = useRef(0)
   const loading = useRef(false)
   const nudge = useRef<() => void>(() => {})
@@ -31,6 +33,7 @@ export function BoardMatchPage() {
       const next = await matches.state(id)
       if (next) offset.current = Date.parse(next.now) - Date.now()
       setMatch(next)
+      if (next?.game === 'battleship') setFleet(await matches.myFleet(id).catch(() => null))
     } catch {
       setMatch(null)
     } finally {
@@ -156,6 +159,21 @@ export function BoardMatchPage() {
     await load()
   }
 
+  /** Sea battle: the move goes to the server, which knows the other fleet. */
+  async function seaMove(move: AnyMove) {
+    const m = move as ShipMove
+    try {
+      if (m.kind === 'place') {
+        await matches.seaPlace(id, m.ships)
+        setFleet(m.ships)
+      } else await matches.seaFire(id, m.kind, m.kind === 'double' ? null : m.cell)
+      nudge.current()
+    } catch (error) {
+      toast(errorText(error), 'error')
+    }
+    await load()
+  }
+
   async function rematch() {
     if (!match) return
     const s = match.state
@@ -188,6 +206,8 @@ export function BoardMatchPage() {
       }}
       endOverride={endOverride}
       onAgain={match.status === 'done' ? () => void rematch() : undefined}
+      remote={match.game === 'battleship' ? (move) => void seaMove(move) : undefined}
+      myFleet={match.game === 'battleship' ? ((session.g as { fleets: Array<number[][] | null> }).fleets[mine.length ? (session.sides[0]!.includes(mine[0]!) ? 0 : 1) : 0] ?? fleet) : undefined}
     />
   )
 }

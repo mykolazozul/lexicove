@@ -2745,7 +2745,7 @@
       },
       "board": {
         "title": "Juegos de mesa",
-        "text": "Ajedrez, damas y dominó con varias reglas: contra el bot, dos en un dispositivo, con un amigo en línea o juntos contra el bot. Con reloj y temas."
+        "text": "Ajedrez, damas, backgammon, batalla naval, tres en raya y dominó con varias reglas: contra el bot, dos en un dispositivo, con un amigo en línea o juntos contra el bot. Con reloj y temas."
       },
       "vocab": {
         "title": "Vocabulario del libro",
@@ -2857,7 +2857,7 @@
       },
       "play": {
         "title": "Rachas, ligas y duelos",
-        "text": "Meta diaria, racha, XP, monedas y logros. Amigos en línea y sus perfiles, ligas semanales, duelos 1 contra 1 y cualquier juego juntos: hasta 6 jugadores, para ganar o en equipo hacia una meta. Y además ajedrez, damas y dominó con un amigo en línea. Avisos cuando te invitan a jugar o superan tu récord."
+        "text": "Meta diaria, racha, XP, monedas y logros. Amigos en línea y sus perfiles, ligas semanales, duelos 1 contra 1 y cualquier juego juntos: hasta 6 jugadores, para ganar o en equipo hacia una meta. Y además juegos de mesa con un amigo en línea: ajedrez, damas, backgammon, batalla naval, tres en raya y dominó. Avisos cuando te invitan a jugar o superan tu récord."
       },
       "focus": {
         "title": "Como una app: en el móvil y en el ordenador",
@@ -3866,7 +3866,12 @@
       "out": "{{name}} colocó todas sus fichas.",
       "blocked": "Nadie puede jugar: gana quien tenga menos puntos en la mano.",
       "timeout": "Se acabó el tiempo.",
-      "resigned": "El rival se rindió."
+      "resigned": "El rival se rindió.",
+      "full": "El tablero está lleno.",
+      "line": "Se formó una línea.",
+      "gammon": "Gammon: el rival no sacó ninguna ficha.",
+      "borneOff": "Todas las fichas fuera.",
+      "fleetSunk": "Toda la flota rival está hundida."
     },
     "rulesTitle": "Reglas",
     "moves": "Jugadas",
@@ -3898,6 +3903,24 @@
         "short": "Con pozo, sin pozo y «Todos cincos» con puntos. De 2 a 4 jugadores, o por parejas.",
         "about": "Forma una línea de fichas con números iguales. Gana quien coloque primero todas sus fichas.",
         "modes": "Bots · Dos en un dispositivo · Amigos en línea · Parejas · Reloj"
+      },
+      "tictactoe": {
+        "name": "Tres en raya",
+        "short": "Del clásico 3×3 a cinco en línea en 19×19, y nueve tableros en uno.",
+        "about": "Haz una línea con tus fichas antes que el rival. Seis tamaños y reglas.",
+        "modes": "Bot · Dos en un dispositivo · Amigo en línea · Cooperativo · Reloj"
+      },
+      "backgammon": {
+        "name": "Backgammon",
+        "short": "Corto con capturas y largo sin ellas. Dados, barra y salida de fichas.",
+        "about": "Lleva tus 15 fichas a casa dando la vuelta al tablero y sácalas antes que el rival.",
+        "modes": "Bot · Dos en un dispositivo · Amigo en línea · Cooperativo · Reloj"
+      },
+      "battleship": {
+        "name": "Batalla naval",
+        "short": "Clásica 10×10, rápida 8×8 y una versión con radar y disparo doble.",
+        "about": "Coloca tu flota y hunde la del rival primero. En línea, solo tú ves tu flota.",
+        "modes": "Bot · Dos en un dispositivo · Amigo en línea"
       }
     },
     "variants": {
@@ -3965,6 +3988,61 @@
         "name": "Todos cincos",
         "short": "Puntos cuando los extremos suman 5, 10, 15…",
         "rules": "Como con pozo, pero si después de tu jugada los extremos suman 5, 10, 15 o más, ganas esos puntos. Quien se queda sin fichas se lleva los puntos de las manos de los demás. Gana quien tenga más puntos."
+      },
+      "ttt3": {
+        "name": "Clásico 3×3",
+        "short": "Tres en línea en un tablero pequeño.",
+        "rules": "Tablero 3×3. Gana quien ponga primero tres fichas en línea horizontal, vertical o diagonal. Tablero lleno: empate."
+      },
+      "ttt4": {
+        "name": "4 en línea, 6×6",
+        "short": "Tablero más grande, cuatro en línea.",
+        "rules": "Tablero 6×6. Gana quien ponga primero cuatro fichas en línea en cualquier dirección."
+      },
+      "gomoku10": {
+        "name": "5 en línea, 10×10",
+        "short": "Cinco en línea en un tablero 10×10.",
+        "rules": "Tablero 10×10. Gana quien ponga primero cinco fichas en línea en cualquier dirección."
+      },
+      "gomoku15": {
+        "name": "5 en línea, 15×15",
+        "short": "El tablero clásico para cinco en línea.",
+        "rules": "Tablero 15×15. Gana quien ponga primero cinco fichas en línea en cualquier dirección."
+      },
+      "gomoku19": {
+        "name": "5 en línea, 19×19",
+        "short": "El tablero más grande, para partidas largas.",
+        "rules": "Tablero 19×19. Gana quien ponga primero cinco fichas en línea en cualquier dirección."
+      },
+      "ultimate": {
+        "name": "Nueve tableros en uno",
+        "short": "Tu jugada decide dónde juega el rival.",
+        "rules": "Un tablero grande de nueve pequeños. La casilla que juegas en un tablero pequeño envía al rival al tablero pequeño de esa misma posición. Gana un tablero pequeño y su casilla del grande es tuya; tres casillas grandes en línea ganan. Si te envían a un tablero terminado, juega donde quieras."
+      },
+      "short": {
+        "name": "Backgammon corto",
+        "short": "Se puede capturar una ficha rival sola.",
+        "rules": "Las fichas avanzan en sentidos opuestos. Una ficha rival sola puede ser capturada y va a la barra; debe volver a entrar antes de mover otra. Dos fichas protegen un punto. Los dobles se juegan cuatro veces. Con todas las fichas en casa, se sacan. Gana quien saque todas primero; si el rival no sacó ninguna, es gammon."
+      },
+      "long": {
+        "name": "Backgammon largo",
+        "short": "Sin capturas; una ficha ya ocupa un punto.",
+        "rules": "Las 15 fichas empiezan en la cabeza y avanzan en el mismo sentido. No hay capturas: no puedes caer donde haya aunque sea una ficha rival. Solo una ficha puede salir de la cabeza por turno (dos en una primera tirada de 6-6, 4-4 o 3-3). No se pueden formar seis puntos seguidos si no hay una ficha rival más allá. Gana quien saque todas primero."
+      },
+      "fleet": {
+        "name": "Clásica 10×10",
+        "short": "Un barco de cuatro, dos de tres, tres de dos y cuatro de uno.",
+        "rules": "Mar 10×10. Barcos: uno de 4 casillas, dos de 3, tres de 2 y cuatro de 1, en línea recta y sin tocarse, ni siquiera en las esquinas. Si aciertas, vuelves a disparar; un barco hundido marca las casillas de alrededor. Gana quien hunda primero toda la flota."
+      },
+      "fleetSmall": {
+        "name": "Rápida 8×8",
+        "short": "Mar y flota más pequeños para partidas cortas.",
+        "rules": "Mar 8×8. Barcos: uno de 3 casillas, dos de 2 y tres de 1. El resto como en la clásica."
+      },
+      "fleetBonus": {
+        "name": "Con bonos",
+        "short": "La clásica más un radar y un disparo doble.",
+        "rules": "Reglas clásicas, y además cada uno tiene un radar (muestra cuántas casillas de barco hay en un área de 3×3; gasta el turno) y un disparo doble (un fallo no pasa el turno)."
       }
     },
     "setup": {
@@ -3997,7 +4075,9 @@
       "invite": "Invitar",
       "start": "Empezar",
       "resume": "Tienes una partida sin terminar ({{rules}}).",
-      "resumeButton": "Continuar"
+      "resumeButton": "Continuar",
+      "first": "Disparo primero",
+      "second": "Disparo segundo"
     },
     "errors": {
       "not_friends": "En línea solo puedes jugar con amigos.",
@@ -4076,12 +4156,75 @@
         "wood": "Madera",
         "navy": "Azul marino",
         "dark": "Oscura"
+      },
+      "paper": "Papel",
+      "marks": "Fichas",
+      "sea": "Mar",
+      "papers": {
+        "notebook": "Cuaderno",
+        "chalk": "Pizarra",
+        "night": "Noche",
+        "violet": "Lexicove"
+      },
+      "markColors": {
+        "classic": "Azul y rojo",
+        "neon": "Neón",
+        "ink": "Tinta",
+        "gold": "Lexicove"
+      },
+      "seas": {
+        "ocean": "Océano",
+        "night": "Mar nocturno",
+        "paper": "Cuaderno",
+        "lagoon": "Laguna"
       }
     },
     "basics": {
       "chess": "Cómo se mueven las piezas: el rey una casilla en cualquier dirección; la dama cualquier distancia en línea recta o en diagonal; la torre en línea recta; el alfil en diagonal; el caballo en forma de L y salta sobre las piezas; el peón avanza una casilla (dos desde su inicio) y captura en diagonal. Toca una pieza para ver adónde puede ir.",
       "checkers": "Las piezas se mueven en diagonal solo por las casillas oscuras. Para capturar, salta sobre una pieza rival a la casilla libre de detrás, varias veces seguidas si puedes. Toca una pieza y luego la casilla adonde va.",
-      "dominoes": "El juego tiene 28 fichas, de 0–0 a 6–6. Empieza quien tenga el doble más alto. Toca una ficha que encaje; si encaja en los dos extremos, elige dónde ponerla."
+      "dominoes": "El juego tiene 28 fichas, de 0–0 a 6–6. Empieza quien tenga el doble más alto. Toca una ficha que encaje; si encaja en los dos extremos, elige dónde ponerla.",
+      "tictactoe": "Toca una casilla libre para poner tu ficha. Las X empiezan.",
+      "backgammon": "Pulsa Tirar los dados, luego toca una ficha y el punto resaltado adonde va. Cada dado es una jugada.",
+      "battleship": "Primero coloca tus barcos: elige uno, gíralo y toca una casilla, o pulsa Al azar. Luego dispara al mar del rival."
+    },
+    "bg": {
+      "roll": "Tirar los dados",
+      "pips": "{{side}}: faltan {{count}}",
+      "blocked": "{{side}}: sin jugada, pasa el turno"
+    },
+    "sea": {
+      "placeHint": "Elige un barco, gíralo y toca una casilla. Toca un barco para quitarlo.",
+      "mySea": "Mi flota",
+      "enemySea": "Mar rival",
+      "ships": "Barcos",
+      "across": "Horizontal",
+      "down": "Vertical",
+      "random": "Al azar",
+      "clear": "Borrar",
+      "ready": "Listo",
+      "waitingPlace": "Esperando a que el rival coloque sus barcos…",
+      "radar_one": "Radar ({{count}})",
+      "radar_many": "Radar ({{count}})",
+      "radar_other": "Radar ({{count}})",
+      "double_one": "Disparo doble ({{count}})",
+      "double_many": "Disparo doble ({{count}})",
+      "double_other": "Disparo doble ({{count}})",
+      "doubleOn": "Disparo doble activado",
+      "radarHint": "Toca una casilla: el radar muestra los barcos del área de 3×3 a su alrededor.",
+      "showSea": "Mostrar mi mar",
+      "fleet1": "Flota 1",
+      "fleet2": "Flota 2",
+      "result": {
+        "m": "{{cell}}: agua",
+        "h": "{{cell}}: ¡tocado!",
+        "s": "{{cell}}: ¡hundido!"
+      },
+      "legend": {
+        "miss": "Agua",
+        "wounded": "Tocado",
+        "sunk": "Hundido",
+        "around": "Vacío junto a un hundido"
+      }
     }
   }
 }

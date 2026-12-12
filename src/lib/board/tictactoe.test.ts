@@ -5,14 +5,14 @@ const play = (s: TttState, ...cells: number[]) => cells.reduce((acc, c) => playT
 
 describe('noughts and crosses', () => {
   it('three in a row wins on 3×3, a full board is a draw', () => {
-    const won = play(newTtt('classic'), 0, 3, 1, 4, 2)
+    const won = play(newTtt('ttt3'), 0, 3, 1, 4, 2)
     expect(won).toMatchObject({ over: true, winner: 0, line: [0, 1, 2] })
-    const draw = play(newTtt('classic'), 0, 1, 2, 4, 3, 5, 7, 6, 8)
+    const draw = play(newTtt('ttt3'), 0, 1, 2, 4, 3, 5, 7, 6, 8)
     expect(draw).toMatchObject({ over: true, winner: null })
   })
 
   it('five in a row on a 15×15 board, diagonals too', () => {
-    const s = newTtt('five15')
+    const s = newTtt('gomoku15')
     const d = (i: number) => i * 15 + i
     const won = play(s, d(0), 100, d(1), 101, d(2), 102, d(3), 103, d(4))
     expect(won.winner).toBe(0)
@@ -31,11 +31,11 @@ describe('noughts and crosses', () => {
 
   it('the bot never loses at 3×3 and blocks five in a row', () => {
     // Perfect play against itself is always a draw.
-    let s = newTtt('classic')
+    let s = newTtt('ttt3')
     while (!s.over) s = playTtt(s, tttBotMove(s, 'hard'))
     expect(s.winner).toBeNull()
     // O must block X's open four.
-    const big = play(newTtt('five15'), 7 * 15 + 3, 0, 7 * 15 + 4, 1, 7 * 15 + 5, 2, 7 * 15 + 6)
+    const big = play(newTtt('gomoku15'), 7 * 15 + 3, 0, 7 * 15 + 4, 1, 7 * 15 + 5, 2, 7 * 15 + 6)
     expect([7 * 15 + 2, 7 * 15 + 7]).toContain(tttBotMove(big, 'hard', () => 0.5))
   })
 

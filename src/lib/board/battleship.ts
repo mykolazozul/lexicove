@@ -1,15 +1,15 @@
 // Sea battle for Lexicove's board games.
-// - classic: 10×10, ships of 4, 3, 3, 2, 2, 2, 1, 1, 1, 1 squares.
-// - small: 8×8, ships of 3, 2, 2, 1, 1, 1: a quick game.
-// - bonus: the classic fleet, plus one radar (shows how many ship squares are in a 3×3 area; it
+// - fleet: 10×10, ships of 4, 3, 3, 2, 2, 2, 1, 1, 1, 1 squares.
+// - fleetSmall: 8×8, ships of 3, 2, 2, 1, 1, 1: a quick game.
+// - fleetBonus: the classic fleet, plus one radar (shows how many ship squares are in a 3×3 area; it
 //   takes the turn) and one double shot (a miss doesn't end the turn once).
 // Ships stand in straight lines and never touch, not even at a corner. A hit shoots again;
 // a sunk ship's neighbouring squares are marked as empty. Sinking the whole fleet wins.
 // Online, each fleet stays on the server (supabase/migrations/…_board_more_games.sql), which
 // answers every shot; this file plays the same rules on one device or against the bot.
 
-export type ShipVariant = 'classic' | 'small' | 'bonus'
-export const SHIP_VARIANTS: ShipVariant[] = ['classic', 'small', 'bonus']
+export type ShipVariant = 'fleet' | 'fleetSmall' | 'fleetBonus'
+export const SHIP_VARIANTS: ShipVariant[] = ['fleet', 'fleetSmall', 'fleetBonus']
 
 export type Side = 0 | 1
 export type Fleet = number[][]
@@ -22,7 +22,7 @@ export type ShipState = {
   fleets: [Fleet | null, Fleet | null]
   placed: [boolean, boolean]
   turn: Side
-  /** What each side has fired at the other's sea: '' not yet, 'm' miss, 'h' hit, 's' sunk. */
+  /** What each side has fired at the other's sea: '' not yet, 'm' miss, 'h' hit, 's' sunk, 'a' around a sunk ship (no shot, but nothing can be there). */
   shots: [string[], string[]]
   /** The enemy ships each side has sunk. */
   sunk: [Fleet, Fleet]
@@ -36,13 +36,13 @@ export type ShipState = {
 }
 
 export function shapeOf(variant: ShipVariant): { size: number; ships: number[] } {
-  return variant === 'small' ? { size: 8, ships: [3, 2, 2, 1, 1, 1] } : { size: 10, ships: [4, 3, 3, 2, 2, 2, 1, 1, 1, 1] }
+  return variant === 'fleetSmall' ? { size: 8, ships: [3, 2, 2, 1, 1, 1] } : { size: 10, ships: [4, 3, 3, 2, 2, 2, 1, 1, 1, 1] }
 }
 
-export function newBattleship(variant: ShipVariant = 'classic'): ShipState {
+export function newBattleship(variant: ShipVariant = 'fleet'): ShipState {
   const { size } = shapeOf(variant)
   const empty = () => new Array(size * size).fill('')
-  const bonus = variant === 'bonus' ? { radar: 1, double: 1 } : { radar: 0, double: 0 }
+  const bonus = variant === 'fleetBonus' ? { radar: 1, double: 1 } : { radar: 0, double: 0 }
   return { variant, size, phase: 'place', fleets: [null, null], placed: [false, false], turn: 0, shots: [empty(), empty()], sunk: [[], []], bonus: [{ ...bonus }, { ...bonus }], scans: [[], []], extra: 0, winner: null, last: null, moves: 0 }
 }
 
@@ -161,7 +161,7 @@ export function playShips(s: ShipState, move: ShipMove): ShipState {
     if (ship.every((c) => shots[me][c] === 'h' || shots[me][c] === 's')) {
       result = 's'
       for (const c of ship) shots[me][c] = 's'
-      for (const c of around(ship, s.size)) if (!shots[me][c]) shots[me][c] = 'm'
+      for (const c of around(ship, s.size)) if (!shots[me][c]) shots[me][c] = 'a'
       sunk[me].push(ship)
     }
   }
@@ -189,7 +189,7 @@ function heat(s: ShipState, me: Side): number[] {
     for (let start = 0; start < s.size * s.size; start++) {
       for (const across of length === 1 ? [true] : [true, false]) {
         const cells = shipAt(start, length, across, s.size)
-        if (!cells || cells.some((c) => shot[c] === 'm' || shot[c] === 's')) continue
+        if (!cells || cells.some((c) => shot[c] === 'm' || shot[c] === 's' || shot[c] === 'a')) continue
         const covers = cells.filter((c) => shot[c] === 'h').length
         const weight = hits.length ? (covers ? 1 + covers * 40 : 0.2) : 1
         for (const c of cells) if (!shot[c]) map[c] += weight

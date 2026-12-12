@@ -47,6 +47,31 @@ export const TABLES = {
 } as const
 export type TableTheme = keyof typeof TABLES
 
+/** Noughts and crosses: the paper (background, grid lines) and the marks' colours (X, O). */
+export const PAPERS = {
+  notebook: { bg: '#fbfaf5', line: '#b9cfe8', grid: '#5b6b80' },
+  chalk: { bg: '#24392f', line: '#4f6b5c', grid: '#e8efe9' },
+  night: { bg: '#1c1d24', line: '#33343f', grid: '#9a9db0' },
+  violet: { bg: '#f1ecff', line: '#d6cbfb', grid: '#6a51c9' },
+} as const
+export type Paper = keyof typeof PAPERS
+export const MARKS = {
+  classic: { x: '#2f6fe0', o: '#e5484d' },
+  neon: { x: '#22d3ee', o: '#f472b6' },
+  ink: { x: '#1d1d22', o: '#1d1d22' },
+  gold: { x: '#7c5cd6', o: '#e0a50f' },
+} as const
+export type Marks = keyof typeof MARKS
+
+/** Sea battle: the water, its grid, and the ships. */
+export const SEAS = {
+  ocean: { water: '#dcecfb', grid: '#9fc2e6', ship: '#43597a', hit: '#e5484d', miss: '#5a7da3' },
+  night: { water: '#14223a', grid: '#2a3f63', ship: '#8aa4cc', hit: '#ff6b6b', miss: '#6c86ad' },
+  paper: { water: '#fbfaf5', grid: '#b9cfe8', ship: '#3a3f4b', hit: '#d13438', miss: '#5b6b80' },
+  lagoon: { water: '#d6f5ef', grid: '#8fd3c5', ship: '#2c6e63', hit: '#e5484d', miss: '#3f8f81' },
+} as const
+export type Sea = keyof typeof SEAS
+
 type Look = {
   board: BoardTheme
   chessSet: ChessSet
@@ -55,12 +80,15 @@ type Look = {
   table: TableTheme
   hints: boolean
   coords: boolean
+  paper: Paper
+  marks: Marks
+  sea: Sea
   set: (look: Partial<Omit<Look, 'set'>>) => void
 }
 
 export const useBoardLook = create<Look>()(
   persist(
-    (set) => ({ board: 'wood', chessSet: 'solid', discs: 'classic', tiles: 'ivory', table: 'felt', hints: true, coords: true, set: (look) => set(look) }),
+    (set) => ({ board: 'wood', chessSet: 'solid', discs: 'classic', tiles: 'ivory', table: 'felt', hints: true, coords: true, paper: 'notebook', marks: 'classic', sea: 'ocean', set: (look) => set(look) }),
     { name: 'lexicove-board-look' },
   ),
 )

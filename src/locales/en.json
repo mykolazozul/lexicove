@@ -2735,7 +2735,7 @@
       },
       "board": {
         "title": "Board games",
-        "text": "Chess, draughts and dominoes with several rule sets: against the bot, two on one device, with a friend online, or together against the bot. With clocks and themes."
+        "text": "Chess, draughts, backgammon, sea battle, noughts and crosses and dominoes with several rule sets: against the bot, two on one device, with a friend online, or together against the bot. With clocks and themes."
       },
       "vocab": {
         "title": "Book vocabulary",
@@ -2847,7 +2847,7 @@
       },
       "play": {
         "title": "Streaks, leagues and duels",
-        "text": "A daily goal, a streak flame, XP, coins and achievements. Friends shown online and their profiles, weekly leagues, 1-on-1 duels and any game together: up to 6 players, to win or as a team towards one goal. Plus chess, draughts and dominoes with a friend online. Alerts when you’re invited to play or your record is beaten."
+        "text": "A daily goal, a streak flame, XP, coins and achievements. Friends shown online and their profiles, weekly leagues, 1-on-1 duels and any game together: up to 6 players, to win or as a team towards one goal. Plus board games with a friend online: chess, draughts, backgammon, sea battle, noughts and crosses and dominoes. Alerts when you’re invited to play or your record is beaten."
       },
       "focus": {
         "title": "Like an app: on your phone and computer",
@@ -3849,7 +3849,12 @@
       "out": "{{name}} played all their tiles.",
       "blocked": "Nobody can play: the fewest pips in hand win.",
       "timeout": "Time ran out.",
-      "resigned": "The other side resigned."
+      "resigned": "The other side resigned.",
+      "full": "The board is full.",
+      "line": "A line is made.",
+      "gammon": "Gammon: the other side bore off nothing.",
+      "borneOff": "Every checker is borne off.",
+      "fleetSunk": "The whole enemy fleet is sunk."
     },
     "rulesTitle": "Rules",
     "moves": "Moves",
@@ -3881,6 +3886,24 @@
         "short": "Draw, block and All Fives with points. Two to four players, or in pairs.",
         "about": "Build a line of tiles with matching numbers. Whoever plays all their tiles first wins.",
         "modes": "Bots · Two on one device · Friends online · Pairs · Clock"
+      },
+      "tictactoe": {
+        "name": "Noughts and crosses",
+        "short": "From classic 3×3 to five in a row on 19×19, and nine boards in one.",
+        "about": "Make a line of your marks before the other player. Six board sizes and rule sets.",
+        "modes": "Bot · Two on one device · Friend online · Co-op · Clock"
+      },
+      "backgammon": {
+        "name": "Backgammon",
+        "short": "Short with hitting and long without. Dice, the bar and bearing off.",
+        "about": "Bring all 15 checkers home round the board and bear them off before the other side.",
+        "modes": "Bot · Two on one device · Friend online · Co-op · Clock"
+      },
+      "battleship": {
+        "name": "Sea battle",
+        "short": "Classic 10×10, quick 8×8 and a version with radar and a double shot.",
+        "about": "Place your fleet and sink the other one first. Online, only you see your fleet.",
+        "modes": "Bot · Two on one device · Friend online"
       }
     },
     "variants": {
@@ -3948,6 +3971,61 @@
         "name": "All Fives",
         "short": "Points when the ends add up to 5, 10, 15…",
         "rules": "As Draw, but when the open ends add up to 5, 10, 15 or more after your play, you score that many. Whoever goes out takes the pips left in the others' hands. Most points wins."
+      },
+      "ttt3": {
+        "name": "Classic 3×3",
+        "short": "Three in a row on a small board.",
+        "rules": "A 3×3 board. Whoever first puts three marks in a row across, down or diagonally wins. A full board is a draw."
+      },
+      "ttt4": {
+        "name": "4 in a row, 6×6",
+        "short": "A bigger board, four in a row to win.",
+        "rules": "A 6×6 board. Whoever first puts four marks in a row any way wins."
+      },
+      "gomoku10": {
+        "name": "5 in a row, 10×10",
+        "short": "Five in a row on a 10×10 board.",
+        "rules": "A 10×10 board. Whoever first puts five marks in a row any way wins."
+      },
+      "gomoku15": {
+        "name": "5 in a row, 15×15",
+        "short": "The classic board for five in a row.",
+        "rules": "A 15×15 board. Whoever first puts five marks in a row any way wins."
+      },
+      "gomoku19": {
+        "name": "5 in a row, 19×19",
+        "short": "The biggest board, for long games.",
+        "rules": "A 19×19 board. Whoever first puts five marks in a row any way wins."
+      },
+      "ultimate": {
+        "name": "Nine boards in one",
+        "short": "Your move decides where the other player goes.",
+        "rules": "A big board of nine small ones. The square you play in a small board sends the other player to the small board in the same place. Win a small board and its square on the big board is yours; three big squares in a row win. Sent to a finished board, play anywhere."
+      },
+      "short": {
+        "name": "Short backgammon",
+        "short": "A lone enemy checker can be hit.",
+        "rules": "The checkers travel towards each other. A lone enemy checker can be hit and goes to the bar; it must come back in before anything else moves. Two checkers hold a point. Doubles play four times. With every checker home, bear them off. First to bear off all wins; if the other side bore off none, it's a gammon."
+      },
+      "long": {
+        "name": "Long backgammon",
+        "short": "No hitting; a single checker holds a point.",
+        "rules": "All 15 checkers start on the head and travel round the same way. No hitting: you can't land where even one enemy checker stands. Only one checker may leave the head per turn (two on a first roll of 6-6, 4-4 or 3-3). Six points in a row may not be built unless an enemy checker is past them. First to bear off all wins."
+      },
+      "fleet": {
+        "name": "Classic 10×10",
+        "short": "One ship of four, two of three, three of two, four of one.",
+        "rules": "A 10×10 sea. Ships: one of 4 squares, two of 3, three of 2 and four of 1, in straight lines and never touching, not even at a corner. A hit shoots again; a sunk ship marks the squares around it. Sink the whole fleet first to win."
+      },
+      "fleetSmall": {
+        "name": "Quick 8×8",
+        "short": "A smaller sea and fleet for short games.",
+        "rules": "An 8×8 sea. Ships: one of 3 squares, two of 2 and three of 1. Otherwise as the classic."
+      },
+      "fleetBonus": {
+        "name": "With bonuses",
+        "short": "The classic plus a radar and a double shot.",
+        "rules": "Classic rules, plus each side has a radar (shows how many ship squares are in a 3×3 area; it takes the turn) and a double shot (one miss doesn't pass the turn)."
       }
     },
     "setup": {
@@ -3979,7 +4057,9 @@
       "invite": "Invite",
       "start": "Start",
       "resume": "You have an unfinished game ({{rules}}).",
-      "resumeButton": "Continue"
+      "resumeButton": "Continue",
+      "first": "I fire first",
+      "second": "I fire second"
     },
     "errors": {
       "not_friends": "You can only play friends online.",
@@ -4057,12 +4137,73 @@
         "wood": "Wood",
         "navy": "Navy",
         "dark": "Dark"
+      },
+      "paper": "Paper",
+      "marks": "Marks",
+      "sea": "Sea",
+      "papers": {
+        "notebook": "Notebook",
+        "chalk": "Chalkboard",
+        "night": "Night",
+        "violet": "Lexicove"
+      },
+      "markColors": {
+        "classic": "Blue and red",
+        "neon": "Neon",
+        "ink": "Ink",
+        "gold": "Lexicove"
+      },
+      "seas": {
+        "ocean": "Ocean",
+        "night": "Night sea",
+        "paper": "Notebook",
+        "lagoon": "Lagoon"
       }
     },
     "basics": {
       "chess": "How the pieces move: the king one square any way; the queen any distance straight or diagonally; the rook straight; the bishop diagonally; the knight in an L, jumping over pieces; the pawn one square forward (two from its start) and takes diagonally. Tap a piece to see where it can go.",
       "checkers": "Pieces move diagonally on the dark squares only. To take, jump over an opponent’s piece to the free square behind it, several times in a row if you can. Tap a piece, then the square it goes to.",
-      "dominoes": "The set has 28 tiles, from 0–0 to 6–6. Whoever holds the highest double starts. Tap a tile that fits; if it fits both ends, choose where it goes."
+      "dominoes": "The set has 28 tiles, from 0–0 to 6–6. Whoever holds the highest double starts. Tap a tile that fits; if it fits both ends, choose where it goes.",
+      "tictactoe": "Tap a free square to put your mark there. X moves first.",
+      "backgammon": "Press Roll the dice, then tap a checker and the highlighted point it goes to. Each die is a move of its own.",
+      "battleship": "First place your ships: pick one, turn it and tap a square, or press Random. Then fire at the other sea."
+    },
+    "bg": {
+      "roll": "Roll the dice",
+      "pips": "{{side}}: {{count}} to go",
+      "blocked": "{{side}}: no move, the turn passes"
+    },
+    "sea": {
+      "placeHint": "Pick a ship, turn it and tap a square. Tap a ship to take it away.",
+      "mySea": "My fleet",
+      "enemySea": "Enemy sea",
+      "ships": "Ships",
+      "across": "Across",
+      "down": "Down",
+      "random": "Random",
+      "clear": "Clear",
+      "ready": "Ready",
+      "waitingPlace": "Waiting for the other side to place their ships…",
+      "radar_one": "Radar ({{count}})",
+      "radar_other": "Radar ({{count}})",
+      "double_one": "Double shot ({{count}})",
+      "double_other": "Double shot ({{count}})",
+      "doubleOn": "Double shot on",
+      "radarHint": "Tap a square: the radar shows ships in the 3×3 area around it.",
+      "showSea": "Show my sea",
+      "fleet1": "Fleet 1",
+      "fleet2": "Fleet 2",
+      "result": {
+        "m": "{{cell}}: miss",
+        "h": "{{cell}}: hit!",
+        "s": "{{cell}}: sunk!"
+      },
+      "legend": {
+        "miss": "Miss",
+        "wounded": "Hit",
+        "sunk": "Sunk",
+        "around": "Empty next to a sunk ship"
+      }
     }
   }
 }

@@ -60,6 +60,15 @@ export const matches = {
   state: (id: string) => call<Match | null>('board_state', { p_match: id }),
   invites: () => call<BoardInvite[]>('board_invites'),
   mine: () => call<MyMatch[]>('board_mine'),
+  /** Sea battle: my fleet goes to the server, and every shot is answered there. */
+  seaPlace: (id: string, fleet: number[][]) => call<void>('sea_place', { p_match: id, p_fleet: fleet }),
+  seaFire: (id: string, kind: 'fire' | 'radar' | 'double', cell: number | null) => call<string>('sea_fire', { p_match: id, p_kind: kind, p_cell: cell }),
+  /** My own fleet in a sea battle (nobody else can read it). */
+  async myFleet(id: string): Promise<number[][] | null> {
+    if (!supabase) return null
+    const { data } = await supabase.from('board_secrets').select('fleet').eq('match', id).maybeSingle()
+    return (data?.fleet as number[][] | undefined) ?? null
+  },
 
   /** Calls back whenever the match changes; the mover also nudges the others over the socket at once. */
   watch(id: string, onChange: () => void): { stop: () => void; nudge: () => void } {

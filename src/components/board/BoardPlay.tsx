@@ -13,11 +13,17 @@ import type { PublicCard } from '../../lib/community'
 import type { ChessMove, ChessState } from '../../lib/board/chess'
 import type { CheckersMove, CheckersState } from '../../lib/board/checkers'
 import type { DominoMove, DominoState } from '../../lib/board/dominoes'
-import { BOARD_THEMES, CHESS_SETS, DISC_COLORS, TABLES, TILE_SKINS, knock, useBoardLook, type BoardTheme, type DiscColor, type TableTheme, type TileSkin } from '../../lib/board/look'
+import type { TttState } from '../../lib/board/tictactoe'
+import type { BgMove, BgState } from '../../lib/board/backgammon'
+import type { Fleet, ShipMove, ShipState } from '../../lib/board/battleship'
+import { BOARD_THEMES, CHESS_SETS, DISC_COLORS, MARKS, PAPERS, SEAS, TABLES, TILE_SKINS, knock, useBoardLook, type BoardTheme, type DiscColor, type Marks, type Paper, type Sea, type TableTheme, type TileSkin } from '../../lib/board/look'
 import { apply, botMove, endBy, sideToMove, slotToMove, timeLeft, type AnyMove, type End, type Session } from '../../lib/board/session'
 import { ChessView } from './ChessView'
 import { CheckersView } from './CheckersView'
 import { DominoView } from './DominoView'
+import { TttView, Mark } from './TttView'
+import { BackgammonView } from './BackgammonView'
+import { BattleshipView } from './BattleshipView'
 import { ChessPiece, Disc, DominoTile } from './Pieces'
 
 export type Seat = { name: string; card?: PublicCard | null; bot?: boolean }
@@ -49,6 +55,8 @@ export function BoardPlay({
   endOverride,
   now: nowOf = Date.now,
   title,
+  remote,
+  myFleet,
 }: {
   session: Session
   seats: Seat[]
@@ -62,6 +70,10 @@ export function BoardPlay({
   endOverride?: End | null
   now?: () => number
   title: string
+  /** Online sea battle: moves go to the server, which knows the other fleet. */
+  remote?: (move: AnyMove) => void
+  /** Online sea battle: my own fleet, which the shared state doesn't carry. */
+  myFleet?: Fleet | null
 }) {
   const { t } = useTranslation()
   const [looking, setLooking] = useState(false)
@@ -82,23 +94,36 @@ export function BoardPlay({
 
   // Which side of the board faces me: the side my first seat plays.
   const mySide = session.sides.findIndex((members) => members.some((slot) => me.includes(slot)))
-  const flipped = session.game !== 'dominoes' && mySide === 1
+  const flipped = (session.game === 'chess' || session.game === 'checkers') && mySide === 1
 
   // Friends sharing this device take turns at the dominoes: the next one's hand stays hidden
   // until they say they're ready.
   const localHumans = controls.filter((slot) => !bots.includes(slot))
   const domino = session.game === 'dominoes'
+  const sea = session.game === 'battleship'
+  // Games with something hidden from the other player: a domino hand, a fleet.
+  const secret = domino || sea
   const handSeat = domino ? (localHumans.includes(turnSlot) ? turnSlot : (localHumans[0] ?? 0)) : 0
-  const curtain = domino && localHumans.length > 1 && myTurn && shown !== turnSlot
+  const curtain = secret && localHumans.length > 1 && myTurn && shown !== turnSlot
+  // At sea: the side whose fleet this screen shows (on one device, whoever's turn it is).
+  const seaSide = (localHumans.length > 1 ? side : Math.max(0, mySide)) as 0 | 1
 
   function play(move: AnyMove) {
+    if (remote) {
+      knock('move')
+      return remote(move)
+    }
     const next = apply(session, move, nowOf())
     const takes =
       session.game === 'chess'
         ? Boolean((session.g as ChessState).board[(move as ChessMove).to]) || ((next.g as ChessState).history.at(-1) ?? '').includes('x')
         : session.game === 'checkers'
           ? (move as CheckersMove).taken.length > 0
-          : false
+          : session.game === 'battleship'
+            ? (next.g as ShipState).last?.result === 'h' || (next.g as ShipState).last?.result === 's'
+            : session.game === 'backgammon'
+              ? (next.g as BgState).bar.some((n, i) => n > (session.g as BgState).bar[i]!)
+              : false
     knock(next.end ? 'end' : takes ? 'take' : 'move')
     onChange(next)
   }
@@ -111,7 +136,7 @@ export function BoardPlay({
   // The bot's move, after a short pause so it can be followed.
   useEffect(() => {
     if (!thinking) return
-    const timer = setTimeout(() => play(botMove(session)), domino ? 750 : 450)
+    const timer = setTimeout(() => play(botMove(session)), domino || sea ? 750 : session.game === 'backgammon' ? 650 : 450)
     return () => clearTimeout(timer)
   }, [session, thinking]) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -134,7 +159,7 @@ export function BoardPlay({
 
   const sideName = (s: number) => {
     if (domino) return seats[s]?.name ?? ''
-    const color = t(s === 0 ? 'tabletop.white' : 'tabletop.black')
+    const color = session.game === 'tictactoe' ? (s === 0 ? '✕' : '◯') : sea ? t(s === 0 ? 'tabletop.sea.fleet1' : 'tabletop.sea.fleet2') : t(s === 0 ? 'tabletop.white' : 'tabletop.black')
     const names = session.sides[s]!.map((slot) => seats[slot]?.name ?? '').join(' + ')
     return `${names} · ${color}`
   }
@@ -154,7 +179,7 @@ export function BoardPlay({
     const active = !end && side === s
     const left = timeLeft(session, s, tick)
     return (
-      <div className={cx('flex items-center gap-3 rounded-control border px-3 py-2 transition-colors', active ? 'border-accent bg-accent/10' : 'border-line bg-surface')}>
+      <div className={cx('flex h-14 items-center gap-3 rounded-control border px-3 transition-colors', active ? 'border-accent bg-accent/10' : 'border-line bg-surface')}>
         <div className="flex -space-x-2">
           {slots.map((slot) => {
             const seat = seats[slot]
@@ -169,10 +194,12 @@ export function BoardPlay({
         </div>
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-semibold">{sideName(s)}</p>
-          {active && slots.length > 1 && <p className="truncate text-xs text-accent">{t('tabletop.turnOf', { name: seats[turnSlot]?.name })}</p>}
-          {active && thinking && <p className="text-xs text-muted">{t('tabletop.thinking')}</p>}
+          {/* The second line is always there (empty when there's nothing to say), so the bar never changes height. */}
+          <p className={cx('h-4 truncate text-xs leading-4', thinking ? 'text-muted' : 'text-accent')}>
+            {active && thinking ? t('tabletop.thinking') : active && slots.length > 1 ? t('tabletop.turnOf', { name: seats[turnSlot]?.name }) : ''}
+          </p>
         </div>
-        {session.game !== 'dominoes' && <Material session={session} side={s} />}
+        {(session.game === 'chess' || session.game === 'checkers') && <Material session={session} side={s} />}
         {session.clock && (
           <span className={cx('rounded-md px-2 py-1 font-mono text-sm font-bold tabular-nums', active ? (left < 10_000 ? 'bg-danger text-white' : 'bg-fg text-bg') : 'bg-elevated text-muted')}>
             {clockText(left)}
@@ -186,7 +213,30 @@ export function BoardPlay({
   if (session.game === 'chess')
     board = <ChessView state={session.g as ChessState} prev={prev.current && prev.current.game === 'chess' ? (prev.current.g as ChessState) : null} flipped={flipped} canMove={myTurn} onMove={play} />
   else if (session.game === 'checkers') board = <CheckersView state={session.g as CheckersState} flipped={flipped} canMove={myTurn} onMove={play} />
-  else
+  else if (session.game === 'tictactoe') board = <TttView state={session.g as TttState} canMove={myTurn} onMove={play} />
+  else if (session.game === 'backgammon') board = <BackgammonView state={session.g as BgState} canMove={myTurn} onMove={(m: BgMove) => play(m)} />
+  else if (sea) {
+    const g = session.g as ShipState
+    // Placing ships: on one device each side places in turn; online I place mine whenever.
+    const placing = g.phase === 'place'
+    const mySeaSide = placing && remote ? (Math.max(0, mySide) as 0 | 1) : seaSide
+    const canAct = placing ? (remote ? !g.placed[mySeaSide] && !end : myTurn && !curtain) : myTurn && !curtain
+    board = (
+      <div className="relative">
+        <BattleshipView state={g} seat={mySeaSide} fleet={myFleet !== undefined ? myFleet : g.fleets[mySeaSide]} canMove={canAct} onMove={(m: ShipMove) => play(m)} />
+        {curtain && (
+          <div className="absolute inset-0 z-10 grid min-h-64 place-items-center rounded-card bg-bg/95 backdrop-blur">
+            <div className="flex flex-col items-center gap-3 text-center">
+              <p className="font-display text-xl font-semibold">{t('tabletop.passDevice', { name: seats[turnSlot]?.name })}</p>
+              <button type="button" className="btn btn-primary" onClick={() => setShown(turnSlot)}>
+                {t('tabletop.sea.showSea')}
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+    )
+  } else
     board = (
       <div className="relative">
         <DominoView state={session.g as DominoState} seat={handSeat} names={seats.map((s) => s.name)} canMove={myTurn && !curtain} onMove={(m: DominoMove) => play(m)} />
@@ -209,12 +259,16 @@ export function BoardPlay({
 
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-4">
-      <div className="flex items-center gap-2">
-        <Link to="/games?tab=board" className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-fg">
-          <ArrowLeft className="size-4" />
-          {t('tabletop.allGames')}
+      {/* On a phone: an arrow back, the game's name over its rules, and three round buttons. */}
+      <div className="flex items-center gap-1 sm:gap-2">
+        <Link to="/games?tab=board" aria-label={t('tabletop.allGames')} title={title} className="inline-flex size-9 shrink-0 items-center justify-center gap-1.5 rounded-full text-sm text-muted hover:bg-surface hover:text-fg sm:w-auto sm:px-2">
+          <ArrowLeft className="size-5 sm:size-4" />
+          <span className="hidden sm:inline">{t('tabletop.allGames')}</span>
         </Link>
-        <h1 className="min-w-0 flex-1 truncate text-center font-display text-lg font-semibold">{title}</h1>
+        <h1 className="min-w-0 flex-1 text-center leading-tight">
+          <span className="block truncate font-display text-base font-semibold sm:text-lg">{t(`tabletop.games.${session.game}.name`)}</span>
+          <span className="block truncate text-xs text-muted">{t(`tabletop.variants.${session.variant}.name`)}</span>
+        </h1>
         <button type="button" className="grid size-9 place-items-center rounded-full text-muted hover:bg-surface hover:text-fg" onClick={() => setReading(true)} aria-label={t('tabletop.rulesTitle')} title={t('tabletop.rulesTitle')}>
           <Info className="size-5" />
         </button>
@@ -238,7 +292,14 @@ export function BoardPlay({
 
       <div className={cx('grid gap-4', session.game === 'chess' && 'lg:grid-cols-[minmax(0,40rem)_minmax(16rem,1fr)] lg:items-start')}>
         {/* The board fits the screen's height too, with the two player bars above and below it. */}
-        <div className={cx('flex flex-col gap-3', !domino && 'mx-auto w-full max-w-[min(40rem,calc(100dvh-21rem))] min-w-[min(100%,18rem)] lg:max-w-[min(40rem,calc(100dvh-15rem))]')}>
+        <div
+          className={cx(
+            'flex flex-col gap-3',
+            (session.game === 'chess' || session.game === 'checkers' || session.game === 'tictactoe') && 'mx-auto w-full max-w-[min(40rem,calc(100dvh-21rem))] min-w-[min(100%,18rem)] lg:max-w-[min(40rem,calc(100dvh-15rem))]',
+            session.game === 'backgammon' && 'mx-auto w-full max-w-[min(56rem,calc((100dvh-20rem)*1.3))] min-w-[min(100%,20rem)]',
+            sea && 'mx-auto w-full max-w-4xl',
+          )}
+        >
           {top !== null && playerBar(top)}
           {domino && session.clock && (
             <div className="flex flex-wrap justify-center gap-2">
@@ -375,7 +436,7 @@ export function LookModal({ open, onClose, game }: { open: boolean; onClose: () 
   return (
     <Modal open={open} onClose={onClose} title={t('tabletop.look.title')}>
       <div className="flex flex-col gap-5">
-        {game !== 'dominoes' && (
+        {(game === 'chess' || game === 'checkers' || game === 'backgammon') && (
           <section>
             <h3 className="mb-2 text-sm font-semibold">{t('tabletop.look.board')}</h3>
             <div className="flex flex-wrap gap-2">
@@ -415,7 +476,7 @@ export function LookModal({ open, onClose, game }: { open: boolean; onClose: () 
             </div>
           </section>
         )}
-        {game === 'checkers' && (
+        {(game === 'checkers' || game === 'backgammon') && (
           <section>
             <h3 className="mb-2 text-sm font-semibold">{t('tabletop.look.discs')}</h3>
             <div className="flex flex-wrap gap-2">
@@ -432,6 +493,76 @@ export function LookModal({ open, onClose, game }: { open: boolean; onClose: () 
                   () => look.set({ discs: id }),
                   t(`tabletop.look.discColors.${id}`),
                 ),
+              )}
+            </div>
+          </section>
+        )}
+        {game === 'tictactoe' && (
+          <>
+            <section>
+              <h3 className="mb-2 text-sm font-semibold">{t('tabletop.look.paper')}</h3>
+              <div className="flex flex-wrap gap-2">
+                {(Object.keys(PAPERS) as Paper[]).map((id) =>
+                  swatch(
+                    look.paper === id,
+                    <span className="grid size-10 grid-cols-2 gap-px overflow-hidden rounded-md" style={{ background: PAPERS[id].grid }}>
+                      {[0, 1, 2, 3].map((k) => (
+                        <span key={k} style={{ background: PAPERS[id].bg }} />
+                      ))}
+                    </span>,
+                    () => look.set({ paper: id }),
+                    t(`tabletop.look.papers.${id}`),
+                  ),
+                )}
+              </div>
+            </section>
+            <section>
+              <h3 className="mb-2 text-sm font-semibold">{t('tabletop.look.marks')}</h3>
+              <div className="flex flex-wrap gap-2">
+                {(Object.keys(MARKS) as Marks[]).map((id) =>
+                  swatch(
+                    look.marks === id,
+                    <span className="flex gap-1 rounded-md p-1" style={{ background: PAPERS[look.paper].bg }}>
+                      <span className="size-7">
+                        <Mark kind="x" fresh={false} color={MARKS[id].x} />
+                      </span>
+                      <span className="size-7">
+                        <Mark kind="o" fresh={false} color={MARKS[id].o} />
+                      </span>
+                    </span>,
+                    () => look.set({ marks: id }),
+                    t(`tabletop.look.markColors.${id}`),
+                  ),
+                )}
+              </div>
+            </section>
+          </>
+        )}
+        {game === 'battleship' && (
+          <section>
+            <h3 className="mb-2 text-sm font-semibold">{t('tabletop.look.sea')}</h3>
+            <div className="flex flex-wrap gap-2">
+              {(Object.keys(SEAS) as Sea[]).map((id) =>
+                swatch(
+                  look.sea === id,
+                  <span className="grid size-10 grid-cols-3 gap-px overflow-hidden rounded-md" style={{ background: SEAS[id].grid }}>
+                    {[0, 1, 2, 3, 4, 5, 6, 7, 8].map((k) => (
+                      <span key={k} style={{ background: k === 4 || k === 5 ? SEAS[id].ship : SEAS[id].water }} />
+                    ))}
+                  </span>,
+                  () => look.set({ sea: id }),
+                  t(`tabletop.look.seas.${id}`),
+                ),
+              )}
+            </div>
+          </section>
+        )}
+        {game === 'backgammon' && (
+          <section>
+            <h3 className="mb-2 text-sm font-semibold">{t('tabletop.look.table')}</h3>
+            <div className="flex flex-wrap gap-2">
+              {(Object.keys(TABLES) as TableTheme[]).map((id) =>
+                swatch(look.table === id, <span className="block h-10 w-16 rounded-md" style={{ background: TABLES[id] }} />, () => look.set({ table: id }), t(`tabletop.look.tables.${id}`)),
               )}
             </div>
           </section>
@@ -456,7 +587,7 @@ export function LookModal({ open, onClose, game }: { open: boolean; onClose: () 
             </section>
           </>
         )}
-        {game !== 'dominoes' && (
+        {(game === 'chess' || game === 'checkers') && (
           <section className="flex flex-col gap-3">
             <label className="flex items-center justify-between gap-3 text-sm">
               {t('tabletop.look.hints')}

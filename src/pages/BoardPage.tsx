@@ -8,7 +8,7 @@ import { FriendPicker } from '../components/games/PlayWithFriends'
 import { Card, Segmented } from '../components/ui'
 import { cx } from '../lib/cx'
 import { BoardError, matches } from '../lib/board/matches'
-import { BOARD_GAMES, CLOCKS, endBy, newSession, seatsFor, slotToMove, VARIANTS, type BoardGame, type Level, type Opponent, type Session, type Variant } from '../lib/board/session'
+import { BOARD_GAMES, CLOCKS, HAS_CLOCK, HAS_COOP, endBy, newSession, seatsFor, slotToMove, VARIANTS, type BoardGame, type Level, type Opponent, type Session, type Variant } from '../lib/board/session'
 import { useAuth } from '../stores/auth'
 import { toast } from '../stores/toast'
 import { useViewer } from '../lib/viewer'
@@ -57,6 +57,8 @@ export function BoardPage() {
 
   useEffect(() => {
     setVariant(VARIANTS[game][0]!)
+    setClock(0)
+    setOpponent((o) => (o === 'coop' && !HAS_COOP[game] ? 'bot' : o))
     setSaved(readSaved(game))
     setPlaying(null)
   }, [game])
@@ -77,9 +79,12 @@ export function BoardPage() {
     { value: 'local', label: t('tabletop.setup.local') },
     ...(viewer.isGuest ? [] : [
       { value: 'friend' as Opponent, label: t('tabletop.setup.friend') },
-      { value: 'coop' as Opponent, label: t('tabletop.setup.coop') },
+      ...(HAS_COOP[game] ? [{ value: 'coop' as Opponent, label: t('tabletop.setup.coop') }] : []),
     ]),
   ]
+  // The side names in the colour choice: white and black, X and O, or who fires first.
+  const sideLabels: [string, string] =
+    game === 'tictactoe' ? ['✕', '◯'] : game === 'battleship' ? [t('tabletop.setup.first'), t('tabletop.setup.second')] : [t('tabletop.white'), t('tabletop.black')]
 
   function seatNames(s: Session): Seat[] {
     let bot = 0
@@ -99,7 +104,7 @@ export function BoardPage() {
       const black = color === 'b' || (color === 'random' && Math.random() < 0.5)
       if (black) sides = [sides[1]!, sides[0]!]
     }
-    const pick = CLOCKS[clock] ?? null
+    const pick = HAS_CLOCK[game] ? (CLOCKS[clock] ?? null) : null
     const session = newSession({ game, variant, level, slots: seating.slots, sides, clock: pick, pairs: pairs || opponent === 'coop' })
     if (!online) {
       setPlaying({ session, seats: seatNames(session) })
@@ -232,8 +237,8 @@ export function BoardPage() {
               value={color}
               onChange={setColor}
               options={[
-                { value: 'w', label: t('tabletop.white') },
-                { value: 'b', label: t('tabletop.black') },
+                { value: 'w', label: sideLabels[0] },
+                { value: 'b', label: sideLabels[1] },
                 { value: 'random', label: t('tabletop.setup.random') },
               ]}
             />
@@ -247,7 +252,7 @@ export function BoardPage() {
           </section>
         )}
 
-        <section className="flex flex-col gap-2">
+        {HAS_CLOCK[game] && <section className="flex flex-col gap-2">
           <h2 className="text-sm font-semibold">{t('tabletop.setup.clock')}</h2>
           <div className="flex flex-wrap gap-1.5">
             {CLOCKS.map((c, i) => (
@@ -256,7 +261,7 @@ export function BoardPage() {
               </button>
             ))}
           </div>
-        </section>
+        </section>}
 
         {online && (
           <section className="flex flex-col gap-2">

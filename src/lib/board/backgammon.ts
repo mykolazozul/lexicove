@@ -112,7 +112,7 @@ function stepWith(s: BgState, from: From, die: number): { to: To; next: BgState 
   const target = p + die
   const next: BgState = { ...s, points: s.points.slice(), bar: [...s.bar] as [number, number], off: [...s.off] as [number, number], steps: s.steps.slice() }
   if (from === 'bar') next.bar[side]--
-  else next.points[from] -= sign(side)
+  else next.points[from] = next.points[from]! - sign(side)
   if (s.variant === 'long' && p === 0) next.fromHead = s.fromHead + 1
   let to: To
   if (target > 23) {
@@ -129,7 +129,7 @@ function stepWith(s: BgState, from: From, die: number): { to: To; next: BgState 
       next.points[abs] = 0
       next.bar[side === 0 ? 1 : 0]++
     }
-    next.points[abs] += sign(side)
+    next.points[abs] = next.points[abs]! + sign(side)
     to = abs
   }
   if (s.variant === 'long' && badPrime(next, side)) return null

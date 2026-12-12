@@ -2132,3 +2132,8 @@ body:has([data-dragging="true"]) .focus-drift {
   line-height: 1;
   transform: translateY(-3%);
 }
+
+/* The scrollbar's room is always kept, so a dialog (which stops the page scrolling) never makes the page jump sideways. */
+html {
+  scrollbar-gutter: stable;
+}
