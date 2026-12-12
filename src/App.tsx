@@ -79,7 +79,17 @@ const ReaderPage = page<'ReaderPage', object>(() => import('./pages/ReaderPage')
 const ReadPage = page<'ReadPage', object>(() => import('./pages/ReaderPage'), 'ReadPage')
 
 const router = createBrowserRouter([
-  { path: '/welcome', element: <WelcomePage />, errorElement: <ErrorPage /> },
+  {
+    path: '/welcome',
+    element: (
+      <>
+        <WelcomePage />
+        {/* Sign-in messages (the desktop app's, too) show here before anyone is signed in. */}
+        <Toaster />
+      </>
+    ),
+    errorElement: <ErrorPage />,
+  },
   // What Lexicove is, open to everyone (linked from the sign-in page and Settings).
   { path: '/about', element: <Lazy><AboutPage /></Lazy>, errorElement: <ErrorPage /> },
   // A link to a book, a place or a quote someone shared from their reader; open to everyone.
@@ -175,7 +185,10 @@ export function App() {
     () =>
       onDesktopSignInLink((link) => {
         void completeDesktopSignIn(link).then((done) => {
-          if (!done) toast(i18n.t('desktopSignIn.failedTitle'), 'error')
+          // The same link may come twice; the second finds the sign-in already done.
+          if (!done) {
+            if (!useAuth.getState().session) toast(i18n.t('desktopSignIn.failedTitle'), 'error')
+          }
           else void router.navigate(done.next)
         })
       }),

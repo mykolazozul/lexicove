@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Check, Loader2, Monitor } from '../components/icons'
 import { LogoMark } from '../components/Logo'
-import { handoff, isProvider, isState } from '../lib/desktopSignIn'
+import { forgetHandoff, handoff, isProvider, isState } from '../lib/desktopSignIn'
 import { supabase } from '../lib/supabase'
 
 /**
@@ -105,8 +105,9 @@ function Done() {
       }
       const hash = new URLSearchParams({ state, access_token: session.access_token, refresh_token: session.refresh_token })
       const deepLink = `lexicove://signin#${hash.toString()}`
-      // Forget it here: from now on only the app uses this session.
-      await client.auth.signOut({ scope: 'local' })
+      // Forget it here, without signing out: a sign-out ends the session on the server too (even
+      // "local" revokes its refresh token), and then the app got a session that no longer worked.
+      forgetHandoff()
       window.history.replaceState(null, '', '/desktop/signin/done')
       setLink(deepLink)
       window.location.href = deepLink

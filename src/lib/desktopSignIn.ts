@@ -156,6 +156,12 @@ export function onDesktopSignInLink(callback: (link: string) => void): () => voi
 }
 
 let handoffClient: SupabaseClient | null = null
+const HANDOFF_STORAGE = 'lexicove-desktop-handoff'
+
+/** Drops the handed-off session from this browser's storage (it lives on in the app only). */
+export function forgetHandoff(): void {
+  for (const key of Object.keys(localStorage)) if (key.startsWith(HANDOFF_STORAGE)) localStorage.removeItem(key)
+}
 
 /** In the browser: a client of its own, so the website's session there is left alone. */
 export function handoff(): SupabaseClient | null {
@@ -165,7 +171,7 @@ export function handoff(): SupabaseClient | null {
   handoffClient ??= createClient(url, key, {
     auth: {
       flowType: 'pkce',
-      storageKey: 'lexicove-desktop-handoff',
+      storageKey: HANDOFF_STORAGE,
       persistSession: true,
       autoRefreshToken: false,
       detectSessionInUrl: true,
