@@ -2732,6 +2732,18 @@
       "decks": {
         "title": "Community decks",
         "text": "Ready word sets from other learners: add one with a tap."
+      },
+      "board": {
+        "title": "Board games",
+        "text": "Chess, draughts and dominoes with several rule sets: against the bot, two on one device, with a friend online, or together against the bot. With clocks and themes."
+      },
+      "vocab": {
+        "title": "Book vocabulary",
+        "text": "A book’s 25 most frequent unknown words before you read: learn them in 5 minutes and reading gets easier."
+      },
+      "chatWord": {
+        "title": "Words from chat",
+        "text": "Spotted an interesting word in a friend’s message? Tap it and add it to your words with its translation."
       }
     },
     "title": "Lexicove — English words from your books and tables",
@@ -2823,7 +2835,7 @@
       "title": "Everything for your words in one place",
       "reader": {
         "title": "A reader that translates with one tap",
-        "text": "EPUB, MOBI, FB2, PDF, DOCX, TXT or photos of pages. Tap a word or select a phrase: the translation in this very sentence, a hint for set phrases (“deal with”), examples, pronunciation. The word goes to your table with the sentence from the book. Books are kept in the cloud, can be downloaded to a device, and a quote or a place can be shared with a friend by link."
+        "text": "EPUB, MOBI, FB2, PDF, DOCX, TXT or photos of pages. Before you read, Book vocabulary shows the 25 most frequent words you don’t know yet. Tap a word or select a phrase: the translation in this very sentence, a hint for set phrases (“deal with”), examples, pronunciation. The word goes to your table with the sentence from the book. Books are kept in the cloud, and a quote or a place can be shared with a friend by link."
       },
       "table": {
         "title": "Your word table: in Lexicove or in Notion",
@@ -2831,11 +2843,11 @@
       },
       "learn": {
         "title": "Spaced repetition and games",
-        "text": "Short lessons: flashcards that turn, quizzes, typing, listening and speaking aloud. A word comes back just as it starts to fade. And 17 word games, from True or false to a crossword and Build the sentence."
+        "text": "Short lessons: flashcards that turn, quizzes, typing, listening and speaking aloud. A word comes back just as it starts to fade, and its card shows the sentence from the book you met it in. And 18 word games, from True or false to a crossword and Build the sentence."
       },
       "play": {
         "title": "Streaks, leagues and duels",
-        "text": "A daily goal, a streak flame, XP, coins and achievements. Friends shown online and their profiles, weekly leagues, 1-on-1 duels and any game together: up to 6 players, to win or as a team towards one goal. Alerts when you’re invited to play or your record is beaten."
+        "text": "A daily goal, a streak flame, XP, coins and achievements. Friends shown online and their profiles, weekly leagues, 1-on-1 duels and any game together: up to 6 players, to win or as a team towards one goal. Plus chess, draughts and dominoes with a friend online. Alerts when you’re invited to play or your record is beaten."
       },
       "focus": {
         "title": "Like an app: on your phone and computer",
@@ -2868,7 +2880,7 @@
       "q4": "How does the smart translation work?",
       "a4": "Gemini does it. Add your free Google AI Studio key in Settings. Without a key, the regular dictionary and translation work.",
       "q5": "Which languages does Lexicove work in?",
-      "a5": "Lexicove teaches English. English words are translated into Ukrainian or Spanish (from Spain or Latin America). The app itself is in Ukrainian, English and both kinds of Spanish. The translation language can be chosen in Settings apart from the interface language.",
+      "a5": "Lexicove is best at English, and you can learn Spanish and German too: pick the language in Settings. English words are translated into Ukrainian or Spanish (from Spain or Latin America). The app itself is in Ukrainian, English and both kinds of Spanish. The translation language can be chosen apart from the interface language.",
       "q6": "Can I learn on my computer?",
       "a6": "Yes: in the browser or in the app for Windows, macOS and Linux.",
       "q7": "Can I install Lexicove as an app?",

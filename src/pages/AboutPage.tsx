@@ -3,6 +3,9 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform, type MotionValue } from 'motion/react'
 import {
+  BookText,
+  BookmarkPlus,
+  Puzzle,
   ArrowRight,
   BookOpen,
   Check,
@@ -281,7 +284,10 @@ function Features() {
 /** The rest of what Lexicove does, in a compact grid under the big feature rows. */
 function MoreFeatures() {
   const { t } = useTranslation()
-  const items: Array<{ id: 'stats' | 'friends' | 'push' | 'shop' | 'share' | 'decks'; icon: ReactNode }> = [
+  const items: Array<{ id: 'board' | 'vocab' | 'chatWord' | 'stats' | 'friends' | 'push' | 'shop' | 'share' | 'decks'; icon: ReactNode }> = [
+    { id: 'board', icon: <Puzzle className="size-5" /> },
+    { id: 'vocab', icon: <BookText className="size-5" /> },
+    { id: 'chatWord', icon: <BookmarkPlus className="size-5" /> },
     { id: 'stats', icon: <ChartLine className="size-5" /> },
     { id: 'friends', icon: <Users className="size-5" /> },
     { id: 'push', icon: <BellRing className="size-5" /> },
