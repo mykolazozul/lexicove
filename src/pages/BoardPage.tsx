@@ -208,6 +208,12 @@ export function BoardPage() {
             ))}
           </div>
           <p className="text-xs text-muted">{t(`tabletop.setup.${opponent}Hint${game === 'dominoes' ? 'Domino' : ''}`)}</p>
+          {viewer.isGuest && (
+            <p className="text-xs text-muted">
+              {t('tabletop.setup.guestOnline')}{' '}
+              <Link to="/welcome?mode=signup" className="font-semibold text-accent hover:underline">{t('guestGate.signIn')}</Link>
+            </p>
+          )}
         </section>
 
         {game === 'dominoes' && (

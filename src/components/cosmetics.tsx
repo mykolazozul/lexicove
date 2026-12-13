@@ -110,9 +110,49 @@ function avatarBody({ name, url, size, avatar, frame }: { name: string; url?: st
   )
   if (!ring) return picture
   return (
-    <span className={cx('frame shrink-0', `frame-${frame!.data.style}`)} style={{ width: size, height: size, padding: ring }}>
+    <span className={cx('frame relative shrink-0', `frame-${frame!.data.style}`)} style={{ width: size, height: size, padding: ring }}>
       {picture}
+      {size >= 36 && FRAME_FX[frame!.data.style as string] && <FrameFx kind={frame!.data.style as string} />}
     </span>
+  )
+}
+
+/**
+ * The legendary frames' sparkle: little stars circling the avatar on two rings, turning opposite
+ * ways and twinkling. Drawn just outside the frame, over whatever is around it.
+ */
+const FRAME_FX: Record<string, { colors: string[]; inner: number; outer: number; speed: number }> = {
+  galaxy: { colors: ['#ffffff', '#f9a8d4', '#c4b5fd', '#a5b4fc'], inner: 9, outer: 7, speed: 14 },
+  rainbow: { colors: ['#f43f5e', '#f59e0b', '#eab308', '#22c55e', '#06b6d4', '#6366f1', '#d946ef'], inner: 7, outer: 7, speed: 10 },
+}
+const STAR = 'M0 -1 L0.22 -0.22 L1 0 L0.22 0.22 L0 1 L-0.22 0.22 L-1 0 L-0.22 -0.22Z'
+function FrameFx({ kind }: { kind: string }) {
+  const fx = FRAME_FX[kind]!
+  const ring = (count: number, radius: number, big: boolean, offset: number) =>
+    Array.from({ length: count }, (_, i) => {
+      const a = ((i + offset) / count) * Math.PI * 2
+      const r = radius + (i % 3) * 2.5
+      const size = big ? 3.4 + (i % 2) * 1.8 : 1.6 + (i % 2)
+      return (
+        <path
+          key={i}
+          d={STAR}
+          transform={`translate(${(Math.cos(a) * r).toFixed(2)} ${(Math.sin(a) * r).toFixed(2)}) scale(${size})`}
+          fill={fx.colors[i % fx.colors.length]}
+          className="frame-twinkle"
+          style={{ animationDelay: `${(i * 0.37) % 2.4}s` }}
+        />
+      )
+    })
+  return (
+    <svg viewBox="0 0 132 132" className="pointer-events-none absolute -inset-[16%] size-[132%] overflow-visible" aria-hidden="true">
+      <g className="frame-orbit" style={{ animationDuration: `${fx.speed}s` }}>
+        <g transform="translate(66 66)">{ring(fx.inner, 54, true, 0)}</g>
+      </g>
+      <g className="frame-orbit-back" style={{ animationDuration: `${fx.speed * 1.6}s` }}>
+        <g transform="translate(66 66)">{ring(fx.outer, 61, false, 0.5)}</g>
+      </g>
+    </svg>
   )
 }
 

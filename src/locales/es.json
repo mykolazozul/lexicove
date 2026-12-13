@@ -4158,7 +4158,8 @@
       "resume": "Tienes una partida sin terminar ({{rules}}).",
       "resumeButton": "Continuar",
       "first": "Disparo primero",
-      "second": "Disparo segundo"
+      "second": "Disparo segundo",
+      "guestOnline": "Para jugar en línea con amigos hace falta una cuenta."
     },
     "errors": {
       "not_friends": "En línea solo puedes jugar con amigos.",

@@ -4140,7 +4140,8 @@
       "resume": "You have an unfinished game ({{rules}}).",
       "resumeButton": "Continue",
       "first": "I fire first",
-      "second": "I fire second"
+      "second": "I fire second",
+      "guestOnline": "Online with friends needs an account."
     },
     "errors": {
       "not_friends": "You can only play friends online.",

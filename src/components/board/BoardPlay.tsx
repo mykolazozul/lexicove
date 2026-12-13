@@ -275,7 +275,7 @@ export function BoardPlay({
           <p className="truncate text-sm font-semibold">{slots.map((slot) => seats[slot]?.name ?? '').join(' + ')}</p>
           {/* The second line is always there, so the bar never changes height: the side's colour,
               and what's happening when it's this side's turn. */}
-          <p className="flex h-4 items-center gap-1.5 truncate text-xs leading-4">
+          <p className="flex h-5 items-center gap-1.5 truncate text-xs leading-5">
             {sideMark(s)}
             {active && (thinking || slots.length > 1) && (
               <span className={cx('truncate', thinking ? 'text-muted' : 'text-accent')}>· {thinking ? t('tabletop.thinking') : t('tabletop.turnOf', { name: seats[turnSlot]?.name })}</span>

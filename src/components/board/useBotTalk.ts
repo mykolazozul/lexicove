@@ -65,17 +65,37 @@ export function useBotTalk(session: Session, end: End | null, talker: number | n
 
   // After each change: who moved, and whether anything was taken.
   const sunkOf = (s: Session) => (s.game === 'battleship' ? [(s.g as ShipState).sunk[0].length, (s.g as ShipState).sunk[1].length] : undefined)
-  const last = useRef<{ side: number; mats: Array<number | null>; ended: boolean; sunk?: number[] }>({ side: sideToMove(session), mats: session.sides.map((_, i) => material(session, i)), ended: Boolean(end), sunk: sunkOf(session) })
+  const last = useRef<{ side: number; mats: Array<number | null>; ended: boolean; sunk?: number[]; kings?: number[]; dominoLast?: unknown }>({ side: sideToMove(session), mats: session.sides.map((_, i) => material(session, i)), ended: Boolean(end), sunk: sunkOf(session) })
   useEffect(() => {
     const before = last.current
     const mats = session.sides.map((_, i) => material(session, i))
-    last.current = { side: sideToMove(session), mats, ended: Boolean(end), sunk: before.sunk }
+    last.current = { side: sideToMove(session), mats, ended: Boolean(end), sunk: before.sunk, kings: before.kings, dominoLast: (session.g as DominoState).last ?? before.dominoLast }
     if (end) {
       if (before.ended) return
       say(end.winners.length === 0 ? 'draw' : talker !== null && end.winners.includes(talker) ? 'win' : 'loss')
       return
     }
     // A check in chess, a ship gone in sea battle: their own words, before anything else.
+    // Castling (the bot's), a new draughts king (either side), a domino double (the bot's).
+    if (session.game === 'chess' && before.side === talkerSide) {
+      const h = (session.g as ChessState).history
+      if (h.length && h[h.length - 1]!.startsWith('O-O') && !(inCheck(session.g as ChessState))) return say('castle', 0.85)
+    }
+    if (session.game === 'checkers') {
+      const kings = (side: number) => (session.g as CheckersState).board.filter((p) => p && p === p.toUpperCase() && (p.toLowerCase() === 'w') === (side === 0)).length
+      const now = session.sides.map((_, i) => kings(i))
+      const was = before.kings ?? now
+      last.current.kings = now
+      if (now[talkerSide]! > was[talkerSide]!) return say('crown', 0.9)
+      if (now.some((n, i) => i !== talkerSide && n > was[i]!)) return say('crowned', 0.85)
+    }
+    if (session.game === 'dominoes') {
+      const l = (session.g as DominoState).last
+      if (l && l.player === talker && l.move.kind === 'play' && l.move.tile[0] === l.move.tile[1] && l !== before.dominoLast) {
+        last.current.dominoLast = l
+        return say('double', 0.6)
+      }
+    }
     if (session.game === 'chess') {
       const g = session.g as ChessState
       if (inCheck(g)) {

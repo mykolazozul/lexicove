@@ -61,19 +61,9 @@ export function GamesPage() {
             <h2 className="font-display text-xl font-semibold">{t('games.title')}</h2>
             <p className="mt-1 text-sm text-muted">{t('games.subtitle')}</p>
           </div>
-          {/* Fixed widths, so picking another level (a longer or shorter name) doesn't move the block. */}
-          <div className="flex flex-wrap items-center gap-2 sm:w-[30rem] sm:flex-nowrap sm:justify-end">
-            {!viewer.isGuest && (
-              <Segmented
-                label={t('games.source')}
-                value={source}
-                onChange={setSource}
-                options={[
-                  { value: 'mine', label: t('games.mine', { count: words.length }) },
-                  { value: 'deck', label: t('games.deck') },
-                ]}
-              />
-            )}
+          {/* On the right: the level (kept in place, only hidden, when not used) and then the
+              words to play with, so the switch always sits at the right edge. */}
+          <div className="flex flex-wrap items-center gap-2 sm:shrink-0 sm:flex-nowrap sm:justify-end [&_[role=radio]]:whitespace-nowrap [&_button]:whitespace-nowrap">
             {/* Kept in place (only hidden) when not used, so nothing beside it moves. */}
             {(usesDeck || !viewer.isGuest) && (
               <Select
@@ -83,6 +73,17 @@ export function GamesPage() {
                 disabled={!usesDeck}
                 className={cx('w-full sm:w-64', !usesDeck && 'max-sm:hidden sm:invisible')}
                 options={DECK_LEVELS.map((value) => ({ value, label: t(`duels.levels.${value}`) }))}
+              />
+            )}
+            {!viewer.isGuest && (
+              <Segmented
+                label={t('games.source')}
+                value={source}
+                onChange={setSource}
+                options={[
+                  { value: 'mine', label: t('games.mine', { count: words.length }) },
+                  { value: 'deck', label: t('games.deck') },
+                ]}
               />
             )}
           </div>

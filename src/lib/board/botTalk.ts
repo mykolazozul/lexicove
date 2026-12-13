@@ -3,17 +3,42 @@ import type { BotPersona } from './bots'
 /**
  * What the bots say during a game, each in its own character, at the moments that matter: the
  * start, an ordinary move, taking something, losing something, the other player thinking long,
- * the end, a check in chess (given or taken) and a ship sunk in sea battle. Every line in Ukrainian, English and Spanish.
+ * the end, a check in chess (given or taken), a ship sunk in sea battle, castling, a
+ * draughts king and a domino double. Every line in Ukrainian, English and Spanish.
  *
  * Pixel — cheerful and curious, still learning. Nova — calm and thoughtful, polite.
  * Rex — cocky and competitive, but a good sport. Mila — kind, cheers the other player on.
  * Bolt — fast and loud, all energy.
  */
-export type Moment = 'start' | 'move' | 'capture' | 'ouch' | 'slow' | 'win' | 'loss' | 'draw' | 'check' | 'checked' | 'sink' | 'sunk'
+export type Moment = 'start' | 'move' | 'capture' | 'ouch' | 'slow' | 'win' | 'loss' | 'draw' | 'check' | 'checked' | 'sink' | 'sunk' | 'castle' | 'crown' | 'crowned' | 'double'
 type Line = readonly [uk: string, en: string, es: string]
 
 const TALK: Record<BotPersona['id'], Record<Moment, readonly Line[]>> = {
   pixel: {
+    castle: [
+      ['Рокіровка! Я вивчив це вчора!', 'Castling! I learned that yesterday!', '¡Enroque! ¡Lo aprendí ayer!'],
+      ['Король сховався, тура вийшла!', 'King hides, rook comes out!', '¡El rey se esconde, sale la torre!'],
+      ['Тепер мій король у безпеці. Здається.', 'Now my king is safe. I think.', 'Ahora mi rey está a salvo. Creo.'],
+      ['Чух-чух, рокіровка!', 'Choo-choo, castling!', '¡Chu-chu, enroque!'],
+    ],
+    crown: [
+      ['Ура, у мене дамка!', 'Yay, I got a king!', '¡Bien, tengo dama!'],
+      ['Моя шашка тепер королева!', 'My piece is a queen now!', '¡Mi ficha ahora es reina!'],
+      ['Коронація! Оплески!', 'Coronation! Applause!', '¡Coronación! ¡Aplausos!'],
+      ['Вона дійшла! Я так радію!', 'She made it! I’m so happy!', '¡Llegó! ¡Qué alegría!'],
+    ],
+    crowned: [
+      ['Ого, у тебе дамка!', 'Whoa, you got a king!', '¡Uy, tienes dama!'],
+      ['Ой, тепер мені страшно…', 'Oh, now I’m scared…', 'Ay, ahora tengo miedo…'],
+      ['Красиво дійшов!', 'Nicely done getting there!', '¡Bien llegado!'],
+      ['Дамка! Я теж так хочу!', 'A king! I want one too!', '¡Dama! ¡Yo también quiero!'],
+    ],
+    double: [
+      ['Дубль! Дві однакові!', 'A double! Two the same!', '¡Doble! ¡Dos iguales!'],
+      ['Ой, дублик!', 'Ooh, a little double!', '¡Uy, un doblecito!'],
+      ['Дивись, симетрія!', 'Look, symmetry!', '¡Mira, simetría!'],
+      ['Дубль — на щастя!', 'A double for luck!', '¡Un doble para la suerte!'],
+    ],
     check: [
       ['Шах! Ой, я правильно сказав?', 'Check! Oops, did I say it right?', '¡Jaque! Uy, ¿lo dije bien?'],
       ['Твій король у небезпеці!', 'Your king is in danger!', '¡Tu rey está en peligro!'],
@@ -96,6 +121,30 @@ const TALK: Record<BotPersona['id'], Record<Moment, readonly Line[]>> = {
     ],
   },
   nova: {
+    castle: [
+      ['Рокіровка. Король у безпеці.', 'Castling. The king is safe.', 'Enroque. El rey está a salvo.'],
+      ['Класичне рішення.', 'A classic choice.', 'Una decisión clásica.'],
+      ['Тура в гру, король у сховок.', 'Rook in play, king tucked away.', 'Torre en juego, rey protegido.'],
+      ['Структура зміцнена.', 'Structure reinforced.', 'Estructura reforzada.'],
+    ],
+    crown: [
+      ['Дамка. Тепер у мене більше варіантів.', 'A king. More options for me now.', 'Dama. Ahora tengo más opciones.'],
+      ['Шашку проведено до кінця.', 'Piece taken all the way.', 'Ficha llevada hasta el final.'],
+      ['Підсилення отримано.', 'Reinforcement received.', 'Refuerzo recibido.'],
+      ['Довгий шлях — заслужена нагорода.', 'A long road, a fair reward.', 'Un largo camino, una recompensa justa.'],
+    ],
+    crowned: [
+      ['Дамка в тебе. Добре проведено.', 'You have a king. Well played.', 'Tienes dama. Bien jugado.'],
+      ['Я мала це зупинити.', 'I should have stopped that.', 'Debí detenerlo.'],
+      ['Тепер гра стане складнішою.', 'The game gets harder now.', 'Ahora la partida se complica.'],
+      ['Сильний хід.', 'A strong move.', 'Una jugada fuerte.'],
+    ],
+    double: [
+      ['Дубль.', 'A double.', 'Un doble.'],
+      ['Дубль — і обидва кінці під контролем.', 'A double — both ends under control.', 'Un doble, y los dos extremos bajo control.'],
+      ['Позбуваюся важкої кістки.', 'Getting rid of a heavy tile.', 'Me deshago de una ficha pesada.'],
+      ['Симетричний хід.', 'A symmetric move.', 'Una jugada simétrica.'],
+    ],
     check: [
       ['Шах.', 'Check.', 'Jaque.'],
       ['Шах. Подумай уважно.', 'Check. Think carefully.', 'Jaque. Piénsalo bien.'],
@@ -178,6 +227,30 @@ const TALK: Record<BotPersona['id'], Record<Moment, readonly Line[]>> = {
     ],
   },
   rex: {
+    castle: [
+      ['Рокіровка! Мій король у фортеці!', 'Castling! My king is in a fortress!', '¡Enroque! ¡Mi rey está en una fortaleza!'],
+      ['Спробуй тепер дістати!', 'Try to reach him now!', '¡Intenta alcanzarlo ahora!'],
+      ['Фортеця побудована. Твій хід, бідолахо.', 'Fortress built. Your move, poor thing.', 'Fortaleza construida. Te toca, pobre.'],
+      ['Профі завжди рокіруються.', 'Pros always castle.', 'Los profesionales siempre enrocan.'],
+    ],
+    crown: [
+      ['ДАМКА! Тремти!', 'KING ME! Tremble!', '¡DAMA! ¡Tiembla!'],
+      ['Моя королева на троні!', 'My queen is on the throne!', '¡Mi reina está en el trono!'],
+      ['Тепер я непереможний!', 'Now I’m unstoppable!', '¡Ahora soy imparable!'],
+      ['Коронація чемпіона!', 'The champion’s coronation!', '¡La coronación del campeón!'],
+    ],
+    crowned: [
+      ['Дамка? Пощастило.', 'A king? Lucky.', '¿Dama? Qué suerte.'],
+      ['Нічого, я її з’їм.', 'No matter, I’ll eat it.', 'No importa, me la como.'],
+      ['Хм. Непогано. Але ні.', 'Hm. Not bad. But no.', 'Mmm. No está mal. Pero no.'],
+      ['Я дозволив. Навмисно.', 'I let that happen. On purpose.', 'Lo permití. A propósito.'],
+    ],
+    double: [
+      ['Дубль! Подвійна сила!', 'A double! Double power!', '¡Doble! ¡Doble poder!'],
+      ['Бах — дубль!', 'Bam — a double!', '¡Pum, un doble!'],
+      ['Двічі по шість? Ні, двічі краще за тебе!', 'Double six? No, twice better than you!', '¿Doble seis? ¡No, el doble de bueno que tú!'],
+      ['Ось як кладуть дублі!', 'That’s how doubles are played!', '¡Así se ponen los dobles!'],
+    ],
     check: [
       ['ШАХ! Тремти!', 'CHECK! Tremble!', '¡JAQUE! ¡Tiembla!'],
       ['Король у пастці!', 'Your king is trapped!', '¡Tu rey está atrapado!'],
@@ -260,6 +333,30 @@ const TALK: Record<BotPersona['id'], Record<Moment, readonly Line[]>> = {
     ],
   },
   mila: {
+    castle: [
+      ['Рокіровка, щоб королю було затишно.', 'Castling, so the king feels cosy.', 'Enroque, para que el rey esté cómodo.'],
+      ['Король у безпеці, можна грати далі!', 'King is safe, let’s keep playing!', '¡Rey a salvo, sigamos jugando!'],
+      ['Маленька рокіровка для спокою.', 'A little castling for peace of mind.', 'Un pequeño enroque para estar tranquila.'],
+      ['Порада: рокіровка — гарна звичка!', 'Tip: castling is a good habit!', 'Consejo: ¡enrocar es un buen hábito!'],
+    ],
+    crown: [
+      ['Ой, у мене дамка!', 'Oh, I got a king!', '¡Ay, tengo dama!'],
+      ['Вона так старалась дійти!', 'She tried so hard to get there!', '¡Se esforzó mucho para llegar!'],
+      ['Дамочка готова!', 'My queen is ready!', '¡Mi damita está lista!'],
+      ['Не хвилюйся, ти теж зможеш!', 'Don’t worry, you can too!', '¡No te preocupes, tú también puedes!'],
+    ],
+    crowned: [
+      ['Браво, дамка!', 'Bravo, a king!', '¡Bravo, una dama!'],
+      ['Ти так гарно провів шашку!', 'You led that piece so nicely!', '¡Llevaste muy bien la ficha!'],
+      ['Вітаю з коронацією!', 'Congrats on the coronation!', '¡Felicidades por la coronación!'],
+      ['Ох, тепер ти сильніший!', 'Oh, now you’re stronger!', '¡Ay, ahora eres más fuerte!'],
+    ],
+    double: [
+      ['Дубль! Як гарно!', 'A double! How pretty!', '¡Un doble! ¡Qué bonito!'],
+      ['Кладу дублик.', 'Placing a little double.', 'Pongo un doblecito.'],
+      ['Дві однакові половинки — як друзі!', 'Two matching halves, like friends!', '¡Dos mitades iguales, como amigos!'],
+      ['Дубль на удачу нам обом!', 'A double for luck to us both!', '¡Un doble de suerte para los dos!'],
+    ],
     check: [
       ['Шах! Обережно з королем!', 'Check! Careful with your king!', '¡Jaque! ¡Cuidado con tu rey!'],
       ['Вибач, але це шах!', 'Sorry, but that’s check!', 'Perdón, ¡pero es jaque!'],
@@ -342,6 +439,30 @@ const TALK: Record<BotPersona['id'], Record<Moment, readonly Line[]>> = {
     ],
   },
   bolt: {
+    castle: [
+      ['Блискавична рокіровка!', 'Lightning castling!', '¡Enroque relámpago!'],
+      ['Вжух — і король сховався!', 'Whoosh — king’s hidden!', '¡Zuum, el rey escondido!'],
+      ['Тура на старт!', 'Rook to the start line!', '¡Torre a la línea de salida!'],
+      ['Захист заряджено!', 'Defence charged!', '¡Defensa cargada!'],
+    ],
+    crown: [
+      ['Дамка! Повна потужність!', 'King me! Full power!', '¡Dama! ¡A toda potencia!'],
+      ['Бззз! Апгрейд!', 'Bzzz! Upgrade!', '¡Bzzz! ¡Mejora!'],
+      ['Турбо-шашка готова!', 'Turbo piece ready!', '¡Ficha turbo lista!'],
+      ['Йухуу, коронація!', 'Woo-hoo, coronation!', '¡Yuju, coronación!'],
+    ],
+    crowned: [
+      ['Ого, швидко ти!', 'Whoa, you’re fast!', '¡Guau, qué rápido!'],
+      ['Твоя дамка іскрить!', 'Your king is sparking!', '¡Tu dama echa chispas!'],
+      ['Ай, напруга росте!', 'Ouch, the voltage is rising!', '¡Ay, sube el voltaje!'],
+      ['Нічого, я перезаряджусь!', 'No worries, I’ll recharge!', '¡No pasa nada, me recargo!'],
+    ],
+    double: [
+      ['Дубль! Подвійний заряд!', 'A double! Double charge!', '¡Doble! ¡Doble carga!'],
+      ['Бах-бах — дубль!', 'Bang-bang — a double!', '¡Bang, bang, un doble!'],
+      ['Дві іскри разом!', 'Two sparks at once!', '¡Dos chispas a la vez!'],
+      ['Швидкий дубль!', 'Quick double!', '¡Doble rápido!'],
+    ],
     check: [
       ['Шах-шах-шах!', 'Check-check-check!', '¡Jaque, jaque, jaque!'],
       ['Розряд у короля!', 'A shock to the king!', '¡Descarga al rey!'],

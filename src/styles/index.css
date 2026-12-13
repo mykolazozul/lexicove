@@ -2231,3 +2231,18 @@ html {
 @media (prefers-reduced-motion: reduce) {
   [class*='banner-twinkle'], .banner-drift-slow, .banner-aurora-sway, .banner-spin, .banner-wave-a, .banner-wave-b, .banner-grid-run, .banner-birds, .banner-flicker, .banner-flicker-slow { animation: none; }
 }
+
+/* Legendary frames: stars circling the avatar (FrameFx in src/components/cosmetics.tsx). */
+.frame-orbit,
+.frame-orbit-back {
+  transform-box: view-box;
+  transform-origin: 66px 66px;
+  animation: frame-orbit linear infinite;
+}
+.frame-orbit-back { animation-direction: reverse; }
+@keyframes frame-orbit { to { transform: rotate(360deg); } }
+.frame-twinkle { animation: frame-twinkle 2.4s ease-in-out infinite; }
+@keyframes frame-twinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+@media (prefers-reduced-motion: reduce) {
+  .frame-orbit, .frame-orbit-back, .frame-twinkle { animation: none; }
+}

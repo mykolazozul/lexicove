@@ -375,45 +375,71 @@ function Blueprint({ id }: { id: string }) {
   )
 }
 
+/** The time of day where the viewer is, for the banner that follows it. */
+type Phase = 'night' | 'dawn' | 'day' | 'dusk'
+function phaseNow(): Phase {
+  const h = new Date().getHours()
+  if (h >= 5 && h < 9) return 'dawn'
+  if (h >= 9 && h < 17) return 'day'
+  if (h >= 17 && h < 21) return 'dusk'
+  return 'night'
+}
+const NORTH: Record<Phase, { sky: [string, string, string]; a1: [string, string]; a2: [string, string]; aurora: number; stars: number; mtn: string; pines: string; sun?: string }> = {
+  night: { sky: ['#020617', '#0b2545', '#13315c'], a1: ['#a78bfa', '#34d399'], a2: ['#f0abfc', '#818cf8'], aurora: 1, stars: 140, mtn: '#0a1a33', pines: '#030a17' },
+  dawn: { sky: ['#1e2a5a', '#8a5a9e', '#f6a6a1'], a1: ['#f9a8d4', '#5eead4'], a2: ['#fde68a', '#c4b5fd'], aurora: 0.5, stars: 40, mtn: '#3a2f5e', pines: '#17122b', sun: '#ffd8a8' },
+  day: { sky: ['#2f6fb0', '#79b4e3', '#d6ecf8'], a1: ['#e0f2fe', '#a7f3d0'], a2: ['#ffffff', '#c7d2fe'], aurora: 0.3, stars: 0, mtn: '#5b7c9c', pines: '#1f3b4d', sun: '#fffbe6' },
+  dusk: { sky: ['#1b1446', '#7a2f6b', '#f08a5d'], a1: ['#c084fc', '#34d399'], a2: ['#fb7185', '#818cf8'], aurora: 0.7, stars: 60, mtn: '#2b1d4a', pines: '#120a24', sun: '#ffb27a' },
+}
+
 function Northern({ id }: { id: string }) {
+  const phase = phaseNow()
+  const p = NORTH[phase]
+  const auroraTop = 'M-50 120 C200 20 380 170 620 80 S1000 10 1260 90 L1260 180 C1000 100 820 200 620 160 S200 120 -50 210Z'
   return (
     <>
       <defs>
         <linearGradient id={`${id}-sky`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#020617" />
-          <stop offset="0.7" stopColor="#0b2545" />
-          <stop offset="1" stopColor="#13315c" />
+          <stop offset="0" stopColor={p.sky[0]} />
+          <stop offset="0.65" stopColor={p.sky[1]} />
+          <stop offset="1" stopColor={p.sky[2]} />
         </linearGradient>
         <linearGradient id={`${id}-a1`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#a78bfa" stopOpacity="0" />
-          <stop offset="0.5" stopColor="#34d399" stopOpacity="0.9" />
-          <stop offset="1" stopColor="#34d399" stopOpacity="0" />
+          <stop offset="0" stopColor={p.a1[0]} stopOpacity="0" />
+          <stop offset="0.5" stopColor={p.a1[1]} stopOpacity="0.9" />
+          <stop offset="1" stopColor={p.a1[1]} stopOpacity="0" />
         </linearGradient>
         <linearGradient id={`${id}-a2`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#f0abfc" stopOpacity="0" />
-          <stop offset="0.5" stopColor="#818cf8" stopOpacity="0.8" />
-          <stop offset="1" stopColor="#22d3ee" stopOpacity="0" />
+          <stop offset="0" stopColor={p.a2[0]} stopOpacity="0" />
+          <stop offset="0.5" stopColor={p.a2[1]} stopOpacity="0.8" />
+          <stop offset="1" stopColor={p.a2[1]} stopOpacity="0" />
         </linearGradient>
         <filter id={`${id}-blur`} x="-20%" y="-50%" width="140%" height="200%">
           <feGaussianBlur stdDeviation="14" />
         </filter>
+        <radialGradient id={`${id}-sun`} cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" stopColor={p.sun ?? '#fff'} />
+          <stop offset="0.3" stopColor={p.sun ?? '#fff'} stopOpacity="0.8" />
+          <stop offset="1" stopColor={p.sun ?? '#fff'} stopOpacity="0" />
+        </radialGradient>
         <linearGradient id={`${id}-lake`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#0b2545" />
-          <stop offset="1" stopColor="#020617" />
+          <stop offset="0" stopColor={p.sky[1]} />
+          <stop offset="1" stopColor={p.sky[0]} />
         </linearGradient>
       </defs>
       <rect width={W} height={H} fill={`url(#${id}-sky)`} />
-      <Stars seed={9} count={140} top={200} />
-      <g filter={`url(#${id}-blur)`} className="banner-aurora-sway">
-        <path d="M-50 120 C200 20 380 170 620 80 S1000 10 1260 90 L1260 180 C1000 100 820 200 620 160 S200 120 -50 210Z" fill={`url(#${id}-a1)`} />
+      {p.stars > 0 && <Stars seed={9} count={p.stars} top={200} />}
+      {p.sun && <circle cx={phase === 'day' ? 900 : phase === 'dawn' ? 250 : 950} cy={phase === 'day' ? 70 : 205} r={phase === 'day' ? 90 : 120} fill={`url(#${id}-sun)`} />}
+      <g filter={`url(#${id}-blur)`} className="banner-aurora-sway" opacity={p.aurora}>
+        <path d={auroraTop} fill={`url(#${id}-a1)`} />
         <path d="M-50 70 C250 150 450 20 700 110 S1050 60 1260 30 L1260 100 C1050 140 900 70 700 170 S250 90 -50 140Z" fill={`url(#${id}-a2)`} opacity="0.8" />
       </g>
-      <path d={ridge(41, 215, 60, 90, true)} fill="#0a1a33" />
-      <path d={pines(42, 232, 60, 26)} fill="#030a17" />
+      <path d={ridge(41, 215, 60, 90, true)} fill={p.mtn} />
+      <path d={pines(42, 232, 60, 26)} fill={p.pines} />
       <rect y="232" width={W} height={H - 232} fill={`url(#${id}-lake)`} />
-      <g opacity="0.3" transform={`translate(0 ${232 * 2}) scale(1 -1)`} filter={`url(#${id}-blur)`}>
-        <path d="M-50 120 C200 20 380 170 620 80 S1000 10 1260 90 L1260 180 C1000 100 820 200 620 160 S200 120 -50 210Z" fill={`url(#${id}-a1)`} />
+      <g opacity={0.3 * p.aurora} transform={`translate(0 ${232 * 2}) scale(1 -1)`} filter={`url(#${id}-blur)`}>
+        <path d={auroraTop} fill={`url(#${id}-a1)`} />
       </g>
+      <rect y="232" width={W} height="1.5" fill="#fff" opacity="0.18" />
       <Grain id={id} opacity={0.14} />
     </>
   )
