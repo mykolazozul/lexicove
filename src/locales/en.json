@@ -3745,7 +3745,8 @@
       "left": "You left",
       "cancelled": "Cancelled",
       "gone": "No longer there"
-    }
+    },
+    "townBeaten": "{{name}} beat your Town record: {{score}}. Win it back?"
   },
   "board": {
     "title": "Leaderboard",

@@ -3757,7 +3757,8 @@
       "left": "Saliste",
       "cancelled": "Cancelada",
       "gone": "Ya no existe"
-    }
+    },
+    "townBeaten": "{{name}} superó tu récord en Pueblito: {{score}}. ¿Lo recuperas?"
   },
   "board": {
     "title": "Clasificación",

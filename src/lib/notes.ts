@@ -61,7 +61,7 @@ export const useNotes = create<NotesState>()((set, get) => ({
  */
 export function isUrgent(note: Note): boolean {
   if (note.kind === 'room_invite') return !note.status || note.status === 'open' || note.status === 'playing'
-  return note.kind === 'friend_request' || note.kind === 'record_beaten'
+  return note.kind === 'friend_request' || note.kind === 'record_beaten' || note.kind === 'town_beaten'
 }
 
 type T = (key: string, options?: Record<string, unknown>) => string
@@ -75,6 +75,9 @@ export function noteView(note: Note, t: T, me: string | null): { icon: string; t
   switch (note.kind) {
     case 'record_beaten':
       return { icon: meta?.emoji ?? '🏆', text: t('friends.beatRecord', { name, game, score: meta ? formatScore(meta, note.data.score ?? 0, t) : note.data.score }), to: meta ? `/games/${meta.id}` : '/games', chat }
+    case 'town_beaten':
+      // A friend's new best in Town, above mine.
+      return { icon: '🏆', text: t('notes.townBeaten', { name, score: (note.data.score ?? 0).toLocaleString() }), to: '/board/town', chat }
     case 'room_invite': {
       // An invite no longer open leads to the game to play alone, and says why.
       const live = !note.status || LIVE.has(note.status)
