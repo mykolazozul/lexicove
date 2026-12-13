@@ -1,4 +1,5 @@
-import { botById } from '../../lib/board/bots'
+import { botById, botPersona } from '../../lib/board/bots'
+import type { Level } from '../../lib/board/session'
 
 /** A bot's face: a little drawn robot head in its colour, its own eyes and its own top. */
 export function BotAvatar({ id, size = 32 }: { id: string; size?: number }) {
@@ -63,4 +64,21 @@ export function BotAvatar({ id, size = 32 }: { id: string; size?: number }) {
       <path d="M27 44h10" stroke="#9a9db0" strokeWidth="2" strokeLinecap="round" />
     </svg>
   )
+}
+
+/** The faces of a match's bots (how many, how strong), overlapping a little. */
+export function BotFaces({ count, level, size = 16 }: { count: number; level: Level; size?: number }) {
+  if (count <= 0) return null
+  return (
+    <span className="flex -space-x-1">
+      {Array.from({ length: count }, (_, i) => (
+        <BotAvatar key={i} id={botPersona(level, i, count).id} size={size} />
+      ))}
+    </span>
+  )
+}
+
+/** The bots' names, "Nova (bot)", for a line of who is in the game. */
+export function botNames(count: number, level: Level, t: (key: string, o: Record<string, string>) => string): string[] {
+  return Array.from({ length: count }, (_, i) => t('tabletop.botPersona', { name: botPersona(level, i, count).name }))
 }

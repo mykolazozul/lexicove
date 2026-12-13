@@ -4,7 +4,7 @@
 
 import type { PublicCard } from '../community'
 import { supabase } from '../supabase'
-import type { BoardGame, Session } from './session'
+import type { BoardGame, Level, Session } from './session'
 
 export type BoardPlayer = { user: PublicCard; slot: number; state: 'invited' | 'joined' | 'declined' | 'left'; /** The player's last sign of life (a ping or a move). */ last_seen?: string }
 export type Match = {
@@ -36,8 +36,8 @@ export type BoardLine = { id: number; user_id: string; body: string; created_at:
 /** The reactions a player can flash during a game, drawn in Lexicove's own style (components/Emoji). */
 export const GAME_REACTIONS = ['👍', '👏', '😂', '😮', '🔥', '🤔', '😢', '😡', '🎉', '🤝', '😱', '👋'] as const
 
-export type BoardInvite = { id: string; game: BoardGame; variant: string; host: PublicCard; created_at: string }
-export type MyMatch = { id: string; game: BoardGame; variant: string; status: 'lobby' | 'playing' | 'done'; updated_at: string; my_turn: boolean; others: PublicCard[] }
+export type BoardInvite = { id: string; game: BoardGame; variant: string; host: PublicCard; created_at: string; bots?: number; level?: Level }
+export type MyMatch = { id: string; game: BoardGame; variant: string; status: 'lobby' | 'playing' | 'done'; updated_at: string; my_turn: boolean; others: PublicCard[]; bots?: number; level?: Level }
 
 export class BoardError extends Error {
   constructor(public code: string) {

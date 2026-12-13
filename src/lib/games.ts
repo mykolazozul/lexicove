@@ -8,7 +8,7 @@ import { makeCloze, shuffle, type StudyWord } from './study'
 import { supabase } from './supabase'
 import { deckTranslation, LANG_INFO, lettersOnly, targetLang } from './target'
 
-export type GameId = 'pairs' | 'speed' | 'rain' | 'balloons' | 'wordle' | 'crossword' | 'search' | 'anagrams' | 'truefalse' | 'memory' | 'listen' | 'context' | 'gaps' | 'translate' | 'sentence' | 'odd' | 'family' | 'verbs' | 'idioms'
+export type GameId = 'pairs' | 'speed' | 'rain' | 'balloons' | 'wordle' | 'crossword' | 'search' | 'anagrams' | 'truefalse' | 'memory' | 'listen' | 'context' | 'gaps' | 'translate' | 'sentence' | 'odd' | 'family' | 'verbs' | 'idioms' | 'idiompairs'
 
 export type GameMeta = {
   id: GameId
@@ -60,6 +60,7 @@ export const GAMES: GameMeta[] = [
   { id: 'odd', emoji: '🧐', better: 'higher', needs: 4, topics: true, seconds: 60 },
   { id: 'family', emoji: '🌳', better: 'higher', needs: 1, seconds: 60, ownList: true, english: true },
   { id: 'idioms', emoji: '🦉', better: 'higher', needs: 1, seconds: 60, ownList: true, english: true, modes: ['mix', 'idioms', 'abbr'] },
+  { id: 'idiompairs', emoji: '🔗', better: 'higher', needs: 1, seconds: 60, ownList: true, english: true, modes: ['mix', 'idioms', 'abbr'] },
   { id: 'verbs', emoji: '🔁', better: 'higher', needs: 1, seconds: 90, ownList: true, english: true, levels: true, allLevel: true, modes: ['choice', 'type', 'truefalse', 'sentence', 'listen'] },
 ]
 

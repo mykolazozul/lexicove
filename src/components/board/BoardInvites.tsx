@@ -7,6 +7,7 @@ import { BoardError, matches, type BoardInvite } from '../../lib/board/matches'
 import { useAuth } from '../../stores/auth'
 import { toast } from '../../stores/toast'
 import { GameArt } from './GameArt'
+import { BotFaces, botNames } from './BotAvatar'
 
 /** An invite to a board game (chess, draughts, dominoes) pops up anywhere in the app. */
 export function BoardInvites() {
@@ -80,8 +81,15 @@ export function BoardInvites() {
             <GameArt game={invite.game} />
             <div className="min-w-0 flex-1">
               <p className="font-semibold">{t(invite.watch ? 'tabletop.watch.inviteTitle' : 'tabletop.inviteTitle', { name: invite.host.display_name, game: t(`tabletop.games.${invite.game}.name`) })}</p>
-              <p className="text-xs text-muted">
-                {t(`tabletop.variants.${invite.variant}.name`)}
+              <p className="flex min-w-0 items-center gap-1.5 text-xs text-muted">
+                <span className="truncate">{t(`tabletop.variants.${invite.variant}.name`)}</span>
+                {'bots' in invite && (invite.bots ?? 0) > 0 && (
+                  <>
+                    <span aria-hidden="true">·</span>
+                    <BotFaces count={invite.bots ?? 0} level={invite.level ?? 'normal'} />
+                    <span className="truncate">{botNames(invite.bots ?? 0, invite.level ?? 'normal', t).join(', ')}</span>
+                  </>
+                )}
               </p>
             </div>
             {invites.length > 1 && <span className="rounded-full bg-accent/15 px-2 py-0.5 text-xs font-bold text-accent">+{invites.length - 1}</span>}

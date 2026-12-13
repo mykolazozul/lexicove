@@ -13,41 +13,7 @@ import { useAuth } from '../stores/auth'
 import { toast } from '../stores/toast'
 import { botPersona } from '../lib/board/bots'
 import { useViewer } from '../lib/viewer'
-
-type Saved = { session: Session; seats: Seat[] }
-
-const savedKey = (game: BoardGame) => `lexicove-board-${game}`
-
-const OPEN_KEY = 'lexicove-board-open'
-function openGame(): string | null {
-  try {
-    return sessionStorage.getItem(OPEN_KEY)
-  } catch {
-    return null
-  }
-}
-function setOpenGame(game: string | null) {
-  try {
-    if (game) sessionStorage.setItem(OPEN_KEY, game)
-    else sessionStorage.removeItem(OPEN_KEY)
-  } catch {
-    // Without session storage a reload shows the setup, with "Continue".
-  }
-}
-
-function readSaved(game: BoardGame): Saved | null {
-  try {
-    const raw = localStorage.getItem(savedKey(game))
-    if (!raw) return null
-    const saved = JSON.parse(raw) as Saved
-    // The clock stood still while the game was put away: it goes on from now.
-    const clock = saved.session.clock
-    if (clock && clock.at !== null) saved.session = { ...saved.session, clock: { ...clock, at: Date.now() } }
-    return saved
-  } catch {
-    return null
-  }
-}
+import { openGame, readSaved, rememberLocal, savedKey, setOpenGame, type Saved } from '../lib/board/local'
 
 /**
  * A board game (/board/chess, /board/checkers, /board/dominoes): pick the rules, who to play
@@ -91,7 +57,10 @@ export function BoardPage() {
   // A game on this device is kept as it goes, and forgotten once it ends.
   useEffect(() => {
     if (!playing) return
-    if (playing.session.end) localStorage.removeItem(savedKey(game))
+    if (playing.session.end) {
+      localStorage.removeItem(savedKey(game))
+      rememberLocal(playing)
+    }
     else localStorage.setItem(savedKey(game), JSON.stringify(playing))
   }, [playing, game])
   // Which game is open in this tab, so a reload comes back into it (cleared on leaving it).

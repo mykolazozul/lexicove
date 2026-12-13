@@ -9,7 +9,7 @@ import { useSound } from '../../lib/cosmetics'
 import { cx } from '../../lib/cx'
 import { speak, speechReady } from '../../lib/speech'
 import { targetLang } from '../../lib/target'
-import { idiomsFor, meaningOf, statementOf, type IdiomSet } from '../../lib/idioms'
+import { idiomsFor, idiomsFromRoom, meaningOf, seeded, statementOf, type IdiomSet } from '../../lib/idioms'
 
 const SECONDS = 60
 
@@ -23,16 +23,18 @@ export function IdiomsGame(props: GameProps) {
   return <Rounds {...props} />
 }
 
-function Rounds({ onFinish, options }: GameProps) {
+function Rounds({ words, onFinish, options }: GameProps) {
   const { t, i18n } = useTranslation()
   const sound = useSound()
   const set: IdiomSet = (options?.mode as IdiomSet | undefined) ?? 'mix'
   const total = options?.seconds ?? SECONDS
   const lang = i18n.language
-  const items = useMemo(() => idiomsFor(set), [set])
+  // A duel with friends brings its own phrases, the same for everyone.
+  const duel = useMemo(() => idiomsFromRoom(words), [words])
+  const items = useMemo(() => duel ?? idiomsFor(set), [duel, set])
   const [at, setAt] = useState(0)
   const item = items[at % items.length]!
-  const statement = useMemo(() => statementOf(item, items, lang), [item, items, lang])
+  const statement = useMemo(() => statementOf(item, items, lang, duel ? seeded(at + 1) : Math.random), [item, items, lang, duel, at])
   const scoreRef = useRef(0)
   const [score, setScore] = useState(0)
   const [verdict, setVerdict] = useState<{ right: boolean } | null>(null)

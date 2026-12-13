@@ -12,6 +12,7 @@ import { useLibrary } from '../../stores/library'
 import { toast } from '../../stores/toast'
 import { Emoji } from '../Emoji'
 import { VERB_COUNTS, verbsForRoom } from '../../lib/irregularVerbs'
+import { idiomsForRoom } from '../../lib/idioms'
 
 /** The player's own words for a game when there are enough, otherwise the mixed starter deck. */
 async function wordsFor(meta: GameMeta): Promise<GameWord[]> {
@@ -108,7 +109,7 @@ export function RoomSetupModal({
   }, [open]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Irregular verbs are played as a duel: the same verbs for everyone, the best score wins.
-  const verbsDuel = chosen?.id === 'verbs'
+  const verbsDuel = chosen?.id === 'verbs' || chosen?.id === 'idioms' || chosen?.id === 'idiompairs'
   const modes: Array<{ value: RoomMode; icon: typeof Swords }> = verbsDuel ? [{ value: 'versus', icon: Swords }] : [
     { value: 'versus', icon: Swords },
     { value: 'coop', icon: Users },
@@ -121,6 +122,13 @@ export function RoomSetupModal({
     setBusy(true)
     try {
       // A race is always played on translations (the speed round's words), whatever game was open.
+      // Idioms too: the same phrases for everyone, the best score wins.
+      if (chosen.id === 'idioms' || chosen.id === 'idiompairs') {
+        const id = await rooms.create(chosen.id, idiomsForRoom('mix', Math.random), picked, 'versus')
+        onClose()
+        navigate(`/play/${id}`)
+        return
+      }
       if (chosen.id === 'verbs') {
         const id = await rooms.create('verbs', verbsForRoom(VERB_COUNTS.normal, Math.random), picked, 'versus')
         onClose()
@@ -159,7 +167,7 @@ export function RoomSetupModal({
           <section>
             <p className="type-overline mb-2">{t('rooms.whichGame')}</p>
             <div role="radiogroup" aria-label={t('rooms.whichGame')} className="grid grid-cols-3 gap-2 sm:grid-cols-5">
-              {GAMES.filter((g) => !g.voice && (!g.ownList || g.id === 'verbs')).map((g) => (
+              {GAMES.filter((g) => !g.voice && (!g.ownList || g.id === 'verbs' || g.id === 'idioms' || g.id === 'idiompairs')).map((g) => (
                 <button
                   key={g.id}
                   type="button"

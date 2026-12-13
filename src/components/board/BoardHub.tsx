@@ -11,6 +11,8 @@ import { toast } from '../../stores/toast'
 import { BOARD_GAMES } from '../../lib/board/session'
 import { useViewer } from '../../lib/viewer'
 import { GameArt } from './GameArt'
+import { BotAvatar, BotFaces, botNames } from './BotAvatar'
+import { localRecent, playLocalAgain, type LocalRecent } from '../../lib/board/local'
 
 /**
  * The board games tab of the games page: a short heading, the games themselves (the main thing),
@@ -24,9 +26,16 @@ export function BoardHub() {
   const [busy, setBusy] = useState<string | null>(null)
   const mine = all.filter((m) => m.status !== 'done')
   // Finished lately, a few at most: the same game with the same people shows once.
-  const recent = all
+  const online = all
     .filter((m) => m.status === 'done')
     .filter((m, i, list) => list.findIndex((o) => o.game === m.game && o.others.map((p) => p.id).join() === m.others.map((p) => p.id).join()) === i)
+  // Games against bots on this device go in the same list, newest first.
+  const [local] = useState<LocalRecent[]>(() => localRecent())
+  const recent: Array<{ at: number; online?: MyMatch; local?: LocalRecent }> = [
+    ...online.map((m) => ({ at: Date.parse(m.updated_at), online: m })),
+    ...local.map((r) => ({ at: r.at, local: r })),
+  ]
+    .sort((a, b) => b.at - a.at)
     .slice(0, 4)
 
   useEffect(() => {
@@ -54,16 +63,49 @@ export function BoardHub() {
         <span className="block truncate text-sm font-semibold">{t(`tabletop.games.${m.game}.name`)}</span>
         <span className="flex min-w-0 items-center gap-1.5 text-xs text-muted">
           <span className="truncate">{t(`tabletop.variants.${m.variant}.name`)}</span>
-          {m.others.length > 0 && <span aria-hidden="true">·</span>}
+          {(m.others.length > 0 || (m.bots ?? 0) > 0) && <span aria-hidden="true">·</span>}
           {m.others.slice(0, 2).map((o) => (
             <PersonAvatar key={o.id} user={o} size={16} />
           ))}
-          <span className="truncate">{m.others.map((o) => o.display_name).join(', ')}</span>
+          <BotFaces count={m.bots ?? 0} level={m.level ?? 'normal'} />
+          <span className="truncate">{[...m.others.map((o) => o.display_name), ...botNames(m.bots ?? 0, m.level ?? 'normal', t)].join(', ')}</span>
         </span>
       </span>
       {action}
     </div>
   )
+
+  // A game against bots on this device: their faces and names, how it went, and the same again.
+  const localRow = (r: LocalRecent) => {
+    const bots = r.seats.filter((seat) => seat.botId)
+    return (
+      <div className="flex items-center gap-3">
+        <span className="-m-2 shrink-0 scale-[0.72]">
+          <GameArt game={r.game} />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="flex items-center gap-1.5 text-sm font-semibold">
+            <span className="truncate">{t(`tabletop.games.${r.game}.name`)}</span>
+            <span className={cx('shrink-0 rounded-full px-1.5 text-[0.65rem] font-bold uppercase', r.result === 'won' ? 'bg-success/15 text-success' : r.result === 'lost' ? 'bg-danger/15 text-danger' : 'bg-surface text-muted')}>{t(`tabletop.result.${r.result}`)}</span>
+          </span>
+          <span className="flex min-w-0 items-center gap-1.5 text-xs text-muted">
+            <span className="truncate">{t(`tabletop.variants.${r.variant}.name`)}</span>
+            <span aria-hidden="true">·</span>
+            <span className="flex -space-x-1">
+              {bots.map((seat, i) => (
+                <BotAvatar key={i} id={seat.botId!} size={16} />
+              ))}
+            </span>
+            <span className="truncate">{bots.map((seat) => seat.name).join(', ')}</span>
+          </span>
+        </span>
+        <button type="button" className="btn btn-secondary h-8 shrink-0 px-3 text-xs" onClick={() => navigate(playLocalAgain(r))}>
+          <RotateCcw className="size-3.5" />
+          {t('tabletop.playAgain')}
+        </button>
+      </div>
+    )
+  }
 
   return (
     <div className="flex flex-col gap-6">
@@ -138,15 +180,17 @@ export function BoardHub() {
               <Card className="flex h-full flex-col gap-3">
                 <h3 className="text-sm font-semibold tracking-wide text-subtle uppercase">{t('tabletop.recent')}</h3>
                 <ul className="flex flex-col divide-y divide-line">
-                  {recent.map((m) => (
-                    <li key={m.id} className="py-2 first:pt-0 last:pb-0">
-                      {row(
-                        m,
-                        <button type="button" className="btn btn-secondary h-8 shrink-0 px-3 text-xs" disabled={busy !== null} onClick={() => void again(m.id)}>
-                          {busy === m.id ? <Loader2 className="size-3.5 animate-spin" /> : <RotateCcw className="size-3.5" />}
-                          {t('tabletop.playAgain')}
-                        </button>,
-                      )}
+                  {recent.map(({ online: m, local: r, at }) => (
+                    <li key={m ? m.id : `local-${at}`} className="py-2 first:pt-0 last:pb-0">
+                      {m
+                        ? row(
+                            m,
+                            <button type="button" className="btn btn-secondary h-8 shrink-0 px-3 text-xs" disabled={busy !== null} onClick={() => void again(m.id)}>
+                              {busy === m.id ? <Loader2 className="size-3.5 animate-spin" /> : <RotateCcw className="size-3.5" />}
+                              {t('tabletop.playAgain')}
+                            </button>,
+                          )
+                        : r && localRow(r)}
                     </li>
                   ))}
                 </ul>

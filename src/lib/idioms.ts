@@ -266,3 +266,35 @@ export function choicesOf(item: Idiom, pool: readonly Idiom[], lang: string, ran
   }
   return options
 }
+
+/** Marks the words of a duel room as idioms (see idiomsForRoom / idiomsFromRoom). */
+const ROOM_MARK = 'idiom-duel'
+
+/**
+ * The phrases of a duel with friends, as room words: everyone plays the same phrases in the same
+ * order. A room holds 80 words at most, so it takes 60.
+ */
+export function idiomsForRoom(set: IdiomSet, random: () => number): Array<{ id: string; word: string; translation: string; pronunciation: string; examples: string; explanation: string; category: string }> {
+  return idiomsFor(set, random)
+    .slice(0, 60)
+    .map((item) => ({ id: item.en, word: item.en, translation: item.meaning, pronunciation: '', examples: '', explanation: '', category: ROOM_MARK }))
+}
+
+/** The phrases of a duel room, in its order; null when the words aren't a duel's idioms. */
+export function idiomsFromRoom(words: ReadonlyArray<{ word: string; category?: string }> | undefined): Idiom[] | null {
+  if (!words?.length || words.some((w) => w.category !== ROOM_MARK)) return null
+  const byEn = new Map(ALL_IDIOMS.map((item) => [item.en, item]))
+  const list = words.map((w) => byEn.get(w.word)).filter((item): item is Idiom => Boolean(item))
+  return list.length ? list : null
+}
+
+/** A repeatable "random" from a number, so everyone in a duel sees the same thing at each step. */
+export function seeded(seed: number): () => number {
+  let a = seed >>> 0
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0
+    let x = Math.imul(a ^ (a >>> 15), 1 | a)
+    x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x
+    return ((x ^ (x >>> 14)) >>> 0) / 4294967296
+  }
+}

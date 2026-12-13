@@ -412,7 +412,19 @@ export function BoardPlay({
                       <Emoji e={end.winners.length === 0 ? '🤝' : iLost ? '😮‍💨' : '🏆'} className="size-12" />
                     </span>
                     <h2 className={cx('font-display text-3xl font-bold', !iLost && end.winners.length > 0 && 'text-coin')}>{endTitle}</h2>
-                    <p className="max-w-[22rem] text-base leading-snug text-fg/85">{t(`tabletop.reasons.${end.reason}`, { defaultValue: '', name: end.winners.map((s) => seats[s]?.name).join(' + ') })}</p>
+                    <p className="max-w-[22rem] text-base leading-snug text-fg/85">
+                      {t(`tabletop.reasons.${end.reason === 'blocked' && end.winners.length === 0 ? 'blockedDraw' : end.reason}`, { defaultValue: '', name: end.winners.map((s) => seats[s]?.name).join(' + ') })}
+                    </p>
+                    {/* A blocked domino game: everyone's pips left in hand, so the result is plain. */}
+                    {domino && end.reason === 'blocked' && (
+                      <ul className="flex flex-wrap justify-center gap-1.5 text-sm">
+                        {(session.g as DominoState).hands.map((hand, i) => (
+                          <li key={i} className={cx('rounded-full px-2.5 py-1 tabular-nums', end.winners.includes(i) ? 'bg-coin/15 font-semibold text-coin' : 'bg-surface text-muted')}>
+                            {seats[i]?.name}: {t('tabletop.pipsLeft', { count: hand.reduce((sum, [x, y]) => sum + x + y, 0) })}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
                     <div className="mt-2 flex w-full flex-wrap justify-center gap-2">
                       {onAgain && (
                         <button type="button" className="btn btn-primary" onClick={onAgain}>

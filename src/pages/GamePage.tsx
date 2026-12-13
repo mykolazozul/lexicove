@@ -51,6 +51,7 @@ export const GAME_COMPONENTS: Record<GameId, ComponentType<GameProps>> = {
   translate: lazy(importFresh(() => import('../components/games/MoreGames').then((m) => ({ default: m.TranslateGame })))),
   sentence: lazy(importFresh(() => import('../components/games/MoreGames').then((m) => ({ default: m.SentenceGame })))),
   idioms: lazy(importFresh(() => import('../components/games/IdiomsGame').then((m) => ({ default: m.IdiomsGame })))),
+  idiompairs: lazy(importFresh(() => import('../components/games/IdiomPairs').then((m) => ({ default: m.IdiomPairs })))),
   verbs: lazy(importFresh(() => import('../components/games/VerbsGame').then((m) => ({ default: m.VerbsGame })))),
   family: lazy(importFresh(() => import('../components/games/FamilyGame').then((m) => ({ default: m.FamilyGame })))),
 }

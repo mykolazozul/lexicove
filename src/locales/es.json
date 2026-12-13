@@ -521,6 +521,11 @@
         "name": "Modismos y abreviaturas",
         "short": "¿Significado correcto o no? «Black sheep», «ASAP», «break a leg» y 190 frases más.",
         "rules": "Ves un modismo o una abreviatura en inglés y un significado. Decide si es correcto. Un punto por cada acierto; tras un fallo verás el significado real con un ejemplo."
+      },
+      "idiompairs": {
+        "name": "Parejas a contrarreloj",
+        "short": "Modismos y abreviaturas a la izquierda, significados a la derecha: une todas las parejas que puedas en un minuto.",
+        "rules": "Toca una frase a la izquierda y luego su significado a la derecha. Cada pareja vale un punto. Al unir las cinco, salen cinco nuevas. Un error solo cuesta tiempo."
       }
     },
     "truefalse": {
@@ -638,7 +643,10 @@
       "wasWrong": "Ese significado es de otra frase.",
       "next": "Siguiente"
     },
-    "secondsLeft": "s"
+    "secondsLeft": "s",
+    "idiompairs": {
+      "hint": "Toca una frase y luego su significado"
+    }
   },
   "crash": {
     "title": "Algo salió mal",
@@ -3912,7 +3920,7 @@
       "noMoves": "No quedan jugadas.",
       "draw": "30 jugadas solo con damas y sin capturas.",
       "out": "{{name}} colocó todas sus fichas.",
-      "blocked": "Nadie puede mover. Menos puntos en la mano: gana {{name}}.",
+      "blocked": "Nadie puede mover. Gana {{name}}: menos puntos en la mano.",
       "timeout": "Se acabó el tiempo.",
       "resigned": "El rival se rindió.",
       "full": "El tablero está lleno.",
@@ -3920,7 +3928,8 @@
       "gammon": "Gammon: el rival no sacó ninguna ficha.",
       "borneOff": "Todas las fichas fuera.",
       "fleetSunk": "Toda la flota rival está hundida.",
-      "left": "El rival abandonó la partida: victoria técnica."
+      "left": "El rival abandonó la partida: victoria técnica.",
+      "blockedDraw": "Nadie puede mover y los puntos en la mano son iguales: empate."
     },
     "rulesTitle": "Reglas",
     "moves": "Jugadas",
@@ -4328,7 +4337,14 @@
       "play": "Jugar"
     },
     "away": "El rival no está conectado. Victoria técnica en {{time}}",
-    "botPersona": "{{name}} (bot)"
+    "botPersona": "{{name}} (bot)",
+    "pipsLeft_one": "{{count}} punto",
+    "pipsLeft_other": "{{count}} puntos",
+    "result": {
+      "won": "Victoria",
+      "lost": "Derrota",
+      "draw": "Empate"
+    }
   },
   "guestGate": {
     "signIn": "Entrar",

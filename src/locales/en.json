@@ -520,6 +520,11 @@
         "name": "Idioms and abbreviations",
         "short": "Right meaning or not? \"Black sheep\", \"ASAP\", \"break a leg\" and 190 more.",
         "rules": "You see an English idiom or abbreviation and a meaning. Decide whether it is right. A point for each right call; after a mistake you see the real meaning with an example."
+      },
+      "idiompairs": {
+        "name": "Timed pairs",
+        "short": "Idioms and abbreviations on the left, meanings on the right: join as many pairs as you can in a minute.",
+        "rules": "Tap a phrase on the left, then its meaning on the right. Each pair is a point. Once all five are joined, five new ones come. A mistake costs nothing but time."
       }
     },
     "truefalse": {
@@ -637,7 +642,10 @@
       "wasWrong": "That meaning belongs to another phrase.",
       "next": "Next"
     },
-    "secondsLeft": "s"
+    "secondsLeft": "s",
+    "idiompairs": {
+      "hint": "Tap a phrase, then its meaning"
+    }
   },
   "crash": {
     "title": "Something went wrong",
@@ -3895,7 +3903,7 @@
       "noMoves": "No moves left.",
       "draw": "30 moves of kings only, with nothing taken.",
       "out": "{{name}} played all their tiles.",
-      "blocked": "Nobody can move. Fewest pips in hand: {{name}} wins.",
+      "blocked": "Nobody can move. {{name}} wins with the fewest pips in hand.",
       "timeout": "Time ran out.",
       "resigned": "The other side resigned.",
       "full": "The board is full.",
@@ -3903,7 +3911,8 @@
       "gammon": "Gammon: the other side bore off nothing.",
       "borneOff": "Every checker is borne off.",
       "fleetSunk": "The whole enemy fleet is sunk.",
-      "left": "The other player left the game: a technical win."
+      "left": "The other player left the game: a technical win.",
+      "blockedDraw": "Nobody can move and the pips in hand are equal: a draw."
     },
     "rulesTitle": "Rules",
     "moves": "Moves",
@@ -4304,7 +4313,14 @@
       "play": "Play"
     },
     "away": "The other player is away. A technical win in {{time}}",
-    "botPersona": "{{name}} (bot)"
+    "botPersona": "{{name}} (bot)",
+    "pipsLeft_one": "{{count}} pip",
+    "pipsLeft_other": "{{count}} pips",
+    "result": {
+      "won": "Won",
+      "lost": "Lost",
+      "draw": "Draw"
+    }
   },
   "guestGate": {
     "signIn": "Sign in",
