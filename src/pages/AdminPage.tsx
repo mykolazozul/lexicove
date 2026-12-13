@@ -354,7 +354,7 @@ function OverviewTab() {
         </Panel>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3 [&>*]:min-w-0">
         <Panel title={t('admin.charts.heatmap')} hint={t('admin.charts.heatmapHint')} className="lg:col-span-2">
           <Heatmap
             cells={data.heatmap}
@@ -392,7 +392,7 @@ function OverviewTab() {
             <Kpi icon={<Sparkles className="size-5" />} tone="xp" label={t('admin.reader.lookupsToday')} value={reader.lookups_today} delta={t('admin.reader.lookups7d', { n: reader.lookups_7d })} />
             <Kpi icon={<KeyRound className="size-5" />} tone="coin" label={t('admin.reader.ownKeys')} value={reader.own_keys} delta={t('admin.reader.ownerKey', { n: reader.owner_key })} />
           </div>
-          <div className="grid gap-4 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-3 [&>*]:min-w-0">
             <Panel title={t('admin.reader.lookupsByDay')} hint={t('admin.reader.lookupsHint', { users: reader.ai_users_7d, cached: reader.cached })} className="lg:col-span-2">
               <ColumnChart points={daily(reader.lookups_by_day)} caption={t('admin.reader.lookupsByDay')} />
             </Panel>

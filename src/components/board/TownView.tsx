@@ -370,19 +370,23 @@ export function TownView({ state: saved, names, avatars, mine, canMove, onMove, 
   const rolled = state.events.find((e) => e.kind === 'roll') as Extract<TownEvent, { kind: 'roll' }> | undefined
 
   const who = (p: number) => (mine.includes(p) && mine.length === 1 ? t('tabletop.town.you') : names[p] ?? '')
+  // Lines about me have their own wording ("you buy", not "you buys"); about something done to me, too.
+  const isMe = (p: number | undefined) => p !== undefined && mine.length === 1 && mine.includes(p)
+  const aboutMe = (p: number) => (isMe(p) ? '_me' : '')
+  const meTo = (p: number, to: number) => (isMe(p) ? '_me' : isMe(to) ? '_to' : '')
   const cellName = (i: number) => t(`tabletop.town.cells.${CELLS[i]!.id}`)
   const line = (e: TownEvent): string | null => {
     switch (e.kind) {
       case 'buy':
-        return t('tabletop.town.log.buy', { name: who(e.player), cell: cellName(e.cell), amount: e.amount })
+        return t(`tabletop.town.log.buy${aboutMe(e.player)}`, { name: who(e.player), cell: cellName(e.cell), amount: e.amount })
       case 'rent':
         return t('tabletop.town.log.rent', { name: who(e.player), to: who(e.to), amount: e.amount, cell: cellName(e.cell) })
       case 'salary':
         return t('tabletop.town.log.salary', { name: who(e.player), amount: e.amount })
       case 'tax':
-        return t('tabletop.town.log.tax', { name: who(e.player), amount: e.amount })
+        return t(`tabletop.town.log.tax${aboutMe(e.player)}`, { name: who(e.player), amount: e.amount })
       case 'treasury':
-        return t('tabletop.town.log.treasury', { name: who(e.player), amount: e.amount })
+        return t(`tabletop.town.log.treasury${aboutMe(e.player)}`, { name: who(e.player), amount: e.amount })
       case 'gain':
         return t('tabletop.town.log.gain', { name: who(e.player), amount: e.amount })
       case 'pay':
@@ -390,43 +394,43 @@ export function TownView({ state: saved, names, avatars, mine, canMove, onMove, 
       case 'transfer':
         return t('tabletop.town.log.transfer', { name: who(e.player), to: who(e.to), amount: e.amount })
       case 'build':
-        return t(`tabletop.town.log.build${e.level}`, { name: who(e.player), cell: cellName(e.cell) })
+        return t(`tabletop.town.log.build${e.level}${aboutMe(e.player)}`, { name: who(e.player), cell: cellName(e.cell) })
       case 'sell':
-        return t('tabletop.town.log.sell', { name: who(e.player), cell: cellName(e.cell), amount: e.amount })
+        return t(`tabletop.town.log.sell${aboutMe(e.player)}`, { name: who(e.player), cell: cellName(e.cell), amount: e.amount })
       case 'jam':
-        return t('tabletop.town.log.jam', { name: who(e.player) })
+        return t(`tabletop.town.log.jam${aboutMe(e.player)}`, { name: who(e.player) })
       case 'skipped':
-        return t('tabletop.town.log.skipped', { name: who(e.player) })
+        return t(`tabletop.town.log.skipped${aboutMe(e.player)}`, { name: who(e.player) })
       case 'freed':
-        return t('tabletop.town.log.freed', { name: who(e.player) })
+        return t(`tabletop.town.log.freed${aboutMe(e.player)}`, { name: who(e.player) })
       case 'bankrupt':
-        return t('tabletop.town.log.bankrupt', { name: who(e.player) })
+        return t(`tabletop.town.log.bankrupt${aboutMe(e.player)}`, { name: who(e.player) })
       case 'mortgage':
-        return t('tabletop.town.log.mortgage', { name: who(e.player), cell: cellName(e.cell), amount: e.amount })
+        return t(`tabletop.town.log.mortgage${aboutMe(e.player)}`, { name: who(e.player), cell: cellName(e.cell), amount: e.amount })
       case 'redeem':
-        return t('tabletop.town.log.redeem', { name: who(e.player), cell: cellName(e.cell), amount: e.amount })
+        return t(`tabletop.town.log.redeem${aboutMe(e.player)}`, { name: who(e.player), cell: cellName(e.cell), amount: e.amount })
       case 'auction':
         return t('tabletop.town.log.auction', { cell: cellName(e.cell) })
       case 'bid':
-        return t('tabletop.town.log.bid', { name: who(e.player), amount: e.amount })
+        return t(`tabletop.town.log.bid${aboutMe(e.player)}`, { name: who(e.player), amount: e.amount })
       case 'fold':
-        return t('tabletop.town.log.fold', { name: who(e.player) })
+        return t(`tabletop.town.log.fold${aboutMe(e.player)}`, { name: who(e.player) })
       case 'won':
-        return t('tabletop.town.log.won', { name: who(e.player), cell: cellName(e.cell), amount: e.amount })
+        return t(`tabletop.town.log.won${aboutMe(e.player)}`, { name: who(e.player), cell: cellName(e.cell), amount: e.amount })
       case 'unsold':
         return t('tabletop.town.log.unsold', { cell: cellName(e.cell) })
       case 'offer':
-        return t('tabletop.town.log.offer', { name: who(e.player), to: who(e.to) })
+        return t(`tabletop.town.log.offer${meTo(e.player, e.to)}`, { name: who(e.player), to: who(e.to) })
       case 'accepted':
-        return t('tabletop.town.log.accepted', { name: who(e.player) })
+        return t(`tabletop.town.log.accepted${aboutMe(e.player)}`, { name: who(e.player) })
       case 'declined':
-        return t('tabletop.town.log.declined', { name: who(e.player) })
+        return t(`tabletop.town.log.declined${aboutMe(e.player)}`, { name: who(e.player) })
       case 'withdrawn':
-        return t('tabletop.town.log.withdrawn', { name: who(e.player) })
+        return t(`tabletop.town.log.withdrawn${aboutMe(e.player)}`, { name: who(e.player) })
       case 'partners':
-        return t('tabletop.town.log.partners', { name: who(e.player), to: who(e.to), group: t(`tabletop.town.groups.${GROUPS[e.group]!.id}`) })
+        return t(`tabletop.town.log.partners${meTo(e.player, e.to)}`, { name: who(e.player), to: who(e.to), group: t(`tabletop.town.groups.${GROUPS[e.group]!.id}`) })
       case 'share':
-        return t('tabletop.town.log.share', { name: who(e.player), to: who(e.to), amount: e.amount })
+        return t(`tabletop.town.log.share${meTo(e.player, e.to)}`, { name: who(e.player), to: who(e.to), amount: e.amount })
       default:
         return null
     }

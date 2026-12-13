@@ -21,6 +21,8 @@ const SECTIONS: Array<[string, string]> = [
   ['/chats', 'nav.chats'],
   ['/profile', 'nav.profile'],
   ['/settings', 'nav.settings'],
+  ['/admin', 'nav.admin'],
+  ['/notion', 'nav.settings'],
   ['/welcome', 'welcome.cardTitle'],
   ['/about', 'about.title'],
   ['/privacy', 'legal.privacy.title'],
@@ -39,5 +41,5 @@ export function tabTitle(pathname: string): string {
 
 /** Routes a guest may be sent to sign in for; any other path is a real "not found". */
 export function knownPath(pathname: string): boolean {
-  return pathname === '/' || SECTIONS.some(([path]) => pathname === path || pathname.startsWith(`${path}/`)) || pathname.startsWith('/notion/') || pathname.startsWith('/admin')
+  return pathname === '/' || SECTIONS.some(([path]) => pathname === path || pathname.startsWith(`${path}/`))
 }

@@ -49,7 +49,10 @@ export function ChameleonView({ state, seat, names, avatars, mine, canMove, onMo
   const where = places(state.players)
   const top = state.discard.slice(-5)
   const color = CHAM_COLORS[state.color]
-  const who = (p: number) => (mine.length === 1 && mine[0] === p ? t('tabletop.cham.you') : names[p] ?? '')
+  const isMe = (p: number) => mine.length === 1 && mine[0] === p
+  const who = (p: number) => (isMe(p) ? t('tabletop.cham.you') : names[p] ?? '')
+  // Lines about me say "you take", not "you takes" (their own wording, in every language).
+  const me = (p: number) => (isMe(p) ? '_me' : '')
 
   // Sounds, in time with what happens.
   useEffect(() => {
@@ -63,21 +66,21 @@ export function ChameleonView({ state, seat, names, avatars, mine, canMove, onMo
   const line = (e: ChamEvent): string | null => {
     switch (e.kind) {
       case 'take':
-        return t('tabletop.cham.log.take', { name: who(e.player), count: e.count })
+        return t(`tabletop.cham.log.take${me(e.player)}`, { name: who(e.player), count: e.count })
       case 'skip':
-        return t('tabletop.cham.log.skip', { name: who(e.player) })
+        return t(`tabletop.cham.log.skip${me(e.player)}`, { name: who(e.player) })
       case 'turn':
         return t('tabletop.cham.log.turn')
       case 'call':
-        return t('tabletop.cham.log.call', { name: who(e.player) })
+        return t(`tabletop.cham.log.call${me(e.player)}`, { name: who(e.player) })
       case 'caught':
-        return t('tabletop.cham.log.caught', { name: who(e.player), by: who(e.by) })
+        return t(`tabletop.cham.log.caught${isMe(e.player) ? '_me' : isMe(e.by) ? '_by' : ''}`, { name: who(e.player), by: who(e.by) })
       case 'swap':
-        return t('tabletop.cham.log.swap', { name: who(e.player), with: who(e.with) })
+        return t(`tabletop.cham.log.swap${isMe(e.player) ? '_me' : isMe(e.with) ? '_with' : ''}`, { name: who(e.player), with: who(e.with) })
       case 'rotate':
         return t('tabletop.cham.log.rotate')
       case 'draw':
-        return t('tabletop.cham.log.draw', { name: who(e.player), count: e.count })
+        return t(`tabletop.cham.log.draw${me(e.player)}`, { name: who(e.player), count: e.count })
       case 'shuffle':
         return t('tabletop.cham.log.shuffle')
       default:

@@ -119,7 +119,7 @@ export function BoardPlay({
   // A bot on the other side, if there is one (a bot teammate would be cheering the wrong way).
   const rivalBots = bots.filter((b) => !session.sides.some((m) => m.includes(b) && me.some((x) => m.includes(x))))
   const talker = me.length > 0 && (rivalBots[0] ?? bots[0]) !== undefined ? (rivalBots[0] ?? bots[0])! : null
-  const { talk, talkerSide } = useBotTalk(session, end, talker, talker !== null ? seats[talker]?.botId : undefined, myTurn, me.length === 1 ? seats[me[0]!]?.name : undefined)
+  const { talk, talkerSide } = useBotTalk(session, end, talker, talker !== null ? seats[talker]?.botId : undefined, myTurn, me.length === 1 && seats[me[0]!]?.name !== t('tabletop.you') ? seats[me[0]!]?.name : undefined)
   /** The bot's line in a bubble, under the bar at the top or over the one at the bottom. */
   const bubble = (below: boolean) => (
     <AnimatePresence>
@@ -247,6 +247,17 @@ export function BoardPlay({
   }, [end]) // eslint-disable-line react-hooks/exhaustive-deps
   const iLost = end ? end.winners.length > 0 && !iWon && me.length > 0 : false
   const hotSeat = localHumans.length > 1 && !domino && !cards
+  // Why it ended, said to me: "you resigned" when I gave up, not "the other side resigned".
+  const losers = end ? seats.map((_, i) => i).filter((i) => !end.winners.includes(i)) : []
+  const reasonKey = !end
+    ? ''
+    : end.reason === 'blocked' && end.winners.length === 0
+      ? 'blockedDraw'
+      : (end.reason === 'resigned' || end.reason === 'left') && iLost && !hotSeat
+        ? `${end.reason}Me`
+        : end.reason === 'resigned' && localHumans.length > 1
+          ? 'resignedBy'
+          : end.reason
 
   const sideName = (s: number) => {
     if (domino || cards || town || pool) return session.sides[s]!.map((slot) => seats[slot]?.name ?? '').join(' + ')
@@ -522,7 +533,7 @@ export function BoardPlay({
                     </span>
                     <h2 className={cx('font-display text-3xl font-bold', !iLost && end.winners.length > 0 && 'text-coin')}>{endTitle}</h2>
                     <p className="max-w-[22rem] text-base leading-snug text-fg/85">
-                      {t(`tabletop.reasons.${end.reason === 'blocked' && end.winners.length === 0 ? 'blockedDraw' : end.reason}`, { defaultValue: '', name: end.winners.map((s) => seats[s]?.name).join(' + ') })}
+                      {t(`tabletop.reasons.${reasonKey}`, { defaultValue: '', name: end.winners.map((s) => seats[s]?.name).join(' + '), loser: losers.map((s) => seats[s]?.name).join(' + ') })}
                     </p>
                     {/* A blocked domino game: everyone's pips left in hand, so the result is plain. */}
                     {domino && end.reason === 'blocked' && (
