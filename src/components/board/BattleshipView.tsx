@@ -62,7 +62,7 @@ function Sea({
   const sea = SEAS[look.sea]
   const grid = { gridTemplateColumns: `repeat(${size}, 1fr)`, gridTemplateRows: `repeat(${size}, 1fr)` }
   return (
-    <div className={cx('flex flex-col gap-1', small ? 'w-full max-w-[16rem]' : 'w-full')}>
+    <div className={cx('flex flex-col gap-1', small ? 'order-first mx-auto w-full max-w-[12rem] md:order-none md:mx-0 md:max-w-[16rem]' : 'w-full')}>
       <p className="text-xs font-semibold text-muted">{label}</p>
       <div className={cx('relative aspect-square w-full overflow-hidden rounded-control transition-shadow', active && 'shadow-[0_0_0_3px_var(--accent)]')} style={{ background: sea.grid }} onPointerLeave={() => onHover?.(null)}>
         <div className="grid size-full gap-px" style={grid}>

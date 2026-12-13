@@ -18,7 +18,7 @@ export function Mark({ kind, fresh, color, weight = 12 }: { kind: string; fresh:
           <motion.path d="M78 22 L22 78" stroke={color} strokeWidth={weight} strokeLinecap="round" fill="none" initial={draw ? { pathLength: 0 } : false} animate={{ pathLength: 1 }} transition={t(0.16)} />
         </>
       ) : kind === 'o' ? (
-        <motion.circle cx="50" cy="50" r="29" stroke={color} strokeWidth={weight} fill="none" initial={draw ? { pathLength: 0 } : false} animate={{ pathLength: 1 }} transition={{ duration: 0.35, ease: 'easeOut' }} />
+        <motion.circle cx="50" cy="50" r="29" stroke={color} strokeWidth={weight} strokeLinecap="round" fill="none" transform="rotate(-90 50 50)" initial={draw ? { pathLength: 0 } : false} animate={{ pathLength: 1 }} transition={{ duration: 0.35, ease: 'easeOut' }} />
       ) : null}
     </svg>
   )
@@ -42,9 +42,18 @@ export function TttView({ state, canMove, onMove }: { state: TttState; canMove: 
         <div className="grid size-full grid-cols-3 grid-rows-3 gap-2">
           {Array.from({ length: 9 }, (_, b) => {
             const decided = state.boards[b]
-            const open = canMove && !decided && (state.forced === null || state.forced === b)
+            // Where the next move goes (for whoever's turn it is): the boards in play stand out
+            // with a bright frame and a gentle pulse; the rest fade back.
+            const active = !state.over && !decided && (state.forced === null || state.forced === b)
+            const focus = !state.over && state.forced !== null
             return (
-              <div key={b} className={cx('relative grid grid-cols-3 grid-rows-3 gap-[2px] rounded-md p-[3px] transition-shadow', open && 'shadow-[0_0_0_3px_var(--accent)]')} style={{ background: paper.line }}>
+              <motion.div
+                key={b}
+                animate={active && focus ? { boxShadow: ['0 0 0 3px ' + (canMove ? 'var(--accent)' : '#f6d24a'), '0 0 0 6px ' + (canMove ? 'var(--accent)' : '#f6d24a') + '66', '0 0 0 3px ' + (canMove ? 'var(--accent)' : '#f6d24a')] } : { boxShadow: active ? '0 0 0 2px ' + (canMove ? 'var(--accent)' : '#f6d24a') + 'aa' : '0 0 0 0px transparent' }}
+                transition={active && focus ? { duration: 1.6, repeat: Infinity } : { duration: 0.2 }}
+                className={cx('relative grid grid-cols-3 grid-rows-3 gap-[2px] rounded-md p-[3px] transition-opacity', !state.over && !active && 'opacity-45')}
+                style={{ background: paper.line }}
+              >
                 {Array.from({ length: 9 }, (_, q) => {
                   const cell = b * 9 + q
                   const m = state.cells[cell]!
@@ -59,7 +68,7 @@ export function TttView({ state, canMove, onMove }: { state: TttState; canMove: 
                     {decided === 'd' ? <span className="text-2xl font-bold" style={{ color: paper.grid }}>=</span> : <Mark kind={decided} fresh color={color(decided)} weight={10} />}
                   </motion.div>
                 )}
-              </div>
+              </motion.div>
             )
           })}
         </div>

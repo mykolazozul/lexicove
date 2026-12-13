@@ -13,6 +13,7 @@ import { endBy, sideToMove, slotToMove, timeLeft, type AnyMove, type Session } f
 import { GameSocial, type Flash } from '../components/board/GameSocial'
 import { seriesAfter, startRematch } from '../lib/board/rematch'
 import type { ShipMove } from '../lib/board/battleship'
+import { botPersona } from '../lib/board/bots'
 import { toast } from '../stores/toast'
 
 /** Seconds without a sign from the other player before the game is won for being left. */
@@ -197,7 +198,8 @@ export function BoardMatchPage() {
   const seats: Seat[] = match.slots.map((slot, i) => {
     if (slot === 'bot') {
       const count = match.slots.filter((s) => s === 'bot').length
-      return { name: count > 1 ? t('tabletop.botN', { n: match.slots.slice(0, i + 1).filter((s) => s === 'bot').length }) : t('tabletop.botName', { level: t(`tabletop.levels.${session.level}`) }), bot: true }
+      const p = botPersona(session.level, match.slots.slice(0, i).filter((s) => s === 'bot').length, count)
+      return { name: t('tabletop.botPersona', { name: p.name }), bot: true, botId: p.id }
     }
     const card = match.players.find((p) => p.user.id === slot)?.user ?? null
     return { name: card?.display_name ?? '…', card }
@@ -309,13 +311,6 @@ export function BoardMatchPage() {
           {watchPick.length ? t('tabletop.watch.send', { count: watchPick.length }) : t('tabletop.watch.pick')}
         </button>
       </Modal>
-      {seriesText && (
-        <div className="mx-auto mb-2 flex w-fit items-center gap-2 rounded-full border border-line bg-surface px-3 py-1 text-sm" title={t('tabletop.social.seriesHint')}>
-          <span className="text-muted">{t('tabletop.social.series')}</span>
-          <span className="font-display font-semibold tabular-nums">{seriesText}</span>
-          {series && series.draws > 0 && <span className="text-xs text-subtle">{t('tabletop.social.draws', { count: series.draws })}</span>}
-        </div>
-      )}
       {playingHere && away >= 30 && (
         <div role="status" className="mx-auto mb-2 flex w-fit items-center gap-2 rounded-full border border-coin/40 bg-coin/10 px-3 py-1.5 text-sm">
           <Clock className="size-4 text-coin" />
@@ -323,7 +318,7 @@ export function BoardMatchPage() {
         </div>
       )}
       {asker && (
-        <div role="status" className="glass ring-gradient fixed inset-x-4 bottom-24 z-40 mx-auto flex max-w-md items-center gap-3 rounded-card bg-elevated p-3 lg:right-6 lg:bottom-6 lg:left-auto lg:mx-0 lg:w-96">
+        <div role="status" className="fixed inset-x-4 bottom-24 z-50 bg-elevated border-2 border-accent/50 shadow-[0_16px_48px_rgb(0_0_0/0.65)] mx-auto flex max-w-md items-center gap-3 rounded-card bg-elevated p-3 lg:right-6 lg:bottom-6 lg:left-auto lg:mx-0 lg:w-96">
           <PersonAvatar user={asker} size={36} />
           <p className="min-w-0 flex-1 text-sm font-semibold">{t('tabletop.rematchAsked', { name: asker.display_name })}</p>
           <button type="button" className="btn btn-primary h-9 px-4 text-sm" disabled={busy} onClick={() => void rematch()}>
@@ -334,6 +329,7 @@ export function BoardMatchPage() {
       )}
     <BoardPlay
       key={match.id}
+      score={seriesText ? t('tabletop.social.series') + ' ' + seriesText + (series && series.draws > 0 ? ' (' + t('tabletop.social.draws', { count: series.draws }) + ')' : '') : undefined}
       session={session}
       seats={seats}
       controls={watching ? [] : [...mine, ...bots]}

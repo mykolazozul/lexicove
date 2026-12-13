@@ -3895,7 +3895,7 @@
       "noMoves": "No moves left.",
       "draw": "30 moves of kings only, with nothing taken.",
       "out": "{{name}} played all their tiles.",
-      "blocked": "Nobody can play: the fewest pips in hand win.",
+      "blocked": "Nobody can move. Fewest pips in hand: {{name}} wins.",
       "timeout": "Time ran out.",
       "resigned": "The other side resigned.",
       "full": "The board is full.",
@@ -4108,9 +4108,7 @@
       "resume": "You have an unfinished game ({{rules}}).",
       "resumeButton": "Continue",
       "first": "I fire first",
-      "second": "I fire second",
-      "leaveTimer": "Technical win if the other player leaves",
-      "leaveTimerHint": "If a player is away for 2 minutes, the other one wins. Turn it off to play at your own pace, even a move a day."
+      "second": "I fire second"
     },
     "errors": {
       "not_friends": "You can only play friends online.",
@@ -4163,22 +4161,30 @@
         "blue": "Blue",
         "violet": "Lexicove",
         "coral": "Coral",
-        "night": "Night"
+        "night": "Night",
+        "walnut": "Walnut",
+        "marble": "Marble",
+        "felt": "Felt"
       },
       "sets": {
-        "staunton": "Classic",
-        "wood": "Wooden",
+        "staunton": "Marble",
+        "wood": "Wood",
         "neon": "Neon",
         "solid": "Symbols",
         "outline": "Printed",
-        "letters": "Letters"
+        "letters": "Letters",
+        "metal": "Silver and gold",
+        "glass": "Glass"
       },
       "discColors": {
         "classic": "White and black",
         "red": "Red",
         "wood": "Wooden",
         "violet": "Lexicove",
-        "gold": "Gold and silver"
+        "gold": "Gold and silver",
+        "marble": "Marble",
+        "glass": "Glass",
+        "jade": "Jade"
       },
       "skins": {
         "ivory": "Ivory",
@@ -4297,7 +4303,8 @@
       "modes": "Ways to play",
       "play": "Play"
     },
-    "away": "The other player is away. A technical win in {{time}}"
+    "away": "The other player is away. A technical win in {{time}}",
+    "botPersona": "{{name}} (bot)"
   },
   "guestGate": {
     "signIn": "Sign in",

@@ -82,13 +82,15 @@ export function DominoView({
       <ul className="flex flex-wrap items-end justify-center gap-x-6 gap-y-3">
         {others.map((i) => {
           const count = state.hands[i]!.length
-          const shown = Math.min(count, 12)
-          const spread = Math.min(70, 12 + shown * 7)
+          const shown = Math.min(count, 14)
+          // Each tile on its own along an arc (the fan turns about a point well below it), so
+          // they can be counted; wider for more tiles, never past 100 degrees.
+          const step = shown > 1 ? Math.min(11, 100 / (shown - 1)) : 0
           const turn = state.turn === i && !state.over
           return (
             <li key={i} className="flex flex-col items-center gap-1">
               <motion.div
-                className="relative h-16 w-40 sm:h-20 sm:w-48"
+                className="relative h-20 w-56 sm:h-24 sm:w-72"
                 animate={reduce ? undefined : { rotate: turn ? [0, -2, 2, 0] : [0, 0.8, -0.8, 0] }}
                 transition={{ duration: turn ? 1.6 : 4, repeat: Infinity, ease: 'easeInOut' }}
                 aria-label={t('tabletop.domino.tilesLeft', { count })}
@@ -96,15 +98,17 @@ export function DominoView({
               >
                 <AnimatePresence initial={false}>
                   {Array.from({ length: shown }, (_, k) => {
-                    const angle = shown === 1 ? 0 : -spread / 2 + (spread * k) / (shown - 1)
+                    const angle = (k - (shown - 1) / 2) * step
                     return (
                       <motion.span
                         key={k}
-                        className="absolute bottom-0 left-1/2 origin-bottom"
-                        initial={reduce ? false : { opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0, rotate: angle, x: '-50%' }}
-                        exit={{ opacity: 0, y: 60, scale: 0.6 }}
-                        transition={{ type: 'spring', stiffness: 260, damping: 24 }}
+                        className="absolute bottom-0 left-1/2"
+                        style={{ transformOrigin: '50% 320%' }}
+                        // A tile taken from the stock drops in from above; one played leaves downwards.
+                        initial={reduce ? false : { opacity: 0, y: -50, rotate: angle, x: '-50%', scale: 0.7 }}
+                        animate={{ opacity: 1, y: 0, rotate: angle, x: '-50%', scale: 1 }}
+                        exit={{ opacity: 0, y: 70, scale: 0.6, transition: { duration: 0.35 } }}
+                        transition={{ type: 'spring', stiffness: 260, damping: 22 }}
                       >
                         <DominoTile a={0} b={0} vertical skin={look.tiles} size={wide ? 20 : 16} back />
                       </motion.span>

@@ -3912,7 +3912,7 @@
       "noMoves": "No quedan jugadas.",
       "draw": "30 jugadas solo con damas y sin capturas.",
       "out": "{{name}} colocó todas sus fichas.",
-      "blocked": "Nadie puede jugar: gana quien tenga menos puntos en la mano.",
+      "blocked": "Nadie puede mover. Menos puntos en la mano: gana {{name}}.",
       "timeout": "Se acabó el tiempo.",
       "resigned": "El rival se rindió.",
       "full": "El tablero está lleno.",
@@ -4126,9 +4126,7 @@
       "resume": "Tienes una partida sin terminar ({{rules}}).",
       "resumeButton": "Continuar",
       "first": "Disparo primero",
-      "second": "Disparo segundo",
-      "leaveTimer": "Victoria técnica si el rival se va",
-      "leaveTimerHint": "Si un jugador no está 2 minutos, gana el otro. Desactívalo para jugar sin prisa, aunque sea una jugada al día."
+      "second": "Disparo segundo"
     },
     "errors": {
       "not_friends": "En línea solo puedes jugar con amigos.",
@@ -4182,22 +4180,30 @@
         "blue": "Azul",
         "violet": "Lexicove",
         "coral": "Coral",
-        "night": "Noche"
+        "night": "Noche",
+        "walnut": "Nogal",
+        "marble": "Mármol",
+        "felt": "Fieltro"
       },
       "sets": {
-        "staunton": "Clásicas",
-        "wood": "De madera",
+        "staunton": "Mármol",
+        "wood": "Madera",
         "neon": "Neón",
         "solid": "Símbolos",
         "outline": "Impresas",
-        "letters": "Letras"
+        "letters": "Letras",
+        "metal": "Plata y oro",
+        "glass": "Cristal"
       },
       "discColors": {
         "classic": "Blancas y negras",
         "red": "Rojas",
         "wood": "De madera",
         "violet": "Lexicove",
-        "gold": "Oro y plata"
+        "gold": "Oro y plata",
+        "marble": "Mármol",
+        "glass": "Cristal",
+        "jade": "Jade"
       },
       "skins": {
         "ivory": "Marfil",
@@ -4321,7 +4327,8 @@
       "modes": "Formas de jugar",
       "play": "Jugar"
     },
-    "away": "El rival no está conectado. Victoria técnica en {{time}}"
+    "away": "El rival no está conectado. Victoria técnica en {{time}}",
+    "botPersona": "{{name}} (bot)"
   },
   "guestGate": {
     "signIn": "Entrar",

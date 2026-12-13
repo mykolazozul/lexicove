@@ -7,7 +7,7 @@ import { Modal } from '../Modal'
 import { Confetti } from '../Confetti'
 import { Emoji } from '../Emoji'
 import { confirmDialog } from '../Confirm'
-import { Switch } from '../ui'
+import { Avatar, Switch } from '../ui'
 import { PersonAvatar } from '../community/People'
 import { cx } from '../../lib/cx'
 import type { PublicCard } from '../../lib/community'
@@ -17,7 +17,7 @@ import type { DominoMove, DominoState } from '../../lib/board/dominoes'
 import type { TttState } from '../../lib/board/tictactoe'
 import type { BgMove, BgState } from '../../lib/board/backgammon'
 import type { Fleet, ShipMove, ShipState } from '../../lib/board/battleship'
-import { BOARD_THEMES, CHESS_SETS, DISC_COLORS, MARKS, PAPERS, SEAS, TABLES, TILE_SKINS, knock, useBoardLook, type BoardTheme, type DiscColor, type Marks, type Paper, type Sea, type TableTheme, type TileSkin } from '../../lib/board/look'
+import { BOARD_THEMES, squareBg, CHESS_SETS, DISC_COLORS, MARKS, PAPERS, SEAS, TABLES, TILE_SKINS, knock, useBoardLook, type BoardTheme, type DiscColor, type Marks, type Paper, type Sea, type TableTheme, type TileSkin } from '../../lib/board/look'
 import { apply, botMove, endBy, sideToMove, slotToMove, timeLeft, type AnyMove, type End, type Session } from '../../lib/board/session'
 import { ChessView } from './ChessView'
 import { CheckersView } from './CheckersView'
@@ -25,9 +25,10 @@ import { DominoView } from './DominoView'
 import { TttView, Mark } from './TttView'
 import { BackgammonView } from './BackgammonView'
 import { BattleshipView } from './BattleshipView'
+import { BotAvatar } from './BotAvatar'
 import { ChessPiece, Disc, DominoTile } from './Pieces'
 
-export type Seat = { name: string; card?: PublicCard | null; bot?: boolean }
+export type Seat = { name: string; card?: PublicCard | null; bot?: boolean; /** The bot persona (BOT_PERSONAS), for its face. */ botId?: string; avatarUrl?: string | null }
 
 /** 3:05, or 0:09.4 in the last ten seconds. */
 function clockText(ms: number): string {
@@ -56,6 +57,7 @@ export function BoardPlay({
   endOverride,
   now: nowOf = Date.now,
   title,
+  score,
   remote,
   myFleet,
   leaveLoses = false,
@@ -72,6 +74,8 @@ export function BoardPlay({
   endOverride?: End | null
   now?: () => number
   title: string
+  /** The score of a series of rematches, shown under the game name. */
+  score?: string
   /** Online sea battle: moves go to the server, which knows the other fleet. */
   remote?: (move: AnyMove) => void
   /** Online sea battle: my own fleet, which the shared state doesn't carry. */
@@ -228,6 +232,14 @@ export function BoardPlay({
             const seat = seats[slot]
             return seat?.card ? (
               <PersonAvatar key={slot} user={seat.card} size={32} />
+            ) : seat?.botId ? (
+              <span key={slot} className="rounded-full ring-2 ring-surface">
+                <BotAvatar id={seat.botId} size={32} />
+              </span>
+            ) : seat && !seat.bot ? (
+              <span key={slot} className="rounded-full ring-2 ring-surface">
+                <Avatar name={seat.name} url={seat.avatarUrl} size={32} />
+              </span>
             ) : (
               <span key={slot} className="grid size-8 place-items-center rounded-full bg-elevated text-muted ring-2 ring-surface">
                 {seat?.bot ? <Bot className="size-4" /> : <UserRound className="size-4" />}
@@ -324,7 +336,15 @@ export function BoardPlay({
         </Link>
         <h1 className="min-w-0 flex-1 text-center leading-tight">
           <span className="block truncate font-display text-base font-semibold sm:text-lg">{t(`tabletop.games.${session.game}.name`)}</span>
-          <span className="block truncate text-xs text-muted">{t(`tabletop.variants.${session.variant}.name`)}</span>
+          <span className="block truncate text-xs text-muted">
+            {t(`tabletop.variants.${session.variant}.name`)}
+            {score && (
+              <>
+                {' · '}
+                <span className="font-semibold text-fg tabular-nums">{score}</span>
+              </>
+            )}
+          </span>
         </h1>
         <button type="button" className="grid size-9 place-items-center rounded-full text-muted hover:bg-surface hover:text-fg" onClick={() => setReading(true)} aria-label={t('tabletop.rulesTitle')} title={t('tabletop.rulesTitle')}>
           <Info className="size-5" />
@@ -375,7 +395,7 @@ export function BoardPlay({
                 <motion.div
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
-                  className="absolute inset-0 z-20 grid place-items-center rounded-card bg-black/70 p-4 backdrop-blur-sm"
+                  className="fixed inset-0 z-50 grid place-items-center bg-black/70 p-4 backdrop-blur-sm"
                 >
                   {iWon && <Confetti />}
                   <motion.div
@@ -525,7 +545,7 @@ export function LookModal({ open, onClose, game }: { open: boolean; onClose: () 
                   look.board === id,
                   <span className="grid size-10 grid-cols-2 overflow-hidden rounded-md">
                     {[0, 1, 2, 3].map((i) => (
-                      <span key={i} style={{ background: (i === 0 || i === 3 ? BOARD_THEMES[id].light : BOARD_THEMES[id].dark) }} />
+                      <span key={i} style={{ background: squareBg(id, !(i === 0 || i === 3)) }} />
                     ))}
                   </span>,
                   () => look.set({ board: id }),

@@ -5,12 +5,13 @@ import { ArrowLeft, Bot, Loader2, Play, RotateCcw, Users } from '../components/i
 import { BoardPlay, type Seat } from '../components/board/BoardPlay'
 import { GameArt } from '../components/board/GameArt'
 import { FriendPicker } from '../components/games/PlayWithFriends'
-import { Card, Segmented, Switch } from '../components/ui'
+import { Card, Segmented } from '../components/ui'
 import { cx } from '../lib/cx'
 import { BoardError, matches } from '../lib/board/matches'
 import { BOARD_GAMES, CLOCKS, HAS_CLOCK, HAS_COOP, endBy, newSession, seatsFor, slotToMove, VARIANTS, type BoardGame, type Level, type Opponent, type Session, type Variant } from '../lib/board/session'
 import { useAuth } from '../stores/auth'
 import { toast } from '../stores/toast'
+import { botPersona } from '../lib/board/bots'
 import { useViewer } from '../lib/viewer'
 
 type Saved = { session: Session; seats: Seat[] }
@@ -69,7 +70,6 @@ export function BoardPage() {
   const [pairs, setPairs] = useState(false)
   const [friends, setFriends] = useState<string[]>([])
   const [busy, setBusy] = useState(false)
-  const [leaveTimer, setLeaveTimer] = useState(true)
   // A game that was open when the page reloaded (a new version of the site, a refresh) opens
   // straight away where it stopped, instead of the setup with a "Continue" button.
   const [playing, setPlaying] = useState<Saved | null>(() => (openGame() === game ? readSaved(game) : null))
@@ -121,9 +121,12 @@ export function BoardPage() {
     let bot = 0
     let local = 1
     return s.slots.map((slot) => {
-      if (slot.kind === 'bot') return { name: s.slots.filter((x) => x.kind === 'bot').length > 1 ? t('tabletop.botN', { n: ++bot }) : t('tabletop.botName', { level: t(`tabletop.levels.${s.level}`) }), bot: true }
+      if (slot.kind === 'bot') {
+        const p = botPersona(s.level, bot++, s.slots.filter((x) => x.kind === 'bot').length)
+        return { name: t('tabletop.botPersona', { name: p.name }), bot: true, botId: p.id }
+      }
       if (slot.kind === 'local') return { name: t('tabletop.playerN', { n: ++local }) }
-      return { name: viewer.isGuest ? t('tabletop.you') : viewer.name }
+      return { name: viewer.isGuest ? t('tabletop.you') : viewer.name, avatarUrl: viewer.avatarUrl }
     })
   }
 
@@ -145,7 +148,7 @@ export function BoardPage() {
     setBusy(true)
     try {
       // Online, every seat is named by its account: "me" means something else on each screen.
-      const absolute: Session = { ...session, leaveTimer, slots: session.slots.map((slot) => (slot.kind === 'me' ? { kind: 'user', userId: myId } : slot)) }
+      const absolute: Session = { ...session, slots: session.slots.map((slot) => (slot.kind === 'me' ? { kind: 'user', userId: myId } : slot)) }
       const id = await matches.create(absolute, myId, slotToMove(absolute))
       navigate(`/board/match/${id}`)
     } catch (error) {
@@ -293,16 +296,6 @@ export function BoardPage() {
             ))}
           </div>
         </section>}
-
-        {online && (
-          <section className="flex items-start justify-between gap-4 rounded-control border border-line p-3">
-            <span className="min-w-0">
-              <span className="block text-sm font-semibold">{t('tabletop.setup.leaveTimer')}</span>
-              <span className="block text-xs text-muted">{t('tabletop.setup.leaveTimerHint')}</span>
-            </span>
-            <Switch checked={leaveTimer} onChange={setLeaveTimer} label={t('tabletop.setup.leaveTimer')} />
-          </section>
-        )}
 
         {online && (
           <section className="flex flex-col gap-2">

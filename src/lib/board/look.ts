@@ -6,17 +6,46 @@ import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { useSettings } from '../../stores/settings'
 
+/**
+ * Board colours; some with a texture (lightBg/darkBg: wood grain, veined marble, felt), drawn in
+ * CSS so nothing extra is downloaded. light/dark stay the plain colours (backgammon's points,
+ * the coordinates, the previews).
+ */
+type BoardColours = { light: string; dark: string; lightBg?: string; darkBg?: string }
 export const BOARD_THEMES = {
   wood: { light: '#f0d9b5', dark: '#b58863' },
+  walnut: {
+    light: '#e8c99a',
+    dark: '#7a4b2a',
+    lightBg: `repeating-linear-gradient(92deg, rgb(120 80 40 / 0.10) 0 1px, transparent 1px 7px), repeating-linear-gradient(88deg, rgb(120 80 40 / 0.10) 0 1px, transparent 1px 13px), linear-gradient(160deg, #e8c99a, #e8c99a)`,
+    darkBg: `repeating-linear-gradient(92deg, rgb(30 15 5 / 0.18) 0 1px, transparent 1px 7px), repeating-linear-gradient(88deg, rgb(30 15 5 / 0.18) 0 1px, transparent 1px 13px), linear-gradient(160deg, #7a4b2a, #7a4b2a)`,
+  },
+  marble: {
+    light: '#eeebe5',
+    dark: '#6f747c',
+    lightBg: 'radial-gradient(120% 80% at 20% 10%, rgb(255 255 255 / 0.9), transparent 60%), linear-gradient(125deg, transparent 40%, rgb(150 150 160 / 0.25) 42%, transparent 46%), linear-gradient(35deg, transparent 60%, rgb(160 160 170 / 0.2) 62%, transparent 65%), #e9e6df',
+    darkBg: 'radial-gradient(120% 80% at 20% 10%, rgb(255 255 255 / 0.18), transparent 60%), linear-gradient(125deg, transparent 40%, rgb(255 255 255 / 0.14) 42%, transparent 46%), linear-gradient(35deg, transparent 60%, rgb(255 255 255 / 0.1) 62%, transparent 65%), #5f646c',
+  },
+  felt: {
+    light: '#e9e4cf',
+    dark: '#2f6b4a',
+    lightBg: 'radial-gradient(rgb(0 0 0 / 0.04) 1px, transparent 1px) 0 0 / 4px 4px, #e9e4cf',
+    darkBg: 'radial-gradient(rgb(255 255 255 / 0.05) 1px, transparent 1px) 0 0 / 4px 4px, #2f6b4a',
+  },
   green: { light: '#eeeed2', dark: '#769656' },
   blue: { light: '#dee3e6', dark: '#8ca2ad' },
   violet: { light: '#e4dcfb', dark: '#8b6fe0' },
   coral: { light: '#f8e6d8', dark: '#d9826a' },
   night: { light: '#5a5f6e', dark: '#30333d' },
-} as const
+} satisfies Record<string, BoardColours>
 export type BoardTheme = keyof typeof BOARD_THEMES
+/** A board square's background: its texture when it has one. */
+export function squareBg(theme: BoardTheme, dark: boolean): string {
+  const c: BoardColours = BOARD_THEMES[theme]
+  return dark ? (c.darkBg ?? c.dark) : (c.lightBg ?? c.light)
+}
 
-export const CHESS_SETS = ['staunton', 'wood', 'neon', 'solid', 'outline', 'letters'] as const
+export const CHESS_SETS = ['staunton', 'wood', 'metal', 'glass', 'neon', 'solid', 'outline', 'letters'] as const
 export type ChessSet = (typeof CHESS_SETS)[number]
 
 /** Draughts pieces: the light side's colours, then the dark side's (face, rim). */
@@ -26,6 +55,9 @@ export const DISC_COLORS = {
   wood: { w: ['#f3dcae', '#c49a5c'], b: ['#7a4a2a', '#4a2a16'] },
   violet: { w: ['#ffffff', '#cfc7ee'], b: ['#7c5cd6', '#4b329a'] },
   gold: { w: ['#e7e9ee', '#a9aeb9'], b: ['#f2c14e', '#b8862a'] },
+  marble: { w: ['#f8f5ef', '#b8b0a2'], b: ['#45454f', '#121216'] },
+  glass: { w: ['#e9f5ff', '#8fb6d8'], b: ['#5a6185', '#1c2033'] },
+  jade: { w: ['#f4efe3', '#c2b597'], b: ['#3f9e7a', '#1d5b44'] },
 } as const
 export type DiscColor = keyof typeof DISC_COLORS
 

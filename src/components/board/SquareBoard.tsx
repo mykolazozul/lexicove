@@ -1,6 +1,6 @@
 import { useMemo, useRef, type ReactNode } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
-import { BOARD_THEMES, type BoardTheme } from '../../lib/board/look'
+import { BOARD_THEMES, squareBg, type BoardTheme } from '../../lib/board/look'
 
 export type BoardPiece = { id: string; sq: number; node: ReactNode; /** Squares it went through to get here, for the move's animation. */ path?: number[] }
 
@@ -72,7 +72,7 @@ export function SquareBoard({
               aria-label={letters[col]! + (row + 1)}
               onClick={() => onSquare(sq)}
               className="relative outline-none focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-inset"
-              style={{ background: dark ? colors.dark : colors.light }}
+              style={{ background: squareBg(theme, dark) }}
             >
               {last.includes(sq) && <span className="absolute inset-0 bg-[#f6d24a]/40" />}
               {selected === sq && <span className="absolute inset-0 bg-[#f6d24a]/60" />}

@@ -64,7 +64,7 @@ export function RoomInvites() {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 24 }}
           transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-          className="glass ring-gradient fixed inset-x-4 bottom-24 z-40 mx-auto flex max-w-md flex-col gap-3 rounded-card bg-elevated p-4 lg:right-6 lg:bottom-6 lg:left-auto lg:mx-0 lg:w-96"
+          className="fixed inset-x-4 bottom-24 z-50 bg-elevated border-2 border-accent/50 shadow-[0_16px_48px_rgb(0_0_0/0.65)] mx-auto flex max-w-md flex-col gap-3 rounded-card bg-elevated p-4 lg:right-6 lg:bottom-6 lg:left-auto lg:mx-0 lg:w-96"
         >
           <div className="flex items-center gap-3">
             <PersonAvatar user={invite.host} size={40} />

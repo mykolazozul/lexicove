@@ -108,12 +108,16 @@ export function BackgammonView({ state, canMove, onMove }: { state: BgState; can
   }, [state.rolled, state.dice])
 
   const checker = (side: 0 | 1, x: number, y: number, key: string, label?: number, glow?: boolean) => {
-    const [face, rim] = discs[side === 0 ? 'w' : 'b']
+    const rim = discs[side === 0 ? 'w' : 'b'][1]
     return (
       <motion.g key={key} initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.6 }} transition={{ duration: 0.2 }} style={{ transformOrigin: `${x}px ${y}px` }}>
-        <circle cx={x} cy={y + 3} r={R} fill={rim} />
-        <circle cx={x} cy={y} r={R} fill={face} stroke={glow ? '#f6d24a' : rim} strokeWidth={glow ? 5 : 2} />
-        <circle cx={x} cy={y} r={R * 0.62} fill="none" stroke={rim} strokeOpacity={0.45} strokeWidth={2} />
+        {/* A thick checker: its side below, the face lit from the top left, a groove and a shine. */}
+        <circle cx={x + 1.5} cy={y + 5} r={R} fill="#000" opacity={0.3} />
+        <circle cx={x} cy={y + 3.5} r={R} fill={rim} />
+        <circle cx={x} cy={y} r={R} fill={`url(#bg-face-${side})`} stroke={glow ? '#f6d24a' : rim} strokeWidth={glow ? 5 : 1.5} />
+        <circle cx={x} cy={y} r={R * 0.66} fill="none" stroke={rim} strokeOpacity={0.5} strokeWidth={2} />
+        <circle cx={x} cy={y} r={R * 0.42} fill="none" stroke={rim} strokeOpacity={0.35} strokeWidth={1.5} />
+        <ellipse cx={x - R * 0.32} cy={y - R * 0.36} rx={R * 0.38} ry={R * 0.17} fill="#fff" opacity={side === 0 ? 0.55 : 0.22} transform={`rotate(-25 ${x - R * 0.32} ${y - R * 0.36})`} />
         {label !== undefined && (
           <text x={x} y={y + 9} textAnchor="middle" fontSize="26" fontWeight="700" fill={side === 0 ? '#1d1d22' : '#ffffff'}>
             {label}
@@ -159,6 +163,18 @@ export function BackgammonView({ state, canMove, onMove }: { state: BgState; can
     <div className="flex flex-col gap-2">
       <div className="relative overflow-hidden rounded-card shadow-[0_10px_30px_rgb(0_0_0/0.35)]" style={{ background: TABLES[look.table] }}>
         <svg viewBox={`0 0 ${W} ${H}`} className="block w-full touch-manipulation select-none" role="img" aria-label={t('tabletop.boardLabel')}>
+          <defs>
+            {([0, 1] as const).map((side) => {
+              const [face, rim] = discs[side === 0 ? 'w' : 'b']
+              return (
+                <radialGradient key={side} id={`bg-face-${side}`} cx="0.38" cy="0.32" r="0.75">
+                  <stop offset="0" stopColor={face} />
+                  <stop offset="0.65" stopColor={face} />
+                  <stop offset="1" stopColor={rim} />
+                </radialGradient>
+              )
+            })}
+          </defs>
           <rect x={M - 8} y={M - 8} width={W - 2 * M - TRAY + 16} height={H - 2 * M + 16} rx="14" fill="none" stroke="#00000055" strokeWidth="6" />
           {pointsLayer}
           {/* The bar */}
