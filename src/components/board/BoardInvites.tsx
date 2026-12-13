@@ -14,15 +14,27 @@ export function BoardInvites() {
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const userId = useAuth((s) => s.session?.user.id)
-  const [invites, setInvites] = useState<BoardInvite[]>([])
+  const [invites, setInvites] = useState<Array<BoardInvite & { watch?: boolean }>>([])
   const [busy, setBusy] = useState(false)
 
-  const load = useCallback(() => matches.invites().then(setInvites).catch(() => {}), [])
+  // Invites to play first, then invites to watch a friend's game.
+  const load = useCallback(
+    () =>
+      Promise.all([matches.invites(), matches.watchList().catch(() => [] as BoardInvite[])])
+        .then(([play, watch]) => setInvites([...play, ...watch.map((w) => ({ ...w, watch: true }))]))
+        .catch(() => {}),
+    [],
+  )
 
   useEffect(() => {
     if (!userId) return
     void load()
-    const stop = matches.watchInvites(userId, () => void load())
+    const stopPlay = matches.watchInvites(userId, () => void load())
+    const stopWatch = matches.watchWatchInvites(userId, () => void load())
+    const stop = () => {
+      stopPlay()
+      stopWatch()
+    }
     const timer = setInterval(() => document.visibilityState === 'visible' && void load(), 30_000)
     return () => {
       stop()
@@ -38,7 +50,8 @@ export function BoardInvites() {
     if (!invite) return
     setBusy(true)
     try {
-      await matches.respond(invite.id, accept)
+      if (invite.watch) await matches.watchSeen(invite.id)
+      else await matches.respond(invite.id, accept)
       setInvites((list) => list.filter((item) => item.id !== invite.id))
       if (accept) navigate(`/board/match/${invite.id}`)
     } catch (error) {
@@ -56,7 +69,7 @@ export function BoardInvites() {
         <motion.div
           key={invite.id}
           role="alertdialog"
-          aria-label={t('tabletop.inviteTitle', { name: invite.host.display_name, game: t(`tabletop.games.${invite.game}.name`) })}
+          aria-label={t(invite.watch ? 'tabletop.watch.inviteTitle' : 'tabletop.inviteTitle', { name: invite.host.display_name, game: t(`tabletop.games.${invite.game}.name`) })}
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 24 }}
@@ -66,7 +79,7 @@ export function BoardInvites() {
           <div className="flex items-center gap-3">
             <GameArt game={invite.game} />
             <div className="min-w-0 flex-1">
-              <p className="font-semibold">{t('tabletop.inviteTitle', { name: invite.host.display_name, game: t(`tabletop.games.${invite.game}.name`) })}</p>
+              <p className="font-semibold">{t(invite.watch ? 'tabletop.watch.inviteTitle' : 'tabletop.inviteTitle', { name: invite.host.display_name, game: t(`tabletop.games.${invite.game}.name`) })}</p>
               <p className="text-xs text-muted">
                 {t(`tabletop.variants.${invite.variant}.name`)}
               </p>
@@ -76,7 +89,7 @@ export function BoardInvites() {
           <div className="flex gap-2">
             <button type="button" className="btn btn-primary flex-1" disabled={busy} onClick={() => void respond(true)}>
               <Play className="size-4" />
-              {t('tabletop.join')}
+              {invite.watch ? t('tabletop.watch.go') : t('tabletop.join')}
             </button>
             <button type="button" className="btn btn-secondary" disabled={busy} onClick={() => void respond(false)} aria-label={t('tabletop.decline')}>
               <X className="size-4" />

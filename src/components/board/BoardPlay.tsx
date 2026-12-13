@@ -403,24 +403,35 @@ function Material({ session, side }: { session: Session; side: number }) {
     if (session.game === 'checkers') {
       const g = session.g as CheckersState
       const mine = g.board.filter((p) => p && (p.toLowerCase() === 'w') === (side === 0)).length
-      return <span className="text-xs font-semibold text-muted tabular-nums">● {mine}</span>
+      return <span className="rounded-full bg-[#efe6d6] px-2.5 py-0.5 text-sm font-bold text-[#2b2b30] tabular-nums">● {mine}</span>
     }
     const g = session.g as ChessState
     const full: Record<string, number> = { p: 8, n: 2, b: 2, r: 2, q: 1 }
-    const enemyUpper = side === 1
-    const taken: string[] = []
-    for (const type of ['q', 'r', 'b', 'n', 'p']) {
-      const have = g.board.filter((p) => p === (enemyUpper ? type.toUpperCase() : type)).length
-      for (let i = have; i < full[type]!; i++) taken.push(enemyUpper ? type.toUpperCase() : type)
+    const worth: Record<string, number> = { p: 1, n: 3, b: 3, r: 5, q: 9 }
+    // The pieces this side has taken (the other colour's missing ones), most valuable first.
+    const takenBy = (enemyUpper: boolean) => {
+      const out: string[] = []
+      for (const type of ['q', 'r', 'b', 'n', 'p']) {
+        const have = g.board.filter((p) => p === (enemyUpper ? type.toUpperCase() : type)).length
+        for (let i = have; i < full[type]!; i++) out.push(enemyUpper ? type.toUpperCase() : type)
+      }
+      return out
     }
+    const taken = takenBy(side === 1)
+    const score = (list: string[]) => list.reduce((n, p) => n + (worth[p.toLowerCase()] ?? 0), 0)
+    const lead = score(taken) - score(takenBy(side !== 1))
     if (!taken.length) return null
+    // On a light chip, so dark pieces show on the dark bar; the lead in points beside them.
     return (
-      <span className="flex max-w-28 flex-wrap justify-end -space-x-1.5 sm:max-w-40" aria-hidden="true">
-        {taken.slice(0, 15).map((p, i) => (
-          <span key={i} className="grid size-4 place-items-center [container-type:inline-size]">
-            <ChessPiece piece={p} set={look.chessSet} />
-          </span>
-        ))}
+      <span className="flex items-center gap-1.5" title={lead > 0 ? `+${lead}` : undefined}>
+        <span className="flex max-w-40 flex-wrap items-center justify-end -space-x-1 rounded-full bg-[#efe6d6] px-2 py-0.5 shadow-inner sm:max-w-60" aria-hidden="true">
+          {taken.slice(0, 15).map((p, i) => (
+            <span key={i} className="grid size-7 place-items-center [container-type:inline-size]">
+              <ChessPiece piece={p} set={look.chessSet === 'neon' ? 'staunton' : look.chessSet} />
+            </span>
+          ))}
+        </span>
+        {lead > 0 && <span className="text-sm font-bold text-success tabular-nums">+{lead}</span>}
       </span>
     )
   }, [session.g, side, look.chessSet]) // eslint-disable-line react-hooks/exhaustive-deps

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { ArrowLeft, Bot, Loader2, Play, RotateCcw, Users } from '../components/icons'
@@ -74,7 +74,12 @@ export function BoardPage() {
   const [playing, setPlaying] = useState<Saved | null>(() => (openGame() === game ? readSaved(game) : null))
   const [saved, setSaved] = useState<Saved | null>(() => readSaved(game))
 
+  // Another game picked (from one board game's page to another's): start that one's setup afresh.
+  // Not on the first render, which already opened the right game (a reload keeps it going).
+  const shownGame = useRef(game)
   useEffect(() => {
+    if (shownGame.current === game) return
+    shownGame.current = game
     setVariant(VARIANTS[game][0]!)
     setClock(0)
     setOpponent((o) => (o === 'coop' && !HAS_COOP[game] ? 'bot' : o))

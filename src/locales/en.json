@@ -4270,7 +4270,20 @@
       "draws_other": "{{count}} draws"
     },
     "recent": "Recent games",
-    "playAgain": "Play again"
+    "playAgain": "Play again",
+    "watch": {
+      "inviteTitle": "{{name}} invites you to watch: {{game}}",
+      "go": "Watch",
+      "youWatch": "You’re watching this game",
+      "watchers_one": "{{count}} watching",
+      "watchers_other": "{{count}} watching",
+      "invite": "Invite watchers",
+      "inviteText": "Friends see the game live and can send reactions. They can’t move or write in the chat.",
+      "send_one": "Invite {{count}} friend",
+      "send_other": "Invite {{count}} friends",
+      "sent": "Invites sent",
+      "readOnly": "Watchers read the chat and send reactions; only players write."
+    }
   },
   "guestGate": {
     "signIn": "Sign in",

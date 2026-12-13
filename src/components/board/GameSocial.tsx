@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AnimatePresence, motion } from 'motion/react'
-import { MessageCircle, Send, SmilePlus } from '../icons'
+import { Eye, MessageCircle, Send, SmilePlus } from '../icons'
 import { Modal } from '../Modal'
 import { Emoji } from '../Emoji'
 import { PersonAvatar } from '../community/People'
@@ -22,6 +22,8 @@ export function GameSocial({
   flashes,
   onReact,
   onSay,
+  watching = false,
+  onInvite,
 }: {
   me: string
   people: PublicCard[]
@@ -29,6 +31,10 @@ export function GameSocial({
   flashes: Flash[]
   onReact: (emoji: string) => void
   onSay: (text: string) => Promise<boolean>
+  /** Watching someone's game: reactions yes, writing in the chat no. */
+  watching?: boolean
+  /** A player can invite friends to watch. */
+  onInvite?: () => void
 }) {
   const { t } = useTranslation()
   const [picking, setPicking] = useState(false)
@@ -104,6 +110,11 @@ export function GameSocial({
           )}
         </AnimatePresence>
         <div className="flex gap-2">
+          {onInvite && (
+            <button type="button" onClick={onInvite} aria-label={t('tabletop.watch.invite')} title={t('tabletop.watch.invite')} className="grid size-12 place-items-center rounded-full border border-line bg-elevated/90 text-fg shadow-lg backdrop-blur hover:border-accent">
+              <Eye className="size-6" />
+            </button>
+          )}
           <button type="button" onClick={() => setPicking((v) => !v)} aria-expanded={picking} aria-label={t('tabletop.social.reactions')} title={t('tabletop.social.reactions')} className={cx('grid size-12 place-items-center rounded-full border shadow-lg backdrop-blur transition-colors', picking ? 'border-accent bg-accent text-on-accent' : 'border-line bg-elevated/90 text-fg hover:border-accent')}>
             <SmilePlus className="size-6" />
           </button>
@@ -129,6 +140,10 @@ export function GameSocial({
               )
             })}
           </div>
+          {watching ? (
+            <p className="text-xs text-subtle">{t('tabletop.watch.readOnly')}</p>
+          ) : (
+          <>
           <div className="flex flex-wrap gap-1">
             {GAME_REACTIONS.slice(0, 6).map((emoji) => (
               <button key={emoji} type="button" onClick={() => setText((v) => (v + emoji).slice(0, 200))} className="grid size-9 place-items-center rounded-full hover:bg-surface" aria-label={emoji}>
@@ -143,6 +158,8 @@ export function GameSocial({
             </button>
           </form>
           <p className="text-xs text-subtle">{t('tabletop.social.rules')}</p>
+          </>
+          )}
         </div>
       </Modal>
     </>

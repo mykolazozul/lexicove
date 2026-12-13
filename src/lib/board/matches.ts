@@ -27,6 +27,9 @@ export type Match = {
   /** The rematch of a finished game, once someone asked for it, and who did. */
   rematch: string | null
   rematch_by: string | null
+  /** I'm only watching this game (a friend invited me); and who else is watching. */
+  watching: boolean
+  watchers: PublicCard[]
 }
 /** A line of the game's chat (already through the word filter). */
 export type BoardLine = { id: number; user_id: string; body: string; created_at: string }
@@ -117,6 +120,19 @@ export const matches = {
     return ((data ?? []) as BoardLine[]).reverse()
   },
   say: (id: string, text: string) => call<void>('board_say', { p_match: id, p_text: text }),
+  /** Friends invited to watch a game (they see it live and can react, but not move or write). */
+  inviteWatchers: (id: string, friends: string[]) => call<number>('board_invite_watchers', { p_match: id, p_friends: friends }),
+  watchList: () => call<BoardInvite[]>('board_watch_invites'),
+  watchSeen: (id: string) => call<void>('board_watch_seen', { p_match: id }),
+  /** Calls back when someone invites me to watch their game. */
+  watchWatchInvites(userId: string, onInvite: () => void): () => void {
+    if (!supabase) return () => {}
+    const channel = supabase
+      .channel(`board-watch:${userId}`)
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'board_watchers', filter: `user_id=eq.${userId}` }, onInvite)
+      .subscribe()
+    return () => void supabase?.removeChannel(channel)
+  },
 
   /** Calls back when someone invites me to a match. */
   watchInvites(userId: string, onInvite: () => void): () => void {

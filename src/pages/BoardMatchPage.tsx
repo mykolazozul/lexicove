@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { Modal } from '../components/Modal'
+import { FriendPicker } from '../components/games/PlayWithFriends'
 import { Link, useNavigate, useParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { Check, Clock, Loader2, Play, X } from '../components/icons'
+import { Check, Clock, Eye, Loader2, Play, X } from '../components/icons'
 import { BoardPlay, type Seat } from '../components/board/BoardPlay'
 import { GameArt } from '../components/board/GameArt'
 import { PersonAvatar, PersonName } from '../components/community/People'
@@ -24,6 +26,8 @@ export function BoardMatchPage() {
   const [match, setMatch] = useState<Match | null | undefined>(undefined)
   const [busy, setBusy] = useState(false)
   const [fleet, setFleet] = useState<number[][] | null>(null)
+  const [inviting, setInviting] = useState(false)
+  const [watchPick, setWatchPick] = useState<string[]>([])
   const offset = useRef(0)
   const loading = useRef(false)
   const nudge = useRef<() => void>(() => {})
@@ -45,7 +49,9 @@ export function BoardMatchPage() {
       if (next) offset.current = Date.parse(next.now) - Date.now()
       // An unchanged match keeps its state object, so the board doesn't play the last move again.
       setMatch((prev) => (prev && next && prev.id === next.id && prev.version === next.version ? { ...next, state: prev.state } : next))
-      if (next?.game === 'battleship') setFleet(await matches.myFleet(id).catch(() => null))
+      if (next?.game === 'battleship' && !next.watching) setFleet(await matches.myFleet(id).catch(() => null))
+      // A watcher opening the game: the invite has done its job.
+      if (next?.watching) void matches.watchSeen(id).catch(() => {})
     } catch {
       setMatch(null)
     } finally {
@@ -89,7 +95,9 @@ export function BoardMatchPage() {
   const session = match.state
   const mine = match.slots.flatMap((slot, i) => (slot === match.me ? [i] : []))
   const host = match.host === match.me
-  const bots = host ? match.slots.flatMap((slot, i) => (slot === 'bot' ? [i] : [])) : []
+  // A watcher sees everything live and reacts, but moves for nobody.
+  const watching = match.watching
+  const bots = host && !watching ? match.slots.flatMap((slot, i) => (slot === 'bot' ? [i] : [])) : []
   const myState = match.players.find((p) => p.user.id === match.me)?.state
 
   async function act(action: () => Promise<unknown>) {
@@ -211,13 +219,15 @@ export function BoardMatchPage() {
       : null
 
   // The other player already asked for a rematch: say so, with a button to join it.
-  const asker = match.status === 'done' && match.rematch_by && match.rematch_by !== match.me ? match.players.find((p) => p.user.id === match.rematch_by)?.user : null
+  const asker = !watching && match.status === 'done' && match.rematch_by && match.rematch_by !== match.me ? match.players.find((p) => p.user.id === match.rematch_by)?.user : null
 
   return (
     <>
       <GameSocial
         me={match.me}
-        people={humans}
+        people={[...humans, ...match.watchers]}
+        watching={watching}
+        onInvite={watching || match.status === 'done' ? undefined : () => setInviting(true)}
         lines={lines}
         flashes={flashes}
         onReact={(emoji) => {
@@ -234,6 +244,37 @@ export function BoardMatchPage() {
           }
         }}
       />
+      {(watching || match.watchers.length > 0) && (
+        <div className="mx-auto mb-2 flex w-fit items-center gap-2 rounded-full border border-line bg-surface px-3 py-1 text-xs text-muted">
+          <Eye className="size-4 text-accent" />
+          {watching ? t('tabletop.watch.youWatch') : t('tabletop.watch.watchers', { count: match.watchers.length })}
+          <span className="flex -space-x-1.5">
+            {match.watchers.slice(0, 5).map((w) => (
+              <PersonAvatar key={w.id} user={w} size={20} />
+            ))}
+          </span>
+        </div>
+      )}
+      <Modal open={inviting} onClose={() => setInviting(false)} title={t('tabletop.watch.invite')}>
+        <p className="mb-3 text-sm text-muted">{t('tabletop.watch.inviteText')}</p>
+        <FriendPicker picked={watchPick} onChange={setWatchPick} max={10} exclude={[...humans.map((h) => h.id), ...match.watchers.map((w) => w.id)]} />
+        <button
+          type="button"
+          className="btn btn-primary mt-4 w-full"
+          disabled={!watchPick.length || busy}
+          onClick={() =>
+            void act(async () => {
+              await matches.inviteWatchers(id, watchPick)
+              toast(t('tabletop.watch.sent'), 'ok')
+              setWatchPick([])
+              setInviting(false)
+            })
+          }
+        >
+          <Eye className="size-4" />
+          {t('tabletop.watch.send', { count: watchPick.length })}
+        </button>
+      </Modal>
       {seriesText && (
         <div className="mx-auto mb-2 flex w-fit items-center gap-2 rounded-full border border-line bg-surface px-3 py-1 text-sm" title={t('tabletop.social.seriesHint')}>
           <span className="text-muted">{t('tabletop.social.series')}</span>
@@ -255,13 +296,13 @@ export function BoardMatchPage() {
       key={match.id}
       session={session}
       seats={seats}
-      controls={[...mine, ...bots]}
+      controls={watching ? [] : [...mine, ...bots]}
       bots={bots}
       me={mine}
       now={now}
       title={`${t(`tabletop.games.${match.game}.name`)} · ${t(`tabletop.variants.${match.variant}.name`)}`}
       onChange={(next) => void send(next)}
-      onResign={() => void act(() => matches.resign(id))}
+      onResign={watching ? undefined : () => void act(() => matches.resign(id))}
       onTimeout={() => {
         // The server goes by its own clock: ask again a moment later if it isn't quite time there yet.
         const ask = (tries: number) => void matches.flag(id).then((done) => {
@@ -271,8 +312,8 @@ export function BoardMatchPage() {
         ask(4)
       }}
       endOverride={endOverride}
-      onAgain={match.status === 'done' ? () => void rematch() : undefined}
-      remote={match.game === 'battleship' ? (move) => void seaMove(move) : undefined}
+      onAgain={match.status === 'done' && !watching ? () => void rematch() : undefined}
+      remote={match.game === 'battleship' && !watching ? (move) => void seaMove(move) : undefined}
       myFleet={match.game === 'battleship' ? ((session.g as { fleets: Array<number[][] | null> }).fleets[mine.length ? (session.sides[0]!.includes(mine[0]!) ? 0 : 1) : 0] ?? fleet) : undefined}
     />
     </>
