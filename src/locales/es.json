@@ -3958,7 +3958,12 @@
       "blockedDraw": "Nadie puede mover y los puntos en la mano son iguales: empate.",
       "lastStanding": "Todos los demás quebraron.",
       "richest": "El más rico tras 15 vueltas.",
-      "emptyHand": "{{name}} se quedó sin cartas."
+      "emptyHand": "{{name}} se quedó sin cartas.",
+      "pool_eight": "La negra dentro tras todas sus bolas.",
+      "pool_eightEarly": "La negra metida antes de tiempo o con falta.",
+      "pool_nine": "La 9 está dentro.",
+      "pool_count": "Metió las bolas necesarias.",
+      "pool_cleared": "Mesa limpia."
     },
     "rulesTitle": "Reglas",
     "moves": "Jugadas",
@@ -4020,6 +4025,12 @@
         "short": "Un juego de cartas: deshazte de tus cartas por color o signo, y pilla a quien olvide decir «¡Última!». De 2 a 4 jugadores.",
         "about": "Juega una carta del mismo color o signo. Un camaleón cambia el color. Gana el primero que se quede sin cartas.",
         "modes": "Bots · Un dispositivo · Amigos en línea · 4 reglas"
+      },
+      "billiards": {
+        "name": "Billar",
+        "short": "Física real de bolas: bola 8, bola 9, americana y una rápida de 6 bolas. Para dos.",
+        "about": "Apunta, elige la fuerza y el efecto, y mete tus bolas.",
+        "modes": "Bot · Dos en un dispositivo · Un amigo en línea · 4 reglas"
       }
     },
     "variants": {
@@ -4172,6 +4183,26 @@
         "name": "Siete y cero",
         "short": "El 7 cambia manos, el 0 las pasa en ronda.",
         "rules": "Las mismas reglas, y además: juega un 7 y cambia toda tu mano con el jugador que elijas. Juega un 0 y todos pasan su mano al siguiente en el sentido del juego."
+      },
+      "poolEight": {
+        "name": "Bola 8",
+        "short": "Lisas contra rayadas, y al final la negra.",
+        "rules": "15 bolas: lisas (1–7), rayadas (9–15) y la negra 8. Quien primero mete una bola limpia tras la salida juega ese grupo; el otro, el resto. Mete una tuya y sigues. Con todas las tuyas dentro, mete la 8 y ganas. La 8 antes de tiempo o con falta pierde. Faltas: la blanca en la tronera, no tocar ninguna bola, tocar primero una del otro grupo. Tras una falta, el rival coloca la blanca donde quiera."
+      },
+      "poolNine": {
+        "name": "Bola 9",
+        "short": "Golpea primero la más baja; quien mete la 9 gana.",
+        "rules": "9 bolas en rombo. La blanca debe tocar primero la bola más baja de la mesa, pero cualquiera puede entrar. Mete la 9 en un tiro legal (incluso en combinación) y ganas. Una falta da al rival la blanca en mano; una 9 metida con falta vuelve a la mesa."
+      },
+      "poolAmerican": {
+        "name": "Americana",
+        "short": "Cuenta cualquier bola, hasta 8.",
+        "rules": "15 bolas iguales, todas cuentan. Mete una y sigues. Gana el primero que meta 8. La blanca en la tronera o un fallo pasan el turno con la blanca en mano."
+      },
+      "poolQuick": {
+        "name": "Rápida (6 bolas)",
+        "short": "6 bolas, a 4. Pensada para el móvil.",
+        "rules": "Seis bolas en triángulo. Cuenta cualquiera; gana el primero que meta 4. Las mismas faltas: la blanca dentro o un fallo dan el turno al rival con la blanca en mano."
       }
     },
     "setup": {
@@ -4350,7 +4381,8 @@
       "backgammon": "Pulsa Tirar los dados, luego toca una ficha y el punto resaltado adonde va. Cada dado es una jugada.",
       "battleship": "Primero coloca tus barcos: elige uno, gíralo y toca una casilla, o pulsa Al azar. Luego dispara al mar del rival.",
       "town": "Tira, compra, construye y negocia.",
-      "chameleon": "Color o signo, y una carta menos."
+      "chameleon": "Color o signo, y una carta menos.",
+      "billiards": "Apunta, fuerza, efecto: tira."
     },
     "bg": {
       "roll": "Tirar los dados",
@@ -4717,6 +4749,24 @@
         "rotate": "Todos pasan su mano",
         "draw": "{{name}} roba {{count}}",
         "shuffle": "Se baraja el mazo"
+      }
+    },
+    "pool": {
+      "table": "Mesa de billar",
+      "power": "Fuerza",
+      "spin": "Efecto",
+      "shoot": "Tirar",
+      "placeHint": "Coloca la blanca: toca o arrastra en la mesa",
+      "potted_one": "{{count}} bola dentro",
+      "potted_other": "{{count}} bolas dentro",
+      "groups": {
+        "solid": "Lisas",
+        "stripe": "Rayadas"
+      },
+      "fouls": {
+        "scratch": "Falta: la blanca entró",
+        "miss": "Falta: fallo",
+        "wrongFirst": "Falta: primero la bola equivocada"
       }
     }
   },

@@ -126,7 +126,7 @@ export function BoardPage() {
   ]
   // The side names in the colour choice: white and black, X and O, or who fires first.
   const sideLabels: [string, string] =
-    game === 'tictactoe' ? ['✕', '◯'] : game === 'battleship' ? [t('tabletop.setup.first'), t('tabletop.setup.second')] : [t('tabletop.white'), t('tabletop.black')]
+    game === 'tictactoe' ? ['✕', '◯'] : game === 'battleship' || game === 'billiards' ? [t('tabletop.setup.first'), t('tabletop.setup.second')] : [t('tabletop.white'), t('tabletop.black')]
 
   function seatNames(s: Session): Seat[] {
     let bot = 0

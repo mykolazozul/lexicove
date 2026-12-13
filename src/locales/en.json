@@ -3941,7 +3941,12 @@
       "blockedDraw": "Nobody can move and the pips in hand are equal: a draw.",
       "lastStanding": "Everyone else went bankrupt.",
       "richest": "Worth the most after 15 rounds.",
-      "emptyHand": "{{name}} got rid of every card."
+      "emptyHand": "{{name}} got rid of every card.",
+      "pool_eight": "The black 8 down after all their balls.",
+      "pool_eightEarly": "The black 8 sunk too early or on a foul.",
+      "pool_nine": "The 9 is down.",
+      "pool_count": "Sank the balls needed.",
+      "pool_cleared": "Table cleared."
     },
     "rulesTitle": "Rules",
     "moves": "Moves",
@@ -4003,6 +4008,12 @@
         "short": "A card game: get rid of your cards by colour or sign, and catch whoever forgets to say \"Last card!\". 2–4 players.",
         "about": "Play a card of the same colour or sign. A chameleon changes the colour. The first with no cards wins.",
         "modes": "Bots · One device · Friends online · 4 rule sets"
+      },
+      "billiards": {
+        "name": "Billiards",
+        "short": "Real ball physics: eight ball, nine ball, American and a quick 6-ball game. For two.",
+        "about": "Aim, pick the strength and the spin — and sink your balls.",
+        "modes": "Bot · Two on one device · A friend online · 4 rule sets"
       }
     },
     "variants": {
@@ -4155,6 +4166,26 @@
         "name": "Seven and zero",
         "short": "7 swaps hands, 0 passes them round.",
         "rules": "The same rules, plus: play a 7 and swap your whole hand with a player you pick. Play a 0 and everyone passes their hand to the next player in the direction of play."
+      },
+      "poolEight": {
+        "name": "Eight ball",
+        "short": "Solids against stripes, then the black 8.",
+        "rules": "15 balls: solids (1–7), stripes (9–15) and the black 8. Whoever first sinks a ball cleanly after the break plays that group; the other player has the rest. Sink one of yours and shoot again. With all yours down, sink the 8 to win. The 8 too early or with a foul loses. Fouls: the cue ball in a pocket, hitting no ball, hitting the other group first. After a foul the other player puts the cue ball anywhere."
+      },
+      "poolNine": {
+        "name": "Nine ball",
+        "short": "Hit the lowest ball first; whoever sinks the 9 wins.",
+        "rules": "9 balls in a diamond. The cue ball must touch the lowest-numbered ball on the table first, but any ball may go down. Sink the 9 on a legal shot (even a combination) to win. A foul (the wrong ball first, the cue ball in a pocket, a miss) gives the other player the cue ball in hand; a 9 sunk on a foul comes back."
+      },
+      "poolAmerican": {
+        "name": "American",
+        "short": "Every ball counts, first to 8.",
+        "rules": "15 balls alike, every one counts. Sink one and shoot again. The first to sink 8 wins. The cue ball in a pocket or a miss hands the turn over, with the cue ball in hand."
+      },
+      "poolQuick": {
+        "name": "Quick (6 balls)",
+        "short": "6 balls, first to 4. Made for a phone.",
+        "rules": "Six balls in a triangle. Any ball counts; the first to sink 4 wins. Same fouls: the cue ball in a pocket or a miss gives the other player the turn with the cue ball in hand."
       }
     },
     "setup": {
@@ -4331,7 +4362,8 @@
       "backgammon": "Press Roll the dice, then tap a checker and the highlighted point it goes to. Each die is a move of its own.",
       "battleship": "First place your ships: pick one, turn it and tap a square, or press Random. Then fire at the other sea.",
       "town": "Roll, buy, build and bargain.",
-      "chameleon": "Colour or sign — and a card leaves your hand."
+      "chameleon": "Colour or sign — and a card leaves your hand.",
+      "billiards": "Aim, strength, spin — shoot."
     },
     "bg": {
       "roll": "Roll the dice",
@@ -4693,6 +4725,24 @@
         "rotate": "Everyone passes their hand on",
         "draw": "{{name}} takes {{count}}",
         "shuffle": "The deck is shuffled"
+      }
+    },
+    "pool": {
+      "table": "Billiards table",
+      "power": "Strength",
+      "spin": "Spin",
+      "shoot": "Shoot",
+      "placeHint": "Place the cue ball: tap or drag on the table",
+      "potted_one": "{{count}} ball sunk",
+      "potted_other": "{{count}} balls sunk",
+      "groups": {
+        "solid": "Solids",
+        "stripe": "Stripes"
+      },
+      "fouls": {
+        "scratch": "Foul: the cue ball went in",
+        "miss": "Foul: a miss",
+        "wrongFirst": "Foul: the wrong ball first"
       }
     }
   },

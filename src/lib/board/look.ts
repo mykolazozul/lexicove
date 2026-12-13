@@ -299,3 +299,25 @@ export function townSound(kind: 'dice' | 'coins' | 'gain' | 'build' | 'card' | '
     // No sound here.
   }
 }
+
+/** Billiards: the click of balls (louder the harder), a cushion's thud, a ball dropping into a pocket, the cue's tap. */
+export function poolSound(kind: 'hit' | 'rail' | 'pocket' | 'cue', strength = 0.5) {
+  if (!useSettings.getState().sounds || typeof window === 'undefined') return
+  try {
+    const ctx = wake()
+    const s = Math.max(0.08, Math.min(1, strength))
+    if (kind === 'hit') {
+      tone(ctx, 0, 2400 + s * 900, 0.05, 0.05 + s * 0.12, 'sine')
+      noise(ctx, 0, 0.03, 7000, 2500, 0.05 + s * 0.15)
+    } else if (kind === 'rail') noise(ctx, 0, 0.08, 900, 200, 0.05 + s * 0.18)
+    else if (kind === 'pocket') {
+      noise(ctx, 0, 0.12, 700, 120, 0.25)
+      tone(ctx, 0.06, 140, 0.18, 0.12, 'triangle')
+    } else {
+      tone(ctx, 0, 1200, 0.04, 0.08 + s * 0.08, 'triangle')
+      noise(ctx, 0, 0.03, 4000, 1000, 0.08 + s * 0.1)
+    }
+  } catch {
+    // No sound here.
+  }
+}

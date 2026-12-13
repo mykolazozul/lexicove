@@ -2,6 +2,7 @@ import type { BoardGame } from '../../lib/board/session'
 import { ChessPiece, Disc, DominoTile } from './Pieces'
 import { Mark } from './TttView'
 import { ChamCard } from './ChameleonCards'
+import { PoolBall } from './PoolView'
 
 const BACKGROUND: Record<BoardGame, string> = {
   chess: 'linear-gradient(135deg, #f0d9b5 0 50%, #b58863 50% 100%)',
@@ -12,6 +13,7 @@ const BACKGROUND: Record<BoardGame, string> = {
   battleship: 'linear-gradient(160deg, #4f8fd6, #24558f)',
   town: 'linear-gradient(170deg, #ffd59a 0%, #ff9f6b 45%, #7b5cd6 100%)',
   chameleon: 'radial-gradient(circle at 50% 40%, #2f8a5b, #14472d)',
+  billiards: 'radial-gradient(circle at 50% 45%, #1f8a5a, #0d4d31)',
 }
 
 /** A small picture of each board game, for its card and its page. */
@@ -63,6 +65,15 @@ export function GameArt({ game, size = 'md' }: { game: BoardGame; size?: 'md' | 
           <rect x="22" y="42" width="56" height="16" rx="4" fill="#dbe7f5" />
           <path d="M64 24 L76 36 M76 24 L64 36" stroke="#ff6b6b" strokeWidth="5" strokeLinecap="round" />
           <circle cx="30" cy="78" r="4" fill="#ffffffaa" />
+        </svg>
+      )}
+      {game === 'billiards' && (
+        <svg viewBox="0 0 40 40" className="size-full">
+          <PoolBall id={1} x={15} y={22} r={5.2} />
+          <PoolBall id={11} x={25} y={22} r={5.2} />
+          <PoolBall id={8} x={20} y={13.5} r={5.2} />
+          <PoolBall id={0} x={11} y={32} r={4.2} />
+          <circle cx="35" cy="5" r="3" fill="#000" />
         </svg>
       )}
       {game === 'chameleon' && (

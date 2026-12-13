@@ -29,6 +29,8 @@ import { BattleshipView } from './BattleshipView'
 import { BotAvatar } from './BotAvatar'
 import { TownView } from './TownView'
 import { ChameleonView } from './ChameleonView'
+import { PoolBall, PoolView } from './PoolView'
+import type { PoolMove, PoolState } from '../../lib/board/pool'
 import type { ChamMove, ChamState } from '../../lib/board/chameleon'
 import { TownSummary } from './TownPanels'
 import { TownGuide } from './TownGuide'
@@ -148,6 +150,7 @@ export function BoardPlay({
   const localHumans = controls.filter((slot) => !bots.includes(slot))
   const domino = session.game === 'dominoes'
   const cards = session.game === 'chameleon'
+  const pool = session.game === 'billiards'
   const town = session.game === 'town'
   /** Games with their own players' panel instead of the two bars. */
   const many = domino || town || cards
@@ -229,7 +232,7 @@ export function BoardPlay({
   // The bot's move, after a short pause so it can be followed.
   useEffect(() => {
     if (!thinking) return
-    const timer = setTimeout(() => play(botMove(session)), town ? townPause(session.g as TownState) : domino || sea || cards ? 900 : session.game === 'backgammon' ? 650 : 450)
+    const timer = setTimeout(() => play(botMove(session)), town ? townPause(session.g as TownState) : pool ? poolPause(session.g as PoolState) : domino || sea || cards ? 900 : session.game === 'backgammon' ? 650 : 450)
     return () => clearTimeout(timer)
   }, [session, thinking]) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -259,7 +262,7 @@ export function BoardPlay({
   const hotSeat = localHumans.length > 1 && !domino && !cards
 
   const sideName = (s: number) => {
-    if (domino || cards || town) return seats[s]?.name ?? ''
+    if (domino || cards || town || pool) return session.sides[s]!.map((slot) => seats[slot]?.name ?? '').join(' + ')
     const color = session.game === 'tictactoe' ? (s === 0 ? '✕' : '◯') : sea ? t(s === 0 ? 'tabletop.sea.fleet1' : 'tabletop.sea.fleet2') : t(s === 0 ? 'tabletop.white' : 'tabletop.black')
     const names = session.sides[s]!.map((slot) => seats[slot]?.name ?? '').join(' + ')
     return `${names} · ${color}`
@@ -277,7 +280,7 @@ export function BoardPlay({
 
   /** A small mark of the side's colour: a white or black dot, X or O, fleet 1 or 2. */
   function sideMark(s: number) {
-    if (many) return null
+    if (many || pool) return null
     if (session.game === 'tictactoe') return <span className="font-bold text-muted">{s === 0 ? '✕' : '◯'}</span>
     const label = sea ? t(s === 0 ? 'tabletop.sea.fleet1' : 'tabletop.sea.fleet2') : t(s === 0 ? 'tabletop.white' : 'tabletop.black')
     return (
@@ -333,6 +336,7 @@ export function BoardPlay({
           </p>
         </div>
         {(session.game === 'chess' || session.game === 'checkers') && <Material session={session} side={s} />}
+        {pool && <PoolTray g={session.g as PoolState} side={s} />}
         {session.clock && (
           <span className={cx('rounded-md px-2 py-1 font-mono text-sm font-bold tabular-nums', active ? (left < 10_000 ? 'bg-danger text-white' : 'bg-fg text-bg') : 'bg-elevated text-muted')}>
             {clockText(left)}
@@ -369,7 +373,8 @@ export function BoardPlay({
         )}
       </div>
     )
-  } else if (cards)
+  } else if (pool) board = <PoolView state={session.g as PoolState} canMove={myTurn} onMove={(m: PoolMove) => play(m)} />
+  else if (cards)
     board = (
       <div className="relative">
         <ChameleonView state={session.g as ChamState} seat={handSeat} names={seats.map((x) => x.name)} avatars={seats.map((_, i) => seatAvatar(i, 26))} mine={me} canMove={myTurn && !curtain} onMove={(m: ChamMove) => play(m)} />
@@ -470,6 +475,7 @@ export function BoardPlay({
             sea && 'mx-auto w-full max-w-4xl',
             town && 'mx-auto w-full max-w-3xl xl:max-w-[88rem]',
             cards && 'mx-auto w-full max-w-4xl',
+            pool && 'mx-auto w-full max-w-5xl',
           )}
         >
           {top !== null && playerBar(top)}
@@ -862,4 +868,27 @@ function townPause(g: TownState): number {
   const card = g.events.some((e) => e.kind === 'card')
   const rolled = g.events.some((e) => e.kind === 'roll')
   return (rolled ? 1250 : 500) + steps * 290 + 500 + (card ? 1600 : 0) + (g.events.some((e) => e.kind === 'rent' || e.kind === 'buy' || e.kind === 'build') ? 700 : 0)
+}
+
+/** A bot at the table waits for the last shot to stop rolling, then a moment more. */
+function poolPause(g: PoolState): number {
+  return (g.last ? (g.last.steps / 240) * 1000 : 0) + 1100
+}
+
+/** A player's side of the billiards score: their group (eight ball) and the balls they've potted. */
+function PoolTray({ g, side }: { g: PoolState; side: number }) {
+  const { t } = useTranslation()
+  const group = g.groups?.[side as 0 | 1]
+  const potted = g.potted?.[side as 0 | 1] ?? []
+  return (
+    <span className="flex min-w-0 items-center gap-1.5">
+      {group && <span className="hidden rounded-full bg-surface px-2 py-0.5 text-xs text-muted sm:inline">{t(`tabletop.pool.groups.${group}`)}</span>}
+      <svg viewBox={`0 0 ${Math.max(1, potted.length) * 7} 7`} className="h-5 max-w-[9rem]" aria-label={t('tabletop.pool.potted', { count: potted.length })}>
+        {potted.map((id, i) => (
+          <PoolBall key={id} id={id} x={i * 7 + 3.5} y={3.5} r={3.2} plain american={g.variant === 'poolAmerican'} />
+        ))}
+      </svg>
+      {potted.length > 0 && <span className="text-xs font-bold text-muted tabular-nums">{potted.length}</span>}
+    </span>
+  )
 }
