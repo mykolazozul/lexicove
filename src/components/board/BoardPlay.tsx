@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { AnimatePresence, motion } from 'motion/react'
@@ -123,20 +123,7 @@ export function BoardPlay({
   /** The bot's line in a bubble, under the bar at the top or over the one at the bottom. */
   const bubble = (below: boolean) => (
     <AnimatePresence>
-      {talk && (
-        <motion.div
-          key={talk.key}
-          role="status"
-          initial={{ opacity: 0, y: below ? -6 : 6, scale: 0.9 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, scale: 0.9 }}
-          transition={{ type: 'spring', stiffness: 400, damping: 26 }}
-          className={cx('pointer-events-none absolute left-6 z-30 max-w-[min(18rem,80vw)] rounded-2xl bg-fg px-3 py-2 text-sm leading-snug font-medium text-bg shadow-[0_8px_24px_rgb(0_0_0/0.4)]', below ? 'top-full mt-2' : 'bottom-full mb-2')}
-        >
-          <span className={cx('absolute left-4 size-3 rotate-45 bg-fg', below ? '-top-1.5' : '-bottom-1.5')} />
-          <span className="relative">{talk.text}</span>
-        </motion.div>
-      )}
+      {talk && <TalkBubble key={talk.key} text={talk.text} below={below} />}
     </AnimatePresence>
   )
   const thinking = !end && bots.includes(turnSlot)
@@ -909,5 +896,50 @@ function PoolTray({ g, side }: { g: PoolState; side: number }) {
       </svg>
       {potted.length > 0 && <span className="text-xs font-bold text-muted tabular-nums">{potted.length}</span>}
     </span>
+  )
+}
+
+/**
+ * A bot's line in a speech bubble by its name. It keeps inside the screen: placed from the bar's
+ * left, it moves left as far as it must when the bar is near the right edge (a narrow phone, the
+ * last player in a row), and its tail stays pointing at the bar.
+ */
+function TalkBubble({ text, below }: { text: string; below: boolean }) {
+  const box = useRef<HTMLDivElement>(null)
+  // How far it moved left to fit (never right), and its width, for the tail.
+  const [place, setPlace] = useState({ shift: 0, width: 0 })
+  useLayoutEffect(() => {
+    const el = box.current
+    if (!el) return
+    const fit = () => {
+      el.style.marginLeft = '0px'
+      // Its own width, not the box on screen (it is still scaling in).
+      const width = el.offsetWidth
+      const r = el.getBoundingClientRect()
+      const left = r.left + (r.width - width) / 2
+      const room = document.documentElement.clientWidth - 8
+      const shift = Math.max(Math.min(0, room - (left + width)), 8 - left)
+      el.style.marginLeft = `${shift}px`
+      setPlace({ shift, width })
+    }
+    fit()
+    window.addEventListener('resize', fit)
+    return () => window.removeEventListener('resize', fit)
+  }, [text])
+  const tail = Math.max(10, Math.min(16 - place.shift, place.width - 22))
+  return (
+    <motion.div
+      ref={box}
+      role="status"
+      initial={{ opacity: 0, y: below ? -6 : 6, scale: 0.9 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      exit={{ opacity: 0, scale: 0.9 }}
+      transition={{ type: 'spring', stiffness: 400, damping: 26 }}
+      style={{ marginLeft: place.shift }}
+      className={cx('pointer-events-none absolute left-6 z-30 w-max max-w-[min(18rem,calc(100vw-2rem))] rounded-2xl bg-fg px-3 py-2 text-left text-sm leading-snug font-medium break-words text-bg shadow-[0_8px_24px_rgb(0_0_0/0.4)]', below ? 'top-full mt-2' : 'bottom-full mb-2')}
+    >
+      <span className={cx('absolute size-3 rotate-45 bg-fg', below ? '-top-1.5' : '-bottom-1.5')} style={{ left: tail }} />
+      <span className="relative">{text}</span>
+    </motion.div>
   )
 }
