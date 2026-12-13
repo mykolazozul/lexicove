@@ -58,21 +58,61 @@ function Sign({ sign, color, big }: { sign: string; color: string; big?: boolean
  */
 export function ChamCard({ id, back, className, dim, glow }: { id?: number; back?: boolean; className?: string; dim?: boolean; glow?: boolean }) {
   if (back || id === undefined) {
+    // The back: deep violet with a fine gold lattice, a double gold frame with corner ornaments,
+    // and in the middle a medallion — rays, a ring of the four colours, the chameleon.
+    const ring = (['r', 'y', 'g', 'b'] as const).map((k, i) => {
+      const a0 = (i * Math.PI) / 2 - Math.PI / 2 + 0.06
+      const a1 = a0 + Math.PI / 2 - 0.12
+      const r = 23
+      return <path key={k} d={`M${50 + Math.cos(a0) * r} ${75 + Math.sin(a0) * r} A${r} ${r} 0 0 1 ${50 + Math.cos(a1) * r} ${75 + Math.sin(a1) * r}`} fill="none" stroke={CHAM_COLORS[k].main} strokeWidth="4.2" strokeLinecap="round" />
+    })
+    const corner = (x: number, y: number, rot: number) => (
+      <g transform={`translate(${x} ${y}) rotate(${rot})`} fill="none" stroke="#e9c46a" strokeWidth="1.1" strokeLinecap="round">
+        <path d="M0 9 Q0 0 9 0" />
+        <path d="M3 12 Q3 3 12 3" opacity="0.6" />
+        <circle cx="4.5" cy="4.5" r="1.4" fill="#e9c46a" stroke="none" />
+      </g>
+    )
     return (
       <svg viewBox="0 0 100 150" className={cx('block drop-shadow-[0_3px_5px_rgb(0_0_0/0.35)]', className)} aria-hidden="true">
         <defs>
           <linearGradient id="cham-back" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#5b3fd1" />
-            <stop offset="1" stopColor="#2a1a6e" />
+            <stop offset="0" stopColor="#4a2bb8" />
+            <stop offset="0.55" stopColor="#2a1677" />
+            <stop offset="1" stopColor="#140a3d" />
           </linearGradient>
-          <pattern id="cham-scales" width="14" height="12" patternUnits="userSpaceOnUse">
-            <path d="M0 12 Q7 0 14 12" fill="none" stroke="#fff" strokeOpacity="0.09" strokeWidth="1.5" />
+          <pattern id="cham-lattice" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <path d="M0 0 H10 M0 0 V10" fill="none" stroke="#e9c46a" strokeOpacity="0.13" strokeWidth="0.7" />
           </pattern>
+          <radialGradient id="cham-glow" cx="0.5" cy="0.5" r="0.5">
+            <stop offset="0" stopColor="#a78bfa" stopOpacity="0.55" />
+            <stop offset="1" stopColor="#a78bfa" stopOpacity="0" />
+          </radialGradient>
+          <linearGradient id="cham-shine" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#fff" stopOpacity="0.18" />
+            <stop offset="0.45" stopColor="#fff" stopOpacity="0" />
+          </linearGradient>
         </defs>
         <rect x="2" y="2" width="96" height="146" rx="12" fill="url(#cham-back)" stroke="#fff" strokeWidth="3" />
-        <rect x="8" y="8" width="84" height="134" rx="8" fill="url(#cham-scales)" />
-        <ellipse cx="50" cy="75" rx="34" ry="46" fill="#fff" opacity="0.08" transform="rotate(-18 50 75)" />
-        <ChameleonMark x={18} y={51} width={64} height={48} />
+        <rect x="7" y="7" width="86" height="136" rx="8" fill="url(#cham-lattice)" />
+        <rect x="8" y="8" width="84" height="134" rx="7" fill="none" stroke="#e9c46a" strokeWidth="1.2" />
+        <rect x="11" y="11" width="78" height="128" rx="5" fill="none" stroke="#e9c46a" strokeOpacity="0.55" strokeWidth="0.6" />
+        {corner(12, 12, 0)}
+        {corner(88, 12, 90)}
+        {corner(88, 138, 180)}
+        {corner(12, 138, 270)}
+        {/* Little diamonds above and below the medallion. */}
+        <path d="M50 22 l3 5 l-3 5 l-3 -5z M50 118 l3 5 l-3 5 l-3 -5z" fill="#e9c46a" />
+        <path d="M50 34 V44 M50 106 V116" stroke="#e9c46a" strokeOpacity="0.6" strokeWidth="0.8" />
+        <circle cx="50" cy="75" r="40" fill="url(#cham-glow)" />
+        {Array.from({ length: 24 }, (_, i) => {
+          const a2 = (i / 24) * Math.PI * 2
+          return <line key={i} x1={50 + Math.cos(a2) * 27} y1={75 + Math.sin(a2) * 27} x2={50 + Math.cos(a2) * (i % 2 ? 31 : 35)} y2={75 + Math.sin(a2) * (i % 2 ? 31 : 35)} stroke="#e9c46a" strokeOpacity="0.5" strokeWidth="0.8" strokeLinecap="round" />
+        })}
+        {ring}
+        <circle cx="50" cy="75" r="19.5" fill="#1a0f45" stroke="#e9c46a" strokeWidth="0.8" />
+        <ChameleonMark x={33} y={62} width={34} height={26} />
+        <rect x="2" y="2" width="96" height="146" rx="12" fill="url(#cham-shine)" />
       </svg>
     )
   }

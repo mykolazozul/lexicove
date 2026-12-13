@@ -62,7 +62,7 @@ function Sea({
   const sea = SEAS[look.sea]
   const grid = { gridTemplateColumns: `repeat(${size}, 1fr)`, gridTemplateRows: `repeat(${size}, 1fr)` }
   return (
-    <div className={cx('flex flex-col gap-1', small ? 'order-first mx-auto w-full max-w-[12rem] md:order-none md:mx-0 md:max-w-[16rem]' : 'w-full')}>
+    <div className={cx('flex flex-col gap-1', small ? 'order-first mx-auto w-full max-w-[12rem] md:order-none md:mx-0 md:max-w-[16rem] land:order-none land:mx-0 land:max-w-[8.5rem]' : 'w-full')}>
       <p className="text-xs font-semibold text-muted">{label}</p>
       <div className={cx('relative aspect-square w-full overflow-hidden rounded-control transition-shadow', active && 'shadow-[0_0_0_3px_var(--accent)]')} style={{ background: sea.grid }} onPointerLeave={() => onHover?.(null)}>
         <div className="grid size-full gap-px" style={grid}>
@@ -191,8 +191,10 @@ function Placement({ variant, size, onDone }: { variant: ShipState['variant']; s
 
   const ready = left.length === 0 && validFleet(variant, fleet)
   return (
-    <div className="mx-auto flex w-full max-w-md flex-col gap-3">
-      <p className="text-center text-sm text-muted">{t('tabletop.sea.placeHint')}</p>
+    // A sideways phone: the sea on the left as tall as the screen, the ships and buttons beside it.
+    <div className="mx-auto flex w-full max-w-md flex-col gap-3 land:grid land:max-w-none land:grid-cols-[calc(100dvh-6rem)_minmax(0,1fr)] land:content-center land:items-center land:gap-x-4 land:gap-y-2">
+      <p className="text-center text-sm text-muted land:col-start-2 land:row-start-1 land:text-left land:text-xs">{t('tabletop.sea.placeHint')}</p>
+      <div className="land:col-start-1 land:row-span-3 land:row-start-1">
       <Sea
         size={size}
         label={t('tabletop.sea.mySea')}
@@ -201,7 +203,8 @@ function Placement({ variant, size, onDone }: { variant: ShipState['variant']; s
         ships={[...fleet.map((cells) => ({ cells })), ...(preview ? [{ cells: preview, ghost: previewOk ? ('ok' as const) : ('bad' as const) }] : [])]}
         render={() => null}
       />
-      <div className="flex flex-wrap items-center justify-center gap-1.5" role="group" aria-label={t('tabletop.sea.ships')}>
+      </div>
+      <div className="flex flex-wrap items-center justify-center gap-1.5 land:col-start-2 land:justify-start" role="group" aria-label={t('tabletop.sea.ships')}>
         {[...new Set(lengths)].map((length) => {
           const count = left.filter((l) => l === length).length
           return (
@@ -216,7 +219,7 @@ function Placement({ variant, size, onDone }: { variant: ShipState['variant']; s
           )
         })}
       </div>
-      <div className="flex flex-wrap justify-center gap-2">
+      <div className="flex flex-wrap justify-center gap-2 land:col-start-2 land:justify-start">
         <button type="button" className="btn btn-secondary" onClick={() => setAcross((a) => !a)}>
           <RotateCw className="size-4" />
           {across ? t('tabletop.sea.across') : t('tabletop.sea.down')}
@@ -276,7 +279,7 @@ export function BattleshipView({ state, seat, fleet, canMove, onMove }: { state:
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_16rem] md:items-start">
+      <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_16rem] md:items-start land:grid-cols-[minmax(0,1fr)_8.5rem] land:gap-3">
         <Sea
           size={state.size}
           label={t('tabletop.sea.enemySea')}

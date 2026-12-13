@@ -28,10 +28,10 @@ export function DominoView({
   const { t } = useTranslation()
   const look = useBoardLook()
   const reduce = useReducedMotion()
-  // Bigger tiles on bigger screens; a long line gets smaller so it stays on the table.
-  const [wide, setWide] = useState(() => typeof window !== 'undefined' && window.innerWidth >= 640)
+  // Bigger tiles on bigger screens (not on a phone turned sideways: it is short); a long line gets smaller so it stays on the table.
+  const [wide, setWide] = useState(() => typeof window !== 'undefined' && window.innerWidth >= 640 && window.innerHeight > 540)
   useEffect(() => {
-    const onResize = () => setWide(window.innerWidth >= 640)
+    const onResize = () => setWide(window.innerWidth >= 640 && window.innerHeight > 540)
     window.addEventListener('resize', onResize)
     return () => window.removeEventListener('resize', onResize)
   }, [])
@@ -76,10 +76,12 @@ export function DominoView({
   )
 
   return (
-    <div className="flex flex-col gap-3">
+    // A phone turned sideways: the table on the left as tall as the screen; the others' fans above
+    // my tiles on the right.
+    <div className="flex flex-col gap-3 land:grid land:grid-cols-[minmax(0,1fr)_minmax(15rem,19rem)] land:grid-rows-[auto_1fr_auto] land:gap-x-3 land:gap-y-2">
       {/* The others hold their tiles face down, fanned in a half circle as in a hand, swaying a
           little; a tile played flies out of the fan. */}
-      <ul className="flex flex-wrap items-end justify-center gap-x-6 gap-y-3">
+      <ul className="flex flex-wrap items-end justify-center gap-x-6 gap-y-3 land:col-start-2 land:row-start-1 land:gap-x-2 land:gap-y-1">
         {others.map((i) => {
           const count = state.hands[i]!.length
           const shown = Math.min(count, 14)
@@ -90,7 +92,7 @@ export function DominoView({
           return (
             <li key={i} className="flex flex-col items-center gap-1">
               <motion.div
-                className="relative h-20 w-56 sm:h-24 sm:w-72"
+                className="relative h-20 w-56 sm:h-24 sm:w-72 land:h-12 land:w-36"
                 animate={reduce ? undefined : { rotate: turn ? [0, -2, 2, 0] : [0, 0.8, -0.8, 0] }}
                 transition={{ duration: turn ? 1.6 : 4, repeat: Infinity, ease: 'easeInOut' }}
                 aria-label={t('tabletop.domino.tilesLeft', { count })}
@@ -127,8 +129,8 @@ export function DominoView({
         })}
       </ul>
 
-      <div className="relative grid min-h-64 place-items-center overflow-hidden rounded-card px-4 pt-4 pb-8 shadow-[inset_0_0_40px_rgb(0_0_0/0.45)] sm:min-h-80" style={{ background: TABLES[look.table] }}>
-        <div className="flex min-h-48 flex-wrap content-center items-center justify-center gap-1 sm:min-h-56">
+      <div className="relative grid min-h-64 place-items-center overflow-hidden rounded-card px-4 pt-4 pb-8 shadow-[inset_0_0_40px_rgb(0_0_0/0.45)] sm:min-h-80 land:col-start-1 land:row-span-3 land:row-start-1 land:h-[calc(100dvh-4.5rem)] land:min-h-0" style={{ background: TABLES[look.table] }}>
+        <div className="flex min-h-48 flex-wrap content-center items-center justify-center gap-1 sm:min-h-56 land:min-h-0">
           {pickedEnds.includes('L') && endButton('L')}
           <AnimatePresence initial={false}>
             {state.chain.map(([a, b], i) => (
@@ -168,15 +170,15 @@ export function DominoView({
       </div>
 
       {fives && (
-        <p className="text-center text-sm text-muted">
+        <p className="text-center text-sm text-muted land:col-start-2 land:row-start-2 land:self-end land:text-xs">
           {state.pairs
             ? t('tabletop.domino.pairsPoints', { us: sides[seat % 2], them: sides[(seat + 1) % 2] })
             : t('tabletop.domino.myPoints', { points: state.points[seat] })}
         </p>
       )}
 
-      <div className="flex flex-col items-center gap-3">
-        <div className="flex flex-wrap justify-center gap-2" role="group" aria-label={t('tabletop.domino.hand')}>
+      <div className="flex flex-col items-center gap-3 land:col-start-2 land:row-start-3 land:gap-2">
+        <div className="flex flex-wrap justify-center gap-2 land:gap-1" role="group" aria-label={t('tabletop.domino.hand')}>
           <AnimatePresence initial={false}>
             {hand.map((h) => {
               const can = plays.some((m) => sameTile(m.tile, h))

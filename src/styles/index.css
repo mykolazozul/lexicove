@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* A phone turned sideways: short and wide. Games use the whole screen then, board beside the controls. */
+@custom-variant land (@media (orientation: landscape) and (max-height: 540px));
+
 /* Every colour comes from the active theme, so utilities like bg-surface or text-muted
    follow whichever data-theme is set on <html> (or on a nested preview element). */
 @theme inline {

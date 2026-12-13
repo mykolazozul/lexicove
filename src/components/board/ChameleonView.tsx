@@ -105,9 +105,11 @@ export function ChameleonView({ state, seat, names, avatars, mine, canMove, onMo
 
   return (
     <LayoutGroup>
-      <div className="flex flex-col gap-3">
+      {/* A phone turned sideways: the table on the left as tall as the screen, my hand and the
+          buttons on the right. */}
+      <div className="flex flex-col gap-3 land:grid land:grid-cols-[auto_minmax(0,1fr)] land:grid-rows-[1fr_auto] land:items-center land:gap-x-3 land:gap-y-1">
         {/* The table. */}
-        <div className="relative mx-auto aspect-[5/4] w-full max-w-[min(52rem,calc((100dvh-22rem)*1.25))] sm:aspect-[16/10] sm:max-w-[min(52rem,calc((100dvh-22rem)*1.6))] min-w-[min(100%,20rem)] overflow-hidden rounded-[2rem] border-4 border-[#3b2414] shadow-[inset_0_0_60px_rgb(0_0_0/0.55),0_20px_50px_-12px_rgb(0_0_0/0.6)]" style={{ background: 'radial-gradient(120% 90% at 50% 40%, #2f8a5b, #1b5e3c 55%, #0f3d27)' }}>
+        <div className="relative mx-auto aspect-[5/4] land:col-start-1 land:row-span-2 land:row-start-1 land:w-[calc((100dvh-4.5rem)*1.6)] land:max-w-[calc(100vw-19rem)] land:min-w-0 w-full max-w-[min(52rem,calc((100dvh-22rem)*1.25))] sm:aspect-[16/10] sm:max-w-[min(52rem,calc((100dvh-22rem)*1.6))] min-w-[min(100%,20rem)] overflow-hidden rounded-[2rem] border-4 border-[#3b2414] shadow-[inset_0_0_60px_rgb(0_0_0/0.55),0_20px_50px_-12px_rgb(0_0_0/0.6)]" style={{ background: 'radial-gradient(120% 90% at 50% 40%, #2f8a5b, #1b5e3c 55%, #0f3d27)' }}>
           {/* Felt grain. */}
           <div className="pointer-events-none absolute inset-0 opacity-30" style={{ background: 'radial-gradient(rgb(255 255 255 / 0.08) 1px, transparent 1px) 0 0 / 5px 5px' }} />
 
@@ -127,7 +129,7 @@ export function ChameleonView({ state, seat, names, avatars, mine, canMove, onMo
           </motion.svg>
 
           {/* The deck and the pile. */}
-          <div className="absolute top-[60%] left-1/2 flex w-[40%] -translate-x-1/2 -translate-y-1/2 items-center gap-[6%] sm:top-1/2 sm:w-[46%]">
+          <div className="absolute top-[60%] left-1/2 flex w-[40%] -translate-x-1/2 -translate-y-1/2 items-center gap-[6%] sm:top-1/2 sm:w-[46%] land:top-[60%] land:w-[32%]">
             <button
               type="button"
               disabled={!canMove || state.drew}
@@ -198,7 +200,7 @@ export function ChameleonView({ state, seat, names, avatars, mine, canMove, onMo
         </div>
 
         {/* Actions. */}
-        <div className="flex min-h-10 flex-wrap items-center justify-center gap-2">
+        <div className="flex min-h-10 flex-wrap items-center justify-center gap-2 land:col-start-2 land:row-start-2">
           {canMove && state.winner === null && (
             <>
               {!state.drew && (
@@ -233,8 +235,8 @@ export function ChameleonView({ state, seat, names, avatars, mine, canMove, onMo
         </div>
 
         {/* My hand. */}
-        <div className="relative mx-auto flex w-full max-w-[56rem] justify-center px-2 pb-2" style={{ minHeight: 'clamp(6.5rem, 22vw, 9rem)' }}>
-          <div className="flex items-end [--cw:clamp(3.6rem,14vw,5.6rem)]">
+        <div className="relative mx-auto flex min-h-[clamp(6.5rem,22vw,9rem)] w-full max-w-[56rem] justify-center px-2 pb-2 land:col-start-2 land:row-start-1 land:min-h-0 land:self-end land:px-0">
+          <div className="flex items-end [--cw:clamp(3.6rem,14vw,5.6rem)] land:[--cw:3.5rem]">
             <AnimatePresence initial={false}>
               {hand.map((id, i) => {
                 const can = legal.has(id)

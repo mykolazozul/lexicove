@@ -221,8 +221,9 @@ export function PoolView({ state, canMove, onMove }: Props) {
   const pull = 4 + power * 18
 
   return (
-    <div className="flex flex-col gap-3">
-      <div className={cx('relative mx-auto w-full', upright ? 'max-w-[min(100%,calc((100dvh-25rem)*0.56))]' : 'max-w-[min(60rem,calc((100dvh-18rem)*1.85))] min-w-[min(100%,20rem)]')}>
+    // A phone turned sideways: the table on the left as tall as the screen, the cue's controls beside it.
+    <div className="flex flex-col gap-3 land:flex-row land:items-center land:justify-center">
+      <div className={cx('relative mx-auto w-full land:mx-0 land:w-[min(calc((100dvh-7.5rem)*1.85),calc(100vw-15rem))] land:max-w-none land:shrink-0', upright ? 'max-w-[min(100%,calc((100dvh-25rem)*0.56))]' : 'max-w-[min(60rem,calc((100dvh-18rem)*1.85))] min-w-[min(100%,20rem)]')}>
         <svg
           ref={svg}
           viewBox={upright ? `-16 -16 ${TABLE.h + 32} ${TABLE.w + 32}` : `-16 -16 ${TABLE.w + 32} ${TABLE.h + 32}`}
@@ -341,7 +342,7 @@ export function PoolView({ state, canMove, onMove }: Props) {
 
       {/* Strength, spin and the shot. */}
       {canMove && state.winner === null && (
-        <div className="mx-auto flex w-full max-w-xl flex-wrap items-center justify-center gap-3">
+        <div className="mx-auto flex w-full max-w-xl flex-wrap items-center justify-center gap-3 land:mx-0 land:w-52 land:flex-col land:items-stretch land:gap-2">
           {state.inHand && !state.placed ? (
             <p className="rounded-full bg-[#fde68a]/15 px-3 py-1.5 text-sm font-semibold text-[#fde68a]">{t('tabletop.pool.placeHint')}</p>
           ) : (
@@ -374,7 +375,7 @@ function PowerBar({ value, onChange, label }: { value: number; onChange: (v: num
     onChange(Math.max(0.08, Math.min(1, (clientX - r.left) / r.width)))
   }
   return (
-    <div className="flex min-w-[12rem] flex-1 flex-col gap-1">
+    <div className="flex min-w-[12rem] flex-1 flex-col gap-1 land:flex-none">
       <span className="flex justify-between text-xs text-muted">
         {label}
         <span className="tabular-nums">{Math.round(value * 100)}%</span>

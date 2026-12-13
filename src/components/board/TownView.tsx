@@ -186,7 +186,7 @@ function Die({ value, rolling, delay = 0 }: { value: number; rolling: boolean; d
   return (
     <motion.svg
       viewBox="0 0 100 100"
-      className="size-11 drop-shadow-[0_6px_10px_rgb(0_0_0/0.35)] sm:size-14"
+      className="size-11 drop-shadow-[0_6px_10px_rgb(0_0_0/0.35)] sm:size-14 land:size-10"
       animate={rolling && !reduce ? { rotate: [0, 210, 420, 600, 700, 720], y: [0, -46, -8, -22, 3, 0], scale: [1, 1.18, 1.04, 1.1, 0.96, 1] } : { rotate: 0, y: 0, scale: 1 }}
       transition={{ duration: DICE_MS / 1000 - 0.1, delay, ease: 'easeOut', times: [0, 0.25, 0.5, 0.7, 0.88, 1] }}
       aria-label={String(value)}
@@ -459,10 +459,12 @@ export function TownView({ state: saved, names, avatars, mine, canMove, onMove, 
   }, [feed, state.players])
 
   return (
-    <div ref={root} className="relative flex flex-col gap-3">
+    // A phone turned sideways: the board on the left as tall as the screen; the purses, your deeds
+    // and the others' on the right, that side scrolling on its own.
+    <div ref={root} className="relative flex flex-col gap-3 land:grid land:grid-cols-[auto_minmax(0,1fr)] land:grid-rows-[auto_minmax(0,1fr)] land:items-start land:gap-x-3 land:gap-y-2">
       <CoinFlights flights={flights} />
       {/* The players' purses. */}
-      <div className={cx('grid gap-1.5 sm:gap-2', state.players === 2 ? 'grid-cols-2' : state.players === 3 ? 'grid-cols-3' : 'grid-cols-4')}>
+      <div className={cx('grid gap-1.5 sm:gap-2 land:col-start-2 land:row-start-1 land:gap-1.5', state.players > 2 && 'land:grid-cols-2!', state.players === 2 ? 'grid-cols-2' : state.players === 3 ? 'grid-cols-3' : 'grid-cols-4')}>
         {names.slice(0, state.players).map((name, p) => (
           <Purse key={p} purseRef={(el) => { purses.current[p] = el }} name={name} avatar={avatars[p]} color={TOWN_COLORS[p]!} money={state.money[p]!} worth={worth(state, p)} out={state.out[p]!} active={state.turn === p && state.winner === null} delta={deltas[p]!} deltaKey={feed?.moves ?? 0} plots={CELLS.flatMap((c, i) => (state.owner[i] === p && c.group !== undefined ? [GROUPS[c.group]!.color] : state.owner[i] === p ? ['#94a3b8'] : []))}>
             {talk?.player === p && talk.node}
@@ -471,9 +473,9 @@ export function TownView({ state: saved, names, avatars, mine, canMove, onMove, 
       </div>
 
       {/* The board, with the other players' deeds at its sides on a wide screen. */}
-      <div className="xl:grid xl:grid-cols-[minmax(0,15rem)_minmax(0,1fr)_minmax(0,15rem)] xl:items-start xl:gap-5">
+      <div className="xl:grid xl:grid-cols-[minmax(0,15rem)_minmax(0,1fr)_minmax(0,15rem)] xl:items-start xl:gap-5 land:col-start-1 land:row-span-2 land:row-start-1">
       <aside className="hidden flex-col gap-3 xl:flex">{others.filter((_, k) => k % 2 === 0).map(rival)}</aside>
-      <div className="relative mx-auto aspect-square w-full max-w-[min(44rem,calc(100dvh-13rem))] min-w-[min(100%,20rem)] select-none">
+      <div className="relative mx-auto aspect-square w-full max-w-[min(44rem,calc(100dvh-13rem))] min-w-[min(100%,20rem)] select-none land:w-[calc(100dvh-4.5rem)] land:max-w-none land:min-w-0">
         <div className="absolute inset-0 grid grid-cols-[1.35fr_repeat(6,1fr)_1.35fr] grid-rows-[1.35fr_repeat(6,1fr)_1.35fr] gap-[2px] overflow-hidden rounded-[1.25rem] border p-[2px] shadow-[0_20px_50px_-12px_rgb(0_0_0/0.6)]" style={{ background: look.frame, borderColor: look.frame }}>
           {CELLS.map((cell, i) => (
             <Square key={i} i={i} cell={cell} state={state} name={cellName(i)} square={look.square} onOpen={() => setDetail(i)} />
@@ -482,7 +484,7 @@ export function TownView({ state: saved, names, avatars, mine, canMove, onMove, 
           <div className="relative col-start-2 col-end-8 row-start-2 row-end-8 overflow-hidden rounded-md [container-type:size]">
             <Skyline theme={theme} />
             <Drift theme={theme} />
-            <div className="relative flex h-full flex-col items-center justify-center gap-[3%] p-[4%] text-center">
+            <div className="relative flex h-full flex-col items-center justify-center gap-[3%] p-[4%] text-center land:gap-[2%]">
               <div ref={pot} className="flex items-center gap-2 rounded-full bg-black/35 px-3 py-1 text-[0.7rem] font-semibold text-white backdrop-blur sm:text-xs">
                 <CellIcon cell={CELLS[14]!} className="size-3.5" />
                 {t('tabletop.town.pot')}: <Money value={state.pot} />
@@ -494,7 +496,7 @@ export function TownView({ state: saved, names, avatars, mine, canMove, onMove, 
                 <Die value={state.dice?.[1] ?? rolled?.dice[1] ?? 3} rolling={Boolean(rolled)} delay={0.08} key={`b${state.moves}`} />
               </div>
 
-              <div className="flex min-h-[2.6rem] w-full max-w-[22rem] flex-col items-center justify-center gap-0.5 sm:min-h-[3.4rem]">
+              <div className="flex min-h-[2.6rem] w-full max-w-[22rem] flex-col items-center justify-center gap-0.5 sm:min-h-[3.4rem] land:min-h-[2.2rem]">
                 <AnimatePresence mode="popLayout">
                   {settled && lines.length > 0 ? (
                     <motion.div key={feed!.moves} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} className="flex flex-col gap-0.5">
@@ -515,32 +517,32 @@ export function TownView({ state: saved, names, avatars, mine, canMove, onMove, 
               {canMove && state.winner === null && !state.auction && !state.offer && (
                 <div className="flex flex-wrap items-center justify-center gap-2">
                   {state.phase === 'roll' && (
-                    <motion.button whileTap={{ scale: 0.94 }} type="button" disabled={busy} className="btn btn-primary h-10 px-5 text-sm shadow-[var(--shadow-accent)] sm:h-11 sm:text-base" onClick={() => onMove({ kind: 'roll' })}>
+                    <motion.button whileTap={{ scale: 0.94 }} type="button" disabled={busy} className="btn btn-primary h-10 px-5 text-sm shadow-[var(--shadow-accent)] sm:h-11 land:h-8 sm:text-base" onClick={() => onMove({ kind: 'roll' })}>
                       {state.skip[me] ? t('tabletop.town.waitJam') : t('tabletop.town.roll')}
                     </motion.button>
                   )}
                   {state.phase === 'buy' && settled && (
                     <>
-                      <motion.button initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} whileTap={{ scale: 0.94 }} type="button" disabled={state.money[me]! < hereCell.price!} title={state.money[me]! < hereCell.price! ? t('tabletop.town.short') : undefined} className="btn btn-primary h-10 px-4 text-sm sm:h-11" onClick={() => onMove({ kind: 'buy' })}>
+                      <motion.button initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} whileTap={{ scale: 0.94 }} type="button" disabled={state.money[me]! < hereCell.price!} title={state.money[me]! < hereCell.price! ? t('tabletop.town.short') : undefined} className="btn btn-primary h-10 px-4 text-sm sm:h-11 land:h-8" onClick={() => onMove({ kind: 'buy' })}>
                         {t('tabletop.town.buy')} <Money value={hereCell.price!} />
                       </motion.button>
-                      <button type="button" className="btn h-10 bg-black/40 px-4 text-sm text-white backdrop-blur hover:bg-black/55 sm:h-11" onClick={() => onMove({ kind: 'skip' })}>
+                      <button type="button" className="btn h-10 bg-black/40 px-4 text-sm text-white backdrop-blur hover:bg-black/55 sm:h-11 land:h-8" onClick={() => onMove({ kind: 'skip' })}>
                         {t('tabletop.town.toAuction')}
                       </button>
                     </>
                   )}
                   {state.phase === 'act' && settled && (
-                    <motion.button initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} whileTap={{ scale: 0.94 }} type="button" className="btn btn-primary h-10 px-5 text-sm sm:h-11" onClick={() => onMove({ kind: 'end' })}>
+                    <motion.button initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} whileTap={{ scale: 0.94 }} type="button" className="btn btn-primary h-10 px-5 text-sm sm:h-11 land:h-8" onClick={() => onMove({ kind: 'end' })}>
                       {state.dice && state.dice[0] === state.dice[1] && state.doubles > 0 && !state.skip[me] ? t('tabletop.town.again') : t('tabletop.town.end')}
                     </motion.button>
                   )}
                   {state.phase !== 'buy' && settled && Array.from({ length: state.players }, (_, i) => i).some((i) => i !== me && !state.out[i]) && (tradeable(state, me).length > 0 || state.players > 1) && (
-                    <button type="button" className="btn h-10 bg-black/40 px-4 text-sm text-white backdrop-blur hover:bg-black/55 sm:h-11" onClick={() => setTrading(true)}>
+                    <button type="button" className="btn h-10 bg-black/40 px-4 text-sm text-white backdrop-blur hover:bg-black/55 sm:h-11 land:h-8" onClick={() => setTrading(true)}>
                       {t('tabletop.town.tradeButton')}
                     </button>
                   )}
                   {canBuild.length > 0 && state.phase !== 'buy' && settled && (
-                    <button type="button" className="btn h-10 bg-white/90 px-4 text-sm text-[#2a2540] hover:bg-white sm:h-11" onClick={() => setBuilding(true)}>
+                    <button type="button" className="btn h-10 bg-white/90 px-4 text-sm text-[#2a2540] hover:bg-white sm:h-11 land:h-8" onClick={() => setBuilding(true)}>
                       {t('tabletop.town.build')}
                     </button>
                   )}
@@ -612,9 +614,11 @@ export function TownView({ state: saved, names, avatars, mine, canMove, onMove, 
       </div>
 
       {/* Your deeds under the board (in a game on one device, the one whose turn it is). */}
+      <div className="flex flex-col gap-3 land:col-start-2 land:row-start-2 land:max-h-[calc(100dvh-9rem)] land:overflow-y-auto land:overscroll-contain land:pr-1">
       <Holdings state={state} player={holder} names={names} title={mine.length === 1 ? t('tabletop.town.yourHoldings') : t('tabletop.town.holdingsOf', { name: names[holder] })} onOpen={(cell) => setDetail(cell)} />
       {/* The other players' deeds, below on narrower screens. */}
-      {others.length > 0 && <div className="grid gap-3 sm:grid-cols-2 xl:hidden">{others.map(rival)}</div>}
+      {others.length > 0 && <div className="grid gap-3 sm:grid-cols-2 xl:hidden land:grid-cols-1">{others.map(rival)}</div>}
+      </div>
 
       <TradeComposer key={trading ? 'open' : 'closed'} open={trading} onClose={() => setTrading(false)} state={state} names={names} onMove={onMove} />
 

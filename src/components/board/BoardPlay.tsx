@@ -314,12 +314,12 @@ export function BoardPlay({
     )
   }
 
-  function playerBar(s: number) {
+  function playerBar(s: number, extra = '') {
     const slots = session.sides[s]!
     const active = !end && side === s
     const left = timeLeft(session, s, tick)
     return (
-      <div className={cx('relative flex h-14 items-center gap-3 rounded-control border px-3 transition-colors', active ? 'border-accent bg-accent/10' : 'border-line bg-surface')}>
+      <div className={cx('relative flex h-14 items-center gap-3 rounded-control border px-3 transition-colors land:h-12', active ? 'border-accent bg-accent/10' : 'border-line bg-surface', extra)}>
         {s === talkerSide && bubble(s === top)}
         <div className="flex -space-x-2">
           {slots.map((slot) => seatAvatar(slot, 32))}
@@ -409,12 +409,15 @@ export function BoardPlay({
       </div>
     )
 
+  // A sideways phone: the board on the left as tall as the screen, the players and the status on
+  // the right (billiards keeps them above, its controls being at the table's side).
+  const sideways = !many && !pool
   const top = many ? null : flipped ? 0 : 1
   const bottom = many ? null : flipped ? 1 : 0
   const history = session.game === 'chess' ? (session.g as ChessState).history : []
 
   return (
-    <div ref={box} className={cx('mx-auto flex w-full max-w-6xl flex-col gap-4', full.on && [FULLSCREEN_BOX, '[&>*]:mx-auto [&>*]:w-full [&>*]:max-w-6xl [&>*:first-child]:mt-auto [&>*:last-child]:mb-auto'].join(' '))}>
+    <div ref={box} className={cx('mx-auto flex w-full max-w-6xl flex-col gap-4 land:fixed land:inset-0 land:z-40 land:max-w-none land:gap-1.5 land:overflow-y-auto land:overscroll-contain land:bg-bg land:px-[max(0.75rem,env(safe-area-inset-left))] land:py-1.5', full.on && [FULLSCREEN_BOX, '[&>*]:mx-auto [&>*]:w-full [&>*]:max-w-6xl [&>*:first-child]:mt-auto [&>*:last-child]:mb-auto'].join(' '))}>
       {/* On a phone: an arrow back, the game's name over its rules, and three round buttons. */}
       <div className="flex items-center gap-1 sm:gap-2">
         <Link
@@ -470,6 +473,8 @@ export function BoardPlay({
         <div
           className={cx(
             'flex flex-col gap-3',
+            sideways && 'land:grid land:max-w-none land:grid-cols-[auto_minmax(11rem,15rem)] land:items-center land:justify-center land:gap-x-4 land:gap-y-2',
+            pool && 'land:max-w-none land:gap-1.5',
             (session.game === 'chess' || session.game === 'checkers' || session.game === 'tictactoe') && 'mx-auto w-full max-w-[min(40rem,calc(100dvh-21rem))] min-w-[min(100%,18rem)] lg:max-w-[min(40rem,calc(100dvh-15rem))]',
             session.game === 'backgammon' && 'mx-auto w-full max-w-[min(56rem,calc((100dvh-20rem)*1.3))] min-w-[min(100%,20rem)]',
             sea && 'mx-auto w-full max-w-4xl',
@@ -478,7 +483,13 @@ export function BoardPlay({
             pool && 'mx-auto w-full max-w-5xl',
           )}
         >
-          {top !== null && playerBar(top)}
+          {top !== null && playerBar(top, sideways ? 'land:col-start-2 land:row-start-1 land:self-end' : pool ? 'land:hidden' : '')}
+          {pool && top !== null && bottom !== null && (
+            <div className="hidden gap-2 land:grid land:grid-cols-2 land:[&>div]:h-10">
+              {playerBar(top)}
+              {playerBar(bottom)}
+            </div>
+          )}
           {(domino || cards) && talkerSide >= 0 && <div className="relative mx-auto h-0 w-full max-w-md">{bubble(true)}</div>}
           {domino && session.clock && (
             <div className="flex flex-wrap justify-center gap-2">
@@ -490,7 +501,15 @@ export function BoardPlay({
               ))}
             </div>
           )}
-          <div className="relative">
+          <div
+            className={cx(
+              'relative',
+              sideways && 'land:col-start-1 land:row-span-3 land:row-start-1',
+              (session.game === 'chess' || session.game === 'checkers' || session.game === 'tictactoe') && 'land:w-[calc(100dvh-4rem)]',
+              session.game === 'backgammon' && 'land:w-[min(calc((100dvh-6rem)*1.3),calc(100vw-17rem))]',
+              sea && 'land:w-[min(calc(100dvh+1.5rem),calc(100vw-17rem))]',
+            )}
+          >
             {board}
             <AnimatePresence>
               {end && (
@@ -545,14 +564,14 @@ export function BoardPlay({
               )}
             </AnimatePresence>
           </div>
-          {bottom !== null && playerBar(bottom)}
+          {bottom !== null && playerBar(bottom, sideways ? 'land:col-start-2 land:row-start-2 land:self-start' : pool ? 'land:hidden' : '')}
           {!end && !many && (
-            <p className={cx('text-center text-sm font-semibold', myTurn ? 'text-accent' : 'text-muted')} aria-live="polite">
+            <p className={cx('text-center text-sm font-semibold land:col-start-2 land:row-start-3 land:self-start', pool && 'land:hidden', myTurn ? 'text-accent' : 'text-muted')} aria-live="polite">
               {myTurn ? (hotSeat ? t('tabletop.turnOf', { name: sideName(side) }) : t('tabletop.yourTurn')) : thinking ? t('tabletop.thinking') : t('tabletop.waiting', { name: seats[turnSlot]?.name })}
             </p>
           )}
           {!end && (domino || cards) && (
-            <p className={cx('text-center text-sm font-semibold', myTurn ? 'text-accent' : 'text-muted')} aria-live="polite">
+            <p className={cx('text-center text-sm font-semibold land:hidden', myTurn ? 'text-accent' : 'text-muted')} aria-live="polite">
               {myTurn ? t('tabletop.yourTurn') : thinking ? t('tabletop.botPlays', { name: seats[turnSlot]?.name }) : t('tabletop.waiting', { name: seats[turnSlot]?.name })}
             </p>
           )}
