@@ -4498,7 +4498,7 @@
       },
       "log": {
         "buy": "{{name}} buys “{{cell}}” for {{amount}}",
-        "rent": "{{name}} pays {{amount}} rent ({{to}})",
+        "rent": "{{name}} → {{to}}: rent {{amount}}",
         "salary": "{{name}}: salary +{{amount}}",
         "tax": "{{name}} pays {{amount}} into the Treasury",
         "treasury": "{{name}} takes the Treasury: +{{amount}}",

@@ -4684,7 +4684,7 @@
       },
       "log": {
         "buy": "{{name}} купує «{{cell}}» за {{amount}}",
-        "rent": "{{name}} платить {{amount}} оренди ({{to}})",
+        "rent": "{{name}} → {{to}}: оренда {{amount}}",
         "salary": "{{name}}: зарплата +{{amount}}",
         "tax": "{{name}} сплачує {{amount}} у Скарбничку",
         "treasury": "{{name}} забирає Скарбничку: +{{amount}}",

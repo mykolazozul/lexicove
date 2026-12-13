@@ -4522,7 +4522,7 @@
       },
       "log": {
         "buy": "{{name}} compra «{{cell}}» por {{amount}}",
-        "rent": "{{name}} paga {{amount}} de alquiler ({{to}})",
+        "rent": "{{name}} → {{to}}: alquiler {{amount}}",
         "salary": "{{name}}: sueldo +{{amount}}",
         "tax": "{{name}} paga {{amount}} a la Hucha",
         "treasury": "{{name}} se lleva la Hucha: +{{amount}}",
