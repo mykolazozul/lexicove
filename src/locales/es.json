@@ -2736,7 +2736,11 @@
     },
     "previewMessage": "¡Hola! Así se ve mi nombre en el chat.",
     "previewOnProfile": "Verlo en tu perfil",
-    "howToEarn": "Cómo ganar monedas"
+    "howToEarn": "Cómo ganar monedas",
+    "kicker": "La tienda de Lexicove",
+    "seeAll": "Ver todo",
+    "featured": "Destacado del día",
+    "try": "Probar"
   },
   "quests": {
     "title": "Misiones",

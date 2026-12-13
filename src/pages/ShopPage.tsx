@@ -120,26 +120,70 @@ export function ShopPage() {
 
   const filters: Filter[] = ['all', ...(viewer.isGuest ? [] : (['owned'] as const)), ...KINDS]
 
+  // The kinds in the shop's order, each with its items.
+  const shelves = useMemo(() => {
+    const order = [...new Set(items.map((item) => item.kind))].sort((a, b) => (KINDS.indexOf(a) + 100) % 100 - (KINDS.indexOf(b) + 100) % 100)
+    return order.map((kind) => [kind, items.filter((item) => item.kind === kind)] as const)
+  }, [items])
+
+  // Today's offer: one rare-or-better thing not yet owned, the same all day.
+  const featured = useMemo(() => {
+    const pool = items.filter((item) => !item.consumable && item.price > 0 && !item.requires_achievement && !inventory.has(item.id) && item.rarity !== 'common')
+    if (!pool.length) return null
+    const day = Math.floor(Date.now() / 86_400_000)
+    return pool[day % pool.length]!
+  }, [items, inventory])
+
+  const card = (item: ShopItem) => (
+    <ItemCard
+      item={item}
+      action={actionFor(item)}
+      quantity={item.consumable ? (inventory.get(item.id) ?? 0) : undefined}
+      busy={busy === item.id}
+      equipped={equipped}
+      onTry={() => setTrying(item)}
+      onAction={(action) => void run(item, action)}
+      onBoost={item.id === 'double_xp' && (inventory.get(item.id) ?? 0) > 0 ? () => void boost() : undefined}
+    />
+  )
+
   return (
     <div className="flex flex-col gap-6">
       <Reveal>
-        <Card glow className="relative z-10">
-          <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+        {/* The shop's front: a warm glow of coins and the accent, the name and the purse. */}
+        <section
+          className="relative z-10 overflow-hidden rounded-card border border-line p-5 sm:p-7"
+          style={{
+            background:
+              'radial-gradient(120% 90% at 100% 0%, color-mix(in oklab, var(--coin) 22%, transparent), transparent 55%), radial-gradient(90% 90% at 0% 100%, color-mix(in oklab, var(--accent) 24%, transparent), transparent 60%), var(--surface)',
+          }}
+        >
+          <div aria-hidden="true" className="pointer-events-none absolute -top-6 -right-4 flex rotate-12 gap-1 opacity-20 sm:right-8">
+            <CoinIcon amount={9999} className="size-20 text-coin" />
+          </div>
+          <div className="relative flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <h2 className="font-display text-2xl font-semibold tracking-tight">{t('shop.title')}</h2>
-              <p className="mt-1.5 max-w-xl text-muted">{t('shop.subtitle')}</p>
+              <p className="type-overline text-coin">{t('shop.kicker')}</p>
+              <h2 className="mt-1 font-display text-3xl font-semibold tracking-tight sm:text-4xl">{t('shop.title')}</h2>
+              <p className="mt-2 max-w-lg text-sm text-muted sm:text-base">{t('shop.subtitle')}</p>
             </div>
-            <div className="flex items-center gap-3 rounded-card border border-coin/25 bg-coin/10 px-5 py-3">
-              <CoinIcon amount={viewer.coins} className="size-8 text-coin" />
-              <div className="flex-1">
-                <div className="font-display text-2xl font-semibold tabular-nums">{viewer.coins.toLocaleString()}</div>
-                <div className="text-xs whitespace-nowrap text-muted">{t('shop.balance')}</div>
+            <div className="flex items-center gap-3 self-start rounded-full border border-coin/30 bg-bg/60 py-2 pr-2 pl-3 backdrop-blur sm:self-auto">
+              <CoinIcon amount={viewer.coins} className="size-7 text-coin" />
+              <div className="leading-tight">
+                <div className="font-display text-xl font-semibold tabular-nums">{viewer.coins.toLocaleString()}</div>
+                <div className="text-[0.7rem] whitespace-nowrap text-muted">{t('shop.balance')}</div>
               </div>
               <EarnHelp />
             </div>
           </div>
-        </Card>
+        </section>
       </Reveal>
+
+      {featured && (
+        <Reveal delay={0.03}>
+          <Featured item={featured} action={actionFor(featured)} busy={busy === featured.id} equipped={equipped} onTry={() => setTrying(featured)} onAction={(action) => void run(featured, action)} />
+        </Reveal>
+      )}
 
       {!viewer.isGuest && (
         <Reveal delay={0.04}>
@@ -148,7 +192,7 @@ export function ShopPage() {
       )}
 
       <Reveal delay={0.05}>
-        <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0" role="tablist">
+        <div className="sticky top-16 z-20 -mx-4 flex gap-2 overflow-x-auto border-b border-line/50 bg-bg/80 px-4 py-2 backdrop-blur-xl sm:mx-0 sm:flex-wrap sm:overflow-visible sm:rounded-full sm:border sm:px-2" role="tablist">
           {filters.map((value) => (
             <button
               key={value}
@@ -157,8 +201,8 @@ export function ShopPage() {
               aria-selected={filter === value}
               onClick={() => setFilter(value)}
               className={cx(
-                'shrink-0 rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors',
-                filter === value ? 'border-accent bg-accent/12 text-fg' : 'border-line text-muted hover:text-fg',
+                'shrink-0 rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors',
+                filter === value ? 'bg-fg text-bg' : 'text-muted hover:bg-surface hover:text-fg',
               )}
             >
               {t(`shop.kinds.${value}`)}
@@ -177,7 +221,31 @@ export function ShopPage() {
         <Card className="py-12 text-center text-muted">{t('shop.empty')}</Card>
       ) : (
         <Reveal delay={0.08}>
-          {/* One fade for the whole grid: animating every card separately made the shop slow to open. */}
+          {/* One fade for the whole list: animating every card separately made the shop slow to open.
+              Everything at once comes in shelves, one per kind (a row to swipe on a phone). */}
+          {filter === 'all' ? (
+            <div className="flex flex-col gap-8">
+              {shelves.map(([kind, list]) => (
+                <section key={kind} className="flex flex-col gap-3">
+                  <div className="flex items-baseline justify-between gap-3">
+                    <h3 className="font-display text-xl font-semibold">
+                      {t(`shop.kinds.${kind}`)} <span className="text-sm font-normal text-subtle tabular-nums">{list.length}</span>
+                    </h3>
+                    <button type="button" className="text-sm font-semibold text-accent hover:underline" onClick={() => setFilter(kind)}>
+                      {t('shop.seeAll')}
+                    </button>
+                  </div>
+                  <ul className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:snap-none sm:grid-cols-3 sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-4">
+                    {list.slice(0, 8).map((item) => (
+                      <li key={item.id} className="w-[44%] shrink-0 snap-start sm:w-auto">
+                        {card(item)}
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              ))}
+            </div>
+          ) : (
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
             {visible.map((item) => (
               <li key={item.id}>
@@ -194,6 +262,7 @@ export function ShopPage() {
               </li>
             ))}
           </ul>
+          )}
         </Reveal>
       )}
 
@@ -233,11 +302,18 @@ function ItemCard({
   const owned = ['equip', 'unequip', 'apply', 'active'].includes(action.type)
 
   return (
-    <Card padding="p-0" className={cx('flex h-full flex-col overflow-hidden', `rarity-${item.rarity}`)}>
+    <Card
+      padding="p-0"
+      className={cx('group flex h-full flex-col overflow-hidden transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-0.5', `rarity-${item.rarity}`)}
+      style={item.rarity === 'epic' || item.rarity === 'legendary' ? { borderColor: 'color-mix(in oklab, var(--rarity) 45%, transparent)', boxShadow: '0 0 24px -8px var(--rarity)' } : undefined}
+    >
       {/* The whole preview opens the try-on; the preview itself lets clicks through, except the sound button. */}
       <div
-        className="relative grid h-32 place-items-center overflow-hidden border-b border-line sm:h-36"
-        style={{ background: 'radial-gradient(circle at 50% 130%, color-mix(in oklab, var(--rarity) 26%, transparent), transparent 70%)' }}
+        className="relative grid h-32 place-items-center overflow-hidden sm:h-40"
+        style={{
+          background:
+            'radial-gradient(circle at 50% 120%, color-mix(in oklab, var(--rarity) 38%, transparent), transparent 70%), radial-gradient(color-mix(in oklab, var(--rarity) 18%, transparent) 1px, transparent 1px) 0 0 / 14px 14px',
+        }}
       >
         <button
           type="button"
@@ -245,12 +321,13 @@ function ItemCard({
           aria-label={t('shop.tryOn', { name: t(`shop.items.${item.id}`) })}
           className="absolute inset-0 cursor-zoom-in"
         />
-        <div className="pointer-events-none contents">
+        <div className="pointer-events-none contents [&>*:first-child]:transition-transform [&>*:first-child]:duration-300 group-hover:[&>*:first-child]:scale-105">
           <ItemPreview item={item} name={viewer.name} url={viewer.avatarUrl} equipped={equipped} />
           <span
-            className="absolute top-2 left-2 rounded-full px-2 py-0.5 text-xs font-bold tracking-wide uppercase backdrop-blur"
-            style={{ color: 'var(--rarity)', background: 'color-mix(in oklab, var(--bg) 70%, transparent)' }}
+            className="absolute top-2 left-2 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[0.65rem] font-bold tracking-wide uppercase backdrop-blur"
+            style={{ color: 'var(--rarity)', background: 'color-mix(in oklab, var(--bg) 75%, transparent)' }}
           >
+            <span className="size-1.5 rounded-full" style={{ background: 'var(--rarity)' }} />
             {t(`shop.rarity.${item.rarity}`)}
           </span>
           {owned && (
@@ -477,5 +554,43 @@ function EarnHelp() {
         </div>
       )}
     </div>
+  )
+}
+
+/** Today's offer: one item shown large, with its rarity's glow, to try on or buy. */
+function Featured({ item, action, busy, equipped, onTry, onAction }: { item: ShopItem; action: Action; busy: boolean; equipped: Equipped; onTry: () => void; onAction: (action: Action) => void }) {
+  const { t } = useTranslation()
+  const viewer = useViewer()
+  return (
+    <section
+      className={cx('relative flex items-center gap-4 overflow-hidden rounded-card border p-4 sm:gap-6 sm:p-5', `rarity-${item.rarity}`)}
+      style={{
+        borderColor: 'color-mix(in oklab, var(--rarity) 45%, transparent)',
+        background: 'radial-gradient(80% 120% at 0% 50%, color-mix(in oklab, var(--rarity) 28%, transparent), transparent 70%), var(--surface)',
+      }}
+    >
+      <button type="button" onClick={onTry} aria-label={t('shop.tryOn', { name: t(`shop.items.${item.id}`) })} className="relative grid size-24 shrink-0 cursor-zoom-in place-items-center overflow-hidden rounded-control bg-bg/50 sm:size-32">
+        <span className="pointer-events-none scale-90 sm:scale-110">
+          <ItemPreview item={item} name={viewer.name} url={viewer.avatarUrl} equipped={equipped} />
+        </span>
+      </button>
+      <div className="flex min-w-0 flex-1 flex-col gap-2">
+        <p className="inline-flex items-center gap-1.5 text-xs font-bold tracking-wide uppercase" style={{ color: 'var(--rarity)' }}>
+          <Sparkles className="size-3.5" />
+          {t('shop.featured')} · {t(`shop.rarity.${item.rarity}`)}
+        </p>
+        <h3 className="font-display text-xl leading-tight font-semibold sm:text-2xl">{t(`shop.items.${item.id}`)}</h3>
+        <p className="text-xs text-muted">{t(`shop.kinds.${item.kind}`)}</p>
+        <div className="flex flex-wrap gap-2">
+          <div className="w-36">
+            <ActionButton action={action} price={item.price} busy={busy} onClick={() => onAction(action)} />
+          </div>
+          <button type="button" className="btn btn-ghost h-9 px-3 text-sm" onClick={onTry}>
+            <Eye className="size-4" />
+            {t('shop.try')}
+          </button>
+        </div>
+      </div>
+    </section>
   )
 }

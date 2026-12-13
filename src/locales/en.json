@@ -2726,7 +2726,11 @@
     },
     "previewMessage": "Hi! This is how my name looks in the chat.",
     "previewOnProfile": "See it on your profile",
-    "howToEarn": "How to earn Coins"
+    "howToEarn": "How to earn Coins",
+    "kicker": "The Lexicove store",
+    "seeAll": "See all",
+    "featured": "Today's pick",
+    "try": "Try on"
   },
   "quests": {
     "title": "Quests",
