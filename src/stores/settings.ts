@@ -94,7 +94,8 @@ export const useSettings = create<SettingsState>()(
       theme: 'midnight',
       uiStyle: 'classic',
       appleStyle: true,
-      analytics: true,
+      // Off until the person turns it on (EU rules: no statistics without consent).
+      analytics: false,
       sounds: true,
       target: 'en',
       deckTr: 'auto',

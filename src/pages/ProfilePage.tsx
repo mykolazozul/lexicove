@@ -131,7 +131,7 @@ export function ProfilePage() {
                     <DisplayName name={viewer.name} color={equipped.nameColor} className="truncate" />
                     {viewer.verified && <BadgeButton current={viewer.badge} />}
                   </h1>
-                  {viewer.isGuest && <Badge>{t('common.guest')}</Badge>}
+
                   {viewer.role !== 'user' && <Badge tone="accent">{t(`profile.roles.${viewer.role}`)}</Badge>}
                 </div>
                 <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm text-muted">

@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { LOCALES, LOCALE_NAMES } from '../lib/locale'
+import { useSettings } from '../stores/settings'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform, type MotionValue } from 'motion/react'
 import {
+  Globe,
   BookText,
   BookmarkPlus,
   Puzzle,
@@ -87,6 +90,7 @@ export function AboutPage() {
               {t(`about.nav.${id}`)}
             </a>
           ))}
+          <LanguageMenu />
           {/* On a phone the hero has its own big button: this one comes once that is scrolled away. */}
           <AnimatePresence initial={false}>
             {(heroGone || wide) && (
@@ -128,15 +132,60 @@ export function AboutPage() {
 }
 
 /** A block that rises into place once, when it first scrolls into view. */
+/** The page's language, picked here too (a visitor may not read the one it opened in). */
+function LanguageMenu() {
+  const locale = useSettings((s) => s.locale)
+  const setLocale = useSettings((s) => s.setLocale)
+  const [open, setOpen] = useState(false)
+  const box = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!open) return
+    const close = (event: PointerEvent) => {
+      if (!box.current?.contains(event.target as Node)) setOpen(false)
+    }
+    window.addEventListener('pointerdown', close)
+    return () => window.removeEventListener('pointerdown', close)
+  }, [open])
+  return (
+    <div ref={box} className="relative">
+      <button type="button" aria-haspopup="listbox" aria-expanded={open} aria-label={LOCALE_NAMES[locale]} onClick={() => setOpen((v) => !v)} className="flex h-9 items-center gap-1.5 rounded-full px-2.5 text-sm font-semibold text-muted uppercase hover:bg-surface hover:text-fg">
+        <Globe className="size-4" />
+        {locale === 'es-419' ? 'es-la' : locale}
+      </button>
+      {open && (
+        <ul role="listbox" className="absolute top-11 right-0 z-50 w-48 rounded-card border border-line bg-elevated p-1 shadow-xl">
+          {LOCALES.map((code) => (
+            <li key={code}>
+              <button
+                type="button"
+                role="option"
+                aria-selected={code === locale}
+                onClick={() => {
+                  setLocale(code)
+                  setOpen(false)
+                }}
+                className={`flex w-full items-center justify-between rounded-control px-3 py-2 text-left text-sm ${code === locale ? 'bg-accent/12 text-fg' : 'text-muted hover:bg-surface hover:text-fg'}`}
+              >
+                {LOCALE_NAMES[code]}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
+}
+
 function Rise({ children, delay = 0, className }: { children: ReactNode; delay?: number; className?: string }) {
   const reduce = useReducedMotion()
   return (
     <motion.div
       className={className}
-      initial={{ opacity: 0, y: reduce ? 0 : 32 }}
+      initial={{ opacity: 0, y: reduce ? 0 : 24 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: '0px 0px -12% 0px' }}
-      transition={{ duration: 0.7, delay, ease: EASE }}
+      // Starts a little before the section comes into view, so no empty dark block waits there.
+      viewport={{ once: true, margin: '0px 0px 15% 0px' }}
+      transition={{ duration: 0.45, delay: Math.min(delay, 0.2), ease: EASE }}
     >
       {children}
     </motion.div>

@@ -22,6 +22,7 @@ import { translationTarget } from '../../lib/locale'
 import { toast } from '../../stores/toast'
 import { readTarget, type TargetLang } from '../../lib/target'
 import { Emoji } from '../Emoji'
+import { DEMO_ID } from '../../lib/reader/demo'
 
 /**
  * What was tapped or selected: a word (proper when it looks like a name), a phrase, or a whole
@@ -210,6 +211,11 @@ export function WordSheet({
   }
 
   async function add() {
+    // The demo story without an account: words are kept in an account.
+    if (doc?.id === DEMO_ID) {
+      toast(t('reader.demoSave'), 'ok')
+      return
+    }
     setBusy('add')
     try {
       const chosen = [
@@ -262,6 +268,7 @@ export function WordSheet({
   }
 
   async function known() {
+    if (doc?.id === DEMO_ID) return void toast(t('reader.demoSave'), 'ok')
     await markKnown(lemma).catch(() => {})
     toast(t('reader.knownDone', { word: lemma }), 'ok', '👍')
     if (onStep.next) onStep.next()
@@ -270,7 +277,7 @@ export function WordSheet({
 
   /** A link to this quote in the book, sent through the phone's share sheet or copied. */
   async function shareQuote(quote: string) {
-    if (!doc) return
+    if (!doc || doc.id === DEMO_ID) return void toast(t('reader.demoSave'), 'ok')
     try {
       const url = await createShare(doc.id, quote, tapped.at?.chapter ?? 0, tapped.at?.block ?? 0)
       shareLink(url, `«${quote.slice(0, 200)}» — ${doc.title}`)
@@ -280,6 +287,7 @@ export function WordSheet({
   }
 
   async function later() {
+    if (doc?.id === DEMO_ID) return void toast(t('reader.demoSave'), 'ok')
     setBusy('later')
     try {
       if (!doc) return

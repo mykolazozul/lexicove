@@ -18,7 +18,8 @@
     "profile": "Profile",
     "settings": "Settings",
     "admin": "Admin",
-    "chats": "Chats"
+    "chats": "Chats",
+    "more": "More"
   },
   "window": {
     "minimize": "Minimize",
@@ -60,7 +61,8 @@
       "review": "Review words",
       "reviewDone": "all reviewed",
       "goal": "Daily goal: {{goal}} answers",
-      "read": "Read your book"
+      "read": "Read your book",
+      "noWords": "no words yet"
     },
     "activity": {
       "title": "The last two weeks",
@@ -237,7 +239,7 @@
     "levels": {
       "c1": "C1 · Advanced",
       "c2": "C2 · Proficient",
-      "mix": "All levels",
+      "mix": "All levels (A1–C2)",
       "a1": "A1 · Beginner",
       "a2": "A2 · Elementary",
       "b1": "B1 · Intermediate",
@@ -337,7 +339,7 @@
       "none": "No reward this time: too soon after the last game, or no right answers."
     },
     "title": "Games",
-    "subtitle": "Eighteen word games for speed, listening, logic and memory. Pin your favourites; best scores stay with your account.",
+    "subtitle": "Nineteen word games for speed, listening, logic and memory. Pin your favourites; best scores stay with your account.",
     "cardTitle": "Word games",
     "cardText": "Memory, Wordle, a crossword, word rain and more, on your own words or the starter decks.",
     "cardCta": "Play",
@@ -400,7 +402,8 @@
         "mix": "All together",
         "idioms": "Idioms",
         "abbr": "Abbreviations"
-      }
+      },
+      "guestRecord": "Without an account your best is kept on this device. The leaderboard needs an account."
     },
     "noVoice": "This game needs your device’s voice, and this browser has none. Open Lexicove in Chrome, Edge or Safari to play it.",
     "replayMisses": "Replay mistakes · {{count}}",
@@ -425,22 +428,22 @@
     "items": {
       "gaps": {
         "name": "Missing letters",
-        "short": "Fill in the missing letters",
+        "short": "Fill in the missing letters.",
         "rules": "A few letters of the word are hidden, its translation beside it. Type the whole word and press Enter. +2 without a hint, +1 with one. 75 seconds in all."
       },
       "translate": {
         "name": "Speed translation",
-        "short": "See the translation, type the word",
+        "short": "See the translation, type the word.",
         "rules": "A translation is shown: type the English word. One typo still counts. How many in a minute?"
       },
       "odd": {
         "name": "Odd one out",
-        "short": "Three words share a topic, one does not",
+        "short": "Three words share a topic, one does not.",
         "rules": "Four words: three are from one topic (food, animals, work…), one is from another. Tap the odd one. +1 for each right pick. 60 seconds."
       },
       "sentence": {
         "name": "Build the sentence",
-        "short": "Put an example back together",
+        "short": "Put an example back together.",
         "rules": "An example of the word is cut into pieces: tap them in order to build the sentence. +1 for each one right. 90 seconds in all."
       },
       "pairs": {
@@ -505,12 +508,12 @@
       },
       "family": {
         "name": "Word family",
-        "short": "Build new words from a root: help → helpful, helpless",
+        "short": "Build new words from a root: help → helpful, helpless.",
         "rules": "A root and what the new word should mean: pick the prefix or suffix that makes it. One point a word, 60 seconds. Families of your own words come first."
       },
       "verbs": {
         "name": "Irregular verbs",
-        "short": "go – went – gone: five modes to learn all three forms",
+        "short": "go – went – gone: five modes to learn all three forms.",
         "rules": "Pick a mode first: choose the form out of four, type both forms, true or false, fill the gap in a sentence, or by ear. A point for each right answer, 90 seconds. Easy plays the 40 most common verbs, usual 90, hard 150, and All the full list with the rare ones (221)."
       },
       "idioms": {
@@ -633,7 +636,8 @@
       "wasRight": "That was the right meaning.",
       "wasWrong": "That meaning belongs to another phrase.",
       "next": "Next"
-    }
+    },
+    "secondsLeft": "s"
   },
   "crash": {
     "title": "Something went wrong",
@@ -664,6 +668,10 @@
       "compete": {
         "title": "Compete",
         "text": "Weekly leagues and one on one duels. Spend coins in the shop on avatars, frames and themes."
+      },
+      "account": {
+        "title": "An account opens more",
+        "text": "With a free account your words and progress are kept on every device, and the book reader, friends, chats, leagues and online games open up."
       }
     }
   },
@@ -702,7 +710,10 @@
     "again": "Five more words",
     "games": "Or play the games with the starter decks",
     "toLearn": "To your lessons",
-    "local": "The trial runs on this device only: nothing was sent or saved to an account."
+    "local": "The trial runs on this device only: nothing was sent or saved to an account.",
+    "toRepeat": "Worth another look: {{words}}",
+    "againBadge": "Again",
+    "askAgain": "Once more: what does it mean?"
   },
   "quest": {
     "button": "Book Quest",
@@ -1025,7 +1036,7 @@
   },
   "learn": {
     "guestTitle": "Learning needs an account",
-    "guestText": "Your progress and review schedule live in your account. Sign in to start.",
+    "guestText": "Progress and the review schedule are kept in an account. Meanwhile, try a lesson without signing up.",
     "noWords": "Add some words first",
     "noWordsText": "Pick a starter deck, connect a Notion table, import a CSV or add a few words by hand.",
     "lesson": {
@@ -1200,7 +1211,7 @@
     "local": "Only in Lexicove",
     "syncedHint": "Changes go to Notion right after saving, or with the next sync.",
     "guestTitle": "Words live in your account",
-    "guestText": "Sign in to add words, import a CSV and connect your Notion.",
+    "guestText": "With an account you can add words, import a CSV and link your Notion.",
     "decks": {
       "button": "Decks",
       "title": "Starter decks",
@@ -1902,7 +1913,7 @@
         },
         {
           "title": "Usage statistics",
-          "body": "The app records a few events: opening it, viewing a section (just its name, no ids) and actions such as \"word saved\" or \"Notion synced\". Each event carries the platform (browser, installed app or desktop program), interface language, theme and the Apple style.\nWhen you are signed in, the event is linked to your account. For guests no identifier is stored at all. No IP addresses, no tracking cookies and no outside analytics are used. Events are deleted automatically after 90 days.\nYou can turn statistics off at any time in Settings → Privacy."
+          "body": "The app records a few events: opening it, viewing a section (just its name, no ids) and actions such as \"word saved\" or \"Notion synced\". Each event carries the platform (browser, installed app or desktop program), interface language, theme and the Apple style.\nWhen you are signed in, the event is linked to your account. For guests no identifier is stored at all. No IP addresses, no tracking cookies and no outside analytics are used. Events are deleted automatically after 90 days.\nStatistics are off until you turn them on in Settings → Privacy, and you can turn them off again at any time."
         },
         {
           "title": "Why",
@@ -2392,7 +2403,12 @@
       "start": "Read aloud",
       "title": "Reading aloud",
       "stop": "Stop reading"
-    }
+    },
+    "demoTitle": "Try the reader",
+    "demoText": "A short story in English: tap any word to see its translation in that very sentence, its pronunciation and examples.",
+    "demoOpen": "Open the story",
+    "guestTitle": "Your own books need an account",
+    "demoSave": "Create a free account to save words."
   },
   "appBanner": {
     "desktop": {
@@ -2544,7 +2560,8 @@
     "badEmail": "Check the email address",
     "tooShort_one": "At least {{count}} character",
     "tooShort_other": "At least {{count}} characters",
-    "checkField": "Check this field"
+    "checkField": "Check this field",
+    "requiredField": "Fill in “{{field}}”"
   },
   "shop": {
     "title": "Shop",
@@ -2872,7 +2889,7 @@
       },
       "learn": {
         "title": "Spaced repetition and games",
-        "text": "Short lessons: flashcards that turn, quizzes, typing, listening and speaking aloud. A word comes back just as it starts to fade, and its card shows the sentence from the book you met it in. And 18 word games, from True or false to a crossword and Build the sentence."
+        "text": "Short lessons: flashcards that turn, quizzes, typing, listening and speaking aloud. A word comes back just as it starts to fade, and its card shows the sentence from the book you met it in. And 19 word games, from True or false to a crossword and Build the sentence."
       },
       "play": {
         "title": "Streaks, leagues and duels",
@@ -3275,7 +3292,7 @@
   "community": {
     "onlineNow": "Online now",
     "nobodyOnline": "None of your friends is online right now.",
-    "guestTitle": "The community needs an account",
+    "guestTitle": "Community is for accounts",
     "guestText": "Chat, friends and weekly leagues open once you sign up. It’s free.",
     "tabs": {
       "compete": "Compete",
@@ -3741,7 +3758,9 @@
     "wordSaved": "Added",
     "wordThere": "This word is already in your words.",
     "wordAdded": "“{{word}}” is now in your words",
-    "wordFrom": "chat with {{name}}"
+    "wordFrom": "chat with {{name}}",
+    "guestTitle": "Chats are for accounts",
+    "guestText": "Private and group chats with friends open once you sign up."
   },
   "comprehension": {
     "title": "Did you get the meaning?",
@@ -4234,5 +4253,9 @@
         "around": "Empty next to a sunk ship"
       }
     }
+  },
+  "guestGate": {
+    "signIn": "Sign in",
+    "free": "An account is free: email or Google."
   }
 }

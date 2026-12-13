@@ -3,6 +3,7 @@ import { persist } from 'zustand/middleware'
 import { supabase } from '../lib/supabase'
 import { download, forgetLocal, hasLocal, keepBook, keepFile, keepImage, localBook, localFile, localImage, removeCloud, shrinkPhoto, upload } from '../lib/reader/files'
 import { HEADING, readPhotos, type OcrProgress } from '../lib/reader/ocr'
+import { DEMO_ID } from '../lib/reader/demo'
 import { kindOf, parseFile, type Book, type DocKind } from '../lib/reader/parse'
 import { subtitlePages } from '../lib/reader/subtitles'
 import { targetLang, type TargetLang } from '../lib/target'
@@ -214,7 +215,8 @@ export const useReader = create<ReaderState>()((set, get) => ({
   },
 
   open: async (doc) => {
-    void db().from('reader_docs').update({ opened_at: new Date().toISOString() }).eq('id', doc.id)
+    // The demo story (src/lib/reader/demo.ts) lives only in the app: nothing to tell the server.
+    if (doc.id !== DEMO_ID) void db().from('reader_docs').update({ opened_at: new Date().toISOString() }).eq('id', doc.id)
     if (doc.kind === 'photos' || doc.kind === 'subtitles') {
       return {
         title: doc.title,
@@ -260,6 +262,7 @@ export const useReader = create<ReaderState>()((set, get) => ({
 
   saveProgress: (doc, progress) => {
     set({ docs: get().docs.map((d) => (d.id === doc.id ? { ...d, progress } : d)) })
+    if (doc.id === DEMO_ID) return
     clearTimeout(saveTimers.get(doc.id))
     saveTimers.set(
       doc.id,

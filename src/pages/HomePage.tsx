@@ -10,6 +10,7 @@ import { ColumnChart } from '../components/charts'
 import { Card, IconChip, ProgressBar, ProgressRing, Reveal, SectionTitle, type ChipTone } from '../components/ui'
 import { cx } from '../lib/cx'
 import { useViewer } from '../lib/viewer'
+import { guestToday } from '../lib/guestProgress'
 import { useLibrary } from '../stores/library'
 import { useReader } from '../stores/reader'
 import { useStudy } from '../stores/study'
@@ -52,7 +53,9 @@ export function HomePage() {
     if (!viewer.isGuest && !docsLoaded) void loadDocs().catch(() => {})
   }, [viewer.isGuest, docsLoaded, loadDocs])
   const lastDoc = [...docs].sort((x, y) => y.opened_at.localeCompare(x.opened_at))[0]
-  const learnedToday = summary?.today ?? 0
+  // A guest's answers are counted on this device (src/lib/guestProgress.ts).
+  const learnedToday = summary?.today ?? (viewer.isGuest ? guestToday() : 0)
+  const hasWords = !viewer.isGuest && libraryLoaded && wordCount > 0
   const due = summary?.due ?? 0
   const goalDone = learnedToday >= dailyGoal
   const accuracy =
@@ -72,7 +75,8 @@ export function HomePage() {
 
   // The plan for today, ticked off as it gets done.
   const plan = [
-    { key: 'review', to: '/learn', done: summary !== null && due === 0, title: t('home.plan.review'), meta: due > 0 ? t('home.jump.due', { count: due }) : t('home.plan.reviewDone') },
+    // "All reviewed" only when there are words to review at all.
+    { key: 'review', to: hasWords ? '/learn' : viewer.isGuest ? '/learn/trial' : '/words', done: hasWords && summary !== null && due === 0, title: t('home.plan.review'), meta: due > 0 ? t('home.jump.due', { count: due }) : hasWords ? t('home.plan.reviewDone') : t('home.plan.noWords') },
     { key: 'goal', to: '/learn', done: goalDone, title: t('home.plan.goal', { goal: dailyGoal }), meta: `${Math.min(learnedToday, dailyGoal)}/${dailyGoal}` },
     ...(lastDoc
       ? [{ key: 'read', to: `/reader/${lastDoc.id}`, done: false, title: t('home.plan.read'), meta: `${lastDoc.title} · ${Math.round((lastDoc.progress.share ?? 0) * 100)}%` }]

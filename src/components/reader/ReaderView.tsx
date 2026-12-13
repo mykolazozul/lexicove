@@ -412,7 +412,7 @@ export function ReaderView({
           <div className={`flex min-h-full flex-col ${embedded ? 'px-4 py-5' : 'px-5 py-8 sm:px-8'} ${tapped ? 'max-lg:pb-[70vh]' : ''}`}>
             {!embedded && (
               <div className="mx-auto mb-4 flex w-full justify-end gap-2" style={{ maxWidth: look.width }}>
-                {doc.kind === 'photos' ? (
+                {doc.kind === 'photos' && doc.id === 'demo' ? null : doc.kind === 'photos' ? (
                   <button type="button" onClick={() => setShowPhoto((v) => !v)} className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-fg/80 hover:text-fg">
                     <ImagePlus className="size-3.5" />
                     {t(showPhoto ? 'reader.showText' : 'reader.showPhoto')}

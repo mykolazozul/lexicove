@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { AnimatePresence, motion } from 'motion/react'
+import { motion } from 'motion/react'
 import { ArrowLeft, ArrowRight, Layers } from './icons'
 import { cx } from '../lib/cx'
 import { useViewer } from '../lib/viewer'
@@ -9,11 +9,18 @@ import { useSettings } from '../stores/settings'
 import { Modal } from './Modal'
 import { Emoji } from './Emoji'
 
-const SLIDES = [
+const MEMBER_SLIDES = [
   { key: 'welcome', emoji: '👋' },
   { key: 'words', emoji: '📚' },
   { key: 'daily', emoji: '🔥' },
   { key: 'compete', emoji: '⚔️' },
+] as const
+// A guest can't play leagues or duels yet: the last tip says what an account adds instead.
+const GUEST_SLIDES = [
+  { key: 'welcome', emoji: '👋' },
+  { key: 'words', emoji: '📚' },
+  { key: 'daily', emoji: '🔥' },
+  { key: 'account', emoji: '✨' },
 ] as const
 
 /**
@@ -29,6 +36,7 @@ export function Onboarding() {
   const setOnboarded = useSettings((s) => s.setOnboarded)
   const [index, setIndex] = useState(0)
   const [direction, setDirection] = useState(1)
+  const SLIDES = viewer.isGuest ? GUEST_SLIDES : MEMBER_SLIDES
 
   const last = index === SLIDES.length - 1
   const slide = SLIDES[index]!
@@ -86,14 +94,12 @@ export function Onboarding() {
       }
     >
       <div className="relative min-h-64 overflow-hidden">
-        <AnimatePresence mode="wait" initial={false} custom={direction}>
-          <motion.div
+        {/* The whole step changes at once (title, text and picture together), then slides in. */}
+        <motion.div
             key={slide.key}
-            custom={direction}
-            initial={{ opacity: 0, x: direction * 40 }}
+            initial={{ opacity: 0, x: direction * 24 }}
             animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: direction * -40 }}
-            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
             className="flex flex-col items-center py-4 text-center"
           >
             <span className="bg-gradient-accent grid size-20 place-items-center rounded-full text-on-accent shadow-lg shadow-accent/20" aria-hidden="true">
@@ -115,7 +121,6 @@ export function Onboarding() {
               </button>
             )}
           </motion.div>
-        </AnimatePresence>
       </div>
     </Modal>
   )

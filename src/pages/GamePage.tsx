@@ -186,7 +186,7 @@ export function GameShell({ meta, embedded = false }: { meta: GameMeta; embedded
           ) : enough ? (
             <>
               <GameSetup meta={meta} guest={viewer.isGuest} pool={all} options={options} onOptions={setOptions} picked={picked} onPicked={setPicked} />
-              <p className="min-h-8 max-w-md text-xs text-subtle">{!ranked ? t('games.setup.practice') : variant ? t('games.setup.ownRecord', { setup: variantLabel(variant, t) }) : t('games.setup.usualRecord')}</p>
+              <p className="min-h-8 max-w-md text-xs text-subtle">{viewer.isGuest ? t('games.setup.guestRecord') : !ranked ? t('games.setup.practice') : variant ? t('games.setup.ownRecord', { setup: variantLabel(variant, t) }) : t('games.setup.usualRecord')}</p>
               <div className="flex flex-wrap justify-center gap-2">
                 <button type="button" className="btn btn-primary h-12 px-6" onClick={() => start()}>
                   <Play className="size-5" />

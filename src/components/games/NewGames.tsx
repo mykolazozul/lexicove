@@ -21,11 +21,11 @@ const MEMORY_PAIRS = 6
 
 type MemoryCard = { key: string; pair: string; text: string; lang: 'en' | 'uk' }
 
-/** Cards face down: turn two at a time and find each word with its translation. The time is the score. */
+/** Cards face down: turn two at a time and find each word with its translation. The time is the score (from the first card turned). */
 export function MemoryGame({ words, onFinish, options }: GameProps) {
   const { t } = useTranslation()
   const sound = useSound()
-  const { seconds, elapsed } = useStopwatch()
+  const { seconds, elapsed, begin } = useStopwatch(false)
   const cards = useMemo<MemoryCard[]>(() => {
     const picked = distinctByTranslation(words, byLevel(options, [4, MEMORY_PAIRS, 8]))
     return shuffle(
@@ -41,6 +41,7 @@ export function MemoryGame({ words, onFinish, options }: GameProps) {
 
   function turn(card: MemoryCard) {
     if (open.length === 2 || open.includes(card.key) || found.has(card.pair)) return
+    begin()
     const next = [...open, card.key]
     setOpen(next)
     if (next.length < 2) return
@@ -97,7 +98,8 @@ export function MemoryGame({ words, onFinish, options }: GameProps) {
                     found.has(card.pair) ? 'border-success/50 bg-success/10 text-success' : 'border-accent bg-accent/10',
                   )}
                 >
-                  <span lang={card.lang}>{card.text}</span>
+                  {/* A card face down has no word in the page at all, so it can't be read before it's turned. */}
+                  {shown && <span lang={card.lang}>{card.text}</span>}
                 </span>
               </span>
             </button>

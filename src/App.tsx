@@ -13,6 +13,7 @@ import { TitleBar } from './components/TitleBar'
 import { LogoMark } from './components/Logo'
 import { syncAccountLocale } from './lib/accountLocale'
 import { pageOf, track, watchLocaleUse } from './lib/analytics'
+import { knownPath, tabTitle } from './lib/tabTitle'
 import i18n from './lib/i18n'
 import { completeDesktopSignIn, onDesktopOpenLink, onDesktopSignInLink, startDesktopSignIn } from './lib/desktopSignIn'
 import { importFresh } from './lib/reload'
@@ -227,6 +228,20 @@ export function App() {
     return router.subscribe((state) => track('page_view', pageOf(state.location.pathname)))
   }, [ready])
 
+  // The tab's title follows the page (and the interface language).
+  useEffect(() => {
+    const set = () => {
+      document.title = tabTitle(router.state.location.pathname)
+    }
+    set()
+    const stop = router.subscribe(set)
+    i18n.on('languageChanged', set)
+    return () => {
+      stop()
+      i18n.off('languageChanged', set)
+    }
+  }, [])
+
   // Every motion animation follows the system "reduce motion" setting.
   return (
     <MotionConfig reducedMotion="user">
@@ -244,7 +259,16 @@ function RequireViewer({ children }: { children: ReactNode }) {
   const localGuest = useAuth((s) => s.localGuest)
 
   if (!ready) return <Splash />
-  if (!session && !localGuest) return <Navigate to="/welcome" replace />
+  // Someone not signed in goes to /welcome for a page that exists; a mistyped address says so.
+  if (!session && !localGuest) {
+    if (!knownPath(window.location.pathname))
+      return (
+        <div className="px-4 py-10">
+          <NotFoundPage />
+        </div>
+      )
+    return <Navigate to="/welcome" replace />
+  }
   // Toasts and the share sheet serve every signed-in page, the reader and focus mode too (they
   // sit outside the app shell).
   return (

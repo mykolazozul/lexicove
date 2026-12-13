@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useLocation } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { Download, Monitor, ShareIos, Smartphone, SquarePlus, X } from './icons'
-import { DESKTOP_DOWNLOAD_URL } from '../lib/desktop'
+import { DESKTOP_DOWNLOAD_URL, DESKTOP_RELEASES_URL } from '../lib/desktop'
 import { openInDesktopApp } from '../lib/desktopSignIn'
 import { canPromptInstall, device, isInstalledOnPhone, isStandalone, onInstallChange, promptInstall, type Device } from '../lib/install'
 import { isTauri } from '../lib/platform'
@@ -10,6 +10,12 @@ import { useAuth } from '../stores/auth'
 
 const DISMISS_KEY = 'lexicove-app-banner'
 const DISMISS_FOR_MS = 30 * 24 * 60 * 60_000
+
+/** The installer for this computer: the Windows one directly; macOS and Linux pick theirs on the releases page. */
+function downloadUrl(): string {
+  const agent = `${navigator.userAgent} ${(navigator as { userAgentData?: { platform?: string } }).userAgentData?.platform ?? ''}`.toLowerCase()
+  return agent.includes('windows') ? DESKTOP_DOWNLOAD_URL : DESKTOP_RELEASES_URL
+}
 
 function dismissed(): boolean {
   try {
@@ -40,7 +46,8 @@ export function AppBanner() {
     if (kind === 'android') void isInstalledOnPhone().then(setInstalled)
   }, [kind])
 
-  if (hidden) return null
+  // Only on the home page: not a banner over every section.
+  if (hidden || pathname !== '/') return null
   const close = () => {
     try {
       localStorage.setItem(DISMISS_KEY, String(Date.now()))
@@ -73,7 +80,7 @@ export function AppBanner() {
             {t('appBanner.desktop.open')}
           </button>
         )}
-        <a href={DESKTOP_DOWNLOAD_URL} rel="noreferrer" className={`btn h-9 px-4 text-sm ${signedIn ? 'btn-secondary' : 'btn-primary'}`}>
+        <a href={downloadUrl()} rel="noreferrer" className={`btn h-9 px-4 text-sm ${signedIn ? 'btn-secondary' : 'btn-primary'}`}>
           <Download className="size-4" />
           {t('appBanner.desktop.download')}
         </a>

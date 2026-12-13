@@ -10,14 +10,17 @@ import { useSound } from '../lib/cosmetics'
 import { loadDeckWords, type GameWord } from '../lib/games'
 import { pickDistractors, shuffle } from '../lib/study'
 import { useViewer } from '../lib/viewer'
+import { cx } from '../lib/cx'
 import { Emoji } from '../components/Emoji'
+import { countGuestAnswer } from '../lib/guestProgress'
 
 /** How many words a trial lesson shows. */
 const TRIAL_WORDS = 5
 /** What a guest has tried, kept on this device only (nothing goes to the server). */
 const TRIAL_KEY = 'lexicove-trial'
 
-type Step = { word: GameWord; stage: 'card' | 'quiz'; options: string[] }
+/** A word's card, its question, or the question again at the end after a wrong answer. */
+type Step = { word: GameWord; stage: 'card' | 'quiz'; options: string[]; again?: boolean }
 
 function remembered(): string[] {
   try {
@@ -51,7 +54,7 @@ export function TrialPage() {
   }, [])
 
   // Five words not seen in an earlier trial (all of them again once the deck is used up).
-  const steps = useMemo<Step[]>(() => {
+  const planned = useMemo<Step[]>(() => {
     if (!deck?.length) return []
     const seen = new Set(remembered())
     const fresh = deck.filter((w) => !seen.has(w.word))
@@ -61,6 +64,10 @@ export function TrialPage() {
       { word, stage: 'quiz' as const, options: shuffle([word.translation, ...pickDistractors(word, deck, 3, (w) => w.translation)]) },
     ])
   }, [deck, round])
+  // A word answered wrong comes back once more at the end of the lesson.
+  const [extra, setExtra] = useState<Step[]>([])
+  const [missed, setMissed] = useState<string[]>([])
+  const steps = useMemo(() => [...planned, ...extra], [planned, extra])
 
   const step = steps[at]
   const done = steps.length > 0 && at >= steps.length
@@ -84,6 +91,8 @@ export function TrialPage() {
   function again() {
     setAt(0)
     setRight(0)
+    setExtra([])
+    setMissed([])
     setRevealed(false)
     setResult(null)
     setRound((n) => n + 1)
@@ -108,11 +117,12 @@ export function TrialPage() {
             <Emoji e={right >= TRIAL_WORDS - 1 ? '🏆' : '🌱'} />
           </span>
           <h1 className="font-display text-3xl font-semibold">{t('trial.result', { right, total: TRIAL_WORDS })}</h1>
+          {missed.length > 0 && <p className="text-sm text-coin">{t('trial.toRepeat', { words: missed.join(', ') })}</p>}
           <ul className="flex flex-wrap justify-center gap-1.5">
             {learnt.map((w) => (
-              <li key={w.id} className="rounded-full border border-line bg-surface px-3 py-1 text-sm">
-                <span className="font-semibold">{w.word}</span> <span className="text-muted">· {w.translation}</span>
-              </li>
+                <li key={w.id} className={cx('rounded-full border px-3 py-1 text-sm', missed.includes(w.word) ? 'border-coin/50 bg-coin/10' : 'border-line bg-surface')}>
+                  <span className="font-semibold">{w.word}</span> <span className="text-muted">· {w.translation}</span>
+                </li>
             ))}
           </ul>
           {viewer.isGuest ? (
@@ -160,7 +170,7 @@ export function TrialPage() {
         </span>
         <ProgressBar value={at} max={steps.length} className="h-1.5 flex-1" />
         <span className="text-xs text-subtle tabular-nums">
-          {Math.floor(at / 2) + 1}/{TRIAL_WORDS}
+          {step!.again ? t('trial.againBadge') : `${Math.min(TRIAL_WORDS, Math.floor(at / 2) + 1)}/${TRIAL_WORDS}`}
         </span>
       </div>
 
@@ -190,14 +200,20 @@ export function TrialPage() {
         <Card glow className="flex flex-col gap-4">
           <ChoiceQuestion
             key={`${round}-${at}`}
-            label={t('trial.ask')}
+            label={step!.again ? t('trial.askAgain') : t('trial.ask')}
             prompt={step!.word.word}
             options={step!.options}
             answer={step!.word.translation}
             onResult={(value) => {
               setResult(value)
               sound(value.correct ? 'correct' : 'wrong')
-              if (value.correct) setRight((n) => n + 1)
+              if (viewer.isGuest) countGuestAnswer()
+              // First answers make the score; a miss is asked again at the end (once).
+              if (!step!.again && value.correct) setRight((n) => n + 1)
+              if (!step!.again && !value.correct) {
+                setMissed((list) => [...list, step!.word.word])
+                setExtra((list) => [...list, { ...step!, again: true, options: shuffle(step!.options) }])
+              }
             }}
           />
           {result && (

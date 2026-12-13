@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { motion } from 'motion/react'
-import { Flame, PanelLeft, Settings, Shield, Sparkles, Zap, type LucideIcon } from './icons'
+import { Flame, MoreHorizontal, PanelLeft, Settings, Shield, Sparkles, Zap, type LucideIcon } from './icons'
 import { isAdmin } from '../lib/admin'
 import { NAV, type NavKey } from '../app/nav'
 import { community } from '../lib/community'
@@ -27,6 +27,7 @@ import { Logo, LogoMark } from './Logo'
 import { AppBanner } from './AppBanner'
 import { Onboarding } from './Onboarding'
 import { confirmDialog } from './Confirm'
+import { Modal } from './Modal'
 import { NotificationBell } from './NotificationBell'
 import { unreadTotal, useChats } from '../lib/chats'
 import { ProgressBar } from './ui'
@@ -382,7 +383,8 @@ function TopBar() {
         <Link to="/" className="lg:hidden">
           <Logo compact />
         </Link>
-        <h1 className="hidden font-display text-xl font-semibold lg:block">{key ? t(`nav.${key}`) : ''}</h1>
+        {/* The section's name; the page itself carries the one main heading. */}
+        <p className="hidden font-display text-xl font-semibold lg:block">{key ? t(`nav.${key}`) : ''}</p>
 
         {/* On a phone everything fits between equal margins: tighter gaps and 36px buttons. */}
         <div className="flex min-w-0 items-center gap-1 sm:gap-2">
@@ -457,6 +459,11 @@ function BottomBar() {
   const { t } = useTranslation()
   const { pathname } = useLocation()
   const askFocus = useAskFocus()
+  const [more, setMore] = useState(false)
+  const rest = NAV.filter((item) => !item.inBottomBar)
+  // "More" lights up on any section it holds.
+  const inMore = [...rest.map((item) => item.to), '/settings', '/decks'].some((path) => pathname.startsWith(path))
+  useEffect(() => setMore(false), [pathname])
   return (
     <nav
       aria-label={t('nav.main')}
@@ -495,7 +502,42 @@ function BottomBar() {
             </NavLink>
           </li>
         ))}
+        <li className="min-w-0 flex-1">
+          <button
+            type="button"
+            onClick={() => setMore(true)}
+            aria-expanded={more}
+            className={cx('flex h-full w-full flex-col items-center justify-center gap-1 font-semibold transition-colors', inMore || more ? 'text-fg' : 'text-subtle')}
+          >
+            <span className={cx('grid h-7 w-11 place-items-center rounded-full transition-colors', (inMore || more) && 'bg-accent/15')}>
+              <MoreHorizontal className={cx('size-5', (inMore || more) && 'text-accent')} />
+            </span>
+            <span className="max-w-full truncate text-[10px] tracking-tight min-[400px]:text-[11px]">{t('nav.more')}</span>
+          </button>
+        </li>
       </ul>
+      <Modal open={more} onClose={() => setMore(false)} title={t('nav.more')}>
+        <ul className="grid grid-cols-3 gap-2">
+          {[...rest.map((item) => ({ key: item.key as string, to: item.to, Icon: item.icon })), { key: 'settings', to: '/settings', Icon: Settings }].map(({ key, to, Icon }) => {
+            const here = pathname.startsWith(to)
+            return (
+              <li key={key}>
+                <Link
+                  to={to}
+                  onClick={(event) => {
+                    if (to === '/focus') askFocus(event)
+                    setMore(false)
+                  }}
+                  className={cx('flex h-20 flex-col items-center justify-center gap-1.5 rounded-card border text-xs font-semibold transition-colors', here ? 'border-accent bg-accent/10 text-fg' : 'border-line bg-surface text-muted hover:text-fg')}
+                >
+                  <Icon className={cx('size-6', here && 'text-accent')} />
+                  {t(`nav.${key}`)}
+                </Link>
+              </li>
+            )
+          })}
+        </ul>
+      </Modal>
     </nav>
   )
 }

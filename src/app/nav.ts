@@ -19,7 +19,7 @@ export type NavItem = {
   key: NavKey
   to: string
   icon: LucideIcon
-  /** Shown in the phone's bottom bar (it fits seven). */
+  /** Shown in the phone's bottom bar (five, and "More" for the rest). */
   inBottomBar: boolean
   /** Other sections that light this item up in the bottom bar, where they have no item of their own. */
   also?: string[]
@@ -32,13 +32,13 @@ export const NAV: NavItem[] = [
   // Books and photographed pages, read with a tap to translate (signed-in users).
   { key: 'reader', to: '/reader', icon: BookText, inBottomBar: true },
   // Focus mode (F8): in the phone's bottom bar too.
-  { key: 'focus', to: '/focus', icon: Target, inBottomBar: true },
+  { key: 'focus', to: '/focus', icon: Target, inBottomBar: false },
   { key: 'games', to: '/games', icon: Gamepad2, inBottomBar: true },
-  // On phones Statistics opens from the profile.
+  // On phones the rest open from "More" at the end of the bottom bar.
   { key: 'stats', to: '/stats', icon: ChartLine, inBottomBar: false },
   // On phones the shop opens from the Coins pill in the top bar.
   { key: 'shop', to: '/shop', icon: ShoppingBag, inBottomBar: false },
-  { key: 'community', to: '/community', icon: Users, inBottomBar: true, also: ['/decks', '/chats'] },
+  { key: 'community', to: '/community', icon: Users, inBottomBar: false },
   // On phones the chats open from Community.
   { key: 'chats', to: '/chats', icon: MessageCircle, inBottomBar: false },
   // On phones the profile opens from the avatar in the top bar.

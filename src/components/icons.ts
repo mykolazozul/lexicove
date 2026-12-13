@@ -95,6 +95,7 @@ export { HourglassMediumIcon as Snail } from '@phosphor-icons/react/dist/csr/Hou
 export { SparkleIcon as Sparkles } from '@phosphor-icons/react/dist/csr/Sparkle'
 export { SwordIcon as Swords } from '@phosphor-icons/react/dist/csr/Sword'
 export { TargetIcon as Target } from '@phosphor-icons/react/dist/csr/Target'
+export { GlobeSimpleIcon as Globe } from '@phosphor-icons/react/dist/csr/GlobeSimple'
 export { ShuffleIcon as Shuffle } from '@phosphor-icons/react/dist/csr/Shuffle'
 export { TextboxIcon as TextCursorInput } from '@phosphor-icons/react/dist/csr/Textbox'
 export { TimerIcon as Timer } from '@phosphor-icons/react/dist/csr/Timer'

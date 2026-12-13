@@ -66,7 +66,7 @@ export function ChatsPage() {
     return threads.filter((th) => (th.group?.name ?? th.partner?.display_name ?? t(`community.rooms.${th.room}.title`, { defaultValue: th.room })).toLowerCase().includes(q))
   }, [threads, query, t])
 
-  if (viewer.isGuest) return <GuestNotice title={t('community.guestTitle')} text={t('community.guestText')} />
+  if (viewer.isGuest) return <GuestNotice title={t('chats.guestTitle')} text={t('chats.guestText')} />
 
   // From a tablet up a conversation is always open; on a phone only once picked.
   const current = room ?? 'general'

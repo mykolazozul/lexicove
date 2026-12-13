@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
+import { DEMO_DOC, DEMO_ID } from '../lib/reader/demo'
+import { GuestNotice } from '../components/GuestNotice'
 import { Link, useNavigate, useParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { AnimatePresence, motion } from 'motion/react'
-import { ArrowLeft, BookText, Captions, Check, CloudOff, Download, Headphones, ImagePlus, Loader2, Monitor, Palette, PenLine, Plus, Share, Sparkles, Trash2, Upload, X } from '../components/icons'
+import { ArrowLeft, BookOpen, BookText, Captions, Check, CloudOff, Download, Headphones, ImagePlus, Loader2, Monitor, Palette, PenLine, Plus, Share, Sparkles, Trash2, Upload, X } from '../components/icons'
 import { createShare, saveToDevice } from '../lib/reader/share'
 import { confirmDialog } from '../components/Confirm'
 import { Field, Modal } from '../components/Modal'
@@ -26,19 +28,24 @@ import { Emoji } from '../components/Emoji'
 const formatSize = (bytes: number) => (bytes >= 1024 * 1024 ? `${(bytes / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`)
 
 /** Signed-in users only: the reader keeps books and words per account. */
+/** Without an account: a short story to try the reader on, then the usual account card. */
 function SignInFirst() {
   const { t } = useTranslation()
   return (
-    <Card className="mx-auto flex max-w-md flex-col items-center gap-4 py-10 text-center">
-      <span className="bg-gradient-accent grid size-16 place-items-center rounded-full text-on-accent" aria-hidden="true">
-        <Emoji e="📖" plain className="size-8" />
-      </span>
-      <h1 className="font-display text-2xl font-semibold">{t('reader.title')}</h1>
-      <p className="text-muted">{t('reader.signIn')}</p>
-      <Link to="/welcome" className="btn btn-primary">
-        {t('focus.signIn')}
-      </Link>
-    </Card>
+    <div className="flex flex-col gap-4">
+      <Card glow className="mx-auto flex w-full max-w-xl flex-col items-center gap-4 py-10 text-center">
+        <span className="bg-gradient-accent grid size-16 place-items-center rounded-full text-on-accent" aria-hidden="true">
+          <Emoji e="📖" plain className="size-8" />
+        </span>
+        <h1 className="font-display text-2xl font-semibold">{t('reader.demoTitle')}</h1>
+        <p className="max-w-md text-muted">{t('reader.demoText')}</p>
+        <Link to={`/reader/${DEMO_ID}`} className="btn btn-primary h-12 px-6">
+          <BookOpen className="size-5" />
+          {t('reader.demoOpen')}
+        </Link>
+      </Card>
+      <GuestNotice title={t('reader.guestTitle')} text={t('reader.signIn')} />
+    </div>
   )
 }
 
@@ -518,8 +525,8 @@ export function ReadPage() {
     if (!wordsLoaded) void loadWords()
   }, [viewer.isGuest]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (viewer.isGuest) return <SignInFirst />
-  const doc = docs.find((d) => d.id === id)
+  if (viewer.isGuest && id !== DEMO_ID) return <SignInFirst />
+  const doc = id === DEMO_ID ? DEMO_DOC : docs.find((d) => d.id === id)
   const fromBook = doc ? words.filter((w) => w.examples.includes(`📖 ${doc.title}`)) : []
 
   return (
@@ -532,7 +539,7 @@ export function ReadPage() {
           <div className="truncate text-sm font-semibold">{doc?.title ?? '…'}</div>
           {doc?.author && <div className="truncate text-xs text-muted">{doc.author}</div>}
         </div>
-        {doc && (
+        {doc && doc.id !== DEMO_ID && (
           <>
           <button
             type="button"
@@ -564,19 +571,19 @@ export function ReadPage() {
             className="hidden w-auto! max-w-64 sm:flex"
           />
         )}
-        {doc && !viewer.isGuest && (
+        {doc && !viewer.isGuest && doc.id !== DEMO_ID && (
           <Link to={`/quest/${doc.id}`} title={t('quest.hint')} className="inline-flex h-9 items-center gap-1.5 rounded-full bg-accent/12 px-3 text-xs font-semibold text-accent hover:bg-accent/20">
             <Sparkles className="size-4" />
             <span className="hidden sm:inline">{t('quest.button')}</span>
           </Link>
         )}
-        {doc && !viewer.isGuest && (
+        {doc && !viewer.isGuest && doc.id !== DEMO_ID && (
           <Link to={`/vocab/${doc.id}`} title={t('vocab.hint')} aria-label={t('vocab.button')} className="inline-flex h-9 items-center gap-1.5 rounded-full bg-accent/12 px-3 text-xs font-semibold text-accent hover:bg-accent/20">
             <BookText className="size-4" />
             <span className="hidden xl:inline">{t('vocab.button')}</span>
           </Link>
         )}
-        {doc && !viewer.isGuest && (
+        {doc && !viewer.isGuest && doc.id !== DEMO_ID && (
           <Link to={`/listen/${doc.id}`} title={t('listen.hint')} aria-label={t('listen.button')} className="inline-flex h-9 items-center gap-1.5 rounded-full bg-accent/12 px-3 text-xs font-semibold text-accent hover:bg-accent/20">
             <Headphones className="size-4" />
             <span className="hidden sm:inline">{t('listen.button')}</span>

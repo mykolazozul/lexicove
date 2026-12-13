@@ -209,7 +209,8 @@ export const useGames = create<GamesState>()(
   persist(
     (set, get) => ({
       source: 'mine',
-      level: 'mix',
+      // A first game uses everyday words; "all levels" (up to C2) is one tap away.
+      level: 'a2',
       best: {},
       pinned: [],
       togglePin: (game) => {

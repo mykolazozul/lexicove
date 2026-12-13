@@ -78,7 +78,7 @@ export function ShopPage() {
   }
 
   async function run(item: ShopItem, action: Action) {
-    if (action.type === 'guest') return navigate('/welcome')
+    if (action.type === 'guest') return navigate('/welcome?mode=signup')
     if (action.type === 'locked' || action.type === 'active') return
     const name = t(`shop.items.${item.id}`)
     setBusy(item.id)
@@ -288,7 +288,19 @@ function ActionButton({ action, price, busy, onClick }: { action: Action; price:
   const base = 'btn h-9 w-full px-3 text-sm'
   switch (action.type) {
     case 'guest':
-      return <button type="button" className={cx(base, 'btn-secondary')} onClick={onClick}>{t('shop.signIn')}</button>
+      // The price is shown to guests too; the button leads to signing up.
+      return (
+        <button type="button" className={cx(base, 'btn-secondary')} onClick={onClick} title={t('shop.signIn')}>
+          {price > 0 && (
+            <>
+              <Coins className="size-4 text-coin" strokeWidth={2.4} />
+              <span className="tabular-nums">{price.toLocaleString()}</span>
+              <span className="text-subtle">·</span>
+            </>
+          )}
+          {t('guestGate.signIn')}
+        </button>
+      )
     case 'locked':
       return (
         <span className="btn min-h-9 w-full cursor-default border border-dashed border-line px-3 py-1.5 text-sm text-subtle" title={t('shop.lockedHint', { achievement })}>

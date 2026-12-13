@@ -12,6 +12,7 @@ import { cancelDesktopSignIn, startDesktopSignIn } from '../lib/desktopSignIn'
 import { isTauri } from '../lib/platform'
 import { isSupabaseConfigured } from '../lib/supabase'
 import { useEnabledProviders } from '../lib/providers'
+import { cx } from '../lib/cx'
 import { useAuth, type OAuthProvider } from '../stores/auth'
 import { useSettings } from '../stores/settings'
 import { toast } from '../stores/toast'
@@ -134,7 +135,8 @@ function AuthCard() {
   // Google refuses to sign in inside embedded webviews, so the desktop app signs in through the
   // user's own browser and comes back through lexicove:// (src/lib/desktopSignIn.ts).
   const providers = useEnabledProviders()
-  const oauthAvailable = isSupabaseConfigured && step === 'form' && providers.length > 0
+  // While the providers are still being asked for, their row is kept (empty), so nothing jumps.
+  const oauthAvailable = isSupabaseConfigured && step === 'form' && (providers === null || providers.length > 0)
   const [inBrowser, setInBrowser] = useState(false)
 
   function openForgot() {
@@ -203,6 +205,21 @@ function AuthCard() {
             : t('welcome.cardText')}
       </p>
 
+      {/* On a phone the way in without an account is up here, not below the whole form. */}
+      {!recovering && step === 'form' && (
+        <button
+          type="button"
+          className="btn btn-secondary mt-4 w-full sm:hidden"
+          onClick={() => {
+            continueAsGuest()
+            navigate('/learn/trial')
+          }}
+        >
+          {t('welcome.guest')}
+          <ArrowRight className="size-4" />
+        </button>
+      )}
+
       {!isSupabaseConfigured && <Notice>{t('welcome.notConfigured')}</Notice>}
       {isSupabaseConfigured && isTauri && inBrowser && (
         <div className="mt-5 flex flex-col gap-3 rounded-control border border-line bg-surface p-3.5 text-sm text-muted">
@@ -221,8 +238,9 @@ function AuthCard() {
       )}
 
       {oauthAvailable && (
-        <div className="mt-6 grid grid-cols-2 gap-2.5">
-          {providers.map((provider) => (
+        <div className="mt-6 grid min-h-10 grid-cols-2 gap-2.5">
+          {providers === null && <span className="col-span-2 h-10 animate-pulse rounded-control bg-surface" aria-hidden="true" />}
+          {(providers ?? []).map((provider) => (
             <button
               key={provider}
               type="button"
@@ -327,7 +345,7 @@ function AuthCard() {
       )}
 
       {!recovering && (
-        <div className="mt-6 border-t border-line pt-5">
+        <div className={cx('mt-6 border-t border-line pt-5', step === 'form' && 'max-sm:hidden')}>
           <button
             type="button"
             className="btn btn-ghost w-full"

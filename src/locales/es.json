@@ -18,7 +18,8 @@
     "profile": "Perfil",
     "settings": "Ajustes",
     "admin": "Admin",
-    "chats": "Chats"
+    "chats": "Chats",
+    "more": "Más"
   },
   "window": {
     "minimize": "Minimizar",
@@ -61,7 +62,8 @@
       "review": "Repasar palabras",
       "reviewDone": "todo repasado",
       "goal": "Meta diaria: {{goal}} respuestas",
-      "read": "Leer tu libro"
+      "read": "Leer tu libro",
+      "noWords": "aún no hay palabras"
     },
     "activity": {
       "title": "Las últimas dos semanas",
@@ -238,7 +240,7 @@
     "levels": {
       "c1": "C1 · Avanzado",
       "c2": "C2 · Maestría",
-      "mix": "Todos los niveles",
+      "mix": "Todos los niveles (A1–C2)",
       "a1": "A1 · Principiante",
       "a2": "A2 · Elemental",
       "b1": "B1 · Intermedio",
@@ -338,7 +340,7 @@
       "none": "Esta vez sin premio: demasiado pronto tras la última partida o sin respuestas correctas."
     },
     "title": "Juegos",
-    "subtitle": "Dieciocho juegos de palabras de velocidad, escucha, lógica y memoria. Fija tus favoritos; los récords se guardan en tu cuenta.",
+    "subtitle": "Diecinueve juegos de palabras de velocidad, escucha, lógica y memoria. Fija tus favoritos; los récords se guardan en tu cuenta.",
     "cardTitle": "Juegos de palabras",
     "cardText": "Memoria, Wordle, un crucigrama, lluvia de palabras y más, con tus palabras o con las barajas iniciales.",
     "cardCta": "Jugar",
@@ -401,7 +403,8 @@
         "mix": "Todo junto",
         "idioms": "Modismos",
         "abbr": "Abreviaturas"
-      }
+      },
+      "guestRecord": "Sin cuenta tu récord se guarda en este dispositivo. La tabla de récords necesita una cuenta."
     },
     "noVoice": "Este juego necesita la voz del dispositivo y este navegador no tiene ninguna. Abre Lexicove en Chrome, Edge o Safari para jugar.",
     "replayMisses": "Repetir errores · {{count}}",
@@ -426,22 +429,22 @@
     "items": {
       "gaps": {
         "name": "Letras que faltan",
-        "short": "Completa las letras que faltan",
+        "short": "Completa las letras que faltan.",
         "rules": "Faltan algunas letras de la palabra y al lado está su traducción. Escribe la palabra entera y pulsa Enter. +2 sin pista, +1 con pista. 75 segundos en total."
       },
       "translate": {
         "name": "Traducción rápida",
-        "short": "Ves la traducción, escribes la palabra",
+        "short": "Ves la traducción, escribes la palabra.",
         "rules": "Se muestra una traducción: escribe la palabra en inglés. Una errata cuenta igual. ¿Cuántas en un minuto?"
       },
       "odd": {
         "name": "El intruso",
-        "short": "Tres palabras comparten tema, una no",
+        "short": "Tres palabras comparten tema, una no.",
         "rules": "Cuatro palabras: tres son de un tema (comida, animales, trabajo…) y una de otro. Toca la que sobra. +1 por cada acierto. 60 segundos."
       },
       "sentence": {
         "name": "Arma la frase",
-        "short": "Vuelve a montar un ejemplo",
+        "short": "Vuelve a montar un ejemplo.",
         "rules": "Un ejemplo de la palabra está cortado en trozos: tócalos en orden para armar la frase. +1 por cada una bien. 90 segundos en total."
       },
       "pairs": {
@@ -506,12 +509,12 @@
       },
       "family": {
         "name": "Familia de palabras",
-        "short": "Forma palabras nuevas desde una raíz: help → helpful, helpless",
+        "short": "Forma palabras nuevas desde una raíz: help → helpful, helpless.",
         "rules": "Una raíz y lo que debe significar la palabra nueva: elige el prefijo o sufijo que la forma. Un punto por palabra, 60 segundos. Primero las familias de tus propias palabras."
       },
       "verbs": {
         "name": "Verbos irregulares",
-        "short": "go – went – gone: cinco modos para aprender las tres formas",
+        "short": "go – went – gone: cinco modos para aprender las tres formas.",
         "rules": "Elige un modo antes de empezar: elegir la forma entre cuatro, escribir ambas formas, verdadero o falso, completar una frase o de oído. Un punto por respuesta correcta, 90 segundos. Fácil juega los 40 verbos más comunes, normal 90, difícil 150 y Todos la lista completa con los raros (221)."
       },
       "idioms": {
@@ -634,7 +637,8 @@
       "wasRight": "Era el significado correcto.",
       "wasWrong": "Ese significado es de otra frase.",
       "next": "Siguiente"
-    }
+    },
+    "secondsLeft": "s"
   },
   "crash": {
     "title": "Algo salió mal",
@@ -665,6 +669,10 @@
       "compete": {
         "title": "Compite",
         "text": "Ligas semanales y duelos uno contra uno. Gasta monedas en la tienda en marcos, banners y temas."
+      },
+      "account": {
+        "title": "Una cuenta abre más",
+        "text": "Con una cuenta gratis tus palabras y tu progreso se guardan en todos tus dispositivos, y se abren el lector de libros, los amigos, los chats, las ligas y los juegos en línea."
       }
     }
   },
@@ -703,7 +711,10 @@
     "again": "Cinco palabras más",
     "games": "O juega con los mazos iniciales",
     "toLearn": "A tus lecciones",
-    "local": "La prueba funciona solo en este dispositivo: no se envió ni se guardó nada en una cuenta."
+    "local": "La prueba funciona solo en este dispositivo: no se envió ni se guardó nada en una cuenta.",
+    "toRepeat": "Conviene repasar: {{words}}",
+    "againBadge": "Otra vez",
+    "askAgain": "Otra vez: ¿qué significa?"
   },
   "quest": {
     "button": "Misión",
@@ -1026,7 +1037,7 @@
   },
   "learn": {
     "guestTitle": "Aprender necesita una cuenta",
-    "guestText": "Tu progreso y tu calendario de repasos viven en tu cuenta. Inicia sesión para empezar.",
+    "guestText": "El progreso y el calendario de repaso se guardan en una cuenta. Mientras tanto, prueba una lección sin registrarte.",
     "noWords": "Primero añade algunas palabras",
     "noWordsText": "Elige una baraja inicial, conecta una tabla de Notion, importa un CSV o añade unas cuantas palabras a mano.",
     "lesson": {
@@ -1201,7 +1212,7 @@
     "local": "Solo en Lexicove",
     "syncedHint": "Los cambios llegan a Notion justo después de guardar o con la próxima sincronización.",
     "guestTitle": "Las palabras viven en tu cuenta",
-    "guestText": "Inicia sesión para añadir palabras, importar un CSV y conectar tu Notion.",
+    "guestText": "Con una cuenta puedes añadir palabras, importar un CSV y conectar tu Notion.",
     "decks": {
       "button": "Barajas",
       "title": "Barajas iniciales",
@@ -1912,7 +1923,7 @@
         },
         {
           "title": "Estadísticas de uso",
-          "body": "La app registra unos pocos eventos: abrirla, ver una sección (solo su nombre, sin identificadores) y acciones como «palabra guardada» o «Notion sincronizado». Cada evento lleva la plataforma (navegador, app instalada o programa de escritorio), el idioma de la interfaz, el tema y el estilo Apple.\nSi has iniciado sesión, el evento se vincula a tu cuenta. Para los invitados no se guarda ningún identificador. No se usan direcciones IP, cookies de seguimiento ni analíticas externas. Los eventos se borran automáticamente a los 90 días.\nPuedes desactivar las estadísticas cuando quieras en Ajustes → Privacidad."
+          "body": "La app registra unos pocos eventos: abrirla, ver una sección (solo su nombre, sin identificadores) y acciones como «palabra guardada» o «Notion sincronizado». Cada evento lleva la plataforma (navegador, app instalada o programa de escritorio), el idioma de la interfaz, el tema y el estilo Apple.\nSi has iniciado sesión, el evento se vincula a tu cuenta. Para los invitados no se guarda ningún identificador. No se usan direcciones IP, cookies de seguimiento ni analíticas externas. Los eventos se borran automáticamente a los 90 días.\nLas estadísticas están desactivadas hasta que las actives en Ajustes → Privacidad, y puedes volver a desactivarlas cuando quieras."
         },
         {
           "title": "Para qué",
@@ -2402,7 +2413,12 @@
       "start": "Leer en voz alta",
       "title": "Lectura en voz alta",
       "stop": "Dejar de leer"
-    }
+    },
+    "demoTitle": "Prueba el lector",
+    "demoText": "Un cuento corto en inglés: toca cualquier palabra para ver su traducción en esa misma oración, su pronunciación y ejemplos.",
+    "demoOpen": "Abrir el cuento",
+    "guestTitle": "Tus propios libros, con una cuenta",
+    "demoSave": "Crea una cuenta gratis para guardar palabras."
   },
   "appBanner": {
     "desktop": {
@@ -2554,7 +2570,8 @@
     "badEmail": "Revisa la dirección de correo",
     "tooShort_one": "Al menos {{count}} carácter",
     "tooShort_other": "Al menos {{count}} caracteres",
-    "checkField": "Revisa este campo"
+    "checkField": "Revisa este campo",
+    "requiredField": "Rellena «{{field}}»"
   },
   "shop": {
     "title": "Tienda",
@@ -2882,7 +2899,7 @@
       },
       "learn": {
         "title": "Repetición espaciada y juegos",
-        "text": "Lecciones cortas: tarjetas que se giran, tests, escritura, escucha y pronunciación en voz alta. Una palabra vuelve justo cuando empieza a olvidarse, y su tarjeta muestra la oración del libro donde la encontraste. Y 18 juegos de palabras, de Verdadero o falso al crucigrama y Arma la frase."
+        "text": "Lecciones cortas: tarjetas que se giran, tests, escritura, escucha y pronunciación en voz alta. Una palabra vuelve justo cuando empieza a olvidarse, y su tarjeta muestra la oración del libro donde la encontraste. Y 19 juegos de palabras, de Verdadero o falso al crucigrama y Arma la frase."
       },
       "play": {
         "title": "Rachas, ligas y duelos",
@@ -3285,7 +3302,7 @@
   "community": {
     "onlineNow": "En línea ahora",
     "nobodyOnline": "Ninguno de tus amigos está en línea ahora.",
-    "guestTitle": "La comunidad necesita una cuenta",
+    "guestTitle": "La comunidad es para cuentas",
     "guestText": "El chat, los amigos y las ligas semanales se abren al registrarte. Es gratis.",
     "tabs": {
       "compete": "Competir",
@@ -3753,7 +3770,9 @@
     "wordSaved": "Añadida",
     "wordThere": "Esta palabra ya está en tus palabras.",
     "wordAdded": "«{{word}}» ya está en tus palabras",
-    "wordFrom": "chat con {{name}}"
+    "wordFrom": "chat con {{name}}",
+    "guestTitle": "Los chats son para cuentas",
+    "guestText": "Los chats privados y de grupo con amigos se abren al registrarte."
   },
   "comprehension": {
     "title": "¿Captaste el sentido?",
@@ -4255,5 +4274,9 @@
         "around": "Vacío junto a un hundido"
       }
     }
+  },
+  "guestGate": {
+    "signIn": "Entrar",
+    "free": "La cuenta es gratis: correo o Google."
   }
 }

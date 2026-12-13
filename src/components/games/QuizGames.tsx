@@ -11,14 +11,21 @@ import { useConfusions, wordByOption } from '../../lib/confusions'
 import { byLevel, type GameProps } from '../../pages/GamePage'
 
 /** Seconds since the game started, ticking. */
-export function useStopwatch() {
-  const started = useRef(Date.now())
+export function useStopwatch(running = true) {
+  // Started at once, or (running false) on the first move: begin() starts it.
+  const started = useRef<number | null>(running ? Date.now() : null)
   const [seconds, setSeconds] = useState(0)
   useEffect(() => {
-    const timer = setInterval(() => setSeconds(Math.floor((Date.now() - started.current) / 1000)), 250)
+    const timer = setInterval(() => started.current !== null && setSeconds(Math.floor((Date.now() - started.current) / 1000)), 250)
     return () => clearInterval(timer)
   }, [])
-  return { seconds, elapsed: () => (Date.now() - started.current) / 1000 }
+  return {
+    seconds,
+    elapsed: () => (started.current === null ? 0 : (Date.now() - started.current) / 1000),
+    begin: () => {
+      if (started.current === null) started.current = Date.now()
+    },
+  }
 }
 
 /** Seconds left of a fixed time; calls onDone once when it runs out. */
@@ -314,7 +321,7 @@ export function TimerBar({ left, total, score }: { left: number; total: number; 
         {/* One smooth run from full to empty over the whole time (not a step a second). */}
         <div className={cx('timer-drain h-full w-full origin-left rounded-full transition-colors duration-500', left <= 10 ? 'bg-danger' : 'bg-gradient-accent')} style={{ animationDuration: `${total}s` }} />
       </div>
-      <span className={cx('w-10 text-right text-sm font-semibold tabular-nums', left <= 10 ? 'text-danger' : 'text-muted')}>{left}s</span>
+      <span className={cx('w-10 text-right text-sm font-semibold tabular-nums', left <= 10 ? 'text-danger' : 'text-muted')}>{left} {t('games.secondsLeft')}</span>
     </div>
   )
 }

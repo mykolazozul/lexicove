@@ -22,11 +22,32 @@ export function enabledProviders(): Promise<OAuthProvider[]> {
   return cached
 }
 
-export function useEnabledProviders(): OAuthProvider[] {
-  const [providers, setProviders] = useState<OAuthProvider[]>([])
+const KNOWN = 'lexicove-providers'
+
+/**
+ * The providers, or null while the first answer is still on its way. The last answer is kept on
+ * the device, so the sign-in buttons are there from the first frame and the form never jumps.
+ */
+export function useEnabledProviders(): OAuthProvider[] | null {
+  const [providers, setProviders] = useState<OAuthProvider[] | null>(() => {
+    try {
+      const saved = localStorage.getItem(KNOWN)
+      return saved ? (JSON.parse(saved) as OAuthProvider[]) : null
+    } catch {
+      return null
+    }
+  })
   useEffect(() => {
     let alive = true
-    void enabledProviders().then((list) => alive && setProviders(list))
+    void enabledProviders().then((list) => {
+      if (!alive) return
+      setProviders(list)
+      try {
+        localStorage.setItem(KNOWN, JSON.stringify(list))
+      } catch {
+        // Not kept: the buttons only come a moment later next time.
+      }
+    })
     return () => {
       alive = false
     }
