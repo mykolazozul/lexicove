@@ -2252,3 +2252,23 @@ html.game-fullscreen,
 html.game-fullscreen body {
   overflow: hidden;
 }
+
+/* Town's themes (src/components/board/TownThemes.tsx): falling and floating bits, birds, clouds. */
+.town-fall { animation: town-fall linear infinite; }
+@keyframes town-fall {
+  0% { transform: translate(0, 0) rotate(0deg); opacity: 0; }
+  10% { opacity: 1; }
+  100% { transform: translate(40px, 115cqh) rotate(320deg); opacity: 0.9; }
+}
+.town-float { animation: town-float ease-in-out infinite alternate; }
+@keyframes town-float {
+  0% { transform: translate(0, 0); opacity: 0.2; }
+  50% { opacity: 1; }
+  100% { transform: translate(18px, -26px); opacity: 0.3; }
+}
+.town-bird { left: -10%; animation: town-bird linear infinite; }
+@keyframes town-bird { to { transform: translateX(130cqw); } }
+.town-clouds { animation: banner-drift-x 30s ease-in-out infinite alternate; }
+@media (prefers-reduced-motion: reduce) {
+  .town-fall, .town-float, .town-bird, .town-clouds { animation: none; }
+}

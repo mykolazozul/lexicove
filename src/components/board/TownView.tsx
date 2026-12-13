@@ -3,6 +3,9 @@ import { useTranslation } from 'react-i18next'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { Modal } from '../Modal'
 import { TownArt } from './TownArt'
+import { AuctionPanel, OfferPanel, TradeComposer } from './TownPanels'
+import { Drift, LOOKS, Skyline } from './TownThemes'
+import { useBoardLook } from '../../lib/board/look'
 import { cx } from '../../lib/cx'
 import {
   CARDS,
@@ -13,6 +16,12 @@ import {
   RENT_TIMES,
   SIZE,
   buildable,
+  pledgeable,
+  redeemable,
+  pledgeOf,
+  redeemOf,
+  tradeable,
+  townCompat,
   groupCells,
   ownsGroup,
   rentOf,
@@ -26,7 +35,9 @@ import {
 
 /** Each player's colour: their pawn, their flags on the plots they own. */
 export const TOWN_COLORS = ['#ef4444', '#3b82f6', '#22c55e', '#f59e0b'] as const
-const STEP_MS = 190
+/** A pawn's step, and how long the dice roll before it sets off. */
+export const STEP_MS = 290
+export const DICE_MS = 1150
 
 /** Where a square sits on the 8×8 board: Start at the bottom right, round to the left and up. */
 function spot(i: number): { r: number; c: number; side: 'b' | 'l' | 't' | 'r' | 'corner' } {
@@ -144,7 +155,7 @@ function Buildings({ level, color }: { level: number; color: string }) {
 }
 
 /** A die: a rounded white cube face with its pips, tumbling when rolled. */
-function Die({ value, rolling }: { value: number; rolling: boolean }) {
+function Die({ value, rolling, delay = 0 }: { value: number; rolling: boolean; delay?: number }) {
   const reduce = useReducedMotion()
   const [face, setFace] = useState(value)
   useEffect(() => {
@@ -156,7 +167,7 @@ function Die({ value, rolling }: { value: number; rolling: boolean }) {
     const id = window.setInterval(() => {
       n++
       setFace(1 + Math.floor(Math.random() * 6))
-      if (n > 7) {
+      if (n > 14) {
         window.clearInterval(id)
         setFace(value)
       }
@@ -175,8 +186,8 @@ function Die({ value, rolling }: { value: number; rolling: boolean }) {
     <motion.svg
       viewBox="0 0 100 100"
       className="size-11 drop-shadow-[0_6px_10px_rgb(0_0_0/0.35)] sm:size-14"
-      animate={rolling && !reduce ? { rotate: [0, 200, 340, 360], y: [0, -22, 4, 0] } : { rotate: 0, y: 0 }}
-      transition={{ duration: 0.65, ease: 'easeOut' }}
+      animate={rolling && !reduce ? { rotate: [0, 210, 420, 600, 700, 720], y: [0, -46, -8, -22, 3, 0], scale: [1, 1.18, 1.04, 1.1, 0.96, 1] } : { rotate: 0, y: 0, scale: 1 }}
+      transition={{ duration: DICE_MS / 1000 - 0.1, delay, ease: 'easeOut', times: [0, 0.25, 0.5, 0.7, 0.88, 1] }}
       aria-label={String(value)}
       role="img"
     >
@@ -222,6 +233,8 @@ type Props = {
   mine: number[]
   canMove: boolean
   onMove: (move: TownMove) => void
+  /** A bot's line, shown under its purse. */
+  talk?: { player: number; node: ReactNode }
 }
 
 /**
@@ -229,11 +242,15 @@ type Props = {
  * happened and the buttons, the players' purses above. Pawns walk square by square, the dice
  * tumble, event cards turn over, money counts up and down, houses pop up on the plots.
  */
-export function TownView({ state, names, avatars, mine, canMove, onMove }: Props) {
+export function TownView({ state: saved, names, avatars, mine, canMove, onMove, talk }: Props) {
+  const state = useMemo(() => townCompat(saved), [saved])
   const { t } = useTranslation()
   const reduce = useReducedMotion()
   const [detail, setDetail] = useState<number | null>(null)
   const [building, setBuilding] = useState(false)
+  const [trading, setTrading] = useState(false)
+  const theme = useBoardLook((l) => l.town) ?? 'sunset'
+  const look = LOOKS[theme] ?? LOOKS.sunset
 
   // Where each pawn is drawn: it walks to where the state says, a square at a time.
   const [shown, setShown] = useState<number[]>(state.pos)
@@ -245,6 +262,7 @@ export function TownView({ state, names, avatars, mine, canMove, onMove }: Props
       setShown(state.pos)
       return
     }
+    const rolledNow = state.events.some((e) => e.kind === 'roll')
     const jumps = new Set(state.events.flatMap((e) => (e.kind === 'move' && (e.jump || e.steps < 0) ? [e.player] : [])))
     let alive = true
     setWalking(true)
@@ -263,7 +281,7 @@ export function TownView({ state, names, avatars, mine, canMove, onMove }: Props
         return moved ? next : cur
       })
     }
-    const id = window.setTimeout(step, 420)
+    const id = window.setTimeout(step, rolledNow ? DICE_MS : 380)
     return () => {
       alive = false
       window.clearTimeout(id)
@@ -275,7 +293,8 @@ export function TownView({ state, names, avatars, mine, canMove, onMove }: Props
   useEffect(() => {
     if (!state.events.length) return
     const steps = state.events.reduce((n, e) => (e.kind === 'move' && !e.jump ? n + Math.abs(e.steps) : n), 0)
-    const delay = reduce ? 0 : steps ? 420 + steps * STEP_MS : 150
+    const rolledNow = state.events.some((e) => e.kind === 'roll')
+    const delay = reduce ? 0 : (rolledNow ? DICE_MS : 150) + steps * STEP_MS
     const id = window.setTimeout(() => setFeed({ moves: state.moves, events: state.events }), delay)
     return () => window.clearTimeout(id)
   }, [state.moves]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -322,6 +341,26 @@ export function TownView({ state, names, avatars, mine, canMove, onMove }: Props
         return t('tabletop.town.log.freed', { name: who(e.player) })
       case 'bankrupt':
         return t('tabletop.town.log.bankrupt', { name: who(e.player) })
+      case 'mortgage':
+        return t('tabletop.town.log.mortgage', { name: who(e.player), cell: cellName(e.cell), amount: e.amount })
+      case 'redeem':
+        return t('tabletop.town.log.redeem', { name: who(e.player), cell: cellName(e.cell), amount: e.amount })
+      case 'auction':
+        return t('tabletop.town.log.auction', { cell: cellName(e.cell) })
+      case 'bid':
+        return t('tabletop.town.log.bid', { name: who(e.player), amount: e.amount })
+      case 'fold':
+        return t('tabletop.town.log.fold', { name: who(e.player) })
+      case 'won':
+        return t('tabletop.town.log.won', { name: who(e.player), cell: cellName(e.cell), amount: e.amount })
+      case 'unsold':
+        return t('tabletop.town.log.unsold', { cell: cellName(e.cell) })
+      case 'offer':
+        return t('tabletop.town.log.offer', { name: who(e.player), to: who(e.to) })
+      case 'accepted':
+        return t('tabletop.town.log.accepted', { name: who(e.player) })
+      case 'declined':
+        return t('tabletop.town.log.declined', { name: who(e.player) })
       default:
         return null
     }
@@ -332,7 +371,7 @@ export function TownView({ state, names, avatars, mine, canMove, onMove }: Props
   const here = state.pos[me]!
   const hereCell = CELLS[here]!
   const canBuild = canMove && !walking ? buildable(state) : []
-  const settled = !walking && feed?.moves === state.moves
+  const settled = !walking && (state.events.length === 0 || feed?.moves === state.moves)
   const busy = !settled && state.events.length > 0
 
   // Money changes float up beside each purse.
@@ -340,7 +379,8 @@ export function TownView({ state, names, avatars, mine, canMove, onMove }: Props
     const d = new Array(state.players).fill(0) as number[]
     for (const e of feed?.events ?? []) {
       if (e.kind === 'buy' || e.kind === 'tax' || e.kind === 'pay' || e.kind === 'build') d[e.player] = d[e.player]! - e.amount
-      if (e.kind === 'salary' || e.kind === 'treasury' || e.kind === 'gain' || e.kind === 'sell') d[e.player] = d[e.player]! + e.amount
+      if (e.kind === 'salary' || e.kind === 'treasury' || e.kind === 'gain' || e.kind === 'sell' || e.kind === 'mortgage') d[e.player] = d[e.player]! + e.amount
+      if (e.kind === 'redeem' || e.kind === 'won') d[e.player] = d[e.player]! - e.amount
       if (e.kind === 'rent' || e.kind === 'transfer') {
         d[e.player] = d[e.player]! - e.amount
         d[e.to] = d[e.to]! + e.amount
@@ -354,19 +394,22 @@ export function TownView({ state, names, avatars, mine, canMove, onMove }: Props
       {/* The players' purses. */}
       <div className={cx('grid gap-1.5 sm:gap-2', state.players === 2 ? 'grid-cols-2' : state.players === 3 ? 'grid-cols-3' : 'grid-cols-4')}>
         {names.slice(0, state.players).map((name, p) => (
-          <Purse key={p} name={name} avatar={avatars[p]} color={TOWN_COLORS[p]!} money={state.money[p]!} worth={worth(state, p)} out={state.out[p]!} active={state.turn === p && state.winner === null} delta={deltas[p]!} deltaKey={feed?.moves ?? 0} plots={CELLS.flatMap((c, i) => (state.owner[i] === p && c.group !== undefined ? [GROUPS[c.group]!.color] : state.owner[i] === p ? ['#94a3b8'] : []))} />
+          <Purse key={p} name={name} avatar={avatars[p]} color={TOWN_COLORS[p]!} money={state.money[p]!} worth={worth(state, p)} out={state.out[p]!} active={state.turn === p && state.winner === null} delta={deltas[p]!} deltaKey={feed?.moves ?? 0} plots={CELLS.flatMap((c, i) => (state.owner[i] === p && c.group !== undefined ? [GROUPS[c.group]!.color] : state.owner[i] === p ? ['#94a3b8'] : []))}>
+            {talk?.player === p && talk.node}
+          </Purse>
         ))}
       </div>
 
       {/* The board. */}
       <div className="relative mx-auto aspect-square w-full max-w-[min(44rem,calc(100dvh-13rem))] min-w-[min(100%,20rem)] select-none">
-        <div className="absolute inset-0 grid grid-cols-[1.35fr_repeat(6,1fr)_1.35fr] grid-rows-[1.35fr_repeat(6,1fr)_1.35fr] gap-[2px] overflow-hidden rounded-[1.25rem] border border-[#2c2550] bg-[#2c2550] p-[2px] shadow-[0_20px_50px_-12px_rgb(0_0_0/0.6)]">
+        <div className="absolute inset-0 grid grid-cols-[1.35fr_repeat(6,1fr)_1.35fr] grid-rows-[1.35fr_repeat(6,1fr)_1.35fr] gap-[2px] overflow-hidden rounded-[1.25rem] border p-[2px] shadow-[0_20px_50px_-12px_rgb(0_0_0/0.6)]" style={{ background: look.frame, borderColor: look.frame }}>
           {CELLS.map((cell, i) => (
-            <Square key={i} i={i} cell={cell} state={state} name={cellName(i)} onOpen={() => setDetail(i)} />
+            <Square key={i} i={i} cell={cell} state={state} name={cellName(i)} square={look.square} onOpen={() => setDetail(i)} />
           ))}
           {/* The town in the middle. */}
-          <div className="relative col-start-2 col-end-8 row-start-2 row-end-8 overflow-hidden rounded-md">
-            <Skyline />
+          <div className="relative col-start-2 col-end-8 row-start-2 row-end-8 overflow-hidden rounded-md [container-type:size]">
+            <Skyline theme={theme} />
+            <Drift theme={theme} />
             <div className="relative flex h-full flex-col items-center justify-center gap-[3%] p-[4%] text-center">
               <div className="flex items-center gap-2 rounded-full bg-black/35 px-3 py-1 text-[0.7rem] font-semibold text-white backdrop-blur sm:text-xs">
                 <CellIcon cell={CELLS[14]!} className="size-3.5" />
@@ -376,7 +419,7 @@ export function TownView({ state, names, avatars, mine, canMove, onMove }: Props
 
               <div className="flex gap-3">
                 <Die value={state.dice?.[0] ?? rolled?.dice[0] ?? 5} rolling={Boolean(rolled)} key={`a${state.moves}`} />
-                <Die value={state.dice?.[1] ?? rolled?.dice[1] ?? 3} rolling={Boolean(rolled)} key={`b${state.moves}`} />
+                <Die value={state.dice?.[1] ?? rolled?.dice[1] ?? 3} rolling={Boolean(rolled)} delay={0.08} key={`b${state.moves}`} />
               </div>
 
               <div className="flex min-h-[2.6rem] w-full max-w-[22rem] flex-col items-center justify-center gap-0.5 sm:min-h-[3.4rem]">
@@ -397,7 +440,7 @@ export function TownView({ state, names, avatars, mine, canMove, onMove }: Props
                 </AnimatePresence>
               </div>
 
-              {canMove && state.winner === null && (
+              {canMove && state.winner === null && !state.auction && !state.offer && (
                 <div className="flex flex-wrap items-center justify-center gap-2">
                   {state.phase === 'roll' && (
                     <motion.button whileTap={{ scale: 0.94 }} type="button" disabled={busy} className="btn btn-primary h-10 px-5 text-sm shadow-[var(--shadow-accent)] sm:h-11 sm:text-base" onClick={() => onMove({ kind: 'roll' })}>
@@ -406,11 +449,11 @@ export function TownView({ state, names, avatars, mine, canMove, onMove }: Props
                   )}
                   {state.phase === 'buy' && settled && (
                     <>
-                      <motion.button initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} whileTap={{ scale: 0.94 }} type="button" className="btn btn-primary h-10 px-4 text-sm sm:h-11" onClick={() => onMove({ kind: 'buy' })}>
+                      <motion.button initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} whileTap={{ scale: 0.94 }} type="button" disabled={state.money[me]! < hereCell.price!} title={state.money[me]! < hereCell.price! ? t('tabletop.town.short') : undefined} className="btn btn-primary h-10 px-4 text-sm sm:h-11" onClick={() => onMove({ kind: 'buy' })}>
                         {t('tabletop.town.buy')} <Money value={hereCell.price!} />
                       </motion.button>
                       <button type="button" className="btn h-10 bg-black/40 px-4 text-sm text-white backdrop-blur hover:bg-black/55 sm:h-11" onClick={() => onMove({ kind: 'skip' })}>
-                        {t('tabletop.town.pass')}
+                        {t('tabletop.town.toAuction')}
                       </button>
                     </>
                   )}
@@ -418,6 +461,11 @@ export function TownView({ state, names, avatars, mine, canMove, onMove }: Props
                     <motion.button initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} whileTap={{ scale: 0.94 }} type="button" className="btn btn-primary h-10 px-5 text-sm sm:h-11" onClick={() => onMove({ kind: 'end' })}>
                       {state.dice && state.dice[0] === state.dice[1] && state.doubles > 0 && !state.skip[me] ? t('tabletop.town.again') : t('tabletop.town.end')}
                     </motion.button>
+                  )}
+                  {state.phase !== 'buy' && settled && Array.from({ length: state.players }, (_, i) => i).some((i) => i !== me && !state.out[i]) && (tradeable(state, me).length > 0 || state.players > 1) && (
+                    <button type="button" className="btn h-10 bg-black/40 px-4 text-sm text-white backdrop-blur hover:bg-black/55 sm:h-11" onClick={() => setTrading(true)}>
+                      {t('tabletop.town.tradeButton')}
+                    </button>
                   )}
                   {canBuild.length > 0 && state.phase !== 'buy' && settled && (
                     <button type="button" className="btn h-10 bg-white/90 px-4 text-sm text-[#2a2540] hover:bg-white sm:h-11" onClick={() => setBuilding(true)}>
@@ -428,9 +476,11 @@ export function TownView({ state, names, avatars, mine, canMove, onMove }: Props
               )}
             </div>
 
+            {state.auction && settled && <AuctionPanel state={state} names={names} canMove={canMove} onMove={onMove} />}
+            {state.offer && settled && <OfferPanel state={state} names={names} canMove={canMove} onMove={onMove} />}
             {/* An event card, turned over in the middle. */}
             <AnimatePresence>
-              {card && settled && (
+              {card && settled && !state.auction && !state.offer && (
                 <motion.div
                   key={`card${feed!.moves}`}
                   initial={reduce ? { opacity: 0 } : { rotateY: 180, scale: 0.6, opacity: 0 }}
@@ -456,6 +506,8 @@ export function TownView({ state, names, avatars, mine, canMove, onMove }: Props
           )}
         </div>
       </div>
+
+      <TradeComposer key={trading ? 'open' : 'closed'} open={trading} onClose={() => setTrading(false)} state={state} names={names} onMove={onMove} />
 
       <CellSheet i={detail} state={state} names={names} canMove={canMove && !walking} onClose={() => setDetail(null)} onMove={onMove} />
 
@@ -491,7 +543,7 @@ export function TownView({ state, names, avatars, mine, canMove, onMove }: Props
   )
 }
 
-function Purse({ name, avatar, color, money, worth: total, out, active, delta, deltaKey, plots }: { name: string; avatar: ReactNode; color: string; money: number; worth: number; out: boolean; active: boolean; delta: number; deltaKey: number; plots: string[] }) {
+function Purse({ name, avatar, color, money, worth: total, out, active, delta, deltaKey, plots, children }: { name: string; avatar: ReactNode; color: string; money: number; worth: number; out: boolean; active: boolean; delta: number; deltaKey: number; plots: string[]; children?: ReactNode }) {
   const { t } = useTranslation()
   const shown = useCountUp(money)
   return (
@@ -528,11 +580,12 @@ function Purse({ name, avatar, color, money, worth: total, out, active, delta, d
           </motion.span>
         )}
       </AnimatePresence>
+      {children}
     </div>
   )
 }
 
-function Square({ i, cell, state, name, onOpen }: { i: number; cell: Cell; state: TownState; name: string; onOpen: () => void }) {
+function Square({ i, cell, state, name, square, onOpen }: { i: number; cell: Cell; state: TownState; name: string; square: string; onOpen: () => void }) {
   const { r, c, side } = spot(i)
   const owner = state.owner[i]!
   const group = cell.group !== undefined ? GROUPS[cell.group]! : null
@@ -551,7 +604,7 @@ function Square({ i, cell, state, name, onOpen }: { i: number; cell: Cell; state
       type="button"
       onClick={onOpen}
       className="group relative flex min-h-0 min-w-0 flex-col items-center justify-center overflow-hidden rounded-[3px] text-[#2a2540] transition-[filter] hover:brightness-105 focus-visible:z-10"
-      style={{ gridRow: r + 1, gridColumn: c + 1, background: corner ? cornerBg[cell.id] : '#fbf8f1' }}
+      style={{ gridRow: r + 1, gridColumn: c + 1, background: corner ? cornerBg[cell.id] : square }}
       aria-label={name}
     >
       {group && (
@@ -564,7 +617,24 @@ function Square({ i, cell, state, name, onOpen }: { i: number; cell: Cell; state
         />
       )}
       {/* The owner's colour: a ring round the square. */}
-      {owner >= 0 && <span className="pointer-events-none absolute inset-0 rounded-[3px]" style={{ boxShadow: `inset 0 0 0 2.5px ${TOWN_COLORS[owner]}` }} />}
+      {/* Bought: light stripes and a frame in the owner's colour, and their little flag in the corner. */}
+      {owner >= 0 && (
+        <>
+          <span
+            className="pointer-events-none absolute inset-0 rounded-[3px]"
+            style={{
+              background: `repeating-linear-gradient(135deg, color-mix(in oklab, ${TOWN_COLORS[owner]} 22%, transparent) 0 3px, transparent 3px 8px)`,
+              boxShadow: `inset 0 0 0 2.5px ${TOWN_COLORS[owner]}`,
+            }}
+          />
+          <svg viewBox="0 0 12 14" className="pointer-events-none absolute top-[3px] right-[3px] z-[2] h-[22%] max-h-4 w-auto drop-shadow-[0_1px_1px_rgb(0_0_0/0.35)]" aria-hidden="true">
+            <path d="M2 1 V13" stroke="#2a2540" strokeWidth="1.4" strokeLinecap="round" />
+            <path d="M2.5 1.5 H11 L9 4.5 L11 7.5 H2.5 Z" fill={TOWN_COLORS[owner]} stroke="#2a2540" strokeWidth="0.8" strokeLinejoin="round" />
+          </svg>
+        </>
+      )}
+      {/* Pledged to the bank: greyed and striped. */}
+      {state.mortgaged[i] && <span className="pointer-events-none absolute inset-0 z-[1] rounded-[3px] bg-[repeating-linear-gradient(135deg,rgb(40_37_64/0.28)_0_4px,transparent_4px_9px)] backdrop-grayscale" />}
       <span className={cx('relative flex flex-col items-center justify-center gap-[2px] px-[2px]', group && (band === 'top' ? 'pt-[22%]' : band === 'bottom' ? 'pb-[22%]' : band === 'left' ? 'pl-[22%]' : 'pr-[22%]'))}>
         {group && state.level[i]! > 0 ? (
           <Buildings level={state.level[i]!} color={group.color} />
@@ -611,60 +681,6 @@ function PawnAt({ at, player, players, pos, active }: { at: number; player: numb
         <Pawn color={TOWN_COLORS[player]!} active={active} />
       </motion.div>
     </motion.div>
-  )
-}
-
-/** The town in the middle of the board: a sunset sky, hills, little houses with lit windows. */
-function Skyline() {
-  return (
-    <svg viewBox="0 0 600 600" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 size-full" aria-hidden="true">
-      <defs>
-        <linearGradient id="town-sky" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#5b4bc4" />
-          <stop offset="0.45" stopColor="#c4669b" />
-          <stop offset="0.75" stopColor="#ffb27a" />
-        </linearGradient>
-        <radialGradient id="town-sun" cx="0.5" cy="0.5" r="0.5">
-          <stop offset="0" stopColor="#fff6d0" />
-          <stop offset="0.4" stopColor="#ffd98a" stopOpacity="0.8" />
-          <stop offset="1" stopColor="#ffd98a" stopOpacity="0" />
-        </radialGradient>
-        <linearGradient id="town-hill" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#4c9e5a" />
-          <stop offset="1" stopColor="#2c6b3c" />
-        </linearGradient>
-      </defs>
-      <rect width="600" height="600" fill="url(#town-sky)" />
-      <circle cx="430" cy="300" r="150" fill="url(#town-sun)" />
-      <circle cx="430" cy="300" r="46" fill="#fff6d0" opacity="0.9" />
-      <g fill="#fff" opacity="0.5">
-        <ellipse cx="140" cy="110" rx="70" ry="12" />
-        <ellipse cx="180" cy="98" rx="40" ry="10" />
-        <ellipse cx="470" cy="150" rx="60" ry="9" />
-      </g>
-      <path d="M0 400 Q150 340 300 380 T600 360 V600 H0Z" fill="#6aa86f" opacity="0.6" />
-      {[
-        [60, 380, 50, 90, '#f6e7d8', '#c98a5a'],
-        [120, 350, 60, 130, '#fff', '#4fb3d9'],
-        [190, 390, 46, 80, '#f6e7d8', '#e0679a'],
-        [250, 330, 70, 150, '#fff', '#8b7cf6'],
-        [330, 370, 54, 110, '#f6e7d8', '#e8a33d'],
-        [395, 395, 50, 80, '#fff', '#5cbf6a'],
-        [455, 345, 62, 130, '#f6e7d8', '#e2574c'],
-        [525, 385, 56, 90, '#fff', '#4fb3d9'],
-      ].map(([x, y, w, h, wall, roof], i) => (
-        <g key={i} opacity="0.95">
-          <rect x={x as number} y={y as number} width={w as number} height={h as number} fill={wall as string} />
-          <path d={`M${(x as number) - 6} ${y} L${(x as number) + (w as number) / 2} ${(y as number) - 30} L${(x as number) + (w as number) + 6} ${y}Z`} fill={roof as string} />
-          {Array.from({ length: Math.floor((h as number) / 30) }, (_, row) =>
-            [0, 1].map((col) => <rect key={`${row}-${col}`} x={(x as number) + 10 + col * ((w as number) - 28)} y={(y as number) + 14 + row * 28} width="8" height="11" rx="1.5" fill="#ffc94d" opacity={0.75 + ((row + col + i) % 3) * 0.1} />),
-          )}
-        </g>
-      ))}
-      <path d="M0 470 Q160 430 320 470 T600 455 V600 H0Z" fill="url(#town-hill)" />
-      <path d="M0 520 Q200 495 400 525 T600 515 V600 H0Z" fill="#245a32" />
-      <rect width="600" height="600" fill="#1a1238" opacity="0.18" />
-    </svg>
   )
 }
 
@@ -740,6 +756,21 @@ function CellSheet({ i, state, names, canMove, onClose, onMove }: { i: number | 
               {!ownsGroup(state, owner, cell.group!) && <p className="w-full text-xs text-muted">{t('tabletop.town.needQuarter', { count: groupCells(cell.group!).length })}</p>}
             </div>
           )}
+          {cell.price && owner === state.turn && canMove && !state.auction && !state.offer && state.phase !== 'buy' && (
+            <div className="flex flex-col gap-1.5 rounded-control border border-line p-3">
+              <p className="text-xs text-muted">{state.mortgaged[i] ? t('tabletop.town.pledged') : t('tabletop.town.pledgeHint')}</p>
+              {state.mortgaged[i] ? (
+                <button type="button" className="btn btn-secondary" disabled={!redeemable(state).includes(i)} onClick={() => onMove({ kind: 'redeem', cell: i })}>
+                  {t('tabletop.town.redeem')} <Money value={redeemOf(i)} />
+                </button>
+              ) : (
+                <button type="button" className="btn btn-secondary" disabled={!pledgeable(state).includes(i)} onClick={() => onMove({ kind: 'mortgage', cell: i })}>
+                  {t('tabletop.town.mortgage')} <Money value={pledgeOf(i)} />
+                </button>
+              )}
+            </div>
+          )}
+          {state.mortgaged[i] && owner !== state.turn && <p className="text-sm text-muted">{t('tabletop.town.pledged')}</p>}
         </div>
       )}
     </Modal>

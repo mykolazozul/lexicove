@@ -2,7 +2,8 @@
 // 28-square board of a little town, buy plots, take rent, and build on a whole quarter: a kiosk,
 // a café, a shop, then a mall. Taxes go into the town's money box, which whoever stops on the
 // Treasury takes. A traffic jam costs a turn. Whoever can't pay goes bankrupt; the last one left
-// wins (or, in a quick game, the richest after the set number of rounds).
+// wins (or, in a quick game, the richest after the set number of rounds). Players can trade plots
+// and money, put plots under the bank's pledge for cash, and a plot nobody buys goes to auction.
 //
 // Everything random (dice, the shuffled event cards) is decided by the one who moves; the state
 // that comes out is what everyone sees, so online play needs nothing more.
@@ -116,6 +117,16 @@ export type TownEvent =
   | { kind: 'skipped'; player: number }
   | { kind: 'freed'; player: number }
   | { kind: 'bankrupt'; player: number; to: number | null }
+  | { kind: 'mortgage'; player: number; cell: number; amount: number }
+  | { kind: 'redeem'; player: number; cell: number; amount: number }
+  | { kind: 'auction'; cell: number }
+  | { kind: 'bid'; player: number; amount: number }
+  | { kind: 'fold'; player: number }
+  | { kind: 'won'; player: number; cell: number; amount: number }
+  | { kind: 'unsold'; cell: number }
+  | { kind: 'offer'; player: number; to: number }
+  | { kind: 'accepted'; player: number; to: number }
+  | { kind: 'declined'; player: number; to: number }
 
 export type TownState = {
   variant: TownVariant
@@ -145,9 +156,42 @@ export type TownState = {
   moves: number
   winner: number | null
   reason: 'bankrupt' | 'richest' | null
+  /** Plots pledged to the bank: no rent, no building, until bought back. */
+  mortgaged: boolean[]
+  /** A plot nobody bought, going to the highest bid: who is still in, whose call it is. */
+  auction: Auction | null
+  /** A trade put to another player, waiting for their answer. */
+  offer: Offer | null
+  /** Each player's worth at the start of every round (and at the end), for the summary chart. */
+  history: number[][]
+  /** Rent each player has taken in, for the summary. */
+  earned: number[]
+  /** The round each player last put a trade to someone (bots offer once a round at most). */
+  offered: number[]
 }
 
-export type TownMove = { kind: 'roll'; dice?: [number, number] } | { kind: 'buy' } | { kind: 'skip' } | { kind: 'build'; cell: number } | { kind: 'sell'; cell: number } | { kind: 'end' }
+export type Auction = { cell: number; bid: number; leader: number; bidders: number[]; at: number }
+export type Deal = { cells: number[]; money: number }
+export type Offer = { from: number; to: number; give: Deal; get: Deal }
+/** A plot's pledge (half its price) and what it costs to take it back (a tenth more). */
+export const pledgeOf = (cell: number) => Math.floor(CELLS[cell]!.price! / 2)
+export const redeemOf = (cell: number) => Math.ceil((CELLS[cell]!.price! / 2) * 1.1)
+export const MIN_BID = 10
+
+export type TownMove =
+  | { kind: 'roll'; dice?: [number, number] }
+  | { kind: 'buy' }
+  | { kind: 'skip' }
+  | { kind: 'build'; cell: number }
+  | { kind: 'sell'; cell: number }
+  | { kind: 'mortgage'; cell: number }
+  | { kind: 'redeem'; cell: number }
+  | { kind: 'bid'; amount: number }
+  | { kind: 'fold' }
+  | { kind: 'offer'; to: number; give: Deal; get: Deal }
+  | { kind: 'accept' }
+  | { kind: 'decline' }
+  | { kind: 'end' }
 
 function shuffled(n: number, random: () => number): number[] {
   const out = Array.from({ length: n }, (_, i) => i)
@@ -182,7 +226,34 @@ export function newTown(variant: TownVariant, players: number, random: () => num
     moves: 0,
     winner: null,
     reason: null,
+    mortgaged: CELLS.map(() => false),
+    auction: null,
+    offer: null,
+    history: [new Array(n).fill(START_MONEY)],
+    earned: new Array(n).fill(0),
+    offered: new Array(n).fill(0),
   }
+}
+
+/** A game saved before trades, auctions and pledges came in: given their empty starting values. */
+export function townCompat(s: TownState): TownState {
+  if (s.mortgaged && s.history && s.earned && s.offered && s.auction !== undefined && s.offer !== undefined) return s
+  return {
+    ...s,
+    mortgaged: s.mortgaged ?? CELLS.map(() => false),
+    auction: s.auction ?? null,
+    offer: s.offer ?? null,
+    history: s.history ?? [new Array(s.players).fill(START_MONEY)],
+    earned: s.earned ?? new Array(s.players).fill(0),
+    offered: s.offered ?? new Array(s.players).fill(0),
+  }
+}
+
+/** Whose call it is now: the bidder in an auction, the one a trade is put to, or whose turn it is. */
+export function actorOf(s: TownState): number {
+  if (s.auction) return s.auction.bidders[s.auction.at]!
+  if (s.offer) return s.offer.to
+  return s.turn
 }
 
 /** The cells of a quarter. */
@@ -199,7 +270,7 @@ export function ownsGroup(s: TownState, player: number, group: number): boolean 
 export function rentOf(s: TownState, cell: number): number {
   const c = CELLS[cell]!
   const owner = s.owner[cell]!
-  if (owner < 0 || s.out[owner]) return 0
+  if (owner < 0 || s.out[owner] || s.mortgaged?.[cell]) return 0
   if (c.kind === 'station') {
     const count = CELLS.filter((x, i) => x.kind === 'station' && s.owner[i] === owner).length
     return count >= 2 ? 100 : 40
@@ -216,7 +287,7 @@ export function buildable(s: TownState, player = s.turn): number[] {
   if (s.phase !== 'act' && s.phase !== 'roll') return []
   return CELLS.flatMap((c, i) => {
     if (c.kind !== 'plot' || s.owner[i] !== player || s.level[i]! >= MAX_LEVEL) return []
-    if (!ownsGroup(s, player, c.group!)) return []
+    if (!ownsGroup(s, player, c.group!) || groupCells(c.group!).some((j) => s.mortgaged?.[j])) return []
     const lowest = Math.min(...groupCells(c.group!).map((j) => s.level[j]!))
     if (s.level[i]! > lowest) return []
     return s.money[player]! >= c.build! ? [i] : []
@@ -238,8 +309,38 @@ export function worth(s: TownState, player: number): number {
   return CELLS.reduce((sum, c, i) => (s.owner[i] === player ? sum + (c.price ?? 0) + s.level[i]! * (c.build ?? 0) : sum), s.money[player]!)
 }
 
+/** Plots a player can pledge (nothing built in their quarter) or buy back. */
+export function pledgeable(s: TownState, player = s.turn): number[] {
+  return CELLS.flatMap((c, i) => {
+    if (s.owner[i] !== player || s.mortgaged?.[i] || !c.price) return []
+    if (c.kind === 'plot' && groupCells(c.group!).some((j) => s.level[j]! > 0)) return []
+    return [i]
+  })
+}
+export function redeemable(s: TownState, player = s.turn): number[] {
+  return CELLS.flatMap((_, i) => (s.owner[i] === player && s.mortgaged?.[i] && s.money[player]! >= redeemOf(i) ? [i] : []))
+}
+/** Plots that can change hands in a trade: nothing built in their quarter. */
+export function tradeable(s: TownState, player: number): number[] {
+  return CELLS.flatMap((c, i) => {
+    if (s.owner[i] !== player || !c.price) return []
+    if (c.kind === 'plot' && groupCells(c.group!).some((j) => s.level[j]! > 0)) return []
+    return [i]
+  })
+}
+function dealOk(s: TownState, player: number, deal: Deal): boolean {
+  const own = tradeable(s, player)
+  return deal.money >= 0 && deal.money <= s.money[player]! && deal.cells.every((c) => own.includes(c)) && new Set(deal.cells).size === deal.cells.length
+}
+
 export function legalTown(s: TownState): TownMove[] {
   if (s.winner !== null) return []
+  if (s.auction) {
+    const me = actorOf(s)
+    const raise = s.auction.bid + MIN_BID
+    return [...(s.money[me]! >= raise ? [{ kind: 'bid' as const, amount: raise }] : []), { kind: 'fold' }]
+  }
+  if (s.offer) return [{ kind: 'accept' }, { kind: 'decline' }]
   if (s.phase === 'roll') return [{ kind: 'roll' }, ...buildable(s).map((cell) => ({ kind: 'build' as const, cell })), ...sellable(s).map((cell) => ({ kind: 'sell' as const, cell }))]
   if (s.phase === 'buy') return [{ kind: 'buy' }, { kind: 'skip' }]
   return [{ kind: 'end' }, ...buildable(s).map((cell) => ({ kind: 'build' as const, cell })), ...sellable(s).map((cell) => ({ kind: 'sell' as const, cell }))]
@@ -260,6 +361,15 @@ function charge(s: TownState, player: number, amount: number, to: number | null,
       }
     }
   }
+  // Still short: plots go under the bank's pledge, the cheapest first.
+  if (s.money[player]! < amount) {
+    for (const cell of pledgeable(s, player).sort((a, b) => CELLS[a]!.price! - CELLS[b]!.price!)) {
+      if (s.money[player]! >= amount) break
+      s.mortgaged[cell] = true
+      s.money[player] = s.money[player]! + pledgeOf(cell)
+      ev.push({ kind: 'mortgage', player, cell, amount: pledgeOf(cell) })
+    }
+  }
   if (s.money[player]! >= amount) {
     s.money[player] = s.money[player]! - amount
     if (to === null) s.pot += amount
@@ -276,6 +386,7 @@ function charge(s: TownState, player: number, amount: number, to: number | null,
     if (s.owner[i] === player) {
       s.owner[i] = -1
       s.level[i] = 0
+      s.mortgaged[i] = false
     }
   }
   ev.push({ kind: 'bankrupt', player, to })
@@ -313,14 +424,17 @@ function land(s: TownState, player: number, ev: TownEvent[], depth = 0) {
   if (c.kind === 'plot' || c.kind === 'station') {
     const owner = s.owner[cell]!
     if (owner < 0) {
-      s.phase = s.money[player]! >= c.price! ? 'buy' : 'act'
+      s.phase = 'buy'
       return
     }
     if (owner !== player) {
       const rent = rentOf(s, cell)
       if (rent > 0) {
-        ev.push({ kind: 'rent', player, to: owner, cell, amount: Math.min(rent, Math.max(0, s.money[player]!)) })
+        const before = s.money[owner]!
         charge(s, player, rent, owner, ev)
+        const paid = s.money[owner]! - before
+        s.earned[owner] = s.earned[owner]! + paid
+        ev.splice(ev.length, 0, { kind: 'rent', player, to: owner, cell, amount: paid })
       }
     }
   } else if (c.kind === 'tax') {
@@ -400,7 +514,18 @@ function nearestStation(from: number): number {
   return from
 }
 
+function nextRound(s: TownState) {
+  s.round += 1
+  s.history = [...s.history, Array.from({ length: s.players }, (_, p) => worth(s, p))]
+}
+
 function finish(s: TownState) {
+  const before = s.winner
+  finishInner(s)
+  if (before === null && s.winner !== null) s.history = [...s.history, Array.from({ length: s.players }, (_, p) => worth(s, p))]
+}
+
+function finishInner(s: TownState) {
   const alive = s.out.flatMap((o, i) => (o ? [] : [i]))
   if (alive.length === 1) {
     s.winner = alive[0]!
@@ -411,10 +536,34 @@ function finish(s: TownState) {
   }
 }
 
-export function playTown(prev: TownState, move: TownMove, random: () => number = Math.random): TownState {
+/** Moves an auction on: to the next bidder still in, or ends it when nobody else is left. */
+function stepAuction(s: TownState, ev: TownEvent[], folded = false) {
+  const a = s.auction!
+  const others = a.bidders.filter((b) => b !== a.leader)
+  if (others.length === 0 || a.bidders.length === 0) {
+    // Sold to the highest bid, or nobody wanted it.
+    if (a.leader >= 0) {
+      s.money[a.leader] = s.money[a.leader]! - a.bid
+      s.owner[a.cell] = a.leader
+      ev.push({ kind: 'won', player: a.leader, cell: a.cell, amount: a.bid })
+    } else ev.push({ kind: 'unsold', cell: a.cell })
+    s.auction = null
+    return
+  }
+  let at = folded ? a.at % a.bidders.length : (a.at + 1) % a.bidders.length
+  // The leader isn't asked to outbid themselves.
+  if (a.bidders[at] === a.leader) at = (at + 1) % a.bidders.length
+  s.auction = { ...a, at }
+}
+
+export function playTown(saved: TownState, move: TownMove, random: () => number = Math.random): TownState {
+  const prev = townCompat(saved)
   if (prev.winner !== null) throw new Error('over')
-  const s: TownState = { ...prev, pos: [...prev.pos], money: [...prev.money], owner: [...prev.owner], level: [...prev.level], out: [...prev.out], skip: [...prev.skip], passes: [...prev.passes], events: [], moves: prev.moves + 1 }
+  const s: TownState = { ...prev, pos: [...prev.pos], money: [...prev.money], owner: [...prev.owner], level: [...prev.level], out: [...prev.out], skip: [...prev.skip], passes: [...prev.passes], mortgaged: [...prev.mortgaged], earned: [...prev.earned], offered: [...(prev.offered ?? new Array(prev.players).fill(0))], events: [], moves: prev.moves + 1 }
   const p = s.turn
+  const actor = actorOf(prev)
+  // An auction or a trade waiting for an answer: only that answer will do.
+  if ((s.auction && move.kind !== 'bid' && move.kind !== 'fold') || (s.offer && move.kind !== 'accept' && move.kind !== 'decline')) throw new Error('illegal')
   const ev = s.events
   switch (move.kind) {
     case 'roll': {
@@ -458,6 +607,77 @@ export function playTown(prev: TownState, move: TownMove, random: () => number =
     case 'skip': {
       if (s.phase !== 'buy') throw new Error('illegal')
       s.phase = 'act'
+      // Nobody bought it here: it goes to auction among everyone still in the game.
+      const cell = s.pos[p]!
+      const bidders = Array.from({ length: s.players }, (_, k) => (p + 1 + k) % s.players).filter((k) => !s.out[k] && s.money[k]! >= MIN_BID)
+      if (bidders.length) {
+        s.auction = { cell, bid: 0, leader: -1, bidders, at: 0 }
+        ev.push({ kind: 'auction', cell })
+      }
+      break
+    }
+    case 'bid': {
+      const a = s.auction
+      if (!a || move.amount < a.bid + MIN_BID || move.amount > s.money[actor]!) throw new Error('illegal')
+      s.auction = { ...a, bid: move.amount, leader: actor }
+      ev.push({ kind: 'bid', player: actor, amount: move.amount })
+      stepAuction(s, ev)
+      break
+    }
+    case 'fold': {
+      const a = s.auction
+      if (!a) throw new Error('illegal')
+      const bidders = a.bidders.filter((b) => b !== actor)
+      ev.push({ kind: 'fold', player: actor })
+      // The bidder after the one who left is now at the same place in the list.
+      s.auction = { ...a, bidders, at: a.at >= bidders.length ? 0 : a.at }
+      stepAuction(s, ev, true)
+      break
+    }
+    case 'mortgage': {
+      if (s.phase === 'buy' || !pledgeable(s, p).includes(move.cell)) throw new Error('illegal')
+      s.mortgaged[move.cell] = true
+      s.money[p] = s.money[p]! + pledgeOf(move.cell)
+      ev.push({ kind: 'mortgage', player: p, cell: move.cell, amount: pledgeOf(move.cell) })
+      break
+    }
+    case 'redeem': {
+      if (s.phase === 'buy' || !redeemable(s, p).includes(move.cell)) throw new Error('illegal')
+      s.mortgaged[move.cell] = false
+      s.money[p] = s.money[p]! - redeemOf(move.cell)
+      ev.push({ kind: 'redeem', player: p, cell: move.cell, amount: redeemOf(move.cell) })
+      break
+    }
+    case 'offer': {
+      if (s.phase === 'buy' || move.to === p || s.out[move.to] || move.to < 0 || move.to >= s.players) throw new Error('illegal')
+      if (!dealOk(s, p, move.give) || !dealOk(s, move.to, move.get)) throw new Error('illegal')
+      if (!move.give.cells.length && !move.get.cells.length) throw new Error('illegal')
+      s.offer = { from: p, to: move.to, give: move.give, get: move.get }
+      s.offered[p] = s.round
+      ev.push({ kind: 'offer', player: p, to: move.to })
+      break
+    }
+    case 'accept': {
+      const o = s.offer
+      if (!o) throw new Error('illegal')
+      if (!dealOk(s, o.from, o.give) || !dealOk(s, o.to, o.get)) {
+        s.offer = null
+        ev.push({ kind: 'declined', player: o.to, to: o.from })
+        break
+      }
+      for (const c of o.give.cells) s.owner[c] = o.to
+      for (const c of o.get.cells) s.owner[c] = o.from
+      s.money[o.from] = s.money[o.from]! - o.give.money + o.get.money
+      s.money[o.to] = s.money[o.to]! + o.give.money - o.get.money
+      s.offer = null
+      ev.push({ kind: 'accepted', player: o.to, to: o.from })
+      break
+    }
+    case 'decline': {
+      const o = s.offer
+      if (!o) throw new Error('illegal')
+      s.offer = null
+      ev.push({ kind: 'declined', player: o.to, to: o.from })
       break
     }
     case 'build': {
@@ -487,7 +707,7 @@ export function playTown(prev: TownState, move: TownMove, random: () => number =
       let next = p
       do {
         next = (next + 1) % s.players
-        if (next === 0) s.round += 1
+        if (next === 0) nextRound(s)
       } while (s.out[next] && next !== p)
       s.turn = next
       break
@@ -502,7 +722,7 @@ export function playTown(prev: TownState, move: TownMove, random: () => number =
     let next = p
     do {
       next = (next + 1) % s.players
-      if (next === 0) s.round += 1
+      if (next === 0) nextRound(s)
     } while (s.out[next])
     s.turn = next
     finish(s)
@@ -510,17 +730,55 @@ export function playTown(prev: TownState, move: TownMove, random: () => number =
   return s
 }
 
+/** How much a set of plots is worth to a player: a plot that completes their quarter counts for more. */
+function dealValue(s: TownState, player: number, cells: number[], gaining: boolean): number {
+  return cells.reduce((sum, cell) => {
+    const c = CELLS[cell]!
+    let v = c.price!
+    if (c.kind === 'plot') {
+      const rest = groupCells(c.group!).filter((i) => !cells.includes(i))
+      const whole = rest.every((i) => s.owner[i] === player)
+      if (gaining && whole) v *= 2.2
+      if (!gaining && rest.every((i) => s.owner[i] === s.offer?.from || cells.includes(i))) v *= 1.6
+    }
+    return sum + v
+  }, 0)
+}
+
 /**
  * The bot: buys while it keeps a cushion of money (a bigger one the stronger it is, and it buys a
- * quarter's last plot whatever it costs), builds evenly on whole quarters, ends its turn.
+ * quarter's last plot whatever it costs), bids up to what a plot is worth to it, weighs trades
+ * (and offers one for the last plot of a quarter), builds evenly on whole quarters, buys back
+ * pledged plots when it's rich, ends its turn.
  */
-export function townBotMove(s: TownState, level: TownLevel, random: () => number = Math.random): TownMove {
-  const p = s.turn
+export function townBotMove(saved: TownState, level: TownLevel, random: () => number = Math.random): TownMove {
+  const s = townCompat(saved)
   const cushion = level === 'hard' ? 150 : level === 'normal' ? 250 : 350
+  if (s.auction) {
+    const me = actorOf(s)
+    const a = s.auction
+    const c = CELLS[a.cell]!
+    const completes = c.kind === 'plot' && groupCells(c.group!).every((i) => i === a.cell || s.owner[i] === me)
+    const limit = Math.min(s.money[me]! - Math.floor(cushion / 2), Math.round(c.price! * (completes ? 1.6 : 1) * (level === 'easy' ? 0.75 : level === 'normal' ? 0.95 : 1.1)))
+    // Big steps while far from its limit, small ones near it: auctions don't drag.
+    const next = a.bid + Math.max(MIN_BID, Math.round(((limit - a.bid) * 0.4) / 10) * 10)
+    if (next <= limit && !(level === 'easy' && random() < 0.25)) return { kind: 'bid', amount: next }
+    return { kind: 'fold' }
+  }
+  if (s.offer) {
+    const me = s.offer.to
+    const o = s.offer
+    const gain = dealValue(s, me, o.give.cells, true) + o.give.money
+    const loss = dealValue(s, me, o.get.cells, false) + o.get.money
+    const need = level === 'hard' ? 60 : level === 'normal' ? 20 : -30
+    return gain - loss >= need && s.money[me]! - o.get.money >= 0 ? { kind: 'accept' } : { kind: 'decline' }
+  }
+  const p = s.turn
   if (s.phase === 'buy') {
     const cell = s.pos[p]!
     const c = CELLS[cell]!
     const left = s.money[p]! - c.price!
+    if (left < 0) return { kind: 'skip' }
     if (level === 'easy' && random() < 0.3) return { kind: 'skip' }
     const completes = c.kind === 'plot' && groupCells(c.group!).every((i) => i === cell || s.owner[i] === p)
     // A quarter someone else nearly has: worth blocking.
@@ -528,6 +786,23 @@ export function townBotMove(s: TownState, level: TownLevel, random: () => number
     return left >= cushion || (completes && left >= 0) || (blocks && left >= 60) ? { kind: 'buy' } : { kind: 'skip' }
   }
   if (s.phase === 'act' || s.phase === 'roll') {
+    // Rich again: take pledged plots back.
+    const back = redeemable(s, p).filter((i) => s.money[p]! - redeemOf(i) >= cushion + 300)
+    if (back.length) return { kind: 'redeem', cell: back[0]! }
+    // One plot short of a quarter: offer its owner a good price, once a round.
+    if (level !== 'easy' && s.phase === 'roll' && (s.offered?.[p] ?? 0) < s.round) {
+      for (let g = 0; g < GROUPS.length; g++) {
+        const cells = groupCells(g)
+        const missing = cells.filter((i) => s.owner[i] !== p)
+        if (missing.length !== 1 || cells.filter((i) => s.owner[i] === p).length < 1) continue
+        const cell = missing[0]!
+        const holder = s.owner[cell]!
+        if (holder < 0 || s.out[holder] || !tradeable(s, holder).includes(cell)) continue
+        const price = Math.ceil((CELLS[cell]!.price! * (level === 'hard' ? 1.5 : 1.7)) / 10) * 10
+        if (s.money[p]! - price < cushion) continue
+        return { kind: 'offer', to: holder, give: { cells: [], money: price }, get: { cells: [cell], money: 0 } }
+      }
+    }
     const can = buildable(s, p).filter((i) => s.money[p]! - CELLS[i]!.build! >= cushion + (level === 'easy' ? 200 : 0))
     if (can.length && (level !== 'easy' || random() < 0.5)) {
       // The dearest quarter first: it earns the most.

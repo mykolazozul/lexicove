@@ -4,6 +4,7 @@
 
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
+import type { TownTheme } from '../../components/board/TownThemes'
 import { useSettings } from '../../stores/settings'
 
 /**
@@ -114,6 +115,8 @@ type Look = {
   coords: boolean
   /** The bots say a word now and then. */
   botTalk: boolean
+  /** Town's look (TownThemes). */
+  town: TownTheme
   paper: Paper
   marks: Marks
   sea: Sea
@@ -122,7 +125,7 @@ type Look = {
 
 export const useBoardLook = create<Look>()(
   persist(
-    (set) => ({ board: 'wood', chessSet: 'staunton', discs: 'classic', tiles: 'ivory', table: 'felt', hints: true, coords: true, botTalk: true, paper: 'notebook', marks: 'classic', sea: 'ocean', set: (look) => set(look) }),
+    (set) => ({ board: 'wood', chessSet: 'staunton', discs: 'classic', tiles: 'ivory', table: 'felt', hints: true, coords: true, botTalk: true, town: 'sunset', paper: 'notebook', marks: 'classic', sea: 'ocean', set: (look) => set(look) }),
     { name: 'lexicove-board-look' },
   ),
 )

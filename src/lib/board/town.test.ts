@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { CELLS, SALARY, START_MONEY, buildable, legalTown, newTown, playTown, rentOf, townBotMove, worth, type TownState } from './town'
+import { CELLS, SALARY, START_MONEY, actorOf, buildable, legalTown, newTown, playTown, rentOf, townBotMove, worth, type TownState } from './town'
 
 const seq = (values: number[]) => {
   let i = 0
@@ -103,5 +103,78 @@ describe('town', () => {
       for (let i = 0; i < 4000 && q.winner === null; i++) q = playTown(q, townBotMove(q, level, random), random)
       expect(q.winner).not.toBeNull()
     }
+  })
+})
+
+describe('town: auctions, trades, pledges', () => {
+  it('sends a plot nobody buys to auction and sells it to the highest bid', () => {
+    let s = newTown('townClassic', 3)
+    s = playTown(s, { kind: 'roll', dice: [1, 2] })
+    s = playTown(s, { kind: 'skip' })
+    expect(s.auction?.cell).toBe(3)
+    expect(actorOf(s)).toBe(1)
+    s = playTown(s, { kind: 'bid', amount: 20 })
+    expect(actorOf(s)).toBe(2)
+    s = playTown(s, { kind: 'bid', amount: 40 })
+    expect(actorOf(s)).toBe(0)
+    s = playTown(s, { kind: 'fold' })
+    expect(actorOf(s)).toBe(1)
+    s = playTown(s, { kind: 'fold' })
+    expect(s.auction).toBeNull()
+    expect(s.owner[3]).toBe(2)
+    expect(s.money[2]).toBe(START_MONEY - 40)
+    expect(s.turn).toBe(0)
+  })
+
+  it('leaves a plot unsold when everyone passes', () => {
+    let s = newTown('townClassic', 2)
+    s = playTown(s, { kind: 'roll', dice: [1, 2] })
+    s = playTown(s, { kind: 'skip' })
+    s = playTown(s, { kind: 'fold' })
+    s = playTown(s, { kind: 'fold' })
+    expect(s.auction).toBeNull()
+    expect(s.owner[3]).toBe(-1)
+  })
+
+  it('trades plots and money when the other side accepts', () => {
+    let s = newTown('townClassic', 2)
+    s = { ...s, owner: s.owner.map((o, i) => (i === 1 ? 0 : i === 3 ? 1 : o)) }
+    s = playTown(s, { kind: 'offer', to: 1, give: { cells: [], money: 150 }, get: { cells: [3], money: 0 } })
+    expect(actorOf(s)).toBe(1)
+    expect(legalTown(s)).toEqual([{ kind: 'accept' }, { kind: 'decline' }])
+    s = playTown(s, { kind: 'accept' })
+    expect(s.owner[3]).toBe(0)
+    expect(s.money).toEqual([START_MONEY - 150, START_MONEY + 150])
+    expect(actorOf(s)).toBe(0)
+  })
+
+  it('pledges a plot for half its price: no rent until bought back', () => {
+    let s = newTown('townClassic', 2)
+    s = { ...s, owner: s.owner.map((o, i) => (i === 3 ? 0 : o)) }
+    s = playTown(s, { kind: 'mortgage', cell: 3 })
+    expect(s.money[0]).toBe(START_MONEY + 40)
+    expect(rentOf(s, 3)).toBe(0)
+    s = playTown(s, { kind: 'redeem', cell: 3 })
+    expect(s.mortgaged[3]).toBe(false)
+    expect(s.money[0]).toBe(START_MONEY + 40 - 44)
+  })
+
+  it('pledges plots instead of going bankrupt when it can', () => {
+    let s = newTown('townClassic', 2)
+    s = { ...s, owner: s.owner.map((o, i) => (i === 27 ? 0 : i === 26 ? 1 : o)), money: [START_MONEY, 30], turn: 1, pos: [0, 24] }
+    s = playTown(s, { kind: 'roll', dice: [1, 2] })
+    expect(s.out[1]).toBe(false)
+    expect(s.mortgaged[26]).toBe(true)
+  })
+
+  it('keeps every player worth round by round', () => {
+    let s = newTown('townClassic', 2)
+    s = playTown(s, { kind: 'roll', dice: [1, 2] })
+    s = playTown(s, { kind: 'buy' })
+    s = playTown(s, { kind: 'end' })
+    s = playTown(s, { kind: 'roll', dice: [1, 3] })
+    s = playTown(s, { kind: 'end' })
+    expect(s.history.length).toBe(2)
+    expect(s.history[1]![0]).toBe(START_MONEY)
   })
 })

@@ -4138,7 +4138,7 @@
       "townClassic": {
         "name": "Hasta el último",
         "short": "Jugad hasta que quede uno.",
-        "rules": "Tira dos dados y avanza. Una parcela libre se puede comprar; en la de otro pagas alquiler a su dueño. Un barrio entero de un color duplica el alquiler y permite construir: un quiosco, un café, una tienda, un centro comercial (de forma pareja). Cada vuelta por la Salida: un sueldo de 200. Los impuestos van a la Hucha; quien cae en ella se lo lleva todo. Un atasco te quita el siguiente turno, igual que un tercer doble seguido. Un doble da otra tirada. Correo y Feria son cartas de evento. ¿No puedes pagar? Los edificios se venden a mitad de precio; si no basta, quiebras. Gana el último que quede."
+        "rules": "Tira dos dados y avanza. Una parcela libre se puede comprar; en la de otro pagas alquiler a su dueño. Un barrio entero de un color duplica el alquiler y permite construir: un quiosco, un café, una tienda, un centro comercial (de forma pareja). Cada vuelta por la Salida: un sueldo de 200. Los impuestos van a la Hucha; quien cae en ella se lo lleva todo. Un atasco te quita el siguiente turno, igual que un tercer doble seguido. Un doble da otra tirada. Correo y Feria son cartas de evento. ¿No puedes pagar? Los edificios se venden a mitad de precio; si no basta, quiebras. Gana el último que quede. Una parcela que no compras sale a subasta para todos. Las parcelas se pueden intercambiar con otros jugadores (con dinero o sin él), y una parcela sin edificios se puede hipotecar al banco por la mitad de su precio y recuperar por algo más; una parcela hipotecada no cobra alquiler. Si falta dinero, el juego vende edificios e hipoteca parcelas por ti, y solo entonces quiebras."
       },
       "townQuick": {
         "name": "Partida rápida",
@@ -4296,7 +4296,17 @@
         "lagoon": "Laguna"
       },
       "botTalk": "Frases del bot",
-      "botTalkHint": "El bot dice algo de vez en cuando."
+      "botTalkHint": "El bot dice algo de vez en cuando.",
+      "townTheme": "Tema del pueblo",
+      "townThemes": {
+        "sunset": "Atardecer",
+        "spring": "Primavera",
+        "summer": "Verano",
+        "autumn": "Otoño",
+        "winter": "Invierno",
+        "night": "Noche",
+        "candy": "Caramelo"
+      }
     },
     "basics": {
       "chess": "Cómo se mueven las piezas: el rey una casilla en cualquier dirección; la dama cualquier distancia en línea recta o en diagonal; la torre en línea recta; el alfil en diagonal; el caballo en forma de L y salta sobre las piezas; el peón avanza una casilla (dos desde su inicio) y captura en diagonal. Toca una pieza para ver adónde puede ir.",
@@ -4524,9 +4534,47 @@
         "jam": "{{name}} se queda atascado",
         "skipped": "{{name}} espera en el atasco",
         "freed": "{{name}} pasa el atasco con un pase",
-        "bankrupt": "¡{{name}} está en quiebra!"
+        "bankrupt": "¡{{name}} está en quiebra!",
+        "mortgage": "{{name}} hipoteca «{{cell}}»: +{{amount}}",
+        "redeem": "{{name}} recupera «{{cell}}» por {{amount}}",
+        "auction": "«{{cell}}» sale a subasta",
+        "bid": "{{name}} puja {{amount}}",
+        "fold": "{{name}} pasa",
+        "won": "{{name}} gana la subasta: «{{cell}}» por {{amount}}",
+        "unsold": "Nadie compró «{{cell}}»",
+        "offer": "{{name}} propone un trato ({{to}})",
+        "accepted": "{{name}} acepta el trato",
+        "declined": "{{name}} lo rechaza"
       },
-      "offer": "«{{cell}}» está en venta. ¿La compras?"
+      "offer": "«{{cell}}» está en venta. ¿La compras?",
+      "auction": "Subasta",
+      "topBid": "Puja más alta",
+      "noBids": "Nadie ha pujado aún",
+      "fold": "Paso",
+      "thinksBid": "Puja {{name}}…",
+      "trade": "Intercambio",
+      "offers": "{{from}} propone un trato a {{to}}",
+      "gives": "{{name}} da",
+      "nothing": "nada",
+      "accept": "Aceptar",
+      "decline": "Rechazar",
+      "thinksTrade": "{{name}} lo piensa…",
+      "tradeTitle": "Proponer un intercambio",
+      "propose": "Proponer",
+      "with": "Con quién",
+      "youGive": "Tú das",
+      "youGet": "Recibes de {{name}}",
+      "noPlots": "No hay parcelas para cambiar (las que tienen edificios no se cambian).",
+      "tradeHint": "Las parcelas de un barrio con edificios no se cambian: vende antes los edificios.",
+      "earned": "alquiler {{amount}}",
+      "chart": "El patrimonio de cada uno, vuelta a vuelta",
+      "short": "No te llega el dinero",
+      "toAuction": "A subasta",
+      "tradeButton": "Cambiar",
+      "pledged": "Hipotecada: sin alquiler y sin construir.",
+      "pledgeHint": "Hipoteca: el banco paga la mitad del precio; recuperarla cuesta un poco más.",
+      "mortgage": "Hipotecar",
+      "redeem": "Recuperar"
     }
   },
   "guestGate": {

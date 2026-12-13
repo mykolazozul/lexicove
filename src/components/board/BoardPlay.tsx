@@ -28,7 +28,9 @@ import { BackgammonView } from './BackgammonView'
 import { BattleshipView } from './BattleshipView'
 import { BotAvatar } from './BotAvatar'
 import { TownView } from './TownView'
-import type { TownMove, TownState } from '../../lib/board/town'
+import { TownSummary } from './TownPanels'
+import { LOOKS as TOWN_LOOKS, TOWN_THEMES } from './TownThemes'
+import { townCompat, type TownMove, type TownState } from '../../lib/board/town'
 import { useBotTalk } from './useBotTalk'
 import { ChessPiece, Disc, DominoTile } from './Pieces'
 
@@ -335,7 +337,7 @@ export function BoardPlay({
       </div>
     )
   } else if (town)
-    board = <TownView state={session.g as TownState} names={seats.map((x) => x.name)} avatars={seats.map((_, i) => seatAvatar(i, 30))} mine={me} canMove={myTurn} onMove={(m: TownMove) => play(m)} />
+    board = <TownView state={session.g as TownState} names={seats.map((x) => x.name)} avatars={seats.map((_, i) => seatAvatar(i, 30))} mine={me} canMove={myTurn} onMove={(m: TownMove) => play(m)} talk={talkerSide >= 0 ? { player: talkerSide, node: bubble(true) } : undefined} />
   else
     board = (
       <div className="relative">
@@ -358,7 +360,7 @@ export function BoardPlay({
   const history = session.game === 'chess' ? (session.g as ChessState).history : []
 
   return (
-    <div ref={box} className={cx('mx-auto flex w-full max-w-6xl flex-col gap-4', full.on && FULLSCREEN_BOX)}>
+    <div ref={box} className={cx('mx-auto flex w-full max-w-6xl flex-col gap-4', full.on && [FULLSCREEN_BOX, '[&>*]:mx-auto [&>*]:w-full [&>*]:max-w-6xl [&>*:first-child]:mt-auto [&>*:last-child]:mb-auto'].join(' '))}>
       {/* On a phone: an arrow back, the game's name over its rules, and three round buttons. */}
       <div className="flex items-center gap-1 sm:gap-2">
         <Link
@@ -421,7 +423,7 @@ export function BoardPlay({
           )}
         >
           {top !== null && playerBar(top)}
-          {many && talkerSide >= 0 && <div className="relative mx-auto h-0 w-full max-w-md">{bubble(true)}</div>}
+          {domino && talkerSide >= 0 && <div className="relative mx-auto h-0 w-full max-w-md">{bubble(true)}</div>}
           {domino && session.clock && (
             <div className="flex flex-wrap justify-center gap-2">
               {session.sides.map((_, s) => (
@@ -448,7 +450,8 @@ export function BoardPlay({
                     transition={{ type: 'spring', stiffness: 380, damping: 26, delay: 0.25 }}
                     // Solid, not see-through, so it reads over any board; the frame says how it went.
                     className={cx(
-                      'flex w-full max-w-sm flex-col items-center gap-3 rounded-card border-2 bg-elevated px-6 py-7 text-center shadow-[0_20px_60px_rgb(0_0_0/0.6)]',
+                      'flex w-full flex-col items-center gap-3 rounded-card border-2 bg-elevated px-6 py-7 text-center shadow-[0_20px_60px_rgb(0_0_0/0.6)]',
+                      town ? 'max-w-md' : 'max-w-sm',
                       end.winners.length === 0 ? 'border-accent/60' : iLost ? 'border-line' : 'border-coin/70',
                     )}
                   >
@@ -469,6 +472,7 @@ export function BoardPlay({
                         ))}
                       </ul>
                     )}
+                    {town && <TownSummary state={townCompat(session.g as TownState)} names={seats.map((x) => x.name)} />}
                     <div className="mt-2 flex w-full flex-wrap justify-center gap-2">
                       {onAgain && (
                         <button type="button" className="btn btn-primary" onClick={onAgain}>
@@ -723,6 +727,33 @@ export function LookModal({ open, onClose, game }: { open: boolean; onClose: () 
             </div>
           </section>
         )}
+        {game === 'town' && (
+          <section>
+            <h3 className="mb-2 text-sm font-semibold">{t('tabletop.look.townTheme')}</h3>
+            <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+              {TOWN_THEMES.map((id) => {
+                const l = TOWN_LOOKS[id]
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    aria-pressed={(look.town ?? 'sunset') === id}
+                    onClick={() => look.set({ town: id })}
+                    className={cx('flex flex-col items-center gap-1 rounded-control border-2 p-1 text-xs', (look.town ?? 'sunset') === id ? 'border-accent' : 'border-transparent hover:border-line')}
+                  >
+                    <span className="relative block h-12 w-full overflow-hidden rounded-md" style={{ background: `linear-gradient(${l.sky[0]}, ${l.sky[1]} 55%, ${l.sky[2]})` }}>
+                      <span className="absolute top-1.5 right-2 size-3 rounded-full" style={{ background: l.sun, boxShadow: `0 0 8px ${l.sun}` }} />
+                      <span className="absolute inset-x-0 bottom-0 h-4 rounded-t-[50%]" style={{ background: l.hill[0] }} />
+                      <span className="absolute bottom-2 left-3 h-4 w-3" style={{ background: l.walls[0], boxShadow: `0 -4px 0 ${l.roofs[0]}` }} />
+                      <span className="absolute bottom-2 left-7 h-6 w-3" style={{ background: l.walls[1], boxShadow: `0 -4px 0 ${l.roofs[1]}` }} />
+                    </span>
+                    {t(`tabletop.look.townThemes.${id}`)}
+                  </button>
+                )
+              })}
+            </div>
+          </section>
+        )}
         {game === 'dominoes' && (
           <>
             <section>
@@ -771,7 +802,10 @@ export function LookModal({ open, onClose, game }: { open: boolean; onClose: () 
 
 /** How long a bot waits in Town: long enough for the pawn's walk and what happened to be seen. */
 function townPause(g: TownState): number {
+  // Bids and answers to a trade are quick.
+  if (g.events.length && g.events.every((e) => e.kind === 'bid' || e.kind === 'fold' || e.kind === 'auction' || e.kind === 'won' || e.kind === 'unsold' || e.kind === 'offer' || e.kind === 'declined' || e.kind === 'accepted')) return 750
   const steps = g.events.reduce((n, e) => (e.kind === 'move' && !e.jump ? n + Math.abs(e.steps) : n), 0)
   const card = g.events.some((e) => e.kind === 'card')
-  return (steps ? 900 + steps * 190 : 700) + (card ? 1600 : 0) + (g.events.some((e) => e.kind === 'rent' || e.kind === 'buy' || e.kind === 'build') ? 700 : 0)
+  const rolled = g.events.some((e) => e.kind === 'roll')
+  return (rolled ? 1250 : 500) + steps * 290 + 500 + (card ? 1600 : 0) + (g.events.some((e) => e.kind === 'rent' || e.kind === 'buy' || e.kind === 'build') ? 700 : 0)
 }

@@ -9,7 +9,7 @@ import { dominoBotMove, newDominoes, playDominoes, teamOf, type DominoMove, type
 import { newTtt, playTtt, tttBotMove, type TttState, type TttVariant } from './tictactoe'
 import { bgBotMove, newBackgammon, playBg, type BgMove, type BgState, type BgVariant } from './backgammon'
 import { newBattleship, playShips, randomFleet, shipsBotMove, type ShipMove, type ShipState, type ShipVariant } from './battleship'
-import { newTown, playTown, townBotMove, type TownMove, type TownState, type TownVariant } from './town'
+import { actorOf, newTown, playTown, townBotMove, type TownMove, type TownState, type TownVariant } from './town'
 
 export type BoardGame = 'chess' | 'checkers' | 'dominoes' | 'tictactoe' | 'backgammon' | 'battleship' | 'town'
 export const BOARD_GAMES: BoardGame[] = ['town', 'chess', 'checkers', 'backgammon', 'battleship', 'tictactoe', 'dominoes']
@@ -84,7 +84,8 @@ export function newSession(o: { game: BoardGame; variant: Variant; level: Level;
 /** The side whose turn it is. */
 export function sideToMove(s: Session): number {
   if (s.game === 'dominoes') return (s.g as DominoState).turn
-  if (s.game === 'town') return (s.g as TownState).turn
+  // Town: whoever must answer now (a bid, a trade) or whose turn it is.
+  if (s.game === 'town') return actorOf(s.g as TownState)
   if (s.game === 'tictactoe' || s.game === 'backgammon') return (s.g as TttState | BgState).turn
   if (s.game === 'battleship') {
     const b = s.g as ShipState

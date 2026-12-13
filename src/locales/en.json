@@ -4121,7 +4121,7 @@
       "townClassic": {
         "name": "To the last one",
         "short": "Play until only one is left.",
-        "rules": "Roll two dice and go round. A free plot can be bought; on someone else’s you pay them rent. A whole quarter of one colour doubles the rent and lets you build: a kiosk, a café, a shop, a mall (built evenly). Each time round past Start: a salary of 200. Taxes go into the Treasury; whoever stops on it takes it all. A traffic jam costs your next turn, and so does a third double in a row. A double gives another roll. Post and Fair are event cards. Can’t pay? Buildings sell for half price; if that’s not enough, you’re bankrupt. The last one standing wins."
+        "rules": "Roll two dice and go round. A free plot can be bought; on someone else’s you pay them rent. A whole quarter of one colour doubles the rent and lets you build: a kiosk, a café, a shop, a mall (built evenly). Each time round past Start: a salary of 200. Taxes go into the Treasury; whoever stops on it takes it all. A traffic jam costs your next turn, and so does a third double in a row. A double gives another roll. Post and Fair are event cards. Can’t pay? Buildings sell for half price; if that’s not enough, you’re bankrupt. The last one standing wins. A plot you don’t buy goes to auction for everyone. Plots can be traded with other players (with money or without), and a plot with nothing built can be pledged to the bank for half its price and bought back for a little more; a pledged plot earns no rent. When money runs short, the game sells buildings and pledges plots for you, and only then are you bankrupt."
       },
       "townQuick": {
         "name": "Quick game",
@@ -4277,7 +4277,17 @@
         "lagoon": "Lagoon"
       },
       "botTalk": "Bot chatter",
-      "botTalkHint": "The bot says something now and then."
+      "botTalkHint": "The bot says something now and then.",
+      "townTheme": "Town theme",
+      "townThemes": {
+        "sunset": "Sunset",
+        "spring": "Spring",
+        "summer": "Summer",
+        "autumn": "Autumn",
+        "winter": "Winter",
+        "night": "Night",
+        "candy": "Candy"
+      }
     },
     "basics": {
       "chess": "How the pieces move: the king one square any way; the queen any distance straight or diagonally; the rook straight; the bishop diagonally; the knight in an L, jumping over pieces; the pawn one square forward (two from its start) and takes diagonally. Tap a piece to see where it can go.",
@@ -4500,9 +4510,47 @@
         "jam": "{{name}} gets stuck in a jam",
         "skipped": "{{name}} waits in the jam",
         "freed": "{{name}} drives through the jam with a pass",
-        "bankrupt": "{{name}} is bankrupt!"
+        "bankrupt": "{{name}} is bankrupt!",
+        "mortgage": "{{name}} pledges “{{cell}}”: +{{amount}}",
+        "redeem": "{{name}} buys back “{{cell}}” for {{amount}}",
+        "auction": "“{{cell}}” goes to auction",
+        "bid": "{{name}} bids {{amount}}",
+        "fold": "{{name}} passes",
+        "won": "{{name}} wins the auction: “{{cell}}” for {{amount}}",
+        "unsold": "Nobody bought “{{cell}}”",
+        "offer": "{{name}} offers a deal ({{to}})",
+        "accepted": "{{name}} accepts the deal",
+        "declined": "{{name}} declines"
       },
-      "offer": "“{{cell}}” is for sale. Buy it?"
+      "offer": "“{{cell}}” is for sale. Buy it?",
+      "auction": "Auction",
+      "topBid": "Top bid",
+      "noBids": "No bids yet",
+      "fold": "Pass",
+      "thinksBid": "{{name}} is bidding…",
+      "trade": "Trade",
+      "offers": "{{from}} offers a deal to {{to}}",
+      "gives": "{{name}} gives",
+      "nothing": "nothing",
+      "accept": "Accept",
+      "decline": "Decline",
+      "thinksTrade": "{{name}} is thinking…",
+      "tradeTitle": "Propose a trade",
+      "propose": "Propose",
+      "with": "With whom",
+      "youGive": "You give",
+      "youGet": "You get from {{name}}",
+      "noPlots": "No plots to trade (plots with buildings can’t be traded).",
+      "tradeHint": "Plots in a quarter with buildings can’t be traded: sell the buildings first.",
+      "earned": "rent {{amount}}",
+      "chart": "Each player’s worth round by round",
+      "short": "Not enough money",
+      "toAuction": "To auction",
+      "tradeButton": "Trade",
+      "pledged": "Pledged to the bank: no rent, no building.",
+      "pledgeHint": "Pledge: the bank pays half the price; buying it back costs a little more.",
+      "mortgage": "Pledge",
+      "redeem": "Buy back"
     }
   },
   "guestGate": {
