@@ -4273,7 +4273,8 @@
         "sunk": "Hundido",
         "around": "Vacío junto a un hundido"
       }
-    }
+    },
+    "rematchAsked": "{{name}} quiere la revancha"
   },
   "guestGate": {
     "signIn": "Entrar",

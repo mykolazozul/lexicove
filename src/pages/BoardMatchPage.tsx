@@ -179,12 +179,27 @@ export function BoardMatchPage() {
     const s = match.state
     const again = newSession({ game: s.game, variant: s.variant, level: s.level, slots: s.slots, sides: s.sides, clock: s.clock ? { base: s.clock.base / 60_000, inc: s.clock.inc / 1000 } : null, pairs: (s.g as { pairs?: boolean }).pairs })
     await act(async () => {
-      const next = await matches.create(again, match.me, slotToMove(again))
+      // Pressed by both at once, or one after the other: the server gives everyone the same match.
+      const next = await matches.rematch(match.id, again, slotToMove(again))
       navigate(`/board/match/${next}`)
     })
   }
 
+  // The other player already asked for a rematch: say so, with a button to join it.
+  const asker = match.status === 'done' && match.rematch_by && match.rematch_by !== match.me ? match.players.find((p) => p.user.id === match.rematch_by)?.user : null
+
   return (
+    <>
+      {asker && (
+        <div role="status" className="glass ring-gradient fixed inset-x-4 bottom-24 z-40 mx-auto flex max-w-md items-center gap-3 rounded-card bg-elevated p-3 lg:right-6 lg:bottom-6 lg:left-auto lg:mx-0 lg:w-96">
+          <PersonAvatar user={asker} size={36} />
+          <p className="min-w-0 flex-1 text-sm font-semibold">{t('tabletop.rematchAsked', { name: asker.display_name })}</p>
+          <button type="button" className="btn btn-primary h-9 px-4 text-sm" disabled={busy} onClick={() => void rematch()}>
+            <Play className="size-4" />
+            {t('tabletop.join')}
+          </button>
+        </div>
+      )}
     <BoardPlay
       key={match.id}
       session={session}
@@ -209,5 +224,6 @@ export function BoardMatchPage() {
       remote={match.game === 'battleship' ? (move) => void seaMove(move) : undefined}
       myFleet={match.game === 'battleship' ? ((session.g as { fleets: Array<number[][] | null> }).fleets[mine.length ? (session.sides[0]!.includes(mine[0]!) ? 0 : 1) : 0] ?? fleet) : undefined}
     />
+    </>
   )
 }

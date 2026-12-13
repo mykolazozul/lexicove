@@ -24,6 +24,9 @@ export type Match = {
   now: string
   me: string
   players: BoardPlayer[]
+  /** The rematch of a finished game, once someone asked for it, and who did. */
+  rematch: string | null
+  rematch_by: string | null
 }
 export type BoardInvite = { id: string; game: BoardGame; variant: string; host: PublicCard; created_at: string }
 export type MyMatch = { id: string; game: BoardGame; variant: string; status: 'lobby' | 'playing'; updated_at: string; my_turn: boolean; others: PublicCard[] }
@@ -60,6 +63,8 @@ export const matches = {
   state: (id: string) => call<Match | null>('board_state', { p_match: id }),
   invites: () => call<BoardInvite[]>('board_invites'),
   mine: () => call<MyMatch[]>('board_mine'),
+  /** A rematch: the first to ask creates it, everyone after joins that same one (it then starts). */
+  rematch: (id: string, state: Session, next: number) => call<string>('board_rematch', { p_match: id, p_state: state, p_next: next }),
   /** Sea battle: my fleet goes to the server, and every shot is answered there. */
   seaPlace: (id: string, fleet: number[][]) => call<void>('sea_place', { p_match: id, p_fleet: fleet }),
   seaFire: (id: string, kind: 'fire' | 'radar' | 'double', cell: number | null) => call<string>('sea_fire', { p_match: id, p_kind: kind, p_cell: cell }),

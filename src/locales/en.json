@@ -4252,7 +4252,8 @@
         "sunk": "Sunk",
         "around": "Empty next to a sunk ship"
       }
-    }
+    },
+    "rematchAsked": "{{name}} wants a rematch"
   },
   "guestGate": {
     "signIn": "Sign in",
