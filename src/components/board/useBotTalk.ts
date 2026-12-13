@@ -39,7 +39,7 @@ function material(s: Session, side: number): number | null {
  * A bot's words during a game: a line now and then, in its character, at the moments that
  * matter (start, a take, a loss, a long think, the end). One bot speaks: the first one there.
  */
-export function useBotTalk(session: Session, end: End | null, talker: number | null, botId: string | undefined, myTurn: boolean) {
+export function useBotTalk(session: Session, end: End | null, talker: number | null, botId: string | undefined, myTurn: boolean, playerName?: string) {
   const { i18n } = useTranslation()
   const on = useBoardLook((l) => l.botTalk)
   const [talk, setTalk] = useState<{ text: string; key: number } | null>(null)
@@ -49,7 +49,8 @@ export function useBotTalk(session: Session, end: End | null, talker: number | n
 
   const say = (moment: Moment, chance = 1) => {
     if (!active || Math.random() > chance) return
-    setTalk({ text: botLine(persona.id, moment, i18n.language), key: Date.now() })
+    const text = botLine(persona.id, moment, i18n.language, Math.random, playerName)
+    if (text) setTalk({ text, key: Date.now() })
   }
 
   // The line fades after a few seconds.
@@ -80,6 +81,17 @@ export function useBotTalk(session: Session, end: End | null, talker: number | n
     }
     // A check in chess, a ship gone in sea battle: their own words, before anything else.
     // Castling (the bot's), a new draughts king (either side), a domino double (the bot's).
+    // Town: buying, rent either way, building, a jam, an auction won.
+    if (session.game === 'town') {
+      const ev = (session.g as TownState).events ?? []
+      const me = talkerSide
+      if (ev.some((e) => e.kind === 'won' && e.player === me)) return say('auctionWon', 0.8)
+      if (ev.some((e) => e.kind === 'buy' && e.player === me)) return say('buyPlot', 0.6)
+      if (ev.some((e) => e.kind === 'build' && e.player === me)) return say('built', 0.5)
+      if (ev.some((e) => e.kind === 'jam' && e.player === me)) return say('jammed', 0.8)
+      if (ev.some((e) => e.kind === 'rent' && e.to === me && e.amount > 0)) return say('gotRent', 0.7)
+      if (ev.some((e) => e.kind === 'rent' && e.player === me && e.amount > 0)) return say('paidRent', 0.6)
+    }
     // A pawn promoted, or taken en passant (onto the square the last double step jumped over).
     if (session.game === 'chess') {
       const g = session.g as ChessState

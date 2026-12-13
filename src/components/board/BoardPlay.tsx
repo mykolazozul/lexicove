@@ -115,7 +115,7 @@ export function BoardPlay({
   // A bot on the other side, if there is one (a bot teammate would be cheering the wrong way).
   const rivalBots = bots.filter((b) => !session.sides.some((m) => m.includes(b) && me.some((x) => m.includes(x))))
   const talker = me.length > 0 && (rivalBots[0] ?? bots[0]) !== undefined ? (rivalBots[0] ?? bots[0])! : null
-  const { talk, talkerSide } = useBotTalk(session, end, talker, talker !== null ? seats[talker]?.botId : undefined, myTurn)
+  const { talk, talkerSide } = useBotTalk(session, end, talker, talker !== null ? seats[talker]?.botId : undefined, myTurn, me.length === 1 ? seats[me[0]!]?.name : undefined)
   /** The bot's line in a bubble, under the bar at the top or over the one at the bottom. */
   const bubble = (below: boolean) => (
     <AnimatePresence>

@@ -1,4 +1,5 @@
 import type { BotPersona } from './bots'
+import { MORE, type TownMoment } from './botTalkMore'
 
 /**
  * What the bots say during a game, each in its own character, at the moments that matter: the
@@ -10,10 +11,10 @@ import type { BotPersona } from './bots'
  * Rex — cocky and competitive, but a good sport. Mila — kind, cheers the other player on.
  * Bolt — fast and loud, all energy.
  */
-export type Moment = 'start' | 'move' | 'capture' | 'ouch' | 'slow' | 'win' | 'loss' | 'draw' | 'check' | 'checked' | 'sink' | 'sunk' | 'castle' | 'crown' | 'crowned' | 'double' | 'passant' | 'passanted' | 'promote' | 'promoted'
+export type Moment = 'start' | 'move' | 'capture' | 'ouch' | 'slow' | 'win' | 'loss' | 'draw' | 'check' | 'checked' | 'sink' | 'sunk' | 'castle' | 'crown' | 'crowned' | 'double' | 'passant' | 'passanted' | 'promote' | 'promoted' | TownMoment
 type Line = readonly [uk: string, en: string, es: string]
 
-const TALK: Record<BotPersona['id'], Record<Moment, readonly Line[]>> = {
+const TALK: Record<BotPersona['id'], Partial<Record<Moment, readonly Line[]>>> = {
   pixel: {
     passant: [
       ['Взяття на проході! Я знаю це правило!', 'En passant! I know that rule!', '¡Captura al paso! ¡Me sé esa regla!'],
@@ -667,10 +668,15 @@ const TALK: Record<BotPersona['id'], Record<Moment, readonly Line[]>> = {
 }
 
 /** A line for this bot at this moment, in the reader's language. */
-export function botLine(persona: BotPersona['id'], moment: Moment, lang: string, random: () => number = Math.random): string {
-  const lines = TALK[persona][moment]
+export function botLine(persona: BotPersona['id'], moment: Moment, lang: string, random: () => number = Math.random, name?: string): string {
+  // The first lines and the newer ones together; lines that call the player by name only when
+  // there's a name to call.
+  const all = [...(TALK[persona][moment] ?? []), ...((MORE[persona] as Partial<Record<Moment, readonly Line[]>>)[moment] ?? [])]
+  const lines = name ? all : all.filter((l) => !l[0].includes('{{name}}'))
+  if (!lines.length) return ''
   const line = lines[Math.floor(random() * lines.length)]!
-  return lang.startsWith('uk') ? line[0] : lang.startsWith('es') ? line[2] : line[1]
+  const text = lang.startsWith('uk') ? line[0] : lang.startsWith('es') ? line[2] : line[1]
+  return name ? text.split('{{name}}').join(name) : text
 }
 
 /** Every line, for the tests. */
