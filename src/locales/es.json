@@ -342,7 +342,7 @@
       "none": "Esta vez sin premio: demasiado pronto tras la última partida o sin respuestas correctas."
     },
     "title": "Juegos",
-    "subtitle": "Diecinueve juegos de palabras de velocidad, escucha, lógica y memoria. Fija tus favoritos; los récords se guardan en tu cuenta.",
+    "subtitle": "Veinte juegos de palabras de velocidad, escucha, lógica y memoria. Fija tus favoritos; los récords se guardan en tu cuenta.",
     "cardTitle": "Juegos de palabras",
     "cardText": "Memoria, Wordle, un crucigrama, lluvia de palabras y más, con tus palabras o con las barajas iniciales.",
     "cardCta": "Jugar",
@@ -2824,7 +2824,7 @@
       },
       "board": {
         "title": "Juegos de mesa",
-        "text": "Pueblito (nuestro juego de comercio para 2–4 jugadores), ajedrez, damas, backgammon, batalla naval, tres en raya y dominó con varias reglas: contra el bot, dos en un dispositivo, con un amigo en línea o juntos contra el bot. Con reloj y temas."
+        "text": "Pueblito (nuestro juego de comercio para 2–4 jugadores), Camaleón (un juego de cartas), billar con física real, ajedrez, damas, backgammon, batalla naval, tres en raya y dominó con varias reglas: contra el bot, dos en un dispositivo, con un amigo en línea o juntos contra el bot. Con reloj y temas."
       },
       "vocab": {
         "title": "Vocabulario del libro",
@@ -2932,11 +2932,11 @@
       },
       "learn": {
         "title": "Repetición espaciada y juegos",
-        "text": "Lecciones cortas: tarjetas que se giran, tests, escritura, escucha y pronunciación en voz alta. Una palabra vuelve justo cuando empieza a olvidarse, y su tarjeta muestra la oración del libro donde la encontraste. Y 19 juegos de palabras, de Verdadero o falso al crucigrama y Arma la frase."
+        "text": "Lecciones cortas: tarjetas que se giran, tests, escritura, escucha y pronunciación en voz alta. Una palabra vuelve justo cuando empieza a olvidarse, y su tarjeta muestra la oración del libro donde la encontraste. Y 20 juegos de palabras, de Verdadero o falso al crucigrama y Arma la frase."
       },
       "play": {
         "title": "Rachas, ligas y duelos",
-        "text": "Meta diaria, racha, XP, monedas y logros. Amigos en línea y sus perfiles, ligas semanales, duelos 1 contra 1 y cualquier juego juntos: hasta 6 jugadores, para ganar o en equipo hacia una meta. Y además juegos de mesa con un amigo en línea: Pueblito, ajedrez, damas, backgammon, batalla naval, tres en raya y dominó. Avisos cuando te invitan a jugar o superan tu récord."
+        "text": "Meta diaria, racha, XP, monedas y logros. Amigos en línea y sus perfiles, ligas semanales, duelos 1 contra 1 y cualquier juego juntos: hasta 6 jugadores, para ganar o en equipo hacia una meta. Y además juegos de mesa con un amigo en línea: Pueblito, Camaleón, billar, ajedrez, damas, backgammon, batalla naval, tres en raya y dominó. Avisos cuando te invitan a jugar o superan tu récord."
       },
       "focus": {
         "title": "Como una app: en el móvil y en el ordenador",
@@ -4460,7 +4460,7 @@
     "leave": "Salir y rendirse",
     "hub": {
       "title": "Juegos de mesa",
-      "text": "Seis juegos clásicos: contra el bot, dos en un dispositivo o con amigos en línea.",
+      "text": "Nueve juegos, clásicos y propios: contra el bot, en un dispositivo o con amigos en línea.",
       "modes": "Formas de jugar",
       "play": "Jugar"
     },

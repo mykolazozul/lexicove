@@ -341,7 +341,7 @@
       "none": "No reward this time: too soon after the last game, or no right answers."
     },
     "title": "Games",
-    "subtitle": "Nineteen word games for speed, listening, logic and memory. Pin your favourites; best scores stay with your account.",
+    "subtitle": "Twenty word games for speed, listening, logic and memory. Pin your favourites; best scores stay with your account.",
     "cardTitle": "Word games",
     "cardText": "Memory, Wordle, a crossword, word rain and more, on your own words or the starter decks.",
     "cardCta": "Play",
@@ -2814,7 +2814,7 @@
       },
       "board": {
         "title": "Board games",
-        "text": "Town (our own trading game for 2–4 players), chess, draughts, backgammon, sea battle, noughts and crosses and dominoes with several rule sets: against the bot, two on one device, with a friend online, or together against the bot. With clocks and themes."
+        "text": "Town (our own trading game for 2–4 players), Chameleon (a card game), billiards with real physics, chess, draughts, backgammon, sea battle, noughts and crosses and dominoes with several rule sets: against the bot, two on one device, with a friend online, or together against the bot. With clocks and themes."
       },
       "vocab": {
         "title": "Book vocabulary",
@@ -2922,11 +2922,11 @@
       },
       "learn": {
         "title": "Spaced repetition and games",
-        "text": "Short lessons: flashcards that turn, quizzes, typing, listening and speaking aloud. A word comes back just as it starts to fade, and its card shows the sentence from the book you met it in. And 19 word games, from True or false to a crossword and Build the sentence."
+        "text": "Short lessons: flashcards that turn, quizzes, typing, listening and speaking aloud. A word comes back just as it starts to fade, and its card shows the sentence from the book you met it in. And 20 word games, from True or false to a crossword and Build the sentence."
       },
       "play": {
         "title": "Streaks, leagues and duels",
-        "text": "A daily goal, a streak flame, XP, coins and achievements. Friends shown online and their profiles, weekly leagues, 1-on-1 duels and any game together: up to 6 players, to win or as a team towards one goal. Plus board games with a friend online: Town, chess, draughts, backgammon, sea battle, noughts and crosses and dominoes. Alerts when you’re invited to play or your record is beaten."
+        "text": "A daily goal, a streak flame, XP, coins and achievements. Friends shown online and their profiles, weekly leagues, 1-on-1 duels and any game together: up to 6 players, to win or as a team towards one goal. Plus board games with a friend online: Town, Chameleon, billiards, chess, draughts, backgammon, sea battle, noughts and crosses and dominoes. Alerts when you’re invited to play or your record is beaten."
       },
       "focus": {
         "title": "Like an app: on your phone and computer",
@@ -4436,7 +4436,7 @@
     "leave": "Leave and resign",
     "hub": {
       "title": "Board games",
-      "text": "Six classic games: against the bot, two on one device or with friends online.",
+      "text": "Nine games, classics and our own: against the bot, on one device or with friends online.",
       "modes": "Ways to play",
       "play": "Play"
     },
