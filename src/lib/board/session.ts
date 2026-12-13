@@ -9,19 +9,22 @@ import { dominoBotMove, newDominoes, playDominoes, teamOf, type DominoMove, type
 import { newTtt, playTtt, tttBotMove, type TttState, type TttVariant } from './tictactoe'
 import { bgBotMove, newBackgammon, playBg, type BgMove, type BgState, type BgVariant } from './backgammon'
 import { newBattleship, playShips, randomFleet, shipsBotMove, type ShipMove, type ShipState, type ShipVariant } from './battleship'
+import { newTown, playTown, townBotMove, type TownMove, type TownState, type TownVariant } from './town'
 
-export type BoardGame = 'chess' | 'checkers' | 'dominoes' | 'tictactoe' | 'backgammon' | 'battleship'
-export const BOARD_GAMES: BoardGame[] = ['chess', 'checkers', 'backgammon', 'battleship', 'tictactoe', 'dominoes']
+export type BoardGame = 'chess' | 'checkers' | 'dominoes' | 'tictactoe' | 'backgammon' | 'battleship' | 'town'
+export const BOARD_GAMES: BoardGame[] = ['town', 'chess', 'checkers', 'backgammon', 'battleship', 'tictactoe', 'dominoes']
 export type Level = 'easy' | 'normal' | 'hard'
-export type Variant = ChessVariant | CheckersVariant | DominoVariant | TttVariant | BgVariant | ShipVariant
-export type AnyMove = ChessMove | CheckersMove | DominoMove | number | BgMove | ShipMove
-export type AnyState = ChessState | CheckersState | DominoState | TttState | BgState | ShipState
+export type Variant = ChessVariant | CheckersVariant | DominoVariant | TttVariant | BgVariant | ShipVariant | TownVariant
+export type AnyMove = ChessMove | CheckersMove | DominoMove | number | BgMove | ShipMove | TownMove
+export type AnyState = ChessState | CheckersState | DominoState | TttState | BgState | ShipState | TownState
 
 /** Games where co-op (two friends against the bot) and the clock make sense. */
-export const HAS_COOP: Record<BoardGame, boolean> = { chess: true, checkers: true, dominoes: true, tictactoe: true, backgammon: true, battleship: false }
-export const HAS_CLOCK: Record<BoardGame, boolean> = { chess: true, checkers: true, dominoes: true, tictactoe: true, backgammon: true, battleship: false }
+export const HAS_COOP: Record<BoardGame, boolean> = { chess: true, checkers: true, dominoes: true, tictactoe: true, backgammon: true, battleship: false, town: false }
+export const HAS_CLOCK: Record<BoardGame, boolean> = { chess: true, checkers: true, dominoes: true, tictactoe: true, backgammon: true, battleship: false, town: false }
 /** Games played by two sides with a colour to pick. */
-export const TWO_SIDES = (game: BoardGame) => game !== 'dominoes'
+export const TWO_SIDES = (game: BoardGame) => game !== 'dominoes' && game !== 'town'
+/** Games for two to four players, each on their own. */
+export const MANY_PLAYERS = (game: BoardGame) => game === 'dominoes' || game === 'town'
 
 export type Slot = { kind: 'me' | 'local' | 'bot' | 'user'; userId?: string }
 /** Time per side in ms, `inc` added after each move; `at` is when the current turn's time began. */
@@ -53,6 +56,7 @@ export const VARIANTS: Record<BoardGame, Variant[]> = {
   tictactoe: ['ttt3', 'ttt4', 'gomoku10', 'gomoku15', 'gomoku19', 'ultimate'],
   backgammon: ['short', 'long'],
   battleship: ['fleet', 'fleetSmall', 'fleetBonus'],
+  town: ['townClassic', 'townQuick'],
 }
 
 /** Time controls offered: none, or minutes per side with seconds added per move. */
@@ -70,7 +74,9 @@ export function newSession(o: { game: BoardGame; variant: Variant; level: Level;
             ? newBackgammon(o.variant as BgVariant)
             : o.game === 'battleship'
               ? newBattleship(o.variant as ShipVariant)
-              : newDominoes(o.variant as DominoVariant, o.slots.length, o.pairs)
+              : o.game === 'town'
+                ? newTown(o.variant as TownVariant, o.slots.length)
+                : newDominoes(o.variant as DominoVariant, o.slots.length, o.pairs)
   const clock = o.clock ? { base: o.clock.base * 60_000, inc: o.clock.inc * 1000, left: o.sides.map(() => o.clock!.base * 60_000), at: null } : null
   return { game: o.game, variant: o.variant, level: o.level, slots: o.slots, sides: o.sides, g, turns: 0, clock, end: null }
 }
@@ -78,6 +84,7 @@ export function newSession(o: { game: BoardGame; variant: Variant; level: Level;
 /** The side whose turn it is. */
 export function sideToMove(s: Session): number {
   if (s.game === 'dominoes') return (s.g as DominoState).turn
+  if (s.game === 'town') return (s.g as TownState).turn
   if (s.game === 'tictactoe' || s.game === 'backgammon') return (s.g as TttState | BgState).turn
   if (s.game === 'battleship') {
     const b = s.g as ShipState
@@ -90,7 +97,7 @@ export function sideToMove(s: Session): number {
 /** The slot whose turn it is: in co-op, the side's players take turns. */
 export function slotToMove(s: Session): number {
   const members = s.sides[sideToMove(s)]!
-  if (s.game === 'dominoes') return members[0]!
+  if (s.game === 'dominoes' || s.game === 'town') return members[0]!
   return members[Math.floor(s.turns / 2) % members.length]!
 }
 
@@ -113,6 +120,10 @@ function engineEnd(s: Session): End | null {
   if (s.game === 'battleship') {
     const g = s.g as ShipState
     return g.winner === null ? null : { winners: s.sides[g.winner]!, reason: 'fleetSunk' }
+  }
+  if (s.game === 'town') {
+    const g = s.g as TownState
+    return g.winner === null ? null : { winners: s.sides[g.winner]!, reason: g.reason === 'richest' ? 'richest' : 'lastStanding' }
   }
   if (s.game === 'chess') {
     const r = chessResult(s.g as ChessState)
@@ -150,6 +161,7 @@ export function apply(s: Session, move: AnyMove, now = Date.now()): Session {
   else if (s.game === 'tictactoe') g = playTtt(s.g as TttState, move as number)
   else if (s.game === 'backgammon') g = playBg(s.g as BgState, move as BgMove)
   else if (s.game === 'battleship') g = playShips(s.g as ShipState, move as ShipMove)
+  else if (s.game === 'town') g = playTown(s.g as TownState, move as TownMove)
   else g = playDominoes(s.g as DominoState, move as DominoMove)
   // A turn is over when the move hands it to the other side (a hit at sea or a drawn domino doesn't).
   const turn = sideToMove({ ...s, g }) !== side
@@ -184,6 +196,7 @@ export function botMove(s: Session): AnyMove {
     if (g.phase === 'place') return { kind: 'place', side: sideToMove(s) as 0 | 1, ships: randomFleet(g.variant) }
     return shipsBotMove(g, s.level)
   }
+  if (s.game === 'town') return townBotMove(s.g as TownState, s.level)
   return dominoBotMove(s.g as DominoState, s.level)
 }
 
@@ -192,14 +205,14 @@ export type Opponent = 'bot' | 'local' | 'friend' | 'coop'
 
 export function seatsFor(game: BoardGame, opponent: Opponent, o: { friends: string[]; players: number; pairs: boolean; me: string | null }): { slots: Slot[]; sides: number[][] } {
   const meSlot: Slot = { kind: 'me', userId: o.me ?? undefined }
-  if (game !== 'dominoes') {
+  if (!MANY_PLAYERS(game)) {
     if (opponent === 'bot') return { slots: [meSlot, { kind: 'bot' }], sides: [[0], [1]] }
     if (opponent === 'local') return { slots: [meSlot, { kind: 'local' }], sides: [[0], [1]] }
     if (opponent === 'friend') return { slots: [meSlot, { kind: 'user', userId: o.friends[0] }], sides: [[0], [1]] }
     // Co-op: me and a friend take turns on white against the bot.
     return { slots: [meSlot, { kind: 'user', userId: o.friends[0] }, { kind: 'bot' }], sides: [[0, 1], [2]] }
   }
-  const count = o.pairs ? 4 : Math.min(4, Math.max(2, o.players))
+  const count = o.pairs && game === 'dominoes' ? 4 : Math.min(4, Math.max(2, o.players))
   const slots: Slot[] = [meSlot]
   if (opponent === 'local') for (let i = 1; i < count; i++) slots.push({ kind: 'local' })
   else if (opponent === 'bot') for (let i = 1; i < count; i++) slots.push({ kind: 'bot' })

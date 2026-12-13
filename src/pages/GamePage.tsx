@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useState, type ComponentType } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useState, type ComponentType, useRef } from 'react'
 import { Link, Navigate, useParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { ArrowLeft, Loader2, Play, RotateCcw, Target, Trophy } from '../components/icons'
@@ -18,6 +18,7 @@ import { useTargetLang } from '../lib/target'
 import { useProfile } from '../stores/profile'
 import { gameReward, type GameReward } from '../lib/gameBests'
 import { PlayWithFriends } from '../components/games/PlayWithFriends'
+import { FULLSCREEN_BOX, FullscreenButton, useFullscreen } from '../components/Fullscreen'
 import { Emoji } from '../components/Emoji'
 
 /** Set before a game starts: its length for timed games, and the crossword's size. */
@@ -108,6 +109,9 @@ export function GameShell({ meta, embedded = false }: { meta: GameMeta; embedded
   const { t } = useTranslation()
   const { words, fromDeck, all } = useGameWords(meta)
   const record = useGames((s) => s.record)
+  // The game on the whole screen (tablets and computers).
+  const box = useRef<HTMLDivElement>(null)
+  const full = useFullscreen(box)
   const [phase, setPhase] = useState<'intro' | 'play' | 'over'>('intro')
   const [round, setRound] = useState(0)
   const viewer = useViewer()
@@ -158,7 +162,7 @@ export function GameShell({ meta, embedded = false }: { meta: GameMeta; embedded
   const silent = Boolean(meta.voice) && !voiceReady
 
   return (
-    <div className="flex w-full flex-col gap-5">
+    <div ref={box} className={cx('flex w-full flex-col gap-5', full.on && FULLSCREEN_BOX, full.on && '[&>*]:mx-auto [&>*]:w-full [&>*]:max-w-4xl')}>
       {!embedded && <div className="flex items-center gap-3">
         <Link to="/games" className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-fg">
           <ArrowLeft className="size-4" />
@@ -167,6 +171,7 @@ export function GameShell({ meta, embedded = false }: { meta: GameMeta; embedded
         <span className="ml-auto text-sm font-semibold">
           <Emoji e={meta.emoji} /> {t(`games.items.${meta.id}.name`)}
         </span>
+        <FullscreenButton on={full.on} onClick={full.toggle} />
       </div>}
 
       {phase === 'intro' && (

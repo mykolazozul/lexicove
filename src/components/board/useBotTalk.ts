@@ -9,6 +9,7 @@ import type { CheckersState } from '../../lib/board/checkers'
 import type { BgState } from '../../lib/board/backgammon'
 import type { ShipState } from '../../lib/board/battleship'
 import type { DominoState } from '../../lib/board/dominoes'
+import { worth, type TownState } from '../../lib/board/town'
 
 const VALUE: Record<string, number> = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 }
 
@@ -25,6 +26,8 @@ function material(s: Session, side: number): number | null {
       const g = s.g as ShipState
       return -g.shots[1 - side]!.filter((v) => v === 'h' || v === 's').length
     }
+    case 'town':
+      return worth(s.g as TownState, side)
     case 'dominoes':
       return -(s.g as DominoState).hands[s.sides[side]![0]!]!.length
     default:

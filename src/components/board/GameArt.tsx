@@ -9,6 +9,7 @@ const BACKGROUND: Record<BoardGame, string> = {
   tictactoe: '#fbfaf5',
   backgammon: 'linear-gradient(160deg, #8a5a36, #5f3c22)',
   battleship: 'linear-gradient(160deg, #4f8fd6, #24558f)',
+  town: 'linear-gradient(170deg, #ffd59a 0%, #ff9f6b 45%, #7b5cd6 100%)',
 }
 
 /** A small picture of each board game, for its card and its page. */
@@ -60,6 +61,28 @@ export function GameArt({ game, size = 'md' }: { game: BoardGame; size?: 'md' | 
           <rect x="22" y="42" width="56" height="16" rx="4" fill="#dbe7f5" />
           <path d="M64 24 L76 36 M76 24 L64 36" stroke="#ff6b6b" strokeWidth="5" strokeLinecap="round" />
           <circle cx="30" cy="78" r="4" fill="#ffffffaa" />
+        </svg>
+      )}
+      {game === 'town' && (
+        <svg viewBox="0 0 100 100" className="size-full">
+          <circle cx="72" cy="30" r="12" fill="#fff3c4" />
+          <path d="M0 70 Q25 58 50 66 T100 62 V100 H0Z" fill="#5cbf6a" />
+          <rect x="14" y="44" width="18" height="30" rx="2" fill="#fef3e2" />
+          <path d="M11 46 L23 34 L35 46Z" fill="#e2574c" />
+          <rect x="38" y="30" width="22" height="44" rx="2" fill="#ffffff" />
+          <path d="M36 32 L49 20 L62 32Z" fill="#4fb3d9" />
+          <rect x="66" y="48" width="20" height="26" rx="2" fill="#fef3e2" />
+          <path d="M63 50 L76 40 L89 50Z" fill="#8b7cf6" />
+          {[[18, 52], [24, 52], [42, 38], [52, 38], [42, 50], [52, 50], [70, 56], [78, 56]].map(([x, y], i) => (
+            <rect key={i} x={x} y={y} width="5" height="6" rx="1" fill="#ffc94d" />
+          ))}
+          <rect x="45" y="62" width="8" height="12" rx="1" fill="#c98a5a" />
+          <g transform="translate(70 78) rotate(-12)">
+            <rect x="-9" y="-9" width="18" height="18" rx="4" fill="#fff" stroke="#d9d4f3" strokeWidth="1.5" />
+            <circle cx="-4" cy="-4" r="2" fill="#7b5cd6" />
+            <circle cx="4" cy="4" r="2" fill="#7b5cd6" />
+            <circle cx="0" cy="0" r="2" fill="#7b5cd6" />
+          </g>
         </svg>
       )}
       {game === 'dominoes' && (

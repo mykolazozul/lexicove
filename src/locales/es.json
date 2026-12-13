@@ -44,7 +44,9 @@
     "confirm": "Confirmar",
     "areYouSure": "¿Seguro?",
     "choose": "Elegir",
-    "loading": "Cargando…"
+    "loading": "Cargando…",
+    "fullscreen": "Pantalla completa",
+    "exitFullscreen": "Salir de pantalla completa"
   },
   "home": {
     "next": {
@@ -2822,7 +2824,7 @@
       },
       "board": {
         "title": "Juegos de mesa",
-        "text": "Ajedrez, damas, backgammon, batalla naval, tres en raya y dominó con varias reglas: contra el bot, dos en un dispositivo, con un amigo en línea o juntos contra el bot. Con reloj y temas."
+        "text": "Pueblito (nuestro juego de comercio para 2–4 jugadores), ajedrez, damas, backgammon, batalla naval, tres en raya y dominó con varias reglas: contra el bot, dos en un dispositivo, con un amigo en línea o juntos contra el bot. Con reloj y temas."
       },
       "vocab": {
         "title": "Vocabulario del libro",
@@ -2934,7 +2936,7 @@
       },
       "play": {
         "title": "Rachas, ligas y duelos",
-        "text": "Meta diaria, racha, XP, monedas y logros. Amigos en línea y sus perfiles, ligas semanales, duelos 1 contra 1 y cualquier juego juntos: hasta 6 jugadores, para ganar o en equipo hacia una meta. Y además juegos de mesa con un amigo en línea: ajedrez, damas, backgammon, batalla naval, tres en raya y dominó. Avisos cuando te invitan a jugar o superan tu récord."
+        "text": "Meta diaria, racha, XP, monedas y logros. Amigos en línea y sus perfiles, ligas semanales, duelos 1 contra 1 y cualquier juego juntos: hasta 6 jugadores, para ganar o en equipo hacia una meta. Y además juegos de mesa con un amigo en línea: Pueblito, ajedrez, damas, backgammon, batalla naval, tres en raya y dominó. Avisos cuando te invitan a jugar o superan tu récord."
       },
       "focus": {
         "title": "Como una app: en el móvil y en el ordenador",
@@ -3952,7 +3954,9 @@
       "borneOff": "Todas las fichas fuera.",
       "fleetSunk": "Toda la flota rival está hundida.",
       "left": "El rival abandonó la partida: victoria técnica.",
-      "blockedDraw": "Nadie puede mover y los puntos en la mano son iguales: empate."
+      "blockedDraw": "Nadie puede mover y los puntos en la mano son iguales: empate.",
+      "lastStanding": "Todos los demás quebraron.",
+      "richest": "El más rico tras 15 vueltas."
     },
     "rulesTitle": "Reglas",
     "moves": "Jugadas",
@@ -4002,6 +4006,12 @@
         "short": "Clásica 10×10, rápida 8×8 y una versión con radar y disparo doble.",
         "about": "Coloca tu flota y hunde la del rival primero. En línea, solo tú ves tu flota.",
         "modes": "Bot · Dos en un dispositivo · Amigo en línea"
+      },
+      "town": {
+        "name": "Pueblito",
+        "short": "Compra parcelas, cobra alquiler, construye cafés y centros comerciales. De 2 a 4 jugadores.",
+        "about": "Recorre el pueblo, compra barrios enteros y construye en ellos. Quien no puede pagar quiebra. Queda uno.",
+        "modes": "Bots · Dos en un dispositivo · Amigos en línea · 2–4 jugadores · Partida rápida"
       }
     },
     "variants": {
@@ -4124,6 +4134,16 @@
         "name": "Con bonos",
         "short": "La clásica más un radar y un disparo doble.",
         "rules": "Reglas clásicas, y además cada uno tiene un radar (muestra cuántas casillas de barco hay en un área de 3×3; gasta el turno) y un disparo doble (un fallo no pasa el turno)."
+      },
+      "townClassic": {
+        "name": "Hasta el último",
+        "short": "Jugad hasta que quede uno.",
+        "rules": "Tira dos dados y avanza. Una parcela libre se puede comprar; en la de otro pagas alquiler a su dueño. Un barrio entero de un color duplica el alquiler y permite construir: un quiosco, un café, una tienda, un centro comercial (de forma pareja). Cada vuelta por la Salida: un sueldo de 200. Los impuestos van a la Hucha; quien cae en ella se lo lleva todo. Un atasco te quita el siguiente turno, igual que un tercer doble seguido. Un doble da otra tirada. Correo y Feria son cartas de evento. ¿No puedes pagar? Los edificios se venden a mitad de precio; si no basta, quiebras. Gana el último que quede."
+      },
+      "townQuick": {
+        "name": "Partida rápida",
+        "short": "15 vueltas, gana el más rico.",
+        "rules": "Las mismas reglas, pero la partida dura 15 vueltas. Entonces gana quien más vale: dinero, parcelas a su precio y edificios. Quebrar también te elimina."
       }
     },
     "setup": {
@@ -4159,7 +4179,11 @@
       "resumeButton": "Continuar",
       "first": "Disparo primero",
       "second": "Disparo segundo",
-      "guestOnline": "Para jugar en línea con amigos hace falta una cuenta."
+      "guestOnline": "Para jugar en línea con amigos hace falta una cuenta.",
+      "botHintTown": "Los demás asientos son bots. Compran y construyen con cabeza.",
+      "localHintTown": "Jugad en un mismo dispositivo, pasándolo por turnos.",
+      "friendHintTown": "Invita a amigos. Los bots ocupan los asientos libres.",
+      "coopHintTown": ""
     },
     "errors": {
       "not_friends": "En línea solo puedes jugar con amigos.",
@@ -4370,6 +4394,139 @@
       "won": "Victoria",
       "lost": "Derrota",
       "draw": "Empate"
+    },
+    "town": {
+      "you": "Tú",
+      "pot": "Hucha",
+      "round": "vuelta {{round}}/{{total}}",
+      "yourMove": "Te toca",
+      "theirMove": "Juega {{name}}",
+      "roll": "Tirar los dados",
+      "waitJam": "Pasar turno (atasco)",
+      "buy": "Comprar",
+      "pass": "No comprar",
+      "end": "Terminar turno",
+      "again": "Tirar otra vez (doble)",
+      "build": "Construir",
+      "buildTitle": "Qué construir",
+      "buildHere": "Construir",
+      "sellHere": "Vender un edificio (+{{amount}})",
+      "cardTitle": "Evento",
+      "bankrupt": "En quiebra",
+      "worth": "Patrimonio: {{amount}}",
+      "price": "Precio",
+      "owner": "Dueño",
+      "free": "En venta",
+      "rentHere": "Alquiler ahora",
+      "rents": "Alquiler",
+      "wholeQuarter": "Barrio entero",
+      "buildCost": "Cada edificio aquí cuesta {{amount}}.",
+      "rentNow": "alquiler {{amount}}",
+      "stationRent": "Alquiler: 40, o 100 si tienes la Estación y el Puerto.",
+      "needQuarter": "Puedes construir cuando todo el barrio ({{count}} parcelas) sea tuyo.",
+      "levels": {
+        "0": "Parcela vacía",
+        "1": "Quiosco",
+        "2": "Café",
+        "3": "Tienda",
+        "4": "Centro comercial"
+      },
+      "groups": {
+        "bakery": "Panaderías",
+        "embankment": "Paseo marítimo",
+        "market": "Mercado",
+        "park": "Parque",
+        "tech": "Parque tecnológico",
+        "oldtown": "Casco antiguo",
+        "hills": "Colinas"
+      },
+      "kinds": {
+        "start": "Salida",
+        "plot": "Parcela",
+        "station": "Transporte",
+        "event": "Evento",
+        "tax": "Impuesto",
+        "rest": "Descanso",
+        "treasury": "Hucha",
+        "jam": "Atasco"
+      },
+      "about": {
+        "start": "Cada vuelta por la Salida: un sueldo de 200.",
+        "plot": "Cómprala, reúne el barrio entero y construye.",
+        "station": "Estación y Puerto: alquiler 40, los dos de un mismo dueño 100.",
+        "event": "Saca una carta de evento: dinero, un viaje o una sorpresa.",
+        "tax": "Paga el impuesto a la Hucha.",
+        "rest": "Descansa en la plaza.",
+        "treasury": "Llévate todo lo ahorrado en la Hucha.",
+        "jam": "Un atasco: pierdes el siguiente turno."
+      },
+      "cells": {
+        "start": "Salida",
+        "bakery1": "Panadería",
+        "post": "Correos",
+        "bakery2": "Pastelería",
+        "tax": "Impuesto",
+        "station": "Estación",
+        "embankment1": "Muelle",
+        "rest": "Plaza",
+        "embankment2": "Paseo marítimo",
+        "embankment3": "Faro",
+        "fair": "Feria",
+        "market1": "Puestos de verdura",
+        "market2": "Hilera de flores",
+        "market3": "Mercado cubierto",
+        "treasury": "Hucha",
+        "park1": "Paseo de castaños",
+        "park2": "Estanque",
+        "port": "Puerto",
+        "tech1": "Estudio de juegos",
+        "tech2": "Laboratorio",
+        "jam": "Atasco",
+        "oldtown1": "Ayuntamiento",
+        "oldtown2": "Torre del reloj",
+        "toll": "Peaje",
+        "oldtown3": "Teatro antiguo",
+        "hills1": "Villa en la colina",
+        "hills2": "Observatorio"
+      },
+      "cards": {
+        "bonus": "¡Una prima del ayuntamiento! Recibe 150.",
+        "lottery": "Ganas la lotería del pueblo: +100.",
+        "refund": "Devolución de la factura de la luz: +50.",
+        "birthday": "¡Es tu cumpleaños! Cada uno te regala 25.",
+        "fine": "Multa por aparcar en el césped: 50 a la Hucha.",
+        "doctor": "Visita al médico: 100 a la Hucha.",
+        "parking": "Aparcamiento de pago: 30 a la Hucha.",
+        "toStart": "Un taxi a la Salida: cobra tu sueldo.",
+        "toHills": "Excursión al Observatorio.",
+        "toPark": "Un paseo al Paseo de castaños.",
+        "back3": "Olvidaste el paraguas: retrocede 3 casillas.",
+        "treat": "Helado para todos: 20 a cada jugador.",
+        "repairs": "Arreglo de fachadas: 25 por cada edificio.",
+        "jam": "Atascado: pierdes un turno.",
+        "pass": "Un pase: el próximo atasco no te detendrá.",
+        "nearestStation": "Sube al tren o ferri más cercano."
+      },
+      "log": {
+        "buy": "{{name}} compra «{{cell}}» por {{amount}}",
+        "rent": "{{name}} paga {{amount}} de alquiler ({{to}})",
+        "salary": "{{name}}: sueldo +{{amount}}",
+        "tax": "{{name}} paga {{amount}} a la Hucha",
+        "treasury": "{{name}} se lleva la Hucha: +{{amount}}",
+        "gain": "{{name}}: +{{amount}}",
+        "pay": "{{name}}: −{{amount}}",
+        "transfer": "{{name}} → {{to}}: {{amount}}",
+        "build1": "{{name}} pone un quiosco: «{{cell}}»",
+        "build2": "{{name}} abre un café: «{{cell}}»",
+        "build3": "{{name}} construye una tienda: «{{cell}}»",
+        "build4": "{{name}} levanta un centro comercial: «{{cell}}»!",
+        "sell": "{{name}} vende un edificio («{{cell}}») por {{amount}}",
+        "jam": "{{name}} se queda atascado",
+        "skipped": "{{name}} espera en el atasco",
+        "freed": "{{name}} pasa el atasco con un pase",
+        "bankrupt": "¡{{name}} está en quiebra!"
+      },
+      "offer": "«{{cell}}» está en venta. ¿La compras?"
     }
   },
   "guestGate": {

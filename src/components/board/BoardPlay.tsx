@@ -2,8 +2,9 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { AnimatePresence, motion } from 'motion/react'
-import { ArrowLeft, Bot, Clock, Flag, Info, Palette, RotateCcw, UserRound } from '../icons'
+import { ArrowLeft, Bot, Clock, Flag, Info, Palette, RotateCcw } from '../icons'
 import { Modal } from '../Modal'
+import { FULLSCREEN_BOX, FullscreenButton, useFullscreen } from '../Fullscreen'
 import { Confetti } from '../Confetti'
 import { Emoji } from '../Emoji'
 import { confirmDialog } from '../Confirm'
@@ -26,6 +27,8 @@ import { TttView, Mark } from './TttView'
 import { BackgammonView } from './BackgammonView'
 import { BattleshipView } from './BattleshipView'
 import { BotAvatar } from './BotAvatar'
+import { TownView } from './TownView'
+import type { TownMove, TownState } from '../../lib/board/town'
 import { useBotTalk } from './useBotTalk'
 import { ChessPiece, Disc, DominoTile } from './Pieces'
 
@@ -87,6 +90,9 @@ export function BoardPlay({
   const { t } = useTranslation()
   const navigate = useNavigate()
   const [looking, setLooking] = useState(false)
+  // The whole game on the whole screen.
+  const box = useRef<HTMLDivElement>(null)
+  const full = useFullscreen(box)
   const [reading, setReading] = useState(false)
   const [tick, setTick] = useState(() => nowOf())
   const [shown, setShown] = useState<number | null>(null)
@@ -133,6 +139,9 @@ export function BoardPlay({
   // until they say they're ready.
   const localHumans = controls.filter((slot) => !bots.includes(slot))
   const domino = session.game === 'dominoes'
+  const town = session.game === 'town'
+  /** Games with their own players' panel instead of the two bars. */
+  const many = domino || town
   const sea = session.game === 'battleship'
   // Games with something hidden from the other player: a domino hand, a fleet.
   const secret = domino || sea
@@ -193,7 +202,7 @@ export function BoardPlay({
   // The bot's move, after a short pause so it can be followed.
   useEffect(() => {
     if (!thinking) return
-    const timer = setTimeout(() => play(botMove(session)), domino || sea ? 750 : session.game === 'backgammon' ? 650 : 450)
+    const timer = setTimeout(() => play(botMove(session)), town ? townPause(session.g as TownState) : domino || sea ? 750 : session.game === 'backgammon' ? 650 : 450)
     return () => clearTimeout(timer)
   }, [session, thinking]) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -244,6 +253,29 @@ export function BoardPlay({
     )
   }
 
+  /** A seat's face: the person's avatar, the bot's drawn face, or initials. */
+  function seatAvatar(slot: number, size: number) {
+    const seat = seats[slot]
+    if (seat?.card) return <PersonAvatar key={slot} user={seat.card} size={size} />
+    if (seat?.botId)
+      return (
+        <span key={slot} className="rounded-full ring-2 ring-surface">
+          <BotAvatar id={seat.botId} size={size} />
+        </span>
+      )
+    if (seat && !seat.bot)
+      return (
+        <span key={slot} className="rounded-full ring-2 ring-surface">
+          <Avatar name={seat.name} url={seat.avatarUrl} size={size} />
+        </span>
+      )
+    return (
+      <span key={slot} className="grid place-items-center rounded-full bg-elevated text-muted ring-2 ring-surface" style={{ width: size, height: size }}>
+        <Bot className="size-4" />
+      </span>
+    )
+  }
+
   function playerBar(s: number) {
     const slots = session.sides[s]!
     const active = !end && side === s
@@ -252,24 +284,7 @@ export function BoardPlay({
       <div className={cx('relative flex h-14 items-center gap-3 rounded-control border px-3 transition-colors', active ? 'border-accent bg-accent/10' : 'border-line bg-surface')}>
         {s === talkerSide && bubble(s === top)}
         <div className="flex -space-x-2">
-          {slots.map((slot) => {
-            const seat = seats[slot]
-            return seat?.card ? (
-              <PersonAvatar key={slot} user={seat.card} size={32} />
-            ) : seat?.botId ? (
-              <span key={slot} className="rounded-full ring-2 ring-surface">
-                <BotAvatar id={seat.botId} size={32} />
-              </span>
-            ) : seat && !seat.bot ? (
-              <span key={slot} className="rounded-full ring-2 ring-surface">
-                <Avatar name={seat.name} url={seat.avatarUrl} size={32} />
-              </span>
-            ) : (
-              <span key={slot} className="grid size-8 place-items-center rounded-full bg-elevated text-muted ring-2 ring-surface">
-                {seat?.bot ? <Bot className="size-4" /> : <UserRound className="size-4" />}
-              </span>
-            )
-          })}
+          {slots.map((slot) => seatAvatar(slot, 32))}
         </div>
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-semibold">{slots.map((slot) => seats[slot]?.name ?? '').join(' + ')}</p>
@@ -319,7 +334,9 @@ export function BoardPlay({
         )}
       </div>
     )
-  } else
+  } else if (town)
+    board = <TownView state={session.g as TownState} names={seats.map((x) => x.name)} avatars={seats.map((_, i) => seatAvatar(i, 30))} mine={me} canMove={myTurn} onMove={(m: TownMove) => play(m)} />
+  else
     board = (
       <div className="relative">
         <DominoView state={session.g as DominoState} seat={handSeat} names={seats.map((s) => s.name)} canMove={myTurn && !curtain} onMove={(m: DominoMove) => play(m)} />
@@ -336,12 +353,12 @@ export function BoardPlay({
       </div>
     )
 
-  const top = domino ? null : flipped ? 0 : 1
-  const bottom = domino ? null : flipped ? 1 : 0
+  const top = many ? null : flipped ? 0 : 1
+  const bottom = many ? null : flipped ? 1 : 0
   const history = session.game === 'chess' ? (session.g as ChessState).history : []
 
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-4">
+    <div ref={box} className={cx('mx-auto flex w-full max-w-6xl flex-col gap-4', full.on && FULLSCREEN_BOX)}>
       {/* On a phone: an arrow back, the game's name over its rules, and three round buttons. */}
       <div className="flex items-center gap-1 sm:gap-2">
         <Link
@@ -370,6 +387,7 @@ export function BoardPlay({
             )}
           </span>
         </h1>
+        <FullscreenButton on={full.on} onClick={full.toggle} />
         <button type="button" className="grid size-9 place-items-center rounded-full text-muted hover:bg-surface hover:text-fg" onClick={() => setReading(true)} aria-label={t('tabletop.rulesTitle')} title={t('tabletop.rulesTitle')}>
           <Info className="size-5" />
         </button>
@@ -399,10 +417,11 @@ export function BoardPlay({
             (session.game === 'chess' || session.game === 'checkers' || session.game === 'tictactoe') && 'mx-auto w-full max-w-[min(40rem,calc(100dvh-21rem))] min-w-[min(100%,18rem)] lg:max-w-[min(40rem,calc(100dvh-15rem))]',
             session.game === 'backgammon' && 'mx-auto w-full max-w-[min(56rem,calc((100dvh-20rem)*1.3))] min-w-[min(100%,20rem)]',
             sea && 'mx-auto w-full max-w-4xl',
+            town && 'mx-auto w-full max-w-3xl',
           )}
         >
           {top !== null && playerBar(top)}
-          {domino && talkerSide >= 0 && <div className="relative mx-auto h-0 w-full max-w-md">{bubble(true)}</div>}
+          {many && talkerSide >= 0 && <div className="relative mx-auto h-0 w-full max-w-md">{bubble(true)}</div>}
           {domino && session.clock && (
             <div className="flex flex-wrap justify-center gap-2">
               {session.sides.map((_, s) => (
@@ -467,7 +486,7 @@ export function BoardPlay({
             </AnimatePresence>
           </div>
           {bottom !== null && playerBar(bottom)}
-          {!end && !domino && (
+          {!end && !many && (
             <p className={cx('text-center text-sm font-semibold', myTurn ? 'text-accent' : 'text-muted')} aria-live="polite">
               {myTurn ? (hotSeat ? t('tabletop.turnOf', { name: sideName(side) }) : t('tabletop.yourTurn')) : thinking ? t('tabletop.thinking') : t('tabletop.waiting', { name: seats[turnSlot]?.name })}
             </p>
@@ -748,4 +767,11 @@ export function LookModal({ open, onClose, game }: { open: boolean; onClose: () 
       </div>
     </Modal>
   )
+}
+
+/** How long a bot waits in Town: long enough for the pawn's walk and what happened to be seen. */
+function townPause(g: TownState): number {
+  const steps = g.events.reduce((n, e) => (e.kind === 'move' && !e.jump ? n + Math.abs(e.steps) : n), 0)
+  const card = g.events.some((e) => e.kind === 'card')
+  return (steps ? 900 + steps * 190 : 700) + (card ? 1600 : 0) + (g.events.some((e) => e.kind === 'rent' || e.kind === 'buy' || e.kind === 'build') ? 700 : 0)
 }

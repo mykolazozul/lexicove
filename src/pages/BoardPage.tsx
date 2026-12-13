@@ -8,7 +8,7 @@ import { FriendPicker } from '../components/games/PlayWithFriends'
 import { Card, Segmented } from '../components/ui'
 import { cx } from '../lib/cx'
 import { BoardError, matches } from '../lib/board/matches'
-import { BOARD_GAMES, CLOCKS, HAS_CLOCK, HAS_COOP, endBy, newSession, seatsFor, slotToMove, VARIANTS, type BoardGame, type Level, type Opponent, type Session, type Variant } from '../lib/board/session'
+import { BOARD_GAMES, CLOCKS, HAS_CLOCK, HAS_COOP, MANY_PLAYERS, TWO_SIDES, endBy, newSession, seatsFor, slotToMove, VARIANTS, type BoardGame, type Level, type Opponent, type Session, type Variant } from '../lib/board/session'
 import { useAuth } from '../stores/auth'
 import { toast } from '../stores/toast'
 import { botPersona } from '../lib/board/bots'
@@ -71,8 +71,8 @@ export function BoardPage() {
   }, [playing !== null && !playing.session.end, game]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const online = opponent === 'friend' || opponent === 'coop'
-  const needFriends = online ? (game === 'dominoes' && opponent === 'friend' ? Math.max(1, (pairs ? 4 : players) - 1) : 1) : 0
-  const usesBot = opponent === 'bot' || opponent === 'coop' || (game === 'dominoes' && opponent === 'friend' && friends.length < (pairs ? 3 : players - 1))
+  const needFriends = online ? (MANY_PLAYERS(game) && opponent === 'friend' ? Math.max(1, (pairs ? 4 : players) - 1) : 1) : 0
+  const usesBot = opponent === 'bot' || opponent === 'coop' || (MANY_PLAYERS(game) && opponent === 'friend' && friends.length < (pairs ? 3 : players - 1))
 
   const opponents: Array<{ value: Opponent; label: string }> = [
     { value: 'bot', label: t('tabletop.setup.vsBot') },
@@ -103,7 +103,7 @@ export function BoardPage() {
     const seating = seatsFor(game, opponent, { friends, players, pairs, me: myId })
     let sides = seating.sides
     // Chess and draughts: the colour I asked for (the other side moves first if I'm black).
-    if (game !== 'dominoes') {
+    if (TWO_SIDES(game)) {
       const black = color === 'b' || (color === 'random' && Math.random() < 0.5)
       if (black) sides = [sides[1]!, sides[0]!]
     }
@@ -207,7 +207,7 @@ export function BoardPage() {
               </button>
             ))}
           </div>
-          <p className="text-xs text-muted">{t(`tabletop.setup.${opponent}Hint${game === 'dominoes' ? 'Domino' : ''}`)}</p>
+          <p className="text-xs text-muted">{t(`tabletop.setup.${opponent}Hint${game === 'dominoes' ? 'Domino' : game === 'town' ? 'Town' : ''}`)}</p>
           {viewer.isGuest && (
             <p className="text-xs text-muted">
               {t('tabletop.setup.guestOnline')}{' '}
@@ -216,7 +216,7 @@ export function BoardPage() {
           )}
         </section>
 
-        {game === 'dominoes' && (
+        {MANY_PLAYERS(game) && (
           <section className="flex flex-wrap items-center gap-4">
             <div className="flex flex-col gap-2">
               <h2 className="text-sm font-semibold">{t('tabletop.setup.players')}</h2>
@@ -230,7 +230,7 @@ export function BoardPage() {
                 options={['2', '3', '4'].map((v) => ({ value: v, label: v }))}
               />
             </div>
-            {(players === 4 || opponent === 'coop') && (
+            {game === 'dominoes' && (players === 4 || opponent === 'coop') && (
               <button type="button" aria-pressed={pairs || opponent === 'coop'} disabled={opponent === 'coop'} onClick={() => setPairs((p) => !p)} className={cx('mt-6 rounded-full border px-3 py-1.5 text-sm', pairs || opponent === 'coop' ? 'border-accent bg-accent/12' : 'border-line bg-surface text-muted')}>
                 {t('tabletop.setup.pairs')}
               </button>
@@ -238,7 +238,7 @@ export function BoardPage() {
           </section>
         )}
 
-        {game !== 'dominoes' && opponent !== 'local' && (
+        {TWO_SIDES(game) && opponent !== 'local' && (
           <section className="flex flex-col gap-2">
             <h2 className="text-sm font-semibold">{t('tabletop.setup.color')}</h2>
             <Segmented

@@ -2246,3 +2246,9 @@ html {
 @media (prefers-reduced-motion: reduce) {
   .frame-orbit, .frame-orbit-back, .frame-twinkle { animation: none; }
 }
+
+/* A game on the whole screen (src/components/Fullscreen.tsx): the page under it stays still. */
+html.game-fullscreen,
+html.game-fullscreen body {
+  overflow: hidden;
+}

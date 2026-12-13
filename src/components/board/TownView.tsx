@@ -1,0 +1,750 @@
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import { Modal } from '../Modal'
+import { TownArt } from './TownArt'
+import { cx } from '../../lib/cx'
+import {
+  CARDS,
+  CELLS,
+  GROUPS,
+  MAX_LEVEL,
+  QUICK_ROUNDS,
+  RENT_TIMES,
+  SIZE,
+  buildable,
+  groupCells,
+  ownsGroup,
+  rentOf,
+  sellable,
+  worth,
+  type Cell,
+  type TownEvent,
+  type TownMove,
+  type TownState,
+} from '../../lib/board/town'
+
+/** Each player's colour: their pawn, their flags on the plots they own. */
+export const TOWN_COLORS = ['#ef4444', '#3b82f6', '#22c55e', '#f59e0b'] as const
+const STEP_MS = 190
+
+/** Where a square sits on the 8×8 board: Start at the bottom right, round to the left and up. */
+function spot(i: number): { r: number; c: number; side: 'b' | 'l' | 't' | 'r' | 'corner' } {
+  if (i === 0) return { r: 7, c: 7, side: 'corner' }
+  if (i < 7) return { r: 7, c: 7 - i, side: 'b' }
+  if (i === 7) return { r: 7, c: 0, side: 'corner' }
+  if (i < 14) return { r: 14 - i, c: 0, side: 'l' }
+  if (i === 14) return { r: 0, c: 0, side: 'corner' }
+  if (i < 21) return { r: 0, c: i - 14, side: 't' }
+  if (i === 21) return { r: 0, c: 7, side: 'corner' }
+  return { r: i - 21, c: 7, side: 'r' }
+}
+
+/** The town's own money: a little golden coin with a house on it. */
+export function TownCoin({ className = 'size-3.5' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 20 20" className={cx('inline-block shrink-0', className)} aria-hidden="true">
+      <defs>
+        <radialGradient id="town-coin" cx="0.35" cy="0.3" r="0.8">
+          <stop offset="0" stopColor="#fff3b0" />
+          <stop offset="0.55" stopColor="#f6c445" />
+          <stop offset="1" stopColor="#c98a16" />
+        </radialGradient>
+      </defs>
+      <circle cx="10" cy="10" r="9" fill="url(#town-coin)" stroke="#a86f0c" strokeWidth="1" />
+      <path d="M6 10.5 L10 6.8 L14 10.5 V14 H6Z" fill="#a86f0c" opacity="0.85" />
+    </svg>
+  )
+}
+
+function Money({ value, className }: { value: number; className?: string }) {
+  return (
+    <span className={cx('inline-flex items-center gap-1 tabular-nums', className)}>
+      <TownCoin />
+      {value.toLocaleString()}
+    </span>
+  )
+}
+
+/** A number that counts to its new value instead of jumping. */
+function useCountUp(value: number): number {
+  const [shown, setShown] = useState(value)
+  const from = useRef(value)
+  useEffect(() => {
+    const start = performance.now()
+    const a = from.current
+    let raf = 0
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - start) / 650)
+      const eased = 1 - (1 - t) ** 3
+      setShown(Math.round(a + (value - a) * eased))
+      if (t < 1) raf = requestAnimationFrame(tick)
+      else from.current = value
+    }
+    raf = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf)
+  }, [value])
+  return shown
+}
+
+/** Small pictures for the squares: what each quarter and each corner is. */
+function CellIcon({ cell, className }: { cell: Cell; className?: string }) {
+  const g = cell.group !== undefined ? GROUPS[cell.group]!.id : cell.id
+  const stroke = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const }
+  const pic: Record<string, ReactNode> = {
+    bakery: <path {...stroke} d="M4 13 Q4 7 10 7 Q16 7 16 13 Z M7 9.5 L8.5 12.5 M10 9 L10 12.5 M13 9.5 L11.5 12.5" />,
+    embankment: <path {...stroke} d="M3 14 Q5.5 12 8 14 T13 14 T18 14 M6 11 L14 11 L12.5 8 L7.5 8 Z M10 8 V4.5 L13 6" />,
+    market: <path {...stroke} d="M3.5 8 L5 4.5 H15 L16.5 8 Q15 9.5 13.3 8 Q11.6 9.5 10 8 Q8.4 9.5 6.7 8 Q5 9.5 3.5 8 Z M5 9 V15 H15 V9 M8.5 15 V11.5 H11.5 V15" />,
+    park: <path {...stroke} d="M10 16 V11 M10 11 C5 11 5 4 10 4 C15 4 15 11 10 11 M6 16 H14" />,
+    tech: <path {...stroke} d="M6 6 H14 V14 H6 Z M8.5 8.5 H11.5 V11.5 H8.5 Z M8 4 V6 M12 4 V6 M8 14 V16 M12 14 V16 M4 8 H6 M4 12 H6 M14 8 H16 M14 12 H16" />,
+    oldtown: <path {...stroke} d="M6 16 V8 L10 4 L14 8 V16 Z M8.5 16 V12.5 Q10 11 11.5 12.5 V16 M6 8 H14" />,
+    hills: <path {...stroke} d="M2.5 15.5 Q7 7 11 11 Q14 8 17.5 15.5 Z M11 8 L13 6.5 L15 8 V10.5 H11 Z" />,
+    station: <path {...stroke} d="M6 4 H14 Q15.5 4 15.5 5.5 V12 Q15.5 13.5 14 13.5 H6 Q4.5 13.5 4.5 12 V5.5 Q4.5 4 6 4 Z M4.5 9 H15.5 M7 11.3 H7.1 M13 11.3 H13.1 M6.5 16 L8 13.5 M13.5 16 L12 13.5" />,
+    port: <path {...stroke} d="M10 4 V16 M7 7 H13 M4.5 11 Q5 16 10 16 Q15 16 15.5 11 M10 4.5 A1.5 1.5 0 1 1 10 4.4" />,
+    post: <path {...stroke} d="M3.5 6 H16.5 V14.5 H3.5 Z M3.5 6 L10 11 L16.5 6" />,
+    fair: <path {...stroke} d="M3.5 9 L10 3.5 L16.5 9 M5 9 V15.5 H15 V9 M10 3.5 V9 M7.5 15.5 Q10 11 12.5 15.5" />,
+    tax: <path {...stroke} d="M7 5 H13 L12 7.5 Q16 9.5 16 13 Q16 16 10 16 Q4 16 4 13 Q4 9.5 8 7.5 Z M10 10 V14 M8.7 11 H11.3" />,
+    toll: <path {...stroke} d="M4 16 V6 M4 7.5 H16 L14.5 10 H4 M7 7.5 L8.5 10 M11 7.5 L12.5 10" />,
+    start: <path {...stroke} d="M4 10 H15 M11 6 L15 10 L11 14" />,
+    rest: <path {...stroke} d="M4 11 H16 M5 11 V15 M15 11 V15 M4 8 H16 V11 M6 6 Q10 4 14 6" />,
+    treasury: <path {...stroke} d="M4 9 Q4 5 10 5 Q16 5 16 9 V15 H4 Z M4 9 H16 M9 9 V11.5 H11 V9" />,
+    jam: <path {...stroke} d="M8 4 H12 L15 16 H5 Z M6.4 10 H13.6 M7.4 7 H12.6 M3.5 16 H16.5" />,
+  }
+  return (
+    <svg viewBox="0 0 20 20" className={className} aria-hidden="true">
+      {pic[g] ?? pic[cell.kind]}
+    </svg>
+  )
+}
+
+/** What's built on a plot: one to three little houses, or a mall. */
+function Buildings({ level, color }: { level: number; color: string }) {
+  if (level === 0) return null
+  if (level === MAX_LEVEL)
+    return (
+      <motion.svg initial={{ scale: 0, y: 6 }} animate={{ scale: 1, y: 0 }} transition={{ type: 'spring', stiffness: 420, damping: 16 }} viewBox="0 0 24 14" className="h-3.5 w-6 drop-shadow-[0_1px_1.5px_rgb(0_0_0/0.5)] sm:h-5 sm:w-8" aria-hidden="true">
+        <rect x="2" y="3" width="20" height="11" rx="1.5" fill={color} stroke="#0004" strokeWidth="0.8" />
+        <rect x="9" y="0.8" width="6" height="3" rx="0.8" fill="#fff" stroke={color} strokeWidth="0.8" />
+        {[5, 9.5, 14, 18.5].map((x) => (
+          <rect key={x} x={x - 1.2} y="6" width="2.4" height="2.6" rx="0.4" fill="#fff6c9" />
+        ))}
+        <rect x="10.5" y="10" width="3" height="4" fill="#fff" />
+      </motion.svg>
+    )
+  return (
+    <span className="flex gap-[1px]">
+      {Array.from({ length: level }, (_, i) => (
+        <motion.svg key={i} initial={{ scale: 0, y: 6 }} animate={{ scale: 1, y: 0 }} transition={{ type: 'spring', stiffness: 420, damping: 15, delay: i * 0.05 }} viewBox="0 0 10 10" className="size-[0.8rem] drop-shadow-[0_1px_1.5px_rgb(0_0_0/0.5)] sm:size-4" aria-hidden="true">
+          <path d="M1 5 L5 1.2 L9 5 V9.4 H1 Z" fill={color} stroke="#0005" strokeWidth="0.7" strokeLinejoin="round" />
+          <rect x="4" y="6" width="2" height="3.4" fill="#fff" />
+        </motion.svg>
+      ))}
+    </span>
+  )
+}
+
+/** A die: a rounded white cube face with its pips, tumbling when rolled. */
+function Die({ value, rolling }: { value: number; rolling: boolean }) {
+  const reduce = useReducedMotion()
+  const [face, setFace] = useState(value)
+  useEffect(() => {
+    if (!rolling || reduce) {
+      setFace(value)
+      return
+    }
+    let n = 0
+    const id = window.setInterval(() => {
+      n++
+      setFace(1 + Math.floor(Math.random() * 6))
+      if (n > 7) {
+        window.clearInterval(id)
+        setFace(value)
+      }
+    }, 70)
+    return () => window.clearInterval(id)
+  }, [value, rolling, reduce])
+  const PIPS: Record<number, Array<[number, number]>> = {
+    1: [[50, 50]],
+    2: [[28, 28], [72, 72]],
+    3: [[26, 26], [50, 50], [74, 74]],
+    4: [[28, 28], [72, 28], [28, 72], [72, 72]],
+    5: [[26, 26], [74, 26], [50, 50], [26, 74], [74, 74]],
+    6: [[28, 24], [72, 24], [28, 50], [72, 50], [28, 76], [72, 76]],
+  }
+  return (
+    <motion.svg
+      viewBox="0 0 100 100"
+      className="size-11 drop-shadow-[0_6px_10px_rgb(0_0_0/0.35)] sm:size-14"
+      animate={rolling && !reduce ? { rotate: [0, 200, 340, 360], y: [0, -22, 4, 0] } : { rotate: 0, y: 0 }}
+      transition={{ duration: 0.65, ease: 'easeOut' }}
+      aria-label={String(value)}
+      role="img"
+    >
+      <defs>
+        <linearGradient id="town-die" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#ffffff" />
+          <stop offset="1" stopColor="#e3e0f2" />
+        </linearGradient>
+      </defs>
+      <rect x="4" y="4" width="92" height="92" rx="20" fill="url(#town-die)" stroke="#cfc9e8" strokeWidth="3" />
+      <rect x="10" y="8" width="80" height="26" rx="13" fill="#fff" opacity="0.6" />
+      {PIPS[face]!.map(([x, y], i) => (
+        <circle key={i} cx={x} cy={y} r="8.5" fill={face === 1 ? '#e2574c' : '#2a2540'} />
+      ))}
+    </motion.svg>
+  )
+}
+
+/** A player's pawn: a glossy piece in their colour. */
+function Pawn({ color, active }: { color: string; active: boolean }) {
+  return (
+    <svg viewBox="0 0 24 30" className={cx('h-full w-auto drop-shadow-[0_3px_3px_rgb(0_0_0/0.5)]', active && 'drop-shadow-[0_0_6px_rgb(255_255_255/0.8)]')} aria-hidden="true">
+      <defs>
+        <radialGradient id={`pawn-${color.slice(1)}`} cx="0.35" cy="0.3" r="0.8">
+          <stop offset="0" stopColor="#fff" stopOpacity="0.85" />
+          <stop offset="0.35" stopColor={color} />
+          <stop offset="1" stopColor={color} stopOpacity="0.75" />
+        </radialGradient>
+      </defs>
+      <ellipse cx="12" cy="27.5" rx="9" ry="2.2" fill="#000" opacity="0.3" />
+      <path d="M4 27 Q4 22 9 20.5 Q7 18 8 15.5 L16 15.5 Q17 18 15 20.5 Q20 22 20 27 Z" fill={`url(#pawn-${color.slice(1)})`} stroke="#0003" strokeWidth="0.8" />
+      <circle cx="12" cy="9.5" r="6.2" fill={`url(#pawn-${color.slice(1)})`} stroke="#0003" strokeWidth="0.8" />
+      <ellipse cx="10" cy="7.5" rx="2.2" ry="1.4" fill="#fff" opacity="0.7" />
+    </svg>
+  )
+}
+
+type Props = {
+  state: TownState
+  names: string[]
+  avatars: ReactNode[]
+  /** Which players this screen plays for (to say "you"). */
+  mine: number[]
+  canMove: boolean
+  onMove: (move: TownMove) => void
+}
+
+/**
+ * The town: the board round the edge, the town itself in the middle with the dice, what just
+ * happened and the buttons, the players' purses above. Pawns walk square by square, the dice
+ * tumble, event cards turn over, money counts up and down, houses pop up on the plots.
+ */
+export function TownView({ state, names, avatars, mine, canMove, onMove }: Props) {
+  const { t } = useTranslation()
+  const reduce = useReducedMotion()
+  const [detail, setDetail] = useState<number | null>(null)
+  const [building, setBuilding] = useState(false)
+
+  // Where each pawn is drawn: it walks to where the state says, a square at a time.
+  const [shown, setShown] = useState<number[]>(state.pos)
+  const [walking, setWalking] = useState(false)
+  const target = useRef(state.pos)
+  useEffect(() => {
+    target.current = state.pos
+    if (reduce) {
+      setShown(state.pos)
+      return
+    }
+    const jumps = new Set(state.events.flatMap((e) => (e.kind === 'move' && (e.jump || e.steps < 0) ? [e.player] : [])))
+    let alive = true
+    setWalking(true)
+    const step = () => {
+      if (!alive) return
+      setShown((cur) => {
+        let moved = false
+        const next = cur.map((p, i) => {
+          const goal = target.current[i]!
+          if (p === goal) return p
+          moved = true
+          return jumps.has(i) ? goal : (p + 1) % SIZE
+        })
+        if (moved) window.setTimeout(step, STEP_MS)
+        else setWalking(false)
+        return moved ? next : cur
+      })
+    }
+    const id = window.setTimeout(step, 420)
+    return () => {
+      alive = false
+      window.clearTimeout(id)
+    }
+  }, [state.pos.join(), state.moves]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // What just happened, shown once the pawn has arrived.
+  const [feed, setFeed] = useState<{ moves: number; events: TownEvent[] } | null>(null)
+  useEffect(() => {
+    if (!state.events.length) return
+    const steps = state.events.reduce((n, e) => (e.kind === 'move' && !e.jump ? n + Math.abs(e.steps) : n), 0)
+    const delay = reduce ? 0 : steps ? 420 + steps * STEP_MS : 150
+    const id = window.setTimeout(() => setFeed({ moves: state.moves, events: state.events }), delay)
+    return () => window.clearTimeout(id)
+  }, [state.moves]) // eslint-disable-line react-hooks/exhaustive-deps
+  const drawn = feed?.events.find((e) => e.kind === 'card') as Extract<TownEvent, { kind: 'card' }> | undefined
+  // The card stays up a few seconds, then gets out of the way.
+  const [cardGone, setCardGone] = useState<number | null>(null)
+  useEffect(() => {
+    if (!drawn || !feed) return
+    const id = window.setTimeout(() => setCardGone(feed.moves), 3400)
+    return () => window.clearTimeout(id)
+  }, [feed]) // eslint-disable-line react-hooks/exhaustive-deps
+  const card = drawn && cardGone !== feed?.moves ? drawn : undefined
+  const rolled = state.events.find((e) => e.kind === 'roll') as Extract<TownEvent, { kind: 'roll' }> | undefined
+
+  const who = (p: number) => (mine.includes(p) && mine.length === 1 ? t('tabletop.town.you') : names[p] ?? '')
+  const cellName = (i: number) => t(`tabletop.town.cells.${CELLS[i]!.id}`)
+  const line = (e: TownEvent): string | null => {
+    switch (e.kind) {
+      case 'buy':
+        return t('tabletop.town.log.buy', { name: who(e.player), cell: cellName(e.cell), amount: e.amount })
+      case 'rent':
+        return t('tabletop.town.log.rent', { name: who(e.player), to: who(e.to), amount: e.amount, cell: cellName(e.cell) })
+      case 'salary':
+        return t('tabletop.town.log.salary', { name: who(e.player), amount: e.amount })
+      case 'tax':
+        return t('tabletop.town.log.tax', { name: who(e.player), amount: e.amount })
+      case 'treasury':
+        return t('tabletop.town.log.treasury', { name: who(e.player), amount: e.amount })
+      case 'gain':
+        return t('tabletop.town.log.gain', { name: who(e.player), amount: e.amount })
+      case 'pay':
+        return t('tabletop.town.log.pay', { name: who(e.player), amount: e.amount })
+      case 'transfer':
+        return t('tabletop.town.log.transfer', { name: who(e.player), to: who(e.to), amount: e.amount })
+      case 'build':
+        return t(`tabletop.town.log.build${e.level}`, { name: who(e.player), cell: cellName(e.cell) })
+      case 'sell':
+        return t('tabletop.town.log.sell', { name: who(e.player), cell: cellName(e.cell), amount: e.amount })
+      case 'jam':
+        return t('tabletop.town.log.jam', { name: who(e.player) })
+      case 'skipped':
+        return t('tabletop.town.log.skipped', { name: who(e.player) })
+      case 'freed':
+        return t('tabletop.town.log.freed', { name: who(e.player) })
+      case 'bankrupt':
+        return t('tabletop.town.log.bankrupt', { name: who(e.player) })
+      default:
+        return null
+    }
+  }
+  const lines = (feed?.events ?? []).map(line).filter((l): l is string => Boolean(l))
+
+  const me = state.turn
+  const here = state.pos[me]!
+  const hereCell = CELLS[here]!
+  const canBuild = canMove && !walking ? buildable(state) : []
+  const settled = !walking && feed?.moves === state.moves
+  const busy = !settled && state.events.length > 0
+
+  // Money changes float up beside each purse.
+  const deltas = useMemo(() => {
+    const d = new Array(state.players).fill(0) as number[]
+    for (const e of feed?.events ?? []) {
+      if (e.kind === 'buy' || e.kind === 'tax' || e.kind === 'pay' || e.kind === 'build') d[e.player] = d[e.player]! - e.amount
+      if (e.kind === 'salary' || e.kind === 'treasury' || e.kind === 'gain' || e.kind === 'sell') d[e.player] = d[e.player]! + e.amount
+      if (e.kind === 'rent' || e.kind === 'transfer') {
+        d[e.player] = d[e.player]! - e.amount
+        d[e.to] = d[e.to]! + e.amount
+      }
+    }
+    return d
+  }, [feed, state.players])
+
+  return (
+    <div className="flex flex-col gap-3">
+      {/* The players' purses. */}
+      <div className={cx('grid gap-1.5 sm:gap-2', state.players === 2 ? 'grid-cols-2' : state.players === 3 ? 'grid-cols-3' : 'grid-cols-4')}>
+        {names.slice(0, state.players).map((name, p) => (
+          <Purse key={p} name={name} avatar={avatars[p]} color={TOWN_COLORS[p]!} money={state.money[p]!} worth={worth(state, p)} out={state.out[p]!} active={state.turn === p && state.winner === null} delta={deltas[p]!} deltaKey={feed?.moves ?? 0} plots={CELLS.flatMap((c, i) => (state.owner[i] === p && c.group !== undefined ? [GROUPS[c.group]!.color] : state.owner[i] === p ? ['#94a3b8'] : []))} />
+        ))}
+      </div>
+
+      {/* The board. */}
+      <div className="relative mx-auto aspect-square w-full max-w-[min(44rem,calc(100dvh-13rem))] min-w-[min(100%,20rem)] select-none">
+        <div className="absolute inset-0 grid grid-cols-[1.35fr_repeat(6,1fr)_1.35fr] grid-rows-[1.35fr_repeat(6,1fr)_1.35fr] gap-[2px] overflow-hidden rounded-[1.25rem] border border-[#2c2550] bg-[#2c2550] p-[2px] shadow-[0_20px_50px_-12px_rgb(0_0_0/0.6)]">
+          {CELLS.map((cell, i) => (
+            <Square key={i} i={i} cell={cell} state={state} name={cellName(i)} onOpen={() => setDetail(i)} />
+          ))}
+          {/* The town in the middle. */}
+          <div className="relative col-start-2 col-end-8 row-start-2 row-end-8 overflow-hidden rounded-md">
+            <Skyline />
+            <div className="relative flex h-full flex-col items-center justify-center gap-[3%] p-[4%] text-center">
+              <div className="flex items-center gap-2 rounded-full bg-black/35 px-3 py-1 text-[0.7rem] font-semibold text-white backdrop-blur sm:text-xs">
+                <CellIcon cell={CELLS[14]!} className="size-3.5" />
+                {t('tabletop.town.pot')}: <Money value={state.pot} />
+                {state.variant === 'townQuick' && <span className="text-white/70">· {t('tabletop.town.round', { round: Math.min(state.round, QUICK_ROUNDS), total: QUICK_ROUNDS })}</span>}
+              </div>
+
+              <div className="flex gap-3">
+                <Die value={state.dice?.[0] ?? rolled?.dice[0] ?? 5} rolling={Boolean(rolled)} key={`a${state.moves}`} />
+                <Die value={state.dice?.[1] ?? rolled?.dice[1] ?? 3} rolling={Boolean(rolled)} key={`b${state.moves}`} />
+              </div>
+
+              <div className="flex min-h-[2.6rem] w-full max-w-[22rem] flex-col items-center justify-center gap-0.5 sm:min-h-[3.4rem]">
+                <AnimatePresence mode="popLayout">
+                  {settled && lines.length > 0 ? (
+                    <motion.div key={feed!.moves} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} className="flex flex-col gap-0.5">
+                      {lines.slice(-2).map((l, i) => (
+                        <p key={i} className="rounded-full bg-black/45 px-3 py-0.5 text-[0.68rem] leading-snug font-medium text-white backdrop-blur sm:text-sm">
+                          {l}
+                        </p>
+                      ))}
+                    </motion.div>
+                  ) : (
+                    <motion.p key="turn" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="rounded-full bg-black/40 px-3 py-1 text-xs font-semibold text-white backdrop-blur sm:text-sm">
+                      {state.winner !== null ? '' : canMove && state.phase === 'buy' && settled ? t('tabletop.town.offer', { cell: cellName(here) }) : canMove ? t('tabletop.town.yourMove') : t('tabletop.town.theirMove', { name: names[me] })}
+                    </motion.p>
+                  )}
+                </AnimatePresence>
+              </div>
+
+              {canMove && state.winner === null && (
+                <div className="flex flex-wrap items-center justify-center gap-2">
+                  {state.phase === 'roll' && (
+                    <motion.button whileTap={{ scale: 0.94 }} type="button" disabled={busy} className="btn btn-primary h-10 px-5 text-sm shadow-[var(--shadow-accent)] sm:h-11 sm:text-base" onClick={() => onMove({ kind: 'roll' })}>
+                      {state.skip[me] ? t('tabletop.town.waitJam') : t('tabletop.town.roll')}
+                    </motion.button>
+                  )}
+                  {state.phase === 'buy' && settled && (
+                    <>
+                      <motion.button initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} whileTap={{ scale: 0.94 }} type="button" className="btn btn-primary h-10 px-4 text-sm sm:h-11" onClick={() => onMove({ kind: 'buy' })}>
+                        {t('tabletop.town.buy')} <Money value={hereCell.price!} />
+                      </motion.button>
+                      <button type="button" className="btn h-10 bg-black/40 px-4 text-sm text-white backdrop-blur hover:bg-black/55 sm:h-11" onClick={() => onMove({ kind: 'skip' })}>
+                        {t('tabletop.town.pass')}
+                      </button>
+                    </>
+                  )}
+                  {state.phase === 'act' && settled && (
+                    <motion.button initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} whileTap={{ scale: 0.94 }} type="button" className="btn btn-primary h-10 px-5 text-sm sm:h-11" onClick={() => onMove({ kind: 'end' })}>
+                      {state.dice && state.dice[0] === state.dice[1] && state.doubles > 0 && !state.skip[me] ? t('tabletop.town.again') : t('tabletop.town.end')}
+                    </motion.button>
+                  )}
+                  {canBuild.length > 0 && state.phase !== 'buy' && settled && (
+                    <button type="button" className="btn h-10 bg-white/90 px-4 text-sm text-[#2a2540] hover:bg-white sm:h-11" onClick={() => setBuilding(true)}>
+                      {t('tabletop.town.build')}
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* An event card, turned over in the middle. */}
+            <AnimatePresence>
+              {card && settled && (
+                <motion.div
+                  key={`card${feed!.moves}`}
+                  initial={reduce ? { opacity: 0 } : { rotateY: 180, scale: 0.6, opacity: 0 }}
+                  animate={{ rotateY: 0, scale: 1, opacity: 1 }}
+                  exit={{ opacity: 0, scale: 0.9 }}
+                  transition={{ type: 'spring', stiffness: 220, damping: 20 }}
+                  className="pointer-events-none absolute inset-x-[12%] top-[8%] z-10 rounded-2xl border-2 border-white/70 bg-gradient-to-br from-[#fff8e7] to-[#ffe2b8] p-3 text-center text-[#3b2a14] shadow-[0_18px_40px_rgb(0_0_0/0.45)] sm:p-4"
+                  style={{ transformPerspective: 800 }}
+                >
+                  <TownArt id={card.card} className="mx-auto -mt-1 mb-1 size-14 drop-shadow-[0_2px_2px_rgb(0_0_0/0.2)] sm:size-20" />
+                  <p className="text-[0.6rem] font-bold tracking-[0.18em] text-[#b0661a] uppercase sm:text-xs">{t('tabletop.town.cardTitle')}</p>
+                  <p className="mt-1 font-display text-sm leading-snug font-semibold sm:text-lg">{t(`tabletop.town.cards.${card.card}`)}</p>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+        </div>
+
+        {/* The pawns, over the board. */}
+        <div className="pointer-events-none absolute inset-0">
+          {shown.map((at, p) =>
+            state.out[p] ? null : <PawnAt key={p} at={at} player={p} players={state.players} pos={shown} active={state.turn === p} />,
+          )}
+        </div>
+      </div>
+
+      <CellSheet i={detail} state={state} names={names} canMove={canMove && !walking} onClose={() => setDetail(null)} onMove={onMove} />
+
+      <Modal open={building} onClose={() => setBuilding(false)} title={t('tabletop.town.buildTitle')}>
+        <ul className="flex flex-col gap-2">
+          {canBuild.map((i) => {
+            const c = CELLS[i]!
+            return (
+              <li key={i}>
+                <button
+                  type="button"
+                  className="flex w-full items-center gap-3 rounded-control border border-line bg-surface p-3 text-left hover:border-accent/50"
+                  onClick={() => {
+                    onMove({ kind: 'build', cell: i })
+                    if (buildable({ ...state, money: state.money.map((m, k) => (k === state.turn ? m - c.build! : m)) }).length <= 1) setBuilding(false)
+                  }}
+                >
+                  <span className="grid size-12 shrink-0 place-items-center rounded-control bg-white/90" style={{ boxShadow: `inset 0 -4px 0 ${GROUPS[c.group!]!.color}` }}>
+                    <TownArt id={c.id} className="size-9" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-semibold">{cellName(i)}</span>
+                    <span className="block text-xs text-muted">{t(`tabletop.town.levels.${state.level[i]! + 1}`)} · {t('tabletop.town.rentNow', { amount: c.rent! * RENT_TIMES[state.level[i]! + 1]! })}</span>
+                  </span>
+                  <Money value={c.build!} className="font-semibold" />
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+      </Modal>
+    </div>
+  )
+}
+
+function Purse({ name, avatar, color, money, worth: total, out, active, delta, deltaKey, plots }: { name: string; avatar: ReactNode; color: string; money: number; worth: number; out: boolean; active: boolean; delta: number; deltaKey: number; plots: string[] }) {
+  const { t } = useTranslation()
+  const shown = useCountUp(money)
+  return (
+    <div
+      className={cx('relative flex min-w-0 flex-col items-center gap-1 rounded-control border px-1.5 py-1.5 text-center transition-[border-color,background-color,box-shadow] duration-300 sm:flex-row sm:gap-2 sm:px-2.5 sm:py-2 sm:text-left', active ? 'bg-surface shadow-[0_0_0_1px_var(--accent),0_8px_24px_-10px_var(--accent)]' : 'border-line bg-surface/60', out && 'opacity-45 grayscale')}
+      style={active ? { borderColor: 'var(--accent)' } : undefined}
+    >
+      <span className="relative shrink-0">
+        {avatar}
+        <span className="absolute -right-1 -bottom-1 size-3.5 rounded-full ring-2 ring-surface" style={{ background: color }} />
+      </span>
+      <span className="w-full min-w-0 flex-1">
+        <span className="block truncate text-[0.68rem] font-semibold sm:text-sm">{name}</span>
+        <span className="flex items-center justify-center gap-1.5 text-xs font-bold sm:justify-start sm:text-sm">
+          {out ? <span className="text-danger">{t('tabletop.town.bankrupt')}</span> : <Money value={shown} />}
+        </span>
+        <span className="mt-0.5 flex h-1.5 justify-center gap-[2px] sm:justify-start" title={t('tabletop.town.worth', { amount: total })}>
+          {plots.slice(0, 14).map((c, i) => (
+            <span key={i} className="h-full w-1.5 rounded-sm" style={{ background: c }} />
+          ))}
+        </span>
+      </span>
+      <AnimatePresence>
+        {delta !== 0 && (
+          <motion.span
+            key={deltaKey}
+            initial={{ opacity: 0, y: 6, scale: 0.8 }}
+            animate={{ opacity: [0, 1, 1, 0], y: -18, scale: 1 }}
+            transition={{ duration: 1.8, times: [0, 0.15, 0.75, 1] }}
+            className={cx('pointer-events-none absolute top-1 right-2 rounded-full px-1.5 text-xs font-bold tabular-nums', delta > 0 ? 'bg-success/20 text-success' : 'bg-danger/20 text-danger')}
+          >
+            {delta > 0 ? '+' : '−'}
+            {Math.abs(delta)}
+          </motion.span>
+        )}
+      </AnimatePresence>
+    </div>
+  )
+}
+
+function Square({ i, cell, state, name, onOpen }: { i: number; cell: Cell; state: TownState; name: string; onOpen: () => void }) {
+  const { r, c, side } = spot(i)
+  const owner = state.owner[i]!
+  const group = cell.group !== undefined ? GROUPS[cell.group]! : null
+  const corner = side === 'corner'
+  // The colour band sits on the side that faces the town.
+  const band = side === 'b' ? 'top' : side === 't' ? 'bottom' : side === 'l' ? 'right' : side === 'r' ? 'left' : null
+  const vertical = side === 'l' || side === 'r'
+  const cornerBg: Record<string, string> = {
+    start: 'linear-gradient(135deg, #fff4d6, #ffd98a)',
+    rest: 'linear-gradient(135deg, #e3f7e5, #b6e6bd)',
+    treasury: 'linear-gradient(135deg, #fff3c4, #f6c445)',
+    jam: 'linear-gradient(135deg, #ffe1d6, #ffab91)',
+  }
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      className="group relative flex min-h-0 min-w-0 flex-col items-center justify-center overflow-hidden rounded-[3px] text-[#2a2540] transition-[filter] hover:brightness-105 focus-visible:z-10"
+      style={{ gridRow: r + 1, gridColumn: c + 1, background: corner ? cornerBg[cell.id] : '#fbf8f1' }}
+      aria-label={name}
+    >
+      {group && (
+        <span
+          className="absolute"
+          style={{
+            background: `linear-gradient(${vertical ? 90 : 180}deg, ${group.color}, color-mix(in oklab, ${group.color} 75%, black))`,
+            ...(band === 'top' ? { top: 0, left: 0, right: 0, height: '22%' } : band === 'bottom' ? { bottom: 0, left: 0, right: 0, height: '22%' } : band === 'left' ? { top: 0, bottom: 0, left: 0, width: '22%' } : { top: 0, bottom: 0, right: 0, width: '22%' }),
+          }}
+        />
+      )}
+      {/* The owner's colour: a ring round the square. */}
+      {owner >= 0 && <span className="pointer-events-none absolute inset-0 rounded-[3px]" style={{ boxShadow: `inset 0 0 0 2.5px ${TOWN_COLORS[owner]}` }} />}
+      <span className={cx('relative flex flex-col items-center justify-center gap-[2px] px-[2px]', group && (band === 'top' ? 'pt-[22%]' : band === 'bottom' ? 'pb-[22%]' : band === 'left' ? 'pl-[22%]' : 'pr-[22%]'))}>
+        {group && state.level[i]! > 0 ? (
+          <Buildings level={state.level[i]!} color={group.color} />
+        ) : (
+          <TownArt id={cell.id} className={cx(corner ? 'size-[62%] max-h-14 max-w-14' : 'size-[80%] max-h-9 max-w-9 sm:size-[62%]', 'drop-shadow-[0_1px_1px_rgb(0_0_0/0.18)]')} />
+        )}
+        <span className={cx('leading-[1.05] font-semibold', corner ? 'text-[0.5rem] sm:text-[0.62rem]' : 'hidden line-clamp-2 text-[0.5rem] sm:block md:text-[0.58rem]')}>{name}</span>
+        {cell.price && owner < 0 && (
+          <span className="flex items-center gap-[1px] text-[0.45rem] font-bold text-[#6b5b3a] tabular-nums sm:text-[0.55rem]">
+            {cell.price}
+          </span>
+        )}
+      </span>
+      {cell.kind === 'treasury' && state.pot > 0 && (
+        <span className="absolute top-1 right-1 rounded-full bg-[#a86f0c] px-1 text-[0.5rem] font-bold text-white tabular-nums sm:text-[0.6rem]">{state.pot}</span>
+      )}
+    </button>
+  )
+}
+
+/** A pawn on its square; several on one square stand side by side. */
+function PawnAt({ at, player, players, pos, active }: { at: number; player: number; players: number; pos: number[]; active: boolean }) {
+  const { r, c } = spot(at)
+  // The board's tracks: corners 1.35 wide, the rest 1 (out of 8.7).
+  const unit = 100 / 8.7
+  const offset = (k: number) => (k === 0 ? 0 : 1.35 + (k - 1)) * unit
+  const width = (k: number) => (k === 0 || k === 7 ? 1.35 : 1) * unit
+  const together = pos.map((p, i) => ({ p, i })).filter((x) => x.p === at && x.i < players)
+  const k = together.findIndex((x) => x.i === player)
+  const n = together.length
+  const dx = n > 1 ? ((k % 2) - 0.5) * 0.42 : 0
+  const dy = n > 2 ? (Math.floor(k / 2) - 0.5) * 0.4 : 0
+  const left = offset(c) + width(c) * (0.5 + dx)
+  const top = offset(r) + width(r) * (0.55 + dy)
+  return (
+    <motion.div
+      className="absolute h-[6.2%] -translate-x-1/2 -translate-y-1/2"
+      style={{ zIndex: active ? 6 : 5 }}
+      initial={false}
+      animate={{ left: `${left}%`, top: `${top}%` }}
+      transition={{ type: 'spring', stiffness: 520, damping: 30, mass: 0.6 }}
+    >
+      <motion.div key={at} className="h-full" initial={{ y: 0 }} animate={{ y: [0, -9, 0] }} transition={{ duration: 0.22, ease: 'easeOut' }}>
+        <Pawn color={TOWN_COLORS[player]!} active={active} />
+      </motion.div>
+    </motion.div>
+  )
+}
+
+/** The town in the middle of the board: a sunset sky, hills, little houses with lit windows. */
+function Skyline() {
+  return (
+    <svg viewBox="0 0 600 600" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 size-full" aria-hidden="true">
+      <defs>
+        <linearGradient id="town-sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#5b4bc4" />
+          <stop offset="0.45" stopColor="#c4669b" />
+          <stop offset="0.75" stopColor="#ffb27a" />
+        </linearGradient>
+        <radialGradient id="town-sun" cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" stopColor="#fff6d0" />
+          <stop offset="0.4" stopColor="#ffd98a" stopOpacity="0.8" />
+          <stop offset="1" stopColor="#ffd98a" stopOpacity="0" />
+        </radialGradient>
+        <linearGradient id="town-hill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#4c9e5a" />
+          <stop offset="1" stopColor="#2c6b3c" />
+        </linearGradient>
+      </defs>
+      <rect width="600" height="600" fill="url(#town-sky)" />
+      <circle cx="430" cy="300" r="150" fill="url(#town-sun)" />
+      <circle cx="430" cy="300" r="46" fill="#fff6d0" opacity="0.9" />
+      <g fill="#fff" opacity="0.5">
+        <ellipse cx="140" cy="110" rx="70" ry="12" />
+        <ellipse cx="180" cy="98" rx="40" ry="10" />
+        <ellipse cx="470" cy="150" rx="60" ry="9" />
+      </g>
+      <path d="M0 400 Q150 340 300 380 T600 360 V600 H0Z" fill="#6aa86f" opacity="0.6" />
+      {[
+        [60, 380, 50, 90, '#f6e7d8', '#c98a5a'],
+        [120, 350, 60, 130, '#fff', '#4fb3d9'],
+        [190, 390, 46, 80, '#f6e7d8', '#e0679a'],
+        [250, 330, 70, 150, '#fff', '#8b7cf6'],
+        [330, 370, 54, 110, '#f6e7d8', '#e8a33d'],
+        [395, 395, 50, 80, '#fff', '#5cbf6a'],
+        [455, 345, 62, 130, '#f6e7d8', '#e2574c'],
+        [525, 385, 56, 90, '#fff', '#4fb3d9'],
+      ].map(([x, y, w, h, wall, roof], i) => (
+        <g key={i} opacity="0.95">
+          <rect x={x as number} y={y as number} width={w as number} height={h as number} fill={wall as string} />
+          <path d={`M${(x as number) - 6} ${y} L${(x as number) + (w as number) / 2} ${(y as number) - 30} L${(x as number) + (w as number) + 6} ${y}Z`} fill={roof as string} />
+          {Array.from({ length: Math.floor((h as number) / 30) }, (_, row) =>
+            [0, 1].map((col) => <rect key={`${row}-${col}`} x={(x as number) + 10 + col * ((w as number) - 28)} y={(y as number) + 14 + row * 28} width="8" height="11" rx="1.5" fill="#ffc94d" opacity={0.75 + ((row + col + i) % 3) * 0.1} />),
+          )}
+        </g>
+      ))}
+      <path d="M0 470 Q160 430 320 470 T600 455 V600 H0Z" fill="url(#town-hill)" />
+      <path d="M0 520 Q200 495 400 525 T600 515 V600 H0Z" fill="#245a32" />
+      <rect width="600" height="600" fill="#1a1238" opacity="0.18" />
+    </svg>
+  )
+}
+
+/** One square up close: what it is, its price and rents, who owns it, and building on it. */
+function CellSheet({ i, state, names, canMove, onClose, onMove }: { i: number | null; state: TownState; names: string[]; canMove: boolean; onClose: () => void; onMove: (move: TownMove) => void }) {
+  const { t } = useTranslation()
+  const cell = i === null ? null : CELLS[i]!
+  const group = cell?.group !== undefined ? GROUPS[cell.group]! : null
+  const owner = i === null ? -1 : state.owner[i]!
+  return (
+    <Modal open={i !== null} onClose={onClose} title={cell ? t(`tabletop.town.cells.${cell.id}`) : ''}>
+      {cell && i !== null && (
+        <div className="flex flex-col gap-4">
+          <div className="relative flex items-center gap-3 overflow-hidden rounded-card p-4 text-white" style={{ background: group ? `linear-gradient(135deg, ${group.color}, color-mix(in oklab, ${group.color} 55%, black))` : 'linear-gradient(135deg, #5b4bc4, #2c2550)' }}>
+            <span className="grid size-20 shrink-0 place-items-center rounded-2xl bg-white/85 shadow-inner">
+              <TownArt id={cell.id} className="size-16" />
+            </span>
+            <div className="min-w-0">
+              <p className="text-xs font-semibold tracking-wide uppercase opacity-80">{group ? t(`tabletop.town.groups.${group.id}`) : t(`tabletop.town.kinds.${cell.kind}`)}</p>
+              <p className="text-sm opacity-90">{t(`tabletop.town.about.${cell.kind}`)}</p>
+            </div>
+          </div>
+          {cell.price && (
+            <dl className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-sm">
+              <dt className="text-muted">{t('tabletop.town.price')}</dt>
+              <dd className="text-right font-semibold"><Money value={cell.price} /></dd>
+              <dt className="text-muted">{t('tabletop.town.owner')}</dt>
+              <dd className="text-right font-semibold">
+                {owner >= 0 ? (
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="size-2.5 rounded-full" style={{ background: TOWN_COLORS[owner] }} />
+                    {names[owner]}
+                  </span>
+                ) : (
+                  t('tabletop.town.free')
+                )}
+              </dd>
+              {owner >= 0 && (
+                <>
+                  <dt className="text-muted">{t('tabletop.town.rentHere')}</dt>
+                  <dd className="text-right font-semibold"><Money value={rentOf(state, i)} /></dd>
+                </>
+              )}
+            </dl>
+          )}
+          {cell.kind === 'plot' && (
+            <div className="rounded-control border border-line">
+              <p className="border-b border-line px-3 py-2 text-xs font-semibold tracking-wide text-subtle uppercase">{t('tabletop.town.rents')}</p>
+              <ul className="divide-y divide-line text-sm">
+                <li className="flex justify-between px-3 py-1.5"><span>{t('tabletop.town.levels.0')}</span><Money value={cell.rent!} /></li>
+                <li className="flex justify-between px-3 py-1.5"><span>{t('tabletop.town.wholeQuarter')}</span><Money value={cell.rent! * 2} /></li>
+                {[1, 2, 3, 4].map((l) => (
+                  <li key={l} className={cx('flex justify-between px-3 py-1.5', state.level[i] === l && 'bg-accent/10 font-semibold')}>
+                    <span>{t(`tabletop.town.levels.${l}`)}</span>
+                    <Money value={cell.rent! * RENT_TIMES[l]!} />
+                  </li>
+                ))}
+              </ul>
+              <p className="border-t border-line px-3 py-2 text-xs text-muted">{t('tabletop.town.buildCost', { amount: cell.build })}</p>
+            </div>
+          )}
+          {cell.kind === 'station' && <p className="text-sm text-muted">{t('tabletop.town.stationRent')}</p>}
+          {cell.kind === 'plot' && owner === state.turn && canMove && (
+            <div className="flex flex-wrap gap-2">
+              <button type="button" className="btn btn-primary flex-1" disabled={!buildable(state).includes(i)} onClick={() => onMove({ kind: 'build', cell: i })}>
+                {t('tabletop.town.buildHere')} <Money value={cell.build!} />
+              </button>
+              {sellable(state).includes(i) && (
+                <button type="button" className="btn btn-secondary" onClick={() => onMove({ kind: 'sell', cell: i })}>
+                  {t('tabletop.town.sellHere', { amount: Math.floor(cell.build! / 2) })}
+                </button>
+              )}
+              {!ownsGroup(state, owner, cell.group!) && <p className="w-full text-xs text-muted">{t('tabletop.town.needQuarter', { count: groupCells(cell.group!).length })}</p>}
+            </div>
+          )}
+        </div>
+      )}
+    </Modal>
+  )
+}
+
+/** The event cards' ids, for the rules. */
+export const TOWN_CARD_IDS = CARDS.map((c) => c.id)

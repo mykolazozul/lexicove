@@ -44,7 +44,9 @@
     "confirm": "Confirm",
     "areYouSure": "Are you sure?",
     "choose": "Choose",
-    "loading": "Loading…"
+    "loading": "Loading…",
+    "fullscreen": "Full screen",
+    "exitFullscreen": "Exit full screen"
   },
   "home": {
     "next": {
@@ -2812,7 +2814,7 @@
       },
       "board": {
         "title": "Board games",
-        "text": "Chess, draughts, backgammon, sea battle, noughts and crosses and dominoes with several rule sets: against the bot, two on one device, with a friend online, or together against the bot. With clocks and themes."
+        "text": "Town (our own trading game for 2–4 players), chess, draughts, backgammon, sea battle, noughts and crosses and dominoes with several rule sets: against the bot, two on one device, with a friend online, or together against the bot. With clocks and themes."
       },
       "vocab": {
         "title": "Book vocabulary",
@@ -2924,7 +2926,7 @@
       },
       "play": {
         "title": "Streaks, leagues and duels",
-        "text": "A daily goal, a streak flame, XP, coins and achievements. Friends shown online and their profiles, weekly leagues, 1-on-1 duels and any game together: up to 6 players, to win or as a team towards one goal. Plus board games with a friend online: chess, draughts, backgammon, sea battle, noughts and crosses and dominoes. Alerts when you’re invited to play or your record is beaten."
+        "text": "A daily goal, a streak flame, XP, coins and achievements. Friends shown online and their profiles, weekly leagues, 1-on-1 duels and any game together: up to 6 players, to win or as a team towards one goal. Plus board games with a friend online: Town, chess, draughts, backgammon, sea battle, noughts and crosses and dominoes. Alerts when you’re invited to play or your record is beaten."
       },
       "focus": {
         "title": "Like an app: on your phone and computer",
@@ -3935,7 +3937,9 @@
       "borneOff": "Every checker is borne off.",
       "fleetSunk": "The whole enemy fleet is sunk.",
       "left": "The other player left the game: a technical win.",
-      "blockedDraw": "Nobody can move and the pips in hand are equal: a draw."
+      "blockedDraw": "Nobody can move and the pips in hand are equal: a draw.",
+      "lastStanding": "Everyone else went bankrupt.",
+      "richest": "Worth the most after 15 rounds."
     },
     "rulesTitle": "Rules",
     "moves": "Moves",
@@ -3985,6 +3989,12 @@
         "short": "Classic 10×10, quick 8×8 and a version with radar and a double shot.",
         "about": "Place your fleet and sink the other one first. Online, only you see your fleet.",
         "modes": "Bot · Two on one device · Friend online"
+      },
+      "town": {
+        "name": "Town",
+        "short": "Buy plots, take rent, build cafés and malls. Two to four players.",
+        "about": "Go round the town, buy whole quarters and build on them. Whoever can’t pay goes bankrupt. One is left.",
+        "modes": "Bots · Two on one device · Friends online · 2–4 players · Quick game"
       }
     },
     "variants": {
@@ -4107,6 +4117,16 @@
         "name": "With bonuses",
         "short": "The classic plus a radar and a double shot.",
         "rules": "Classic rules, plus each side has a radar (shows how many ship squares are in a 3×3 area; it takes the turn) and a double shot (one miss doesn't pass the turn)."
+      },
+      "townClassic": {
+        "name": "To the last one",
+        "short": "Play until only one is left.",
+        "rules": "Roll two dice and go round. A free plot can be bought; on someone else’s you pay them rent. A whole quarter of one colour doubles the rent and lets you build: a kiosk, a café, a shop, a mall (built evenly). Each time round past Start: a salary of 200. Taxes go into the Treasury; whoever stops on it takes it all. A traffic jam costs your next turn, and so does a third double in a row. A double gives another roll. Post and Fair are event cards. Can’t pay? Buildings sell for half price; if that’s not enough, you’re bankrupt. The last one standing wins."
+      },
+      "townQuick": {
+        "name": "Quick game",
+        "short": "15 rounds, the richest wins.",
+        "rules": "The same rules, but the game lasts 15 rounds. Then whoever is worth the most wins: money, plots at their price and buildings. Going bankrupt still puts you out."
       }
     },
     "setup": {
@@ -4141,7 +4161,11 @@
       "resumeButton": "Continue",
       "first": "I fire first",
       "second": "I fire second",
-      "guestOnline": "Online with friends needs an account."
+      "guestOnline": "Online with friends needs an account.",
+      "botHintTown": "The other seats are bots. They buy and build wisely.",
+      "localHintTown": "Play on one device, passing it round.",
+      "friendHintTown": "Invite friends. Bots take the empty seats.",
+      "coopHintTown": ""
     },
     "errors": {
       "not_friends": "You can only play friends online.",
@@ -4346,6 +4370,139 @@
       "won": "Won",
       "lost": "Lost",
       "draw": "Draw"
+    },
+    "town": {
+      "you": "You",
+      "pot": "Treasury",
+      "round": "round {{round}}/{{total}}",
+      "yourMove": "Your move",
+      "theirMove": "{{name}} is playing",
+      "roll": "Roll the dice",
+      "waitJam": "Skip the turn (jam)",
+      "buy": "Buy",
+      "pass": "Don’t buy",
+      "end": "End turn",
+      "again": "Roll again (double)",
+      "build": "Build",
+      "buildTitle": "What to build",
+      "buildHere": "Build",
+      "sellHere": "Sell a building (+{{amount}})",
+      "cardTitle": "Event",
+      "bankrupt": "Bankrupt",
+      "worth": "Worth: {{amount}}",
+      "price": "Price",
+      "owner": "Owner",
+      "free": "For sale",
+      "rentHere": "Rent now",
+      "rents": "Rent",
+      "wholeQuarter": "Whole quarter",
+      "buildCost": "Each building here costs {{amount}}.",
+      "rentNow": "rent {{amount}}",
+      "stationRent": "Rent: 40, or 100 if you own both the Station and the Port.",
+      "needQuarter": "You can build once the whole quarter ({{count}} plots) is yours.",
+      "levels": {
+        "0": "Empty plot",
+        "1": "Kiosk",
+        "2": "Café",
+        "3": "Shop",
+        "4": "Mall"
+      },
+      "groups": {
+        "bakery": "Bakeries",
+        "embankment": "Waterfront",
+        "market": "Market",
+        "park": "Park",
+        "tech": "Tech park",
+        "oldtown": "Old town",
+        "hills": "Hills"
+      },
+      "kinds": {
+        "start": "Start",
+        "plot": "Plot",
+        "station": "Transport",
+        "event": "Event",
+        "tax": "Tax",
+        "rest": "Rest",
+        "treasury": "Treasury",
+        "jam": "Traffic jam"
+      },
+      "about": {
+        "start": "Each time round past Start: a salary of 200.",
+        "plot": "Buy it, gather the whole quarter, and build.",
+        "station": "Station and Port: rent 40, both in one hand 100.",
+        "event": "Draw an event card: money, a trip or a surprise.",
+        "tax": "Pay the tax into the Treasury.",
+        "rest": "Just rest in the square.",
+        "treasury": "Take everything saved in the Treasury.",
+        "jam": "A traffic jam: you miss your next turn."
+      },
+      "cells": {
+        "start": "Start",
+        "bakery1": "Bread shop",
+        "post": "Post office",
+        "bakery2": "Cake shop",
+        "tax": "Tax",
+        "station": "Station",
+        "embankment1": "Pier",
+        "rest": "Town square",
+        "embankment2": "Waterfront",
+        "embankment3": "Lighthouse",
+        "fair": "Fair",
+        "market1": "Vegetable stalls",
+        "market2": "Flower row",
+        "market3": "Market hall",
+        "treasury": "Treasury",
+        "park1": "Chestnut alley",
+        "park2": "Pond",
+        "port": "Port",
+        "tech1": "Game studio",
+        "tech2": "Laboratory",
+        "jam": "Traffic jam",
+        "oldtown1": "Town hall",
+        "oldtown2": "Clock tower",
+        "toll": "Toll road",
+        "oldtown3": "Old theatre",
+        "hills1": "Hilltop villa",
+        "hills2": "Observatory"
+      },
+      "cards": {
+        "bonus": "A bonus from the town hall! Get 150.",
+        "lottery": "You win the town lottery: +100.",
+        "refund": "Electricity refund: +50.",
+        "birthday": "It’s your birthday! Everyone gives you 25.",
+        "fine": "Fined for parking on the grass: 50 to the Treasury.",
+        "doctor": "Doctor’s visit: 100 to the Treasury.",
+        "parking": "Paid parking: 30 to the Treasury.",
+        "toStart": "A taxi to Start: collect your salary.",
+        "toHills": "A trip to the Observatory.",
+        "toPark": "A walk to Chestnut alley.",
+        "back3": "Forgot your umbrella: go back 3 squares.",
+        "treat": "Ice cream for everyone: 20 to each player.",
+        "repairs": "Facade repairs: 25 for each building.",
+        "jam": "Stuck in a jam: miss a turn.",
+        "pass": "A pass: the next jam won’t stop you.",
+        "nearestStation": "Take the nearest train or ferry."
+      },
+      "log": {
+        "buy": "{{name}} buys “{{cell}}” for {{amount}}",
+        "rent": "{{name}} pays {{amount}} rent ({{to}})",
+        "salary": "{{name}}: salary +{{amount}}",
+        "tax": "{{name}} pays {{amount}} into the Treasury",
+        "treasury": "{{name}} takes the Treasury: +{{amount}}",
+        "gain": "{{name}}: +{{amount}}",
+        "pay": "{{name}}: −{{amount}}",
+        "transfer": "{{name}} → {{to}}: {{amount}}",
+        "build1": "{{name}} puts up a kiosk: “{{cell}}”",
+        "build2": "{{name}} opens a café: “{{cell}}”",
+        "build3": "{{name}} builds a shop: “{{cell}}”",
+        "build4": "{{name}} raises a mall: “{{cell}}”!",
+        "sell": "{{name}} sells a building (“{{cell}}”) for {{amount}}",
+        "jam": "{{name}} gets stuck in a jam",
+        "skipped": "{{name}} waits in the jam",
+        "freed": "{{name}} drives through the jam with a pass",
+        "bankrupt": "{{name}} is bankrupt!"
+      },
+      "offer": "“{{cell}}” is for sale. Buy it?"
     }
   },
   "guestGate": {
