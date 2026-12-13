@@ -3,6 +3,17 @@ import { R, newPool, playPool, poolBotMove, simulate, targets, type PoolState } 
 
 const at = (s: PoolState, id: number) => s.balls.find((b) => b.id === id)!
 
+/** The same bot's aim every run (its error is random), so the test doesn't pass or fail by luck. */
+function seeded(seed: number): () => number {
+  let a = seed
+  return () => {
+    a = (a + 0x6d2b79f5) | 0
+    let t = Math.imul(a ^ (a >>> 15), 1 | a)
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}
+
 describe('pool', () => {
   it('racks each rule set', () => {
     expect(newPool('poolEight').balls).toHaveLength(16)
@@ -62,7 +73,8 @@ describe('pool', () => {
   it('bots finish games in every rule set', () => {
     for (const variant of ['poolQuick', 'poolNine', 'poolAmerican', 'poolEight'] as const) {
       let s = newPool(variant)
-      for (let i = 0; i < 1500 && s.winner === null; i++) s = playPool(s, poolBotMove(s, "hard"))
+      const random = seeded(7)
+      for (let i = 0; i < 1500 && s.winner === null; i++) s = playPool(s, poolBotMove(s, "hard", random))
       expect(s.winner).not.toBeNull()
       // No two balls overlap at the end.
       const on = s.balls.filter((b) => !b.in)
