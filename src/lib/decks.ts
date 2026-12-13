@@ -30,7 +30,7 @@ export async function fetchDecks(): Promise<DeckInfo[]> {
 
 /** Adds the deck's words the user doesn't have yet and says how many that was. */
 export async function addDeck(deck: DeckId, toNotion: boolean): Promise<number> {
-  const { data, error } = await client().rpc('add_starter_deck', { p_deck: deck, p_to_notion: toNotion, p_lang: targetLang() })
+  const { data, error } = await client().rpc('add_starter_deck', { p_deck: deck, p_to_notion: toNotion, p_lang: targetLang(), p_tr: deckTranslation() })
   if (error) throw error
   return data as number
 }

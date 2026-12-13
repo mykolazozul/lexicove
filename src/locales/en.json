@@ -396,7 +396,10 @@
         "type": "Type the forms",
         "truefalse": "True or false",
         "sentence": "In a sentence",
-        "listen": "By ear"
+        "listen": "By ear",
+        "mix": "All together",
+        "idioms": "Idioms",
+        "abbr": "Abbreviations"
       }
     },
     "noVoice": "This game needs your device’s voice, and this browser has none. Open Lexicove in Chrome, Edge or Safari to play it.",
@@ -509,6 +512,11 @@
         "name": "Irregular verbs",
         "short": "go – went – gone: five modes to learn all three forms",
         "rules": "Pick a mode first: choose the form out of four, type both forms, true or false, fill the gap in a sentence, or by ear. A point for each right answer, 90 seconds. Easy plays the 40 most common verbs, usual 90, hard 150, and All the full list with the rare ones (221)."
+      },
+      "idioms": {
+        "name": "Idioms and abbreviations",
+        "short": "Right meaning or not? \"Black sheep\", \"ASAP\", \"break a leg\" and 190 more.",
+        "rules": "You see an English idiom or abbreviation and a meaning. Decide whether it is right. A point for each right call; after a mistake you see the real meaning with an example."
       }
     },
     "truefalse": {
@@ -614,6 +622,17 @@
       "label": "Kind of games",
       "words": "Word games",
       "board": "Board games"
+    },
+    "idioms": {
+      "idiom": "Idiom",
+      "abbr": "Abbreviation",
+      "means": "means",
+      "right": "Right",
+      "wrong": "Wrong",
+      "good": "Yes!",
+      "wasRight": "That was the right meaning.",
+      "wasWrong": "That meaning belongs to another phrase.",
+      "next": "Next"
     }
   },
   "crash": {
@@ -1210,6 +1229,14 @@
         "b2": {
           "name": "B2 · Upper intermediate",
           "text": "Business, nature, emotions and trickier phrasal verbs."
+        },
+        "idioms": {
+          "name": "Idioms",
+          "text": "\"Black sheep\", \"hothead\", \"a piece of cake\" and more set phrases with their meanings."
+        },
+        "abbr": {
+          "name": "Abbreviations",
+          "text": "ASAP, FYI, BTW, e.g., i.e., ETA, DIY and others you meet every day."
         }
       },
       "progress": "{{added}} of {{count}} added",
@@ -1223,7 +1250,9 @@
       "nothingNew": "You already have all of these words.",
       "emptyTitle": "Start with a starter deck",
       "emptyText": "Pick your level and get the words for your first lesson in a minute. Or add your own words or connect Notion.",
-      "choose": "Choose a deck"
+      "choose": "Choose a deck",
+      "phrasesTitle": "Idioms and abbreviations",
+      "phrasesText": "Set phrases that don’t translate word for word, and the short forms from emails, chats and signs."
     },
     "csv": {
       "import": "Import CSV",

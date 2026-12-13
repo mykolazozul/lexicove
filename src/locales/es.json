@@ -397,7 +397,10 @@
         "type": "Escribir las formas",
         "truefalse": "Verdadero o falso",
         "sentence": "En una frase",
-        "listen": "De oído"
+        "listen": "De oído",
+        "mix": "Todo junto",
+        "idioms": "Modismos",
+        "abbr": "Abreviaturas"
       }
     },
     "noVoice": "Este juego necesita la voz del dispositivo y este navegador no tiene ninguna. Abre Lexicove en Chrome, Edge o Safari para jugar.",
@@ -510,6 +513,11 @@
         "name": "Verbos irregulares",
         "short": "go – went – gone: cinco modos para aprender las tres formas",
         "rules": "Elige un modo antes de empezar: elegir la forma entre cuatro, escribir ambas formas, verdadero o falso, completar una frase o de oído. Un punto por respuesta correcta, 90 segundos. Fácil juega los 40 verbos más comunes, normal 90, difícil 150 y Todos la lista completa con los raros (221)."
+      },
+      "idioms": {
+        "name": "Modismos y abreviaturas",
+        "short": "¿Significado correcto o no? «Black sheep», «ASAP», «break a leg» y 190 frases más.",
+        "rules": "Ves un modismo o una abreviatura en inglés y un significado. Decide si es correcto. Un punto por cada acierto; tras un fallo verás el significado real con un ejemplo."
       }
     },
     "truefalse": {
@@ -615,6 +623,17 @@
       "label": "Tipo de juegos",
       "words": "Juegos de palabras",
       "board": "Juegos de mesa"
+    },
+    "idioms": {
+      "idiom": "Modismo",
+      "abbr": "Abreviatura",
+      "means": "significa",
+      "right": "Correcto",
+      "wrong": "Incorrecto",
+      "good": "¡Sí!",
+      "wasRight": "Era el significado correcto.",
+      "wasWrong": "Ese significado es de otra frase.",
+      "next": "Siguiente"
     }
   },
   "crash": {
@@ -1211,6 +1230,14 @@
         "b2": {
           "name": "B2 · Intermedio alto",
           "text": "Negocios, naturaleza, emociones y phrasal verbs más difíciles."
+        },
+        "idioms": {
+          "name": "Modismos",
+          "text": "«Black sheep» (la oveja negra), «a piece of cake» (pan comido) y más expresiones con su significado."
+        },
+        "abbr": {
+          "name": "Abreviaturas",
+          "text": "ASAP, FYI, BTW, e.g., i.e., ETA, DIY y otras que ves a diario."
         }
       },
       "progress": "{{added}} de {{count}} añadidas",
@@ -1224,7 +1251,9 @@
       "nothingNew": "Ya tienes todas estas palabras.",
       "emptyTitle": "Empieza con una baraja inicial",
       "emptyText": "Elige tu nivel y consigue las palabras para tu primera lección en un minuto. O añade tus propias palabras o conecta Notion.",
-      "choose": "Elegir una baraja"
+      "choose": "Elegir una baraja",
+      "phrasesTitle": "Modismos y abreviaturas",
+      "phrasesText": "Expresiones que no se traducen palabra por palabra, y abreviaturas de correos, chats y carteles."
     },
     "csv": {
       "import": "Importar CSV",
