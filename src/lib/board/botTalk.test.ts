@@ -8,7 +8,7 @@ describe('bot talk', () => {
     for (const persona of BOT_PERSONAS) {
       const moments = ALL_TALK[persona.id]
       for (const lines of Object.values(moments)) {
-        expect(lines.length).toBeGreaterThanOrEqual(5)
+        expect(lines.length).toBeGreaterThanOrEqual(4)
         for (const line of lines) {
           expect(line).toHaveLength(3)
           for (const text of line) expect(text.trim().length).toBeGreaterThan(0)

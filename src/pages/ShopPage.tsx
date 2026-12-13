@@ -251,6 +251,7 @@ export function ShopPage() {
         <Card className="py-12 text-center text-muted">{t('shop.empty')}</Card>
       ) : (
         <Reveal delay={0.08}>
+          <div id="shop-list" className="scroll-mt-32" />
           {/* One fade for the whole list: animating every card separately made the shop slow to open.
               Everything at once comes in shelves, one per kind (a row to swipe on a phone). */}
           {filter === 'all' ? (
@@ -266,7 +267,8 @@ export function ShopPage() {
                       className="group inline-flex shrink-0 items-center gap-1.5 rounded-full border border-line bg-surface py-1.5 pr-2 pl-3.5 text-sm font-semibold transition-colors hover:border-accent/60 hover:bg-accent/10"
                       onClick={() => {
                         setFilter(kind)
-                        window.scrollTo({ top: 0, behavior: 'smooth' })
+                        // To where the list starts (under the filters), not the top of the page.
+                        requestAnimationFrame(() => document.getElementById('shop-list')?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
                       }}
                     >
                       {t('shop.seeAll')}
@@ -490,12 +492,13 @@ function TryOn({
         <div className="flex flex-col gap-4">
           <div data-theme={item.kind === 'theme' ? item.data.theme : undefined} className="overflow-hidden rounded-card bg-bg">
             <div className="glass overflow-hidden rounded-card">
-              <Banner banner={look.banner} className="h-24" />
-              <div className="relative z-10 -mt-10 flex items-end gap-3 px-4 pb-4">
-                <span className="rounded-full bg-elevated p-1">
-                  <UserAvatar name={viewer.name} url={viewer.avatarUrl} size={76} avatar={look.avatar} frame={look.frame} />
+              <Banner banner={look.banner} className="h-32 sm:h-36" />
+              {/* The avatar sits on the banner's lower edge; the name and title below, on the card. */}
+              <div className="relative z-10 -mt-12 flex flex-col gap-2 px-4 pb-4">
+                <span className="w-fit rounded-full bg-elevated p-1 shadow-[0_8px_24px_rgb(0_0_0/0.45)]">
+                  <UserAvatar name={viewer.name} url={viewer.avatarUrl} size={84} avatar={look.avatar} frame={look.frame} />
                 </span>
-                <div className="min-w-0 pb-1">
+                <div className="min-w-0">
                   <span className="flex min-w-0 items-center gap-1">
                     <DisplayName name={viewer.name} color={look.nameColor} className="truncate font-display text-lg font-semibold" />
                     {viewer.verified && <BadgeButton current={viewer.badge} />}

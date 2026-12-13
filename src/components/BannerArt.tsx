@@ -236,54 +236,97 @@ function Halftone({ id }: { id: string }) {
 
 function Synthwave({ id }: { id: string }) {
   const grid = useMemo(() => {
-    const lines: string[] = []
-    for (let i = -16; i <= 16; i++) lines.push(`M${600 + i * 18} 190 L${600 + i * 160} ${H}`)
-    for (let k = 0; k < 9; k++) {
-      const y = 190 + (H - 190) * (k / 8) ** 1.8
-      lines.push(`M0 ${y} L${W} ${y}`)
-    }
-    return lines.join(' ')
+    const v: string[] = []
+    for (let i = -24; i <= 24; i++) v.push(`M${600 + i * 14} 196 L${600 + i * 150} ${H}`)
+    const h: number[] = []
+    for (let k = 1; k < 12; k++) h.push(196 + (H - 196) * (k / 11) ** 2)
+    return { v: v.join(' '), h }
   }, [])
+  const palm = (x: number, s: number, flip: boolean) => (
+    <g transform={`translate(${x} 196) scale(${flip ? -s : s} ${s})`} fill="#0a0216">
+      <path d="M0 0 C4 -40 2 -80 12 -118 L17 -117 C8 -80 10 -40 7 0Z" />
+      <path d="M14 -118 C-20 -130 -48 -118 -66 -96 C-38 -112 -14 -114 14 -112Z" />
+      <path d="M14 -118 C40 -136 70 -128 88 -104 C58 -118 36 -118 14 -112Z" />
+      <path d="M14 -118 C0 -150 -30 -156 -50 -150 C-24 -146 -4 -134 12 -114Z" />
+      <path d="M14 -118 C30 -156 60 -160 80 -148 C54 -146 32 -136 16 -114Z" />
+      <path d="M14 -118 C10 -100 -4 -70 -18 -58 C-2 -78 4 -98 12 -114Z" />
+    </g>
+  )
   return (
     <>
       <defs>
         <linearGradient id={`${id}-sky`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#0d0221" />
-          <stop offset="0.55" stopColor="#3b0a63" />
-          <stop offset="1" stopColor="#ff2a6d" />
+          <stop offset="0" stopColor="#05010f" />
+          <stop offset="0.35" stopColor="#1b0539" />
+          <stop offset="0.62" stopColor="#5b0f6e" />
+          <stop offset="0.66" stopColor="#ff3d81" />
         </linearGradient>
         <linearGradient id={`${id}-sun`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#fff275" />
-          <stop offset="0.5" stopColor="#ff8c42" />
-          <stop offset="1" stopColor="#ff2a6d" />
+          <stop offset="0" stopColor="#fff9a6" />
+          <stop offset="0.45" stopColor="#ffb347" />
+          <stop offset="1" stopColor="#ff2e88" />
         </linearGradient>
-        <clipPath id={`${id}-cut`}>
-          {Array.from({ length: 7 }, (_, i) => (
-            <rect key={i} x={-W} y={i * 22 + (i > 2 ? (i - 2) * 3 : 0)} width={W * 2} height={22 - (i > 2 ? (i - 2) * 3 : 0)} />
+        <radialGradient id={`${id}-halo`} cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" stopColor="#ff4fa3" stopOpacity="0.65" />
+          <stop offset="1" stopColor="#ff4fa3" stopOpacity="0" />
+        </radialGradient>
+        <mask id={`${id}-bands`}>
+          <rect x="-200" y="-200" width="400" height="400" fill="#fff" />
+          {[0, 1, 2, 3, 4, 5].map((i) => (
+            <rect key={i} x="-200" y={8 + i * 13} width="400" height={2 + i * 1.6} fill="#000" />
           ))}
-        </clipPath>
+        </mask>
+        <linearGradient id={`${id}-mtn`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#3a0b5e" />
+          <stop offset="1" stopColor="#12032a" />
+        </linearGradient>
+        <linearGradient id={`${id}-floor`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#2a0548" />
+          <stop offset="1" stopColor="#07000f" />
+        </linearGradient>
+        <linearGradient id={`${id}-fade`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#fff" stopOpacity="0.15" />
+          <stop offset="0.25" stopColor="#fff" stopOpacity="1" />
+        </linearGradient>
+        <mask id={`${id}-gridmask`}>
+          <rect y="196" width={W} height={H - 196} fill={`url(#${id}-fade)`} />
+        </mask>
         <filter id={`${id}-glow`} x="-50%" y="-50%" width="200%" height="200%">
-          <feGaussianBlur stdDeviation="6" result="b" />
+          <feGaussianBlur stdDeviation="4" result="b" />
           <feMerge>
             <feMergeNode in="b" />
             <feMergeNode in="SourceGraphic" />
           </feMerge>
         </filter>
-        <linearGradient id={`${id}-floor`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#1a0633" />
-          <stop offset="1" stopColor="#090014" />
+        <linearGradient id={`${id}-refl`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#ff8fc7" stopOpacity="0.55" />
+          <stop offset="1" stopColor="#ff8fc7" stopOpacity="0" />
         </linearGradient>
       </defs>
       <rect width={W} height={H} fill={`url(#${id}-sky)`} />
-      <Stars seed={3} count={70} top={150} />
-      <g transform="translate(600 40)" clipPath={`url(#${id}-cut)`}>
-        <circle cx="0" cy="80" r="80" fill={`url(#${id}-sun)`} filter={`url(#${id}-glow)`} transform="translate(0 0)" />
+      <Stars seed={3} count={110} top={150} />
+      <circle cx="600" cy="140" r="150" fill={`url(#${id}-halo)`} />
+      <g transform="translate(600 120)">
+        <circle r="84" fill={`url(#${id}-sun)`} mask={`url(#${id}-bands)`} />
       </g>
-      <path d={ridge(21, 190, 55, 70, true)} fill="#2b0a4a" />
-      <path d={ridge(22, 190, 30, 50, true)} fill="#16052b" />
-      <rect y="190" width={W} height={H - 190} fill={`url(#${id}-floor)`} />
-      <path d={grid} stroke="#ff2a6d" strokeWidth="1.6" fill="none" opacity="0.85" filter={`url(#${id}-glow)`} className="banner-grid-run" />
-      <rect y="188" width={W} height="3" fill="#ff7bd5" opacity="0.8" filter={`url(#${id}-glow)`} />
+      <path d={ridge(21, 196, 70, 80, true)} fill={`url(#${id}-mtn)`} />
+      <path d={ridge(21, 196, 70, 80, true).replace(/ L1200 300Z$/, '').replace(/^M0 300 L0/, 'M0')} fill="none" stroke="#ff4fd8" strokeWidth="1.6" opacity="0.7" filter={`url(#${id}-glow)`} />
+      <path d={ridge(22, 196, 32, 55, true)} fill="#0d0220" />
+      <rect y="196" width={W} height={H - 196} fill={`url(#${id}-floor)`} />
+      <path d="M540 196 L660 196 L720 300 L480 300Z" fill={`url(#${id}-refl)`} />
+      <g mask={`url(#${id}-gridmask)`} filter={`url(#${id}-glow)`}>
+        <path d={grid.v} stroke="#ff3dd2" strokeWidth="1.3" fill="none" />
+        <g className="banner-grid-run">
+          {grid.h.map((y, i) => (
+            <path key={i} d={`M0 ${y} L${W} ${y}`} stroke="#ff3dd2" strokeWidth={1 + i * 0.12} />
+          ))}
+        </g>
+      </g>
+      <rect y="194" width={W} height="3" fill="#ffd1f0" filter={`url(#${id}-glow)`} />
+      {palm(110, 1.1, false)}
+      {palm(205, 0.8, true)}
+      {palm(1080, 1.05, true)}
+      {palm(990, 0.75, false)}
       <Grain id={id} opacity={0.12} />
     </>
   )
@@ -421,48 +464,84 @@ function Galaxy({ id }: { id: string }) {
 }
 
 function Ocean({ id }: { id: string }) {
-  const waves = [
-    { y: 170, c: '#2a6f97', a: 10 },
-    { y: 195, c: '#1f5f86', a: 12 },
-    { y: 222, c: '#164e73', a: 14 },
-    { y: 252, c: '#0d3b5c', a: 16 },
-    { y: 282, c: '#082a44', a: 18 },
+  const layers = [
+    { y: 176, a: 5, len: 70, top: '#3f8fbf', bot: '#2a6f97', speed: 'banner-wave-b' },
+    { y: 196, a: 7, len: 90, top: '#2f7cab', bot: '#1d5c85', speed: 'banner-wave-a' },
+    { y: 220, a: 9, len: 120, top: '#226a98', bot: '#154b70', speed: 'banner-wave-b' },
+    { y: 248, a: 12, len: 150, top: '#185b86', bot: '#0d3a5a', speed: 'banner-wave-a' },
+    { y: 280, a: 15, len: 190, top: '#0f4a72', bot: '#062640', speed: 'banner-wave-b' },
   ]
-  const wave = (y: number, a: number) => {
-    let d = `M-200 ${H} L-200 ${y}`
-    for (let x = -200; x <= W + 400; x += 100) d += ` Q${x + 25} ${y - a} ${x + 50} ${y} T${x + 100} ${y}`
-    return `${d} L${W + 400} ${H}Z`
+  const wave = (y: number, a: number, len: number, closed: boolean) => {
+    let d = `M${-len * 2} ${y}`
+    for (let x = -len * 2; x <= W + len * 2; x += len) d += ` Q${x + len / 4} ${y - a} ${x + len / 2} ${y} T${x + len} ${y}`
+    return closed ? `${d} L${W + len * 2} ${H} L${-len * 2} ${H}Z` : d
   }
+  const glints = useMemo(() => {
+    const r = rng(61)
+    return Array.from({ length: 46 }, () => {
+      const y = 176 + r() ** 1.4 * 120
+      const spread = 30 + (y - 176) * 0.9
+      return { x: 780 + (r() - 0.5) * spread * 2, y, w: 6 + r() * 26 * ((y - 160) / 140), d: r() * 3 }
+    })
+  }, [])
   return (
     <>
       <defs>
         <linearGradient id={`${id}-sky`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#ffb703" />
-          <stop offset="0.45" stopColor="#fb8500" />
-          <stop offset="1" stopColor="#e76f51" />
+          <stop offset="0" stopColor="#3d2c8d" />
+          <stop offset="0.35" stopColor="#c0397a" />
+          <stop offset="0.65" stopColor="#ff8a4c" />
+          <stop offset="0.6" stopColor="#ffb25b" />
         </linearGradient>
         <radialGradient id={`${id}-sun`} cx="0.5" cy="0.5" r="0.5">
-          <stop offset="0" stopColor="#fffbe6" />
-          <stop offset="0.6" stopColor="#ffd166" />
-          <stop offset="1" stopColor="#ffd166" stopOpacity="0" />
+          <stop offset="0" stopColor="#fffdf0" />
+          <stop offset="0.35" stopColor="#ffe29a" />
+          <stop offset="0.6" stopColor="#ffb25b" stopOpacity="0.6" />
+          <stop offset="1" stopColor="#ff8a4c" stopOpacity="0" />
         </radialGradient>
-        <linearGradient id={`${id}-glint`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#fff3c4" stopOpacity="0.9" />
-          <stop offset="1" stopColor="#fff3c4" stopOpacity="0" />
+        <filter id={`${id}-cloud`} x="-20%" y="-50%" width="140%" height="200%">
+          <feGaussianBlur stdDeviation="6" />
+        </filter>
+        {layers.map((l, i) => (
+          <linearGradient key={i} id={`${id}-w${i}`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor={l.top} />
+            <stop offset="1" stopColor={l.bot} />
+          </linearGradient>
+        ))}
+        <linearGradient id={`${id}-path`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#ffe7a3" stopOpacity="0.8" />
+          <stop offset="1" stopColor="#ffe7a3" stopOpacity="0" />
         </linearGradient>
       </defs>
       <rect width={W} height={H} fill={`url(#${id}-sky)`} />
-      <circle cx="760" cy="150" r="90" fill={`url(#${id}-sun)`} />
-      <g fill="#fff" opacity="0.6">
-        <path d="M200 70 q20 -14 40 0 q20 -14 40 0" stroke="#7c2d12" strokeWidth="2.5" fill="none" />
-        <path d="M290 50 q12 -9 24 0 q12 -9 24 0" stroke="#7c2d12" strokeWidth="2" fill="none" />
+      <g filter={`url(#${id}-cloud)`} opacity="0.85">
+        <ellipse cx="260" cy="70" rx="170" ry="16" fill="#ffb3a7" />
+        <ellipse cx="330" cy="58" rx="90" ry="12" fill="#ffd6c2" />
+        <ellipse cx="1000" cy="110" rx="160" ry="12" fill="#ffc1a1" />
+        <ellipse cx="520" cy="120" rx="120" ry="9" fill="#ffd0a8" />
+        <ellipse cx="900" cy="45" rx="110" ry="10" fill="#e88bb0" opacity="0.7" />
       </g>
-      {waves.map((w, i) => (
-        <path key={i} d={wave(w.y, w.a)} fill={w.c} className={i % 2 ? 'banner-wave-a' : 'banner-wave-b'} />
+      <circle cx="780" cy="168" r="120" fill={`url(#${id}-sun)`} />
+      <circle cx="780" cy="168" r="34" fill="#fffbe8" />
+      <path d="M90 176 Q140 150 200 160 Q250 145 300 176Z" fill="#2c2350" opacity="0.8" />
+      <path d="M1040 176 Q1090 160 1130 166 Q1170 156 1210 176Z" fill="#2c2350" opacity="0.7" />
+      <rect y="174" width={W} height={H - 174} fill="#2a6f97" />
+      {layers.map((l, i) => (
+        <g key={i} className={l.speed}>
+          <path d={wave(l.y, l.a, l.len, true)} fill={`url(#${id}-w${i})`} />
+          <path d={wave(l.y, l.a, l.len, false)} fill="none" stroke="#bfe6ff" strokeOpacity={0.25 + i * 0.05} strokeWidth="1.4" />
+        </g>
       ))}
-      <path d="M700 165 L820 165 L860 300 L660 300Z" fill={`url(#${id}-glint)`} opacity="0.45" />
-      <g stroke="#fff" strokeOpacity="0.5" strokeWidth="2" strokeLinecap="round">
-        <path d="M720 185h40M735 205h50M705 230h30M745 255h60" />
+      <path d="M760 176 L800 176 L900 300 L660 300Z" fill={`url(#${id}-path)`} opacity="0.55" />
+      <g fill="#fff6d6">
+        {glints.map((g, i) => (
+          <rect key={i} x={g.x - g.w / 2} y={g.y} width={g.w} height="2" rx="1" opacity="0.8" className="banner-twinkle" style={{ animationDelay: `${g.d}s` }} />
+        ))}
+      </g>
+      <g stroke="#3b1b3f" strokeWidth="2.2" fill="none" strokeLinecap="round" className="banner-birds">
+        <path d="M200 70 q12 -10 24 0 q12 -10 24 0" />
+        <path d="M262 52 q8 -7 16 0 q8 -7 16 0" />
+        <path d="M168 92 q6 -5 12 0 q6 -5 12 0" />
       </g>
       <Grain id={id} opacity={0.14} />
     </>
@@ -507,71 +586,118 @@ function Forest({ id }: { id: string }) {
 }
 
 function NeonCity({ id }: { id: string }) {
+  const STREET = 238
   const city = useMemo(() => {
     const r = rng(99)
-    const back: Array<{ x: number; w: number; h: number }> = []
-    const front: Array<{ x: number; w: number; h: number; win: Array<[number, number, string]> }> = []
-    for (let x = -10; x < W; x += 40 + r() * 50) back.push({ x, w: 40 + r() * 60, h: 90 + r() * 120 })
-    for (let x = -20; x < W; x += 60 + r() * 70) {
-      const w = 50 + r() * 70
-      const h = 60 + r() * 140
-      const win: Array<[number, number, string]> = []
-      for (let wy = H - 60 - h + 10; wy < H - 70; wy += 12) {
-        for (let wx = x + 6; wx < x + w - 8; wx += 10) {
-          if (r() < 0.45) win.push([wx, wy, r() < 0.7 ? '#fde68a' : r() < 0.5 ? '#67e8f9' : '#f0abfc'])
+    const far: string[] = []
+    for (let x = -10; x < W; ) {
+      const w = 30 + r() * 50
+      const h = 60 + r() * 110
+      far.push(`M${x} ${STREET} V${STREET - h} H${x + w} V${STREET}Z`)
+      x += w + r() * 6
+    }
+    const mid: Array<{ x: number; w: number; h: number; spire: boolean }> = []
+    for (let x = -10; x < W; ) {
+      const w = 40 + r() * 60
+      mid.push({ x, w, h: 70 + r() * 120, spire: r() < 0.25 })
+      x += w + 4 + r() * 10
+    }
+    const near: Array<{ x: number; w: number; h: number; win: Array<[number, number, string, number]>; trim: string }> = []
+    for (let x = -20; x < W; ) {
+      const w = 60 + r() * 80
+      const h = 50 + r() * 110
+      const win: Array<[number, number, string, number]> = []
+      for (let wy = STREET - h + 10; wy < STREET - 10; wy += 11) {
+        for (let wx = x + 7; wx < x + w - 9; wx += 9) {
+          const v = r()
+          if (v < 0.5) win.push([wx, wy, v < 0.36 ? '#ffd88a' : v < 0.44 ? '#7ef0ff' : '#ff9ce3', r()])
         }
       }
-      front.push({ x, w, h, win })
+      near.push({ x, w, h, win, trim: r() < 0.5 ? '#ff4fd8' : '#29e7ff' })
+      x += w + 6 + r() * 18
     }
-    return { back, front }
+    return { far: far.join(' '), mid, near }
   }, [])
+  const scene = (
+    <>
+      <path d={city.far} fill="#3a1670" opacity="0.7" />
+      {city.mid.map((b, i) => (
+        <g key={i} fill="#22094a">
+          <rect x={b.x} y={STREET - b.h} width={b.w} height={b.h} />
+          {b.spire && <path d={`M${b.x + b.w / 2 - 2} ${STREET - b.h} V${STREET - b.h - 34} H${b.x + b.w / 2 + 2} V${STREET - b.h}Z`} />}
+          {b.spire && <circle cx={b.x + b.w / 2} cy={STREET - b.h - 36} r="2.5" fill="#ff4f6d" className="banner-flicker-slow" />}
+        </g>
+      ))}
+      {city.near.map((b, i) => (
+        <g key={i}>
+          <rect x={b.x} y={STREET - b.h} width={b.w} height={b.h} fill={`url(#${id}-bld)`} />
+          <rect x={b.x} y={STREET - b.h} width={b.w} height="2.5" fill={b.trim} filter={`url(#${id}-glow)`} />
+          <rect x={b.x} y={STREET - b.h} width="2" height={b.h} fill={b.trim} opacity="0.35" />
+          {b.win.map(([x, y, c, f], k) => (
+            <rect key={k} x={x} y={y} width="5" height="6" rx="0.6" fill={c} opacity={0.55 + f * 0.45} className={k % 23 === 0 ? 'banner-flicker' : undefined} />
+          ))}
+        </g>
+      ))}
+    </>
+  )
   return (
     <>
       <defs>
         <linearGradient id={`${id}-sky`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#0f0326" />
-          <stop offset="0.6" stopColor="#4c1d95" />
-          <stop offset="1" stopColor="#db2777" />
+          <stop offset="0" stopColor="#07021a" />
+          <stop offset="0.5" stopColor="#2b0b5e" />
+          <stop offset="0.85" stopColor="#8a1a7a" />
+          <stop offset="1" stopColor="#ff3d9a" />
+        </linearGradient>
+        <linearGradient id={`${id}-bld`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#1c0840" />
+          <stop offset="1" stopColor="#0b0320" />
         </linearGradient>
         <filter id={`${id}-glow`} x="-50%" y="-50%" width="200%" height="200%">
-          <feGaussianBlur stdDeviation="3.5" result="b" />
+          <feGaussianBlur stdDeviation="3" result="b" />
           <feMerge>
             <feMergeNode in="b" />
             <feMergeNode in="SourceGraphic" />
           </feMerge>
         </filter>
+        <filter id={`${id}-wet`} x="0" y="0" width="100%" height="100%">
+          <feGaussianBlur stdDeviation="2.5 1" />
+        </filter>
+        <radialGradient id={`${id}-moon`} cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" stopColor="#ffe6f6" stopOpacity="0.7" />
+          <stop offset="1" stopColor="#ffe6f6" stopOpacity="0" />
+        </radialGradient>
+        <linearGradient id={`${id}-haze`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#ff3d9a" stopOpacity="0" />
+          <stop offset="1" stopColor="#ff3d9a" stopOpacity="0.4" />
+        </linearGradient>
         <linearGradient id={`${id}-street`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#1a0b2e" />
-          <stop offset="1" stopColor="#05010d" />
+          <stop offset="0" stopColor="#140630" stopOpacity="0.55" />
+          <stop offset="1" stopColor="#030008" stopOpacity="0.95" />
         </linearGradient>
       </defs>
       <rect width={W} height={H} fill={`url(#${id}-sky)`} />
-      <Stars seed={5} count={50} top={120} />
-      <circle cx="1020" cy="70" r="34" fill="#fce7f3" opacity="0.9" filter={`url(#${id}-glow)`} />
-      <g fill="#2e1065" opacity="0.9">
-        {city.back.map((b, i) => (
-          <rect key={i} x={b.x} y={H - 60 - b.h} width={b.w} height={b.h} />
-        ))}
-      </g>
-      <g>
-        {city.front.map((b, i) => (
-          <g key={i}>
-            <rect x={b.x} y={H - 60 - b.h} width={b.w} height={b.h} fill="#12062a" />
-            <rect x={b.x} y={H - 60 - b.h} width={b.w} height="2" fill={i % 2 ? '#f472b6' : '#22d3ee'} filter={`url(#${id}-glow)`} />
-            {b.win.map(([x, y, c], k) => (
-              <rect key={k} x={x} y={y} width="5" height="6" fill={c} opacity="0.85" className={k % 17 === 0 ? 'banner-flicker' : undefined} />
-            ))}
-          </g>
-        ))}
-      </g>
+      <Stars seed={5} count={70} top={120} />
+      <circle cx="1030" cy="62" r="70" fill={`url(#${id}-moon)`} />
+      <circle cx="1030" cy="62" r="26" fill="#fde7f3" />
+      <circle cx="1040" cy="56" r="24" fill="#2b0b5e" opacity="0.55" />
+      {scene}
+      <rect y={STREET - 70} width={W} height="70" fill={`url(#${id}-haze)`} />
       <g fontFamily="'Arial Black', Impact, sans-serif" fontWeight="900" filter={`url(#${id}-glow)`}>
-        <text x="215" y="140" fontSize="30" fill="none" stroke="#f472b6" strokeWidth="2.2" className="banner-flicker-slow">OPEN</text>
-        <text x="760" y="120" fontSize="26" fill="none" stroke="#22d3ee" strokeWidth="2">WORDS</text>
+        <rect x="196" y="112" width="96" height="36" rx="6" fill="none" stroke="#ff4fd8" strokeWidth="2" opacity="0.8" />
+        <text x="244" y="139" textAnchor="middle" fontSize="24" fill="#ffd1f5" stroke="#ff4fd8" strokeWidth="1.2" className="banner-flicker-slow">OPEN</text>
+        <text x="800" y="132" fontSize="24" fill="#d6fbff" stroke="#29e7ff" strokeWidth="1.2">WORDS</text>
+        <path d="M640 90 l14 -24 l14 24 z" fill="none" stroke="#ffe066" strokeWidth="2" />
       </g>
-      <rect y={H - 60} width={W} height="60" fill={`url(#${id}-street)`} />
-      <g opacity="0.35" filter={`url(#${id}-glow)`}>
-        <rect x="0" y={H - 58} width={W} height="2" fill="#f472b6" />
-        <path d="M230 250 h40 M780 262 h60 M480 275 h30 M1000 256 h50" stroke="#22d3ee" strokeWidth="3" />
+      {/* The wet street: the city again, upside down and blurred, under a dark sheen. */}
+      <g transform={`translate(0 ${STREET * 2}) scale(1 -1)`} filter={`url(#${id}-wet)`} opacity="0.55">
+        {scene}
+      </g>
+      <rect y={STREET} width={W} height={H - STREET} fill={`url(#${id}-street)`} />
+      <rect y={STREET} width={W} height="1.5" fill="#ff7be0" opacity="0.7" filter={`url(#${id}-glow)`} />
+      <g opacity="0.7" filter={`url(#${id}-glow)`} strokeLinecap="round">
+        <path d="M120 268 h70 M520 282 h46 M880 262 h90" stroke="#29e7ff" strokeWidth="2.5" />
+        <path d="M300 276 h60 M700 270 h40 M1050 286 h70" stroke="#ff4fd8" strokeWidth="2.5" />
       </g>
       <Grain id={id} opacity={0.12} />
     </>
