@@ -112,6 +112,8 @@ type Look = {
   table: TableTheme
   hints: boolean
   coords: boolean
+  /** The bots say a word now and then. */
+  botTalk: boolean
   paper: Paper
   marks: Marks
   sea: Sea
@@ -120,7 +122,7 @@ type Look = {
 
 export const useBoardLook = create<Look>()(
   persist(
-    (set) => ({ board: 'wood', chessSet: 'staunton', discs: 'classic', tiles: 'ivory', table: 'felt', hints: true, coords: true, paper: 'notebook', marks: 'classic', sea: 'ocean', set: (look) => set(look) }),
+    (set) => ({ board: 'wood', chessSet: 'staunton', discs: 'classic', tiles: 'ivory', table: 'felt', hints: true, coords: true, botTalk: true, paper: 'notebook', marks: 'classic', sea: 'ocean', set: (look) => set(look) }),
     { name: 'lexicove-board-look' },
   ),
 )

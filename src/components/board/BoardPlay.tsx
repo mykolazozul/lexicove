@@ -26,6 +26,7 @@ import { TttView, Mark } from './TttView'
 import { BackgammonView } from './BackgammonView'
 import { BattleshipView } from './BattleshipView'
 import { BotAvatar } from './BotAvatar'
+import { useBotTalk } from './useBotTalk'
 import { ChessPiece, Disc, DominoTile } from './Pieces'
 
 export type Seat = { name: string; card?: PublicCard | null; bot?: boolean; /** The bot persona (BOT_PERSONAS), for its face. */ botId?: string; avatarUrl?: string | null }
@@ -100,6 +101,28 @@ export function BoardPlay({
   const turnSlot = slotToMove(session)
   const side = sideToMove(session)
   const myTurn = !end && controls.includes(turnSlot) && !bots.includes(turnSlot)
+  // One bot talks (the first), when someone here plays against it.
+  const talker = bots.length > 0 && me.length > 0 ? bots[0]! : null
+  const { talk, talkerSide } = useBotTalk(session, end, talker, talker !== null ? seats[talker]?.botId : undefined, myTurn)
+  /** The bot's line in a bubble, under the bar at the top or over the one at the bottom. */
+  const bubble = (below: boolean) => (
+    <AnimatePresence>
+      {talk && (
+        <motion.div
+          key={talk.key}
+          role="status"
+          initial={{ opacity: 0, y: below ? -6 : 6, scale: 0.9 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, scale: 0.9 }}
+          transition={{ type: 'spring', stiffness: 400, damping: 26 }}
+          className={cx('pointer-events-none absolute left-6 z-30 max-w-[min(18rem,80vw)] rounded-2xl bg-fg px-3 py-2 text-sm leading-snug font-medium text-bg shadow-[0_8px_24px_rgb(0_0_0/0.4)]', below ? 'top-full mt-2' : 'bottom-full mb-2')}
+        >
+          <span className={cx('absolute left-4 size-3 rotate-45 bg-fg', below ? '-top-1.5' : '-bottom-1.5')} />
+          <span className="relative">{talk.text}</span>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  )
   const thinking = !end && bots.includes(turnSlot)
 
   // Which side of the board faces me: the side my first seat plays.
@@ -226,7 +249,8 @@ export function BoardPlay({
     const active = !end && side === s
     const left = timeLeft(session, s, tick)
     return (
-      <div className={cx('flex h-14 items-center gap-3 rounded-control border px-3 transition-colors', active ? 'border-accent bg-accent/10' : 'border-line bg-surface')}>
+      <div className={cx('relative flex h-14 items-center gap-3 rounded-control border px-3 transition-colors', active ? 'border-accent bg-accent/10' : 'border-line bg-surface')}>
+        {s === talkerSide && bubble(s === top)}
         <div className="flex -space-x-2">
           {slots.map((slot) => {
             const seat = seats[slot]
@@ -378,6 +402,7 @@ export function BoardPlay({
           )}
         >
           {top !== null && playerBar(top)}
+          {domino && talkerSide >= 0 && <div className="relative mx-auto h-0 w-full max-w-md">{bubble(true)}</div>}
           {domino && session.clock && (
             <div className="flex flex-wrap justify-center gap-2">
               {session.sides.map((_, s) => (
@@ -711,6 +736,15 @@ export function LookModal({ open, onClose, game }: { open: boolean; onClose: () 
             </label>
           </section>
         )}
+        <section>
+          <label className="flex items-center justify-between gap-3 text-sm">
+            <span>
+              {t('tabletop.look.botTalk')}
+              <span className="block text-xs text-muted">{t('tabletop.look.botTalkHint')}</span>
+            </span>
+            <Switch checked={look.botTalk !== false} onChange={(botTalk) => look.set({ botTalk })} label={t('tabletop.look.botTalk')} />
+          </label>
+        </section>
       </div>
     </Modal>
   )

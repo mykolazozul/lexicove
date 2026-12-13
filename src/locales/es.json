@@ -2648,7 +2648,7 @@
       "frame_rainbow": "Arcoíris",
       "banner_sunset": "Atardecer",
       "banner_aurora": "Aurora",
-      "banner_ocean": "Océano",
+      "banner_ocean": "Olas",
       "banner_stars": "Cielo estrellado",
       "banner_matrix": "Matrix",
       "banner_lava": "Lava",
@@ -2691,7 +2691,26 @@
       "name_glitch": "Glitch fuerte",
       "name_wave": "Onda",
       "name_fire": "Nombre de fuego",
-      "name_holo": "Holograma"
+      "name_holo": "Holograma",
+      "frame_ocean": "Océano",
+      "frame_emerald": "Esmeralda",
+      "frame_ice": "Hielo",
+      "frame_galaxy": "Galaxia",
+      "banner_forest": "Bosque al atardecer",
+      "banner_neoncity": "Ciudad de neón",
+      "card_hex": "Panal",
+      "card_stars": "Cielo estrellado",
+      "card_marble": "Mármol",
+      "color_emerald": "Esmeralda",
+      "color_rose": "Rosa",
+      "color_sky": "Celeste",
+      "title_polyglot": "Políglota",
+      "title_idiom_master": "Maestro de modismos",
+      "title_grandmaster": "Gran maestro",
+      "sound_chime": "Campanillas",
+      "sound_harp": "Arpa",
+      "sound_kalimba": "Kalimba",
+      "sound_bubble": "Burbujas"
     },
     "describe": {
       "avatar": "Un avatar animado en lugar de una letra en tu perfil, menús y clasificaciones.",
@@ -4250,7 +4269,9 @@
         "night": "Mar nocturno",
         "paper": "Cuaderno",
         "lagoon": "Laguna"
-      }
+      },
+      "botTalk": "Frases del bot",
+      "botTalkHint": "El bot dice algo de vez en cuando."
     },
     "basics": {
       "chess": "Cómo se mueven las piezas: el rey una casilla en cualquier dirección; la dama cualquier distancia en línea recta o en diagonal; la torre en línea recta; el alfil en diagonal; el caballo en forma de L y salta sobre las piezas; el peón avanza una casilla (dos desde su inicio) y captura en diagonal. Toca una pieza para ver adónde puede ir.",

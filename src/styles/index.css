@@ -2140,3 +2140,71 @@ body:has([data-dragging="true"]) .focus-drift {
 html {
   scrollbar-gutter: stable;
 }
+
+/* ---------- More shop looks (20261213200000_shop_more_items.sql) ---------- */
+.frame-ocean {
+  background: conic-gradient(from var(--turn), #67e8f9, #0ea5e9, #1e3a8a, #0ea5e9, #67e8f9);
+  animation: frame-turn 5s linear infinite;
+}
+.frame-emerald {
+  background: conic-gradient(from var(--turn), #d1fae5, #10b981, #065f46, #34d399, #d1fae5);
+  animation: frame-turn 7s linear infinite;
+}
+.frame-ice {
+  background: conic-gradient(from var(--turn), #ffffff, #bae6fd, #7dd3fc, #e0f2fe, #ffffff);
+  box-shadow: 0 0 18px -2px rgb(125 211 252 / 0.7);
+  animation: frame-turn 8s linear infinite;
+}
+.frame-galaxy {
+  background: conic-gradient(from var(--turn), #1e1b4b, #7c3aed, #ec4899, #f0abfc, #6366f1, #1e1b4b);
+  box-shadow: 0 0 22px -3px rgb(236 72 153 / 0.6), 0 0 34px -10px rgb(124 58 237 / 0.8);
+  animation: frame-turn 3.4s linear infinite;
+}
+
+/* Ocean: deep water with waves rolling across. */
+.banner-ocean {
+  background:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='60'><path d='M0 30 Q20 18 40 30 T80 30 T120 30 T160 30' fill='none' stroke='white' stroke-opacity='.22' stroke-width='2'/><path d='M0 46 Q20 36 40 46 T80 46 T120 46 T160 46' fill='none' stroke='white' stroke-opacity='.14' stroke-width='2'/></svg>") 0 0 / 160px 60px,
+    radial-gradient(60% 90% at 80% 0%, #67e8f9aa, transparent 60%),
+    linear-gradient(180deg, #0ea5e9, #0c4a6e);
+  animation: banner-ocean 9s linear infinite;
+}
+@keyframes banner-ocean {
+  to { background-position: 160px 0, 0 0, 0 0; }
+}
+/* Forest: layers of hills and pines at dusk. */
+.banner-forest {
+  background:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='120' preserveAspectRatio='none'><path d='M0 120 L0 80 L20 60 L35 80 L55 50 L75 80 L95 58 L115 82 L140 52 L165 84 L185 62 L210 84 L240 60 L240 120Z' fill='%23064e3b'/><path d='M0 120 L0 96 L30 78 L50 98 L80 74 L110 100 L140 80 L175 102 L205 82 L240 100 L240 120Z' fill='%23022c22'/></svg>") bottom / 240px 100% repeat-x,
+    radial-gradient(circle at 75% 30%, #fde68a 0 6%, transparent 7%),
+    linear-gradient(180deg, #fb923c, #be185d 55%, #4c1d95);
+}
+/* Neon city: a skyline of lit windows under a magenta sky. */
+.banner-neoncity {
+  background:
+    repeating-linear-gradient(90deg, transparent 0 6px, rgb(250 204 21 / 0.55) 6px 9px, transparent 9px 16px) 0 100% / 100% 34% no-repeat,
+    linear-gradient(180deg, transparent 58%, #0b0420 58%),
+    linear-gradient(90deg, #ec4899 0 12%, transparent 12% 18%, #22d3ee 18% 26%, transparent 26% 40%, #a855f7 40% 47%, transparent 47% 66%, #f472b6 66% 74%, transparent 74%) 0 58% / 100% 3px no-repeat,
+    linear-gradient(180deg, #3b0764, #be185d);
+}
+
+.card-back-hex {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='28' height='48' viewBox='0 0 28 48'><path d='M14 0 L28 8 V24 L14 32 L0 24 V8Z M14 32 V48' fill='none' stroke='rgb(139 92 246 / 0.3)' stroke-width='1.2'/></svg>");
+  background-size: 28px 48px;
+}
+.card-back-stars {
+  background-image:
+    radial-gradient(circle at 15% 25%, rgb(255 255 255 / 0.7) 1px, transparent 1.6px),
+    radial-gradient(circle at 60% 15%, rgb(253 224 71 / 0.6) 1.4px, transparent 2px),
+    radial-gradient(circle at 80% 70%, rgb(255 255 255 / 0.5) 1px, transparent 1.6px),
+    radial-gradient(circle at 35% 80%, rgb(196 181 253 / 0.6) 1.2px, transparent 1.8px),
+    linear-gradient(160deg, rgb(49 46 129 / 0.55), rgb(15 23 42 / 0.2));
+  background-size: 70px 70px, 90px 90px, 60px 60px, 80px 80px, 100% 100%;
+}
+.card-back-marble {
+  background:
+    linear-gradient(125deg, transparent 38%, rgb(255 255 255 / 0.16) 40%, transparent 44%),
+    linear-gradient(35deg, transparent 58%, rgb(255 255 255 / 0.12) 60%, transparent 63%),
+    linear-gradient(160deg, transparent 20%, rgb(214 211 209 / 0.14) 22%, transparent 25%),
+    radial-gradient(120% 90% at 20% 10%, rgb(255 255 255 / 0.1), transparent 60%);
+}

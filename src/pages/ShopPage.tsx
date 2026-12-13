@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { Check, Coins, Eye, HelpCircle, Lock, Sparkles } from '../components/icons'
@@ -15,6 +15,19 @@ import { useProfile, type Slot } from '../stores/profile'
 import { useSettings, type Theme } from '../stores/settings'
 import { toast } from '../stores/toast'
 import { CoinIcon } from '../components/CoinIcon'
+import { supabase } from '../lib/supabase'
+
+/** Today's offer for this person: the item and its discount (the server charges the same). */
+type Offer = { item: string; pct: number }
+const OfferContext = createContext<Offer | null>(null)
+
+/** An item's price today: with the offer's discount when it's the offer. */
+function useOfferPrice(item: ShopItem | null): { price: number; was?: number; pct?: number } {
+  const offer = useContext(OfferContext)
+  if (!item) return { price: 0 }
+  if (offer?.item !== item.id) return { price: item.price }
+  return { price: Math.round((item.price * (100 - offer.pct)) / 100), was: item.price, pct: offer.pct }
+}
 
 // Avatars left the shop (supabase/migrations/20261128100000_shop_refresh.sql).
 const KINDS: ItemKind[] = ['frame', 'banner', 'theme', 'title', 'name_color', 'card_back', 'sound', 'boost']
@@ -55,11 +68,18 @@ export function ShopPage() {
   const [filter, setFilter] = useState<Filter>('all')
   const [busy, setBusy] = useState<string | null>(null)
   const [trying, setTrying] = useState<ShopItem | null>(null)
+  const [offer, setOffer] = useState<Offer | null>(null)
+  useEffect(() => {
+    if (viewer.isGuest || !supabase) return
+    void supabase.rpc('shop_offer').then(({ data }) => {
+      if (data && typeof data === 'object') setOffer(data as Offer)
+    })
+  }, [viewer.isGuest])
 
   const visible = useMemo(
     () =>
       items.filter((item) =>
-        filter === 'all' ? true : filter === 'owned' ? inventory.has(item.id) : item.kind === filter,
+        filter === 'all' ? true : filter === 'owned' ? (inventory.get(item.id) ?? 0) > 0 : item.kind === filter,
       ),
     [items, inventory, filter],
   )
@@ -74,7 +94,8 @@ export function ShopPage() {
       return { type: 'locked', achievement: item.requires_achievement }
     }
     if (item.price === 0) return { type: 'claim' }
-    return { type: 'buy', affordable: viewer.coins >= item.price }
+    const price = offer?.item === item.id ? Math.round((item.price * (100 - offer.pct)) / 100) : item.price
+    return { type: 'buy', affordable: viewer.coins >= price }
   }
 
   async function run(item: ShopItem, action: Action) {
@@ -127,12 +148,14 @@ export function ShopPage() {
   }, [items])
 
   // Today's offer: one rare-or-better thing not yet owned, the same all day.
+  // Today's offer: the server picks it for each person (rare or better, not yet theirs) with a
+  // discount of their own; guests see one picked by the day, without a discount.
   const featured = useMemo(() => {
-    const pool = items.filter((item) => !item.consumable && item.price > 0 && !item.requires_achievement && !inventory.has(item.id) && item.rarity !== 'common')
-    if (!pool.length) return null
-    const day = Math.floor(Date.now() / 86_400_000)
-    return pool[day % pool.length]!
-  }, [items, inventory])
+    if (offer) return items.find((item) => item.id === offer.item) ?? null
+    if (!viewer.isGuest) return null
+    const pool = items.filter((item) => !item.consumable && item.price > 0 && !item.requires_achievement && item.rarity !== 'common')
+    return pool.length ? pool[Math.floor(Date.now() / 86_400_000) % pool.length]! : null
+  }, [items, offer, viewer.isGuest])
 
   const card = (item: ShopItem) => (
     <ItemCard
@@ -148,6 +171,7 @@ export function ShopPage() {
   )
 
   return (
+    <OfferContext.Provider value={offer}>
     <div className="flex flex-col gap-6">
       <Reveal>
         {/* The shop's front: a warm glow of coins and the accent, the name and the purse. */}
@@ -192,7 +216,7 @@ export function ShopPage() {
       )}
 
       <Reveal delay={0.05}>
-        <div className="sticky top-16 z-20 -mx-4 flex gap-2 overflow-x-auto border-b border-line/50 bg-bg/80 px-4 py-2 backdrop-blur-xl sm:mx-0 sm:flex-wrap sm:overflow-visible sm:rounded-full sm:border sm:px-2" role="tablist">
+        <div className="sticky top-16 z-20 -mx-4 flex gap-2 overflow-x-auto border-b border-line/50 bg-bg/80 px-4 py-2 backdrop-blur-xl sm:mx-0 sm:rounded-full sm:border sm:px-2 [scrollbar-width:none]" role="tablist">
           {filters.map((value) => (
             <button
               key={value}
@@ -275,6 +299,7 @@ export function ShopPage() {
         onAction={(action) => trying && void run(trying, action)}
       />
     </div>
+    </OfferContext.Provider>
   )
 }
 
@@ -300,6 +325,7 @@ function ItemCard({
   const { t } = useTranslation()
   const viewer = useViewer()
   const owned = ['equip', 'unequip', 'apply', 'active'].includes(action.type)
+  const offerPrice = useOfferPrice(item)
 
   return (
     <Card
@@ -345,7 +371,7 @@ function ItemCard({
           </div>
         </div>
         <div className="mt-auto flex flex-col gap-2">
-          <ActionButton action={action} price={item.price} busy={busy} onClick={() => onAction(action)} />
+          <ActionButton action={action} {...offerPrice} busy={busy} onClick={() => onAction(action)} />
           {onBoost && (
             <button type="button" className="btn btn-secondary h-9 text-sm" disabled={busy} onClick={onBoost}>
               <Sparkles className="size-4 text-xp" />
@@ -358,7 +384,7 @@ function ItemCard({
   )
 }
 
-function ActionButton({ action, price, busy, onClick }: { action: Action; price: number; busy: boolean; onClick: () => void }) {
+function ActionButton({ action, price, was, busy, onClick }: { action: Action; price: number; was?: number; pct?: number; busy: boolean; onClick: () => void }) {
   const { t } = useTranslation()
   const achievement = action.type === 'locked' ? t(`achievements.items.${action.achievement}.title`) : ''
 
@@ -391,6 +417,7 @@ function ActionButton({ action, price, busy, onClick }: { action: Action; price:
       return (
         <button type="button" className={cx(base, 'btn-primary')} disabled={busy || !action.affordable} onClick={onClick} title={action.affordable ? undefined : t('shop.errors.not_enough_coins')}>
           <Coins className="size-4" strokeWidth={2.4} />
+          {was !== undefined && <span className="text-xs tabular-nums line-through opacity-70">{was.toLocaleString()}</span>}
           <span className="tabular-nums">{price.toLocaleString()}</span>
         </button>
       )
@@ -425,6 +452,7 @@ function TryOn({
   const viewer = useViewer()
   const navigate = useNavigate()
   const look: Equipped = { ...equipped }
+  const tryPrice = useOfferPrice(item)
   const slot = item ? SLOT_OF[item.kind] : undefined
   if (item && slot) look[slot] = item
 
@@ -437,7 +465,7 @@ function TryOn({
         item && action ? (
           <>
             <button type="button" className="btn btn-ghost" onClick={onClose}>{t('common.close')}</button>
-            <div className="w-44"><ActionButton action={action} price={item.price} busy={busy} onClick={() => onAction(action)} /></div>
+            <div className="w-44"><ActionButton action={action} {...tryPrice} busy={busy} onClick={() => onAction(action)} /></div>
           </>
         ) : null
       }
@@ -561,6 +589,8 @@ function EarnHelp() {
 function Featured({ item, action, busy, equipped, onTry, onAction }: { item: ShopItem; action: Action; busy: boolean; equipped: Equipped; onTry: () => void; onAction: (action: Action) => void }) {
   const { t } = useTranslation()
   const viewer = useViewer()
+  const featuredPrice = useOfferPrice(item)
+  const onSale = featuredPrice.pct !== undefined && action.type === 'buy'
   return (
     <section
       className={cx('relative flex items-center gap-4 overflow-hidden rounded-card border p-4 sm:gap-6 sm:p-5', `rarity-${item.rarity}`)}
@@ -569,10 +599,20 @@ function Featured({ item, action, busy, equipped, onTry, onAction }: { item: Sho
         background: 'radial-gradient(80% 120% at 0% 50%, color-mix(in oklab, var(--rarity) 28%, transparent), transparent 70%), var(--surface)',
       }}
     >
-      <button type="button" onClick={onTry} aria-label={t('shop.tryOn', { name: t(`shop.items.${item.id}`) })} className="relative grid size-24 shrink-0 cursor-zoom-in place-items-center overflow-hidden rounded-control bg-bg/50 sm:size-32">
-        <span className="pointer-events-none scale-90 sm:scale-110">
-          <ItemPreview item={item} name={viewer.name} url={viewer.avatarUrl} equipped={equipped} />
+      <button type="button" onClick={onTry} aria-label={t('shop.tryOn', { name: t(`shop.items.${item.id}`) })} className="relative size-24 shrink-0 cursor-zoom-in sm:size-32">
+        <span className="pointer-events-none grid size-full place-items-center overflow-hidden rounded-control bg-bg/50">
+        <span className="scale-90 sm:scale-110">
+          {item.kind === 'name_color' ? (
+            // A name in the colour, small enough to fit the square whatever its length.
+            <DisplayName name={viewer.name} color={item} className="block max-w-[5.5rem] text-center font-display text-base leading-tight font-semibold break-all sm:max-w-[6.5rem]" />
+          ) : (
+            <ItemPreview item={item} name={viewer.name} url={viewer.avatarUrl} equipped={equipped} />
+          )}
         </span>
+        </span>
+        {onSale && (
+          <span className="absolute -top-1 -left-1 rotate-[-10deg] rounded-full bg-danger px-2 py-0.5 text-sm font-bold text-white shadow-lg tabular-nums">−{featuredPrice.pct}%</span>
+        )}
       </button>
       <div className="flex min-w-0 flex-1 flex-col gap-2">
         <p className="inline-flex items-center gap-1.5 text-xs font-bold tracking-wide uppercase" style={{ color: 'var(--rarity)' }}>
@@ -583,7 +623,7 @@ function Featured({ item, action, busy, equipped, onTry, onAction }: { item: Sho
         <p className="text-xs text-muted">{t(`shop.kinds.${item.kind}`)}</p>
         <div className="flex flex-wrap gap-2">
           <div className="w-36">
-            <ActionButton action={action} price={item.price} busy={busy} onClick={() => onAction(action)} />
+            <ActionButton action={action} {...featuredPrice} busy={busy} onClick={() => onAction(action)} />
           </div>
           <button type="button" className="btn btn-ghost h-9 px-3 text-sm" onClick={onTry}>
             <Eye className="size-4" />

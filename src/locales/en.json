@@ -2638,7 +2638,7 @@
       "frame_rainbow": "Rainbow",
       "banner_sunset": "Sunset",
       "banner_aurora": "Aurora",
-      "banner_ocean": "Ocean",
+      "banner_ocean": "Waves",
       "banner_stars": "Starry sky",
       "banner_matrix": "Matrix",
       "banner_lava": "Lava",
@@ -2681,7 +2681,26 @@
       "name_glitch": "Hard glitch",
       "name_wave": "Wave",
       "name_fire": "Fire name",
-      "name_holo": "Hologram"
+      "name_holo": "Hologram",
+      "frame_ocean": "Ocean",
+      "frame_emerald": "Emerald",
+      "frame_ice": "Ice",
+      "frame_galaxy": "Galaxy",
+      "banner_forest": "Forest dusk",
+      "banner_neoncity": "Neon city",
+      "card_hex": "Honeycomb",
+      "card_stars": "Starry sky",
+      "card_marble": "Marble",
+      "color_emerald": "Emerald",
+      "color_rose": "Rose",
+      "color_sky": "Sky blue",
+      "title_polyglot": "Polyglot",
+      "title_idiom_master": "Idiom master",
+      "title_grandmaster": "Grandmaster",
+      "sound_chime": "Chimes",
+      "sound_harp": "Harp",
+      "sound_kalimba": "Kalimba",
+      "sound_bubble": "Bubbles"
     },
     "describe": {
       "avatar": "An animated avatar instead of a letter in your profile, menus and leaderboards.",
@@ -4231,7 +4250,9 @@
         "night": "Night sea",
         "paper": "Notebook",
         "lagoon": "Lagoon"
-      }
+      },
+      "botTalk": "Bot chatter",
+      "botTalkHint": "The bot says something now and then."
     },
     "basics": {
       "chess": "How the pieces move: the king one square any way; the queen any distance straight or diagonally; the rook straight; the bishop diagonally; the knight in an L, jumping over pieces; the pawn one square forward (two from its start) and takes diagonally. Tap a piece to see where it can go.",
