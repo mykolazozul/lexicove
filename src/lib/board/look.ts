@@ -95,6 +95,27 @@ export const useBoardLook = create<Look>()(
 
 let audio: AudioContext | null = null
 
+/**
+ * The browser keeps sound asleep until the page is touched; a move that arrives from a friend
+ * (no tap of mine) would be silent. The first touch wakes it, and every sound wakes it again.
+ */
+function wake(): AudioContext {
+  audio ??= new AudioContext()
+  if (audio.state === 'suspended') void audio.resume().catch(() => {})
+  return audio
+}
+if (typeof window !== 'undefined') {
+  const first = () => {
+    try {
+      wake()
+    } catch {
+      // No sound here.
+    }
+  }
+  window.addEventListener('pointerdown', first, { once: true })
+  window.addEventListener('keydown', first, { once: true })
+}
+
 /** A burst of noise through a filter: a splash (high, soft) or a blast (low, loud). */
 function noise(ctx: AudioContext, delay: number, length: number, from: number, to: number, gain: number) {
   const t = ctx.currentTime + delay
@@ -119,8 +140,7 @@ function noise(ctx: AudioContext, delay: number, length: number, from: number, t
 export function seaSound(kind: 'miss' | 'hit' | 'sunk') {
   if (!useSettings.getState().sounds || typeof window === 'undefined') return
   try {
-    audio ??= new AudioContext()
-    const ctx = audio
+    const ctx = wake()
     if (kind === 'miss') {
       noise(ctx, 0, 0.35, 3200, 600, 0.22)
       noise(ctx, 0.08, 0.25, 1800, 400, 0.12)
@@ -150,8 +170,7 @@ export function seaSound(kind: 'miss' | 'hit' | 'sunk') {
 export function knock(kind: 'move' | 'take' | 'end' = 'move') {
   if (!useSettings.getState().sounds || typeof window === 'undefined') return
   try {
-    audio ??= new AudioContext()
-    const ctx = audio
+    const ctx = wake()
     const hit = (delay: number, freq: number, gain: number) => {
       const t = ctx.currentTime + delay
       const osc = ctx.createOscillator()

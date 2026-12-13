@@ -81,6 +81,7 @@ export function BoardPlay({
   const [tick, setTick] = useState(() => nowOf())
   const [shown, setShown] = useState<number | null>(null)
   const prev = useRef<Session | null>(null)
+  const selfMoved = useRef(false)
   const current = useRef(session)
   if (current.current !== session) {
     prev.current = current.current
@@ -109,6 +110,8 @@ export function BoardPlay({
   const seaSide = (localHumans.length > 1 ? side : Math.max(0, mySide)) as 0 | 1
 
   function play(move: AnyMove) {
+    // This screen's own move: its sound plays here; any other change is heard below.
+    selfMoved.current = true
     if (remote) {
       // Sea battle makes its own sounds when the shot's answer comes back.
       if (session.game !== 'battleship') knock('move')
@@ -129,6 +132,26 @@ export function BoardPlay({
     else if (next.end) knock('end')
     onChange(next)
   }
+
+  // A move that came from elsewhere (a friend online) is heard too, the same as one made here.
+  useEffect(() => {
+    const before = prev.current
+    if (selfMoved.current) {
+      selfMoved.current = false
+      return
+    }
+    if (!before || before === session || session.game === 'battleship') return
+    if (before.game !== session.game) return
+    const takes =
+      session.game === 'chess'
+        ? ((session.g as ChessState).history.at(-1) ?? '').includes('x')
+        : session.game === 'checkers'
+          ? ((session.g as CheckersState).last?.taken.length ?? 0) > 0
+          : session.game === 'backgammon'
+            ? (session.g as BgState).bar.some((n, i) => n > (before.g as BgState).bar[i]!)
+            : false
+    knock(session.end || endOverride ? 'end' : takes ? 'take' : 'move')
+  }, [session]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // A game starts at the top of the page, with the whole board in view.
   useEffect(() => {
