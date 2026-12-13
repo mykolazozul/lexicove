@@ -15,6 +15,9 @@ import { seriesAfter, startRematch } from '../lib/board/rematch'
 import type { ShipMove } from '../lib/board/battleship'
 import { toast } from '../stores/toast'
 
+/** Seconds without a sign from the other player before the game is won for being left. */
+const LEFT_AFTER = 120
+
 /**
  * A board game with friends (/board/match/:id): the lobby until everyone has said yes, then the
  * game, every move going to the others at once. The host's screen plays the bot's moves.
@@ -79,6 +82,37 @@ export function BoardMatchPage() {
   }, [id, load, flash])
 
   const now = useCallback(() => Date.now() + offset.current, [])
+
+  // "Still here", every 20 seconds while playing (watchers don't count), even in a hidden tab.
+  const playingHere = match?.status === 'playing' && !match.watching && match.state.leaveTimer !== false
+  useEffect(() => {
+    if (!playingHere) return
+    void matches.ping(id).catch(() => {})
+    const timer = setInterval(() => void matches.ping(id).catch(() => {}), 20_000)
+    return () => clearInterval(timer)
+  }, [playingHere, id])
+
+  // The other player gone quiet: a countdown, then a technical win claimed by itself.
+  const [tick, setTick] = useState(0)
+  useEffect(() => {
+    if (!playingHere) return
+    const timer = setInterval(() => setTick((n) => n + 1), 1000)
+    return () => clearInterval(timer)
+  }, [playingHere])
+  const away = playingHere
+    ? Math.max(0, ...match!.players.filter((p) => p.user.id !== match!.me && p.state === 'joined' && p.last_seen).map((p) => (now() - Date.parse(p.last_seen!)) / 1000))
+    : 0
+  const claiming = useRef(0)
+  useEffect(() => {
+    if (!playingHere || away < LEFT_AFTER || Date.now() - claiming.current < 5000) return
+    claiming.current = Date.now()
+    void matches.claim(id).then((won) => {
+      if (won) {
+        void load()
+        nudge.current()
+      }
+    }).catch(() => {})
+  }, [tick]) // eslint-disable-line react-hooks/exhaustive-deps
   const errorText = (error: unknown) => t(`tabletop.errors.${error instanceof BoardError ? error.code : 'unknown'}`, { defaultValue: t('errors.generic') })
 
   if (match === undefined) return <div className="mx-auto h-96 w-full max-w-3xl animate-pulse rounded-card bg-surface" />
@@ -169,7 +203,7 @@ export function BoardMatchPage() {
     return { name: card?.display_name ?? '…', card }
   })
 
-  const endOverride = match.result === 'resigned' || match.result === 'timeout' ? endBy(session, match.loser_slot ?? 0, match.result) : null
+  const endOverride = match.result === 'resigned' || match.result === 'timeout' || match.result === 'left' ? endBy(session, match.loser_slot ?? 0, match.result) : null
 
   async function send(next: Session) {
     if (!match) return
@@ -280,6 +314,12 @@ export function BoardMatchPage() {
           <span className="text-muted">{t('tabletop.social.series')}</span>
           <span className="font-display font-semibold tabular-nums">{seriesText}</span>
           {series && series.draws > 0 && <span className="text-xs text-subtle">{t('tabletop.social.draws', { count: series.draws })}</span>}
+        </div>
+      )}
+      {playingHere && away >= 30 && (
+        <div role="status" className="mx-auto mb-2 flex w-fit items-center gap-2 rounded-full border border-coin/40 bg-coin/10 px-3 py-1.5 text-sm">
+          <Clock className="size-4 text-coin" />
+          {t('tabletop.away', { time: `${Math.floor(Math.max(0, LEFT_AFTER - away) / 60)}:${String(Math.ceil(Math.max(0, LEFT_AFTER - away)) % 60).padStart(2, '0')}` })}
         </div>
       )}
       {asker && (

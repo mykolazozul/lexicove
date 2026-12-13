@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { ArrowLeft, Bot, Clock, Flag, Info, Palette, RotateCcw, UserRound } from '../icons'
 import { Modal } from '../Modal'
 import { Confetti } from '../Confetti'
+import { Emoji } from '../Emoji'
 import { confirmDialog } from '../Confirm'
 import { Switch } from '../ui'
 import { PersonAvatar } from '../community/People'
@@ -374,19 +375,25 @@ export function BoardPlay({
                 <motion.div
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
-                  className="absolute inset-0 z-20 grid place-items-center rounded-card bg-black/50 p-4 backdrop-blur-[2px]"
+                  className="absolute inset-0 z-20 grid place-items-center rounded-card bg-black/70 p-4 backdrop-blur-sm"
                 >
                   {iWon && <Confetti />}
                   <motion.div
                     initial={{ scale: 0.85, y: 12 }}
                     animate={{ scale: 1, y: 0 }}
                     transition={{ type: 'spring', stiffness: 380, damping: 26, delay: 0.25 }}
-                    className="glass ring-gradient flex max-w-sm flex-col items-center gap-3 rounded-card bg-elevated px-6 py-6 text-center"
+                    // Solid, not see-through, so it reads over any board; the frame says how it went.
+                    className={cx(
+                      'flex w-full max-w-sm flex-col items-center gap-3 rounded-card border-2 bg-elevated px-6 py-7 text-center shadow-[0_20px_60px_rgb(0_0_0/0.6)]',
+                      end.winners.length === 0 ? 'border-accent/60' : iLost ? 'border-line' : 'border-coin/70',
+                    )}
                   >
-                    <span className="text-5xl" aria-hidden="true">{end.winners.length === 0 ? '🤝' : iLost ? '😮‍💨' : '🏆'}</span>
-                    <h2 className="font-display text-2xl font-semibold">{endTitle}</h2>
-                    <p className="text-sm text-muted">{t(`tabletop.reasons.${end.reason}`, { defaultValue: '', name: end.winners.map((s) => seats[s]?.name).join(' + ') })}</p>
-                    <div className="flex flex-wrap justify-center gap-2">
+                    <span className={cx('grid size-20 place-items-center rounded-full text-5xl', end.winners.length === 0 ? 'bg-accent/15' : iLost ? 'bg-surface' : 'bg-coin/15')} aria-hidden="true">
+                      <Emoji e={end.winners.length === 0 ? '🤝' : iLost ? '😮‍💨' : '🏆'} className="size-12" />
+                    </span>
+                    <h2 className={cx('font-display text-3xl font-bold', !iLost && end.winners.length > 0 && 'text-coin')}>{endTitle}</h2>
+                    <p className="max-w-[22rem] text-base leading-snug text-fg/85">{t(`tabletop.reasons.${end.reason}`, { defaultValue: '', name: end.winners.map((s) => seats[s]?.name).join(' + ') })}</p>
+                    <div className="mt-2 flex w-full flex-wrap justify-center gap-2">
                       {onAgain && (
                         <button type="button" className="btn btn-primary" onClick={onAgain}>
                           <RotateCcw className="size-4" />

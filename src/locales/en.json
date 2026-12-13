@@ -3902,7 +3902,8 @@
       "line": "A line is made.",
       "gammon": "Gammon: the other side bore off nothing.",
       "borneOff": "Every checker is borne off.",
-      "fleetSunk": "The whole enemy fleet is sunk."
+      "fleetSunk": "The whole enemy fleet is sunk.",
+      "left": "The other player left the game: a technical win."
     },
     "rulesTitle": "Rules",
     "moves": "Moves",
@@ -4107,7 +4108,9 @@
       "resume": "You have an unfinished game ({{rules}}).",
       "resumeButton": "Continue",
       "first": "I fire first",
-      "second": "I fire second"
+      "second": "I fire second",
+      "leaveTimer": "Technical win if the other player leaves",
+      "leaveTimerHint": "If a player is away for 2 minutes, the other one wins. Turn it off to play at your own pace, even a move a day."
     },
     "errors": {
       "not_friends": "You can only play friends online.",
@@ -4293,7 +4296,8 @@
       "text": "Six classic games: against the bot, two on one device or with friends online.",
       "modes": "Ways to play",
       "play": "Play"
-    }
+    },
+    "away": "The other player is away. A technical win in {{time}}"
   },
   "guestGate": {
     "signIn": "Sign in",

@@ -42,6 +42,8 @@ export type Session = {
   end: End | null
   /** Online, across rematches: wins per account ('bot' for the bot) and draws so far. */
   series?: { wins: Record<string, number>; draws: number }
+  /** Online: a player away two minutes loses (a technical win); false plays without it. */
+  leaveTimer?: boolean
 }
 
 export const VARIANTS: Record<BoardGame, Variant[]> = {
@@ -130,7 +132,7 @@ function engineEnd(s: Session): End | null {
 }
 
 /** The players who lose when `slot` runs out of time or gives up: the rest win. */
-export function endBy(s: Session, loserSlot: number, reason: 'timeout' | 'resigned'): End {
+export function endBy(s: Session, loserSlot: number, reason: 'timeout' | 'resigned' | 'left'): End {
   const loserSide = s.sides.findIndex((members) => members.includes(loserSlot))
   if (s.game === 'dominoes' && (s.g as DominoState).pairs) {
     const team = teamOf(s.g as DominoState, loserSlot)

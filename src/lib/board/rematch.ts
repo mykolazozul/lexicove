@@ -8,7 +8,7 @@ import { endBy, newSession, slotToMove, TWO_SIDES, type Session } from './sessio
 /** The series score once this game is counted: its winners (by account) get a point, a draw is a draw. */
 export function seriesAfter(match: Match): { wins: Record<string, number>; draws: number } {
   const before = match.state.series ?? { wins: {}, draws: 0 }
-  const end = match.result === 'resigned' || match.result === 'timeout' ? endBy(match.state, match.loser_slot ?? 0, match.result) : match.state.end
+  const end = match.result === 'resigned' || match.result === 'timeout' || match.result === 'left' ? endBy(match.state, match.loser_slot ?? 0, match.result) : match.state.end
   if (!end) return before
   if (end.winners.length === 0) return { ...before, draws: before.draws + 1 }
   const wins = { ...before.wins }
@@ -23,6 +23,7 @@ export function startRematch(match: Match): Promise<string> {
   const again: Session = {
     ...newSession({ game: s.game, variant: s.variant, level: s.level, slots: s.slots, sides, clock: s.clock ? { base: s.clock.base / 60_000, inc: s.clock.inc / 1000 } : null, pairs: (s.g as { pairs?: boolean }).pairs }),
     series: seriesAfter(match),
+    leaveTimer: s.leaveTimer,
   }
   return matches.rematch(match.id, again, slotToMove(again))
 }

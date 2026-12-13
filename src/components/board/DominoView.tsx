@@ -77,23 +77,50 @@ export function DominoView({
 
   return (
     <div className="flex flex-col gap-3">
-      <ul className="flex flex-wrap justify-center gap-2">
-        {others.map((i) => (
-          <li
-            key={i}
-            className={cx('flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm transition-colors', state.turn === i && !state.over ? 'border-accent bg-accent/12' : 'border-line bg-surface')}
-          >
-            <span className="max-w-32 truncate font-semibold">{names[i]}</span>
-            {state.pairs && i % 2 === seat % 2 && <span className="text-xs text-accent">{t('tabletop.domino.partner')}</span>}
-            <span className="flex -space-x-3" aria-label={t('tabletop.domino.tilesLeft', { count: state.hands[i]!.length })}>
-              {state.hands[i]!.slice(0, 7).map((_, k) => (
-                <span key={k}>{tile(0, 1, 10, { back: true })}</span>
-              ))}
-            </span>
-            <span className="text-xs text-muted tabular-nums">{state.hands[i]!.length}</span>
-            {fives && !state.pairs && <span className="text-xs font-semibold text-coin tabular-nums">{state.points[i]}</span>}
-          </li>
-        ))}
+      {/* The others hold their tiles face down, fanned in a half circle as in a hand, swaying a
+          little; a tile played flies out of the fan. */}
+      <ul className="flex flex-wrap items-end justify-center gap-x-6 gap-y-3">
+        {others.map((i) => {
+          const count = state.hands[i]!.length
+          const shown = Math.min(count, 12)
+          const spread = Math.min(70, 12 + shown * 7)
+          const turn = state.turn === i && !state.over
+          return (
+            <li key={i} className="flex flex-col items-center gap-1">
+              <motion.div
+                className="relative h-16 w-40 sm:h-20 sm:w-48"
+                animate={reduce ? undefined : { rotate: turn ? [0, -2, 2, 0] : [0, 0.8, -0.8, 0] }}
+                transition={{ duration: turn ? 1.6 : 4, repeat: Infinity, ease: 'easeInOut' }}
+                aria-label={t('tabletop.domino.tilesLeft', { count })}
+                role="img"
+              >
+                <AnimatePresence initial={false}>
+                  {Array.from({ length: shown }, (_, k) => {
+                    const angle = shown === 1 ? 0 : -spread / 2 + (spread * k) / (shown - 1)
+                    return (
+                      <motion.span
+                        key={k}
+                        className="absolute bottom-0 left-1/2 origin-bottom"
+                        initial={reduce ? false : { opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0, rotate: angle, x: '-50%' }}
+                        exit={{ opacity: 0, y: 60, scale: 0.6 }}
+                        transition={{ type: 'spring', stiffness: 260, damping: 24 }}
+                      >
+                        <DominoTile a={0} b={0} vertical skin={look.tiles} size={wide ? 20 : 16} back />
+                      </motion.span>
+                    )
+                  })}
+                </AnimatePresence>
+              </motion.div>
+              <span className={cx('flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm transition-colors', turn ? 'border-accent bg-accent/12' : 'border-line bg-surface')}>
+                <span className="max-w-32 truncate font-semibold">{names[i]}</span>
+                {state.pairs && i % 2 === seat % 2 && <span className="text-xs text-accent">{t('tabletop.domino.partner')}</span>}
+                <span className="text-xs text-muted tabular-nums">{count}</span>
+                {fives && !state.pairs && <span className="text-xs font-semibold text-coin tabular-nums">{state.points[i]}</span>}
+              </span>
+            </li>
+          )
+        })}
       </ul>
 
       <div className="relative grid min-h-64 place-items-center overflow-hidden rounded-card px-4 pt-4 pb-8 shadow-[inset_0_0_40px_rgb(0_0_0/0.45)] sm:min-h-80" style={{ background: TABLES[look.table] }}>

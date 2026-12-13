@@ -3919,7 +3919,8 @@
       "line": "Se formó una línea.",
       "gammon": "Gammon: el rival no sacó ninguna ficha.",
       "borneOff": "Todas las fichas fuera.",
-      "fleetSunk": "Toda la flota rival está hundida."
+      "fleetSunk": "Toda la flota rival está hundida.",
+      "left": "El rival abandonó la partida: victoria técnica."
     },
     "rulesTitle": "Reglas",
     "moves": "Jugadas",
@@ -4125,7 +4126,9 @@
       "resume": "Tienes una partida sin terminar ({{rules}}).",
       "resumeButton": "Continuar",
       "first": "Disparo primero",
-      "second": "Disparo segundo"
+      "second": "Disparo segundo",
+      "leaveTimer": "Victoria técnica si el rival se va",
+      "leaveTimerHint": "Si un jugador no está 2 minutos, gana el otro. Desactívalo para jugar sin prisa, aunque sea una jugada al día."
     },
     "errors": {
       "not_friends": "En línea solo puedes jugar con amigos.",
@@ -4317,7 +4320,8 @@
       "text": "Seis juegos clásicos: contra el bot, dos en un dispositivo o con amigos en línea.",
       "modes": "Formas de jugar",
       "play": "Jugar"
-    }
+    },
+    "away": "El rival no está conectado. Victoria técnica en {{time}}"
   },
   "guestGate": {
     "signIn": "Entrar",

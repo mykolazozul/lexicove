@@ -6,7 +6,7 @@ import type { PublicCard } from '../community'
 import { supabase } from '../supabase'
 import type { BoardGame, Session } from './session'
 
-export type BoardPlayer = { user: PublicCard; slot: number; state: 'invited' | 'joined' | 'declined' | 'left' }
+export type BoardPlayer = { user: PublicCard; slot: number; state: 'invited' | 'joined' | 'declined' | 'left'; /** The player's last sign of life (a ping or a move). */ last_seen?: string }
 export type Match = {
   id: string
   host: string
@@ -16,7 +16,7 @@ export type Match = {
   next: number
   state: Session
   status: 'lobby' | 'playing' | 'done' | 'cancelled'
-  result: 'over' | 'resigned' | 'timeout' | null
+  result: 'over' | 'resigned' | 'timeout' | 'left' | null
   loser_slot: number | null
   version: number
   deadline: string | null
@@ -68,6 +68,10 @@ export const matches = {
     call<number>('board_move', { p_match: id, p_version: version, p_state: state, p_next: next, p_over: over, p_left_ms: leftMs === null || !Number.isFinite(leftMs) ? null : Math.round(leftMs) }),
   resign: (id: string) => call<void>('board_resign', { p_match: id }),
   flag: (id: string) => call<boolean>('board_flag', { p_match: id }),
+  /** "Still here" every 20 seconds while a game is open. */
+  ping: (id: string) => call<void>('board_ping', { p_match: id }),
+  /** A technical win: the other player has been away two minutes. */
+  claim: (id: string) => call<boolean>('board_claim', { p_match: id }),
   state: (id: string) => call<Match | null>('board_state', { p_match: id }),
   invites: () => call<BoardInvite[]>('board_invites'),
   mine: () => call<MyMatch[]>('board_mine'),
