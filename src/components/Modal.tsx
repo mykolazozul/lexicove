@@ -29,12 +29,21 @@ export function Modal({
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') onClose()
     }
-    const previousOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
+    // The page underneath doesn't scroll, but its scrollbar stays: hiding it (overflow: hidden)
+    // made everything fixed on the screen, this dialog too, a scrollbar wider for a moment.
+    // Scrolling still works inside the dialog's own scrolling part.
+    const stop = (event: Event) => {
+      const target = event.target as Element | null
+      if (target?.closest?.('[data-modal-scroll]')) return
+      event.preventDefault()
+    }
     window.addEventListener('keydown', onKey)
+    window.addEventListener('wheel', stop, { passive: false })
+    window.addEventListener('touchmove', stop, { passive: false })
     return () => {
       window.removeEventListener('keydown', onKey)
-      document.body.style.overflow = previousOverflow
+      window.removeEventListener('wheel', stop)
+      window.removeEventListener('touchmove', stop)
     }
   }, [open, onClose])
 
@@ -79,7 +88,7 @@ export function Modal({
                 <X className="size-5" />
               </button>
             </header>
-            <div className="min-h-0 min-w-0 overflow-y-auto overscroll-contain px-5 py-4 sm:px-6">{children}</div>
+            <div data-modal-scroll className="min-h-0 min-w-0 overflow-y-auto overscroll-contain px-5 py-4 sm:px-6">{children}</div>
             {footer && (
               <footer className="flex flex-wrap items-center justify-end gap-2 border-t border-line px-5 py-4 sm:px-6">
                 {footer}
