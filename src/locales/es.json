@@ -4310,7 +4310,13 @@
     },
     "leaveConfirm": "¿Salir de la partida?",
     "leaveText": "Contará como derrota para ti y victoria para el rival. Para alejarte un momento, abre otra sección: la partida esperará.",
-    "leave": "Salir y rendirse"
+    "leave": "Salir y rendirse",
+    "hub": {
+      "title": "Juegos de mesa",
+      "text": "Seis juegos clásicos: contra el bot, dos en un dispositivo o con amigos en línea.",
+      "modes": "Formas de jugar",
+      "play": "Jugar"
+    }
   },
   "guestGate": {
     "signIn": "Entrar",

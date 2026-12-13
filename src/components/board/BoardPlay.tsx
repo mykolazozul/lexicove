@@ -203,6 +203,19 @@ export function BoardPlay({
           ? t('tabletop.end.youWon')
           : t('tabletop.end.youLost')
 
+  /** A small mark of the side's colour: a white or black dot, X or O, fleet 1 or 2. */
+  function sideMark(s: number) {
+    if (domino) return null
+    if (session.game === 'tictactoe') return <span className="font-bold text-muted">{s === 0 ? '✕' : '◯'}</span>
+    const label = sea ? t(s === 0 ? 'tabletop.sea.fleet1' : 'tabletop.sea.fleet2') : t(s === 0 ? 'tabletop.white' : 'tabletop.black')
+    return (
+      <span className="inline-flex items-center gap-1 text-muted">
+        {!sea && <span className={cx('size-2.5 rounded-full ring-1', s === 0 ? 'bg-[#f4efe6] ring-black/30' : 'bg-[#1e1d22] ring-white/30')} />}
+        {label}
+      </span>
+    )
+  }
+
   function playerBar(s: number) {
     const slots = session.sides[s]!
     const active = !end && side === s
@@ -222,10 +235,14 @@ export function BoardPlay({
           })}
         </div>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold">{sideName(s)}</p>
-          {/* The second line is always there (empty when there's nothing to say), so the bar never changes height. */}
-          <p className={cx('h-4 truncate text-xs leading-4', thinking ? 'text-muted' : 'text-accent')}>
-            {active && thinking ? t('tabletop.thinking') : active && slots.length > 1 ? t('tabletop.turnOf', { name: seats[turnSlot]?.name }) : ''}
+          <p className="truncate text-sm font-semibold">{slots.map((slot) => seats[slot]?.name ?? '').join(' + ')}</p>
+          {/* The second line is always there, so the bar never changes height: the side's colour,
+              and what's happening when it's this side's turn. */}
+          <p className="flex h-4 items-center gap-1.5 truncate text-xs leading-4">
+            {sideMark(s)}
+            {active && (thinking || slots.length > 1) && (
+              <span className={cx('truncate', thinking ? 'text-muted' : 'text-accent')}>· {thinking ? t('tabletop.thinking') : t('tabletop.turnOf', { name: seats[turnSlot]?.name })}</span>
+            )}
           </p>
         </div>
         {(session.game === 'chess' || session.game === 'checkers') && <Material session={session} side={s} />}
@@ -458,17 +475,23 @@ function Material({ session, side }: { session: Session; side: number }) {
     const score = (list: string[]) => list.reduce((n, p) => n + (worth[p.toLowerCase()] ?? 0), 0)
     const lead = score(taken) - score(takenBy(side !== 1))
     if (!taken.length) return null
-    // On a light chip, so dark pieces show on the dark bar; the lead in points beside them.
+    // One row on a small light chip (dark pieces show on the dark bar): each kind once, with how
+    // many when more than one; the lead in points beside it.
+    const kinds = ['q', 'r', 'b', 'n', 'p'].map((type) => ({ type, count: taken.filter((p) => p.toLowerCase() === type).length })).filter((k) => k.count > 0)
+    const colour = side === 1 ? (p: string) => p.toUpperCase() : (p: string) => p
     return (
-      <span className="flex items-center gap-1.5" title={lead > 0 ? `+${lead}` : undefined}>
-        <span className="flex max-w-40 flex-wrap items-center justify-end -space-x-1 rounded-full bg-[#efe6d6] px-2 py-0.5 shadow-inner sm:max-w-60" aria-hidden="true">
-          {taken.slice(0, 15).map((p, i) => (
-            <span key={i} className="grid size-7 place-items-center [container-type:inline-size]">
-              <ChessPiece piece={p} set={look.chessSet === 'neon' ? 'staunton' : look.chessSet} />
+      <span className="flex shrink-0 items-center gap-1.5">
+        <span className="flex items-center gap-1 rounded-full bg-[#efe6d6] px-2 py-0.5 shadow-inner" aria-label={taken.length + ''}>
+          {kinds.map(({ type, count }) => (
+            <span key={type} className="flex items-center">
+              <span className="grid size-5 place-items-center [container-type:inline-size] sm:size-6">
+                <ChessPiece piece={colour(type)} set={look.chessSet === 'neon' ? 'staunton' : look.chessSet} />
+              </span>
+              {count > 1 && <span className="text-[0.65rem] font-bold text-[#5b4a36] tabular-nums">{count}</span>}
             </span>
           ))}
         </span>
-        {lead > 0 && <span className="text-sm font-bold text-success tabular-nums">+{lead}</span>}
+        {lead > 0 && <span className="rounded-full bg-success/15 px-1.5 py-0.5 text-xs font-bold text-success tabular-nums">+{lead}</span>}
       </span>
     )
   }, [session.g, side, look.chessSet]) // eslint-disable-line react-hooks/exhaustive-deps

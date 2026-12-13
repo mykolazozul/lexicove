@@ -4286,7 +4286,13 @@
     },
     "leaveConfirm": "Leave the game?",
     "leaveText": "It counts as a loss for you and a win for the other side. To just step away, open another section: the game will wait.",
-    "leave": "Leave and resign"
+    "leave": "Leave and resign",
+    "hub": {
+      "title": "Board games",
+      "text": "Six classic games: against the bot, two on one device or with friends online.",
+      "modes": "Ways to play",
+      "play": "Play"
+    }
   },
   "guestGate": {
     "signIn": "Sign in",

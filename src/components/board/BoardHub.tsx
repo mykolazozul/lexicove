@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { ChevronRight, Loader2, RotateCcw } from '../icons'
+import { ArrowRight, ChevronRight, Loader2, RotateCcw } from '../icons'
 import { Card, Reveal } from '../ui'
 import { PersonAvatar } from '../community/People'
+import { cx } from '../../lib/cx'
 import { BoardError, matches, type MyMatch } from '../../lib/board/matches'
 import { startRematch } from '../../lib/board/rematch'
 import { toast } from '../../stores/toast'
@@ -11,16 +12,26 @@ import { BOARD_GAMES } from '../../lib/board/session'
 import { useViewer } from '../../lib/viewer'
 import { GameArt } from './GameArt'
 
-/** The board games tab of the games page: the three games and my matches still going. */
+/**
+ * The board games tab of the games page: a short heading, the games themselves (the main thing),
+ * then two small columns, the games going on and the recent ones to play again.
+ */
 export function BoardHub() {
   const { t } = useTranslation()
   const viewer = useViewer()
   const navigate = useNavigate()
-  const [all, setMine] = useState<MyMatch[]>([])
+  const [all, setAll] = useState<MyMatch[]>([])
   const [busy, setBusy] = useState<string | null>(null)
   const mine = all.filter((m) => m.status !== 'done')
-  // Finished in the last days, with someone to play again.
-  const recent = all.filter((m) => m.status === 'done')
+  // Finished lately, a few at most: the same game with the same people shows once.
+  const recent = all
+    .filter((m) => m.status === 'done')
+    .filter((m, i, list) => list.findIndex((o) => o.game === m.game && o.others.map((p) => p.id).join() === m.others.map((p) => p.id).join()) === i)
+    .slice(0, 4)
+
+  useEffect(() => {
+    if (!viewer.isGuest) void matches.mine().then(setAll).catch(() => {})
+  }, [viewer.isGuest])
 
   async function again(id: string) {
     setBusy(id)
@@ -34,90 +45,116 @@ export function BoardHub() {
     }
   }
 
-  useEffect(() => {
-    if (!viewer.isGuest) void matches.mine().then(setMine).catch(() => {})
-  }, [viewer.isGuest])
+  const row = (m: MyMatch, action: ReactNode) => (
+    <div className="flex items-center gap-3">
+      <span className="shrink-0 scale-[0.72] -m-2">
+        <GameArt game={m.game} />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-sm font-semibold">{t(`tabletop.games.${m.game}.name`)}</span>
+        <span className="flex min-w-0 items-center gap-1.5 text-xs text-muted">
+          <span className="truncate">{t(`tabletop.variants.${m.variant}.name`)}</span>
+          {m.others.length > 0 && <span aria-hidden="true">·</span>}
+          {m.others.slice(0, 2).map((o) => (
+            <PersonAvatar key={o.id} user={o} size={16} />
+          ))}
+          <span className="truncate">{m.others.map((o) => o.display_name).join(', ')}</span>
+        </span>
+      </span>
+      {action}
+    </div>
+  )
 
   return (
     <div className="flex flex-col gap-6">
-      {mine.length > 0 && (
-        <Reveal>
-          <Card className="flex flex-col gap-2">
-            <h2 className="font-display text-lg font-semibold">{t('tabletop.myMatches')}</h2>
-            <ul className="flex flex-col gap-1.5">
-              {mine.map((m) => (
-                <li key={m.id}>
-                  <Link to={`/board/match/${m.id}`} className="flex items-center gap-3 rounded-control border border-line px-3 py-2 hover:bg-surface">
-                    <GameArt game={m.game} />
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate font-semibold">
-                        {t(`tabletop.games.${m.game}.name`)} · {t(`tabletop.variants.${m.variant}.name`)}
-                      </span>
-                      <span className="flex items-center gap-1.5 text-xs text-muted">
-                        {m.others.slice(0, 3).map((o) => (
-                          <PersonAvatar key={o.id} user={o} size={18} />
-                        ))}
-                        {m.others.map((o) => o.display_name).join(', ')}
-                      </span>
-                    </span>
-                    {m.status === 'lobby' ? (
-                      <span className="rounded-full bg-surface px-2 py-0.5 text-xs text-muted">{t('tabletop.waitingShort')}</span>
-                    ) : m.my_turn ? (
-                      <span className="rounded-full bg-accent px-2 py-0.5 text-xs font-semibold text-on-accent">{t('tabletop.yourTurnShort')}</span>
-                    ) : null}
-                    <ChevronRight className="size-4 text-subtle" />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </Card>
-        </Reveal>
-      )}
-      {recent.length > 0 && (
-        <Reveal>
-          <Card className="flex flex-col gap-2">
-            <h2 className="font-display text-lg font-semibold">{t('tabletop.recent')}</h2>
-            <ul className="flex flex-col gap-1.5">
-              {recent.map((m) => (
-                <li key={m.id} className="flex items-center gap-3 rounded-control border border-line px-3 py-2">
-                  <GameArt game={m.game} />
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate font-semibold">
-                      {t(`tabletop.games.${m.game}.name`)} · {t(`tabletop.variants.${m.variant}.name`)}
-                    </span>
-                    <span className="flex items-center gap-1.5 text-xs text-muted">
-                      {m.others.slice(0, 3).map((o) => (
-                        <PersonAvatar key={o.id} user={o} size={18} />
-                      ))}
-                      {m.others.map((o) => o.display_name).join(', ')}
-                    </span>
-                  </span>
-                  <button type="button" className="btn btn-secondary h-9 shrink-0 px-3 text-sm" disabled={busy !== null} onClick={() => void again(m.id)}>
-                    {busy === m.id ? <Loader2 className="size-4 animate-spin" /> : <RotateCcw className="size-4" />}
-                    {t('tabletop.playAgain')}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </Card>
-        </Reveal>
-      )}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <Reveal>
+        <div className="flex flex-col gap-1">
+          <h2 className="font-display text-2xl font-semibold">{t('tabletop.hub.title')}</h2>
+          <p className="text-sm text-muted">{t('tabletop.hub.text')}</p>
+        </div>
+      </Reveal>
+
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {BOARD_GAMES.map((game, index) => (
-          <Reveal key={game} delay={0.04 * index}>
-            <Link to={`/board/${game}`} className="block h-full">
-              <Card className="flex h-full flex-col gap-3 transition-transform hover:-translate-y-0.5">
-                <div className="flex items-center gap-3">
-                  <GameArt game={game} />
-                  <h3 className="font-display text-lg font-semibold">{t(`tabletop.games.${game}.name`)}</h3>
+          <Reveal key={game} delay={0.03 * index}>
+            <Link to={`/board/${game}`} className="group block h-full">
+              <Card className="flex h-full flex-col gap-4 transition-[transform,border-color] duration-300 group-hover:-translate-y-0.5 group-hover:border-accent/40">
+                <div className="flex items-center gap-4">
+                  <GameArt game={game} size="lg" />
+                  <div className="min-w-0">
+                    <h3 className="font-display text-xl font-semibold">{t(`tabletop.games.${game}.name`)}</h3>
+                    <p className="mt-0.5 line-clamp-3 text-sm text-muted">{t(`tabletop.games.${game}.short`)}</p>
+                  </div>
                 </div>
-                <p className="flex-1 text-sm text-muted">{t(`tabletop.games.${game}.short`)}</p>
-                <p className="text-xs text-subtle">{t(`tabletop.games.${game}.modes`)}</p>
+                <ul className="mt-auto flex flex-wrap gap-1.5" aria-label={t('tabletop.hub.modes')}>
+                  {t(`tabletop.games.${game}.modes`)
+                    .split(' · ')
+                    .map((mode) => (
+                      <li key={mode} className="rounded-full bg-surface px-2.5 py-1 text-xs text-muted">
+                        {mode}
+                      </li>
+                    ))}
+                </ul>
+                <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-accent">
+                  {t('tabletop.hub.play')}
+                  <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+                </span>
               </Card>
             </Link>
           </Reveal>
         ))}
       </div>
+
+      {(mine.length > 0 || recent.length > 0) && (
+        <div className={cx('grid gap-4', mine.length > 0 && recent.length > 0 && 'lg:grid-cols-2')}>
+          {mine.length > 0 && (
+            <Reveal>
+              <Card className="flex h-full flex-col gap-3">
+                <h3 className="text-sm font-semibold tracking-wide text-subtle uppercase">{t('tabletop.myMatches')}</h3>
+                <ul className="flex flex-col divide-y divide-line">
+                  {mine.map((m) => (
+                    <li key={m.id} className="py-2 first:pt-0 last:pb-0">
+                      <Link to={`/board/match/${m.id}`} className="block rounded-control hover:bg-surface/60">
+                        {row(
+                          m,
+                          <span className="flex shrink-0 items-center gap-1.5">
+                            {m.status === 'lobby' ? (
+                              <span className="rounded-full bg-surface px-2 py-0.5 text-xs text-muted">{t('tabletop.waitingShort')}</span>
+                            ) : m.my_turn ? (
+                              <span className="rounded-full bg-accent px-2 py-0.5 text-xs font-semibold text-on-accent">{t('tabletop.yourTurnShort')}</span>
+                            ) : null}
+                            <ChevronRight className="size-4 text-subtle" />
+                          </span>,
+                        )}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </Card>
+            </Reveal>
+          )}
+          {recent.length > 0 && (
+            <Reveal>
+              <Card className="flex h-full flex-col gap-3">
+                <h3 className="text-sm font-semibold tracking-wide text-subtle uppercase">{t('tabletop.recent')}</h3>
+                <ul className="flex flex-col divide-y divide-line">
+                  {recent.map((m) => (
+                    <li key={m.id} className="py-2 first:pt-0 last:pb-0">
+                      {row(
+                        m,
+                        <button type="button" className="btn btn-secondary h-8 shrink-0 px-3 text-xs" disabled={busy !== null} onClick={() => void again(m.id)}>
+                          {busy === m.id ? <Loader2 className="size-3.5 animate-spin" /> : <RotateCcw className="size-3.5" />}
+                          {t('tabletop.playAgain')}
+                        </button>,
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </Card>
+            </Reveal>
+          )}
+        </div>
+      )}
     </div>
   )
 }

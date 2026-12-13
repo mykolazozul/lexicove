@@ -1617,6 +1617,9 @@ html[data-frame] body {
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: none;
+  /* In the desktop app the body scrolls: its scrollbar's room is kept too, so a dialog
+     (which stops the scrolling) never makes the page jump sideways. */
+  scrollbar-gutter: stable;
 }
 html[data-frame] .min-h-dvh {
   min-height: calc(100dvh - var(--titlebar));
