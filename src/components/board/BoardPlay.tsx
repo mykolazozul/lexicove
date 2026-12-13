@@ -110,7 +110,8 @@ export function BoardPlay({
 
   function play(move: AnyMove) {
     if (remote) {
-      knock('move')
+      // Sea battle makes its own sounds when the shot's answer comes back.
+      if (session.game !== 'battleship') knock('move')
       return remote(move)
     }
     const next = apply(session, move, nowOf())
@@ -124,7 +125,8 @@ export function BoardPlay({
             : session.game === 'backgammon'
               ? (next.g as BgState).bar.some((n, i) => n > (session.g as BgState).bar[i]!)
               : false
-    knock(next.end ? 'end' : takes ? 'take' : 'move')
+    if (session.game !== 'battleship') knock(next.end ? 'end' : takes ? 'take' : 'move')
+    else if (next.end) knock('end')
     onChange(next)
   }
 

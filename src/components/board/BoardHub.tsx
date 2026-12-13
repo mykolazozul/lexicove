@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { ChevronRight } from '../icons'
+import { ChevronRight, Loader2, RotateCcw } from '../icons'
 import { Card, Reveal } from '../ui'
 import { PersonAvatar } from '../community/People'
-import { matches, type MyMatch } from '../../lib/board/matches'
+import { BoardError, matches, type MyMatch } from '../../lib/board/matches'
+import { startRematch } from '../../lib/board/rematch'
+import { toast } from '../../stores/toast'
 import { BOARD_GAMES } from '../../lib/board/session'
 import { useViewer } from '../../lib/viewer'
 import { GameArt } from './GameArt'
@@ -13,7 +15,24 @@ import { GameArt } from './GameArt'
 export function BoardHub() {
   const { t } = useTranslation()
   const viewer = useViewer()
-  const [mine, setMine] = useState<MyMatch[]>([])
+  const navigate = useNavigate()
+  const [all, setMine] = useState<MyMatch[]>([])
+  const [busy, setBusy] = useState<string | null>(null)
+  const mine = all.filter((m) => m.status !== 'done')
+  // Finished in the last days, with someone to play again.
+  const recent = all.filter((m) => m.status === 'done')
+
+  async function again(id: string) {
+    setBusy(id)
+    try {
+      const match = await matches.state(id)
+      if (!match) throw new BoardError('match_gone')
+      navigate(`/board/match/${await startRematch(match)}`)
+    } catch (error) {
+      toast(t(`tabletop.errors.${error instanceof BoardError ? error.code : 'unknown'}`, { defaultValue: t('errors.generic') }), 'error')
+      setBusy(null)
+    }
+  }
 
   useEffect(() => {
     if (!viewer.isGuest) void matches.mine().then(setMine).catch(() => {})
@@ -48,6 +67,35 @@ export function BoardHub() {
                     ) : null}
                     <ChevronRight className="size-4 text-subtle" />
                   </Link>
+                </li>
+              ))}
+            </ul>
+          </Card>
+        </Reveal>
+      )}
+      {recent.length > 0 && (
+        <Reveal>
+          <Card className="flex flex-col gap-2">
+            <h2 className="font-display text-lg font-semibold">{t('tabletop.recent')}</h2>
+            <ul className="flex flex-col gap-1.5">
+              {recent.map((m) => (
+                <li key={m.id} className="flex items-center gap-3 rounded-control border border-line px-3 py-2">
+                  <GameArt game={m.game} />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate font-semibold">
+                      {t(`tabletop.games.${m.game}.name`)} · {t(`tabletop.variants.${m.variant}.name`)}
+                    </span>
+                    <span className="flex items-center gap-1.5 text-xs text-muted">
+                      {m.others.slice(0, 3).map((o) => (
+                        <PersonAvatar key={o.id} user={o} size={18} />
+                      ))}
+                      {m.others.map((o) => o.display_name).join(', ')}
+                    </span>
+                  </span>
+                  <button type="button" className="btn btn-secondary h-9 shrink-0 px-3 text-sm" disabled={busy !== null} onClick={() => void again(m.id)}>
+                    {busy === m.id ? <Loader2 className="size-4 animate-spin" /> : <RotateCcw className="size-4" />}
+                    {t('tabletop.playAgain')}
+                  </button>
                 </li>
               ))}
             </ul>

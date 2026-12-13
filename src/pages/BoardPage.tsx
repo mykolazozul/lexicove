@@ -17,6 +17,23 @@ type Saved = { session: Session; seats: Seat[] }
 
 const savedKey = (game: BoardGame) => `lexicove-board-${game}`
 
+const OPEN_KEY = 'lexicove-board-open'
+function openGame(): string | null {
+  try {
+    return sessionStorage.getItem(OPEN_KEY)
+  } catch {
+    return null
+  }
+}
+function setOpenGame(game: string | null) {
+  try {
+    if (game) sessionStorage.setItem(OPEN_KEY, game)
+    else sessionStorage.removeItem(OPEN_KEY)
+  } catch {
+    // Without session storage a reload shows the setup, with "Continue".
+  }
+}
+
 function readSaved(game: BoardGame): Saved | null {
   try {
     const raw = localStorage.getItem(savedKey(game))
@@ -52,7 +69,9 @@ export function BoardPage() {
   const [pairs, setPairs] = useState(false)
   const [friends, setFriends] = useState<string[]>([])
   const [busy, setBusy] = useState(false)
-  const [playing, setPlaying] = useState<Saved | null>(null)
+  // A game that was open when the page reloaded (a new version of the site, a refresh) opens
+  // straight away where it stopped, instead of the setup with a "Continue" button.
+  const [playing, setPlaying] = useState<Saved | null>(() => (openGame() === game ? readSaved(game) : null))
   const [saved, setSaved] = useState<Saved | null>(() => readSaved(game))
 
   useEffect(() => {
@@ -60,7 +79,7 @@ export function BoardPage() {
     setClock(0)
     setOpponent((o) => (o === 'coop' && !HAS_COOP[game] ? 'bot' : o))
     setSaved(readSaved(game))
-    setPlaying(null)
+    setPlaying(openGame() === game ? readSaved(game) : null)
   }, [game])
 
   // A game on this device is kept as it goes, and forgotten once it ends.
@@ -69,6 +88,12 @@ export function BoardPage() {
     if (playing.session.end) localStorage.removeItem(savedKey(game))
     else localStorage.setItem(savedKey(game), JSON.stringify(playing))
   }, [playing, game])
+  // Which game is open in this tab, so a reload comes back into it (cleared on leaving it).
+  useEffect(() => {
+    if (!playing || playing.session.end) return
+    setOpenGame(game)
+    return () => setOpenGame(null)
+  }, [playing !== null && !playing.session.end, game]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const online = opponent === 'friend' || opponent === 'coop'
   const needFriends = online ? (game === 'dominoes' && opponent === 'friend' ? Math.max(1, (pairs ? 4 : players) - 1) : 1) : 0

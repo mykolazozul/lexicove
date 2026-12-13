@@ -16,7 +16,7 @@ export const BOARD_THEMES = {
 } as const
 export type BoardTheme = keyof typeof BOARD_THEMES
 
-export const CHESS_SETS = ['solid', 'outline', 'letters'] as const
+export const CHESS_SETS = ['staunton', 'wood', 'neon', 'solid', 'outline', 'letters'] as const
 export type ChessSet = (typeof CHESS_SETS)[number]
 
 /** Draughts pieces: the light side's colours, then the dark side's (face, rim). */
@@ -88,12 +88,63 @@ type Look = {
 
 export const useBoardLook = create<Look>()(
   persist(
-    (set) => ({ board: 'wood', chessSet: 'solid', discs: 'classic', tiles: 'ivory', table: 'felt', hints: true, coords: true, paper: 'notebook', marks: 'classic', sea: 'ocean', set: (look) => set(look) }),
+    (set) => ({ board: 'wood', chessSet: 'staunton', discs: 'classic', tiles: 'ivory', table: 'felt', hints: true, coords: true, paper: 'notebook', marks: 'classic', sea: 'ocean', set: (look) => set(look) }),
     { name: 'lexicove-board-look' },
   ),
 )
 
 let audio: AudioContext | null = null
+
+/** A burst of noise through a filter: a splash (high, soft) or a blast (low, loud). */
+function noise(ctx: AudioContext, delay: number, length: number, from: number, to: number, gain: number) {
+  const t = ctx.currentTime + delay
+  const buffer = ctx.createBuffer(1, Math.floor(ctx.sampleRate * length), ctx.sampleRate)
+  const data = buffer.getChannelData(0)
+  for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / data.length) ** 2
+  const source = ctx.createBufferSource()
+  source.buffer = buffer
+  const filter = ctx.createBiquadFilter()
+  filter.type = 'lowpass'
+  filter.frequency.setValueAtTime(from, t)
+  filter.frequency.exponentialRampToValueAtTime(to, t + length)
+  const amp = ctx.createGain()
+  amp.gain.setValueAtTime(gain, t)
+  amp.gain.exponentialRampToValueAtTime(0.0001, t + length)
+  source.connect(filter).connect(amp).connect(ctx.destination)
+  source.start(t)
+  source.stop(t + length)
+}
+
+/** Sea battle: a splash for a miss, a blast for a hit, a bigger blast and a sinking tone for a sunk ship. */
+export function seaSound(kind: 'miss' | 'hit' | 'sunk') {
+  if (!useSettings.getState().sounds || typeof window === 'undefined') return
+  try {
+    audio ??= new AudioContext()
+    const ctx = audio
+    if (kind === 'miss') {
+      noise(ctx, 0, 0.35, 3200, 600, 0.22)
+      noise(ctx, 0.08, 0.25, 1800, 400, 0.12)
+      return
+    }
+    noise(ctx, 0, kind === 'sunk' ? 0.9 : 0.45, kind === 'sunk' ? 900 : 1400, 80, kind === 'sunk' ? 0.55 : 0.4)
+    if (kind === 'sunk') {
+      noise(ctx, 0.25, 0.7, 600, 60, 0.35)
+      const t = ctx.currentTime + 0.2
+      const osc = ctx.createOscillator()
+      const amp = ctx.createGain()
+      osc.type = 'sine'
+      osc.frequency.setValueAtTime(220, t)
+      osc.frequency.exponentialRampToValueAtTime(55, t + 1.1)
+      amp.gain.setValueAtTime(0.18, t)
+      amp.gain.exponentialRampToValueAtTime(0.0001, t + 1.2)
+      osc.connect(amp).connect(ctx.destination)
+      osc.start(t)
+      osc.stop(t + 1.25)
+    }
+  } catch {
+    // No sound where the browser won't allow it.
+  }
+}
 
 /** A short wooden knock: softer for a move, brighter and double for a capture. */
 export function knock(kind: 'move' | 'take' | 'end' = 'move') {

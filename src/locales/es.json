@@ -4182,7 +4182,10 @@
         "night": "Noche"
       },
       "sets": {
-        "solid": "Sólidas",
+        "staunton": "Clásicas",
+        "wood": "De madera",
+        "neon": "Neón",
+        "solid": "Símbolos",
         "outline": "Impresas",
         "letters": "Letras"
       },
@@ -4274,7 +4277,22 @@
         "around": "Vacío junto a un hundido"
       }
     },
-    "rematchAsked": "{{name}} quiere la revancha"
+    "rematchAsked": "{{name}} quiere la revancha",
+    "social": {
+      "reactions": "Reacciones",
+      "chat": "Chat de la partida",
+      "empty": "Por ahora hay silencio. ¡Saluda!",
+      "placeholder": "Escribe un mensaje…",
+      "send": "Enviar",
+      "rules": "Solo lo ven los jugadores de esta partida. Se aplican las normas de la comunidad.",
+      "series": "Marcador",
+      "seriesHint": "El marcador de vuestra serie de revanchas",
+      "draws_one": "{{count}} empate",
+      "draws_many": "{{count}} empates",
+      "draws_other": "{{count}} empates"
+    },
+    "recent": "Partidas recientes",
+    "playAgain": "Jugar otra vez"
   },
   "guestGate": {
     "signIn": "Entrar",

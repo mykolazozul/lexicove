@@ -6,8 +6,10 @@ import { BoardPlay, type Seat } from '../components/board/BoardPlay'
 import { GameArt } from '../components/board/GameArt'
 import { PersonAvatar, PersonName } from '../components/community/People'
 import { Card } from '../components/ui'
-import { BoardError, matches, type Match } from '../lib/board/matches'
-import { endBy, newSession, sideToMove, slotToMove, timeLeft, type AnyMove, type Session } from '../lib/board/session'
+import { BoardError, matches, type BoardLine, type Match } from '../lib/board/matches'
+import { endBy, sideToMove, slotToMove, timeLeft, type AnyMove, type Session } from '../lib/board/session'
+import { GameSocial, type Flash } from '../components/board/GameSocial'
+import { seriesAfter, startRematch } from '../lib/board/rematch'
 import type { ShipMove } from '../lib/board/battleship'
 import { toast } from '../stores/toast'
 
@@ -25,6 +27,15 @@ export function BoardMatchPage() {
   const offset = useRef(0)
   const loading = useRef(false)
   const nudge = useRef<() => void>(() => {})
+  const sendReact = useRef<(from: string, emoji: string) => void>(() => {})
+  const [lines, setLines] = useState<BoardLine[]>([])
+  const [flashes, setFlashes] = useState<Flash[]>([])
+  const flashKey = useRef(0)
+  const flash = useCallback((from: string, emoji: string) => {
+    const key = ++flashKey.current
+    setFlashes((list) => [...list.slice(-4), { key, from, emoji }])
+    window.setTimeout(() => setFlashes((list) => list.filter((f) => f.key !== key)), 2200)
+  }, [])
 
   const load = useCallback(async () => {
     if (loading.current) return
@@ -32,7 +43,8 @@ export function BoardMatchPage() {
     try {
       const next = await matches.state(id)
       if (next) offset.current = Date.parse(next.now) - Date.now()
-      setMatch(next)
+      // An unchanged match keeps its state object, so the board doesn't play the last move again.
+      setMatch((prev) => (prev && next && prev.id === next.id && prev.version === next.version ? { ...next, state: prev.state } : next))
       if (next?.game === 'battleship') setFleet(await matches.myFleet(id).catch(() => null))
     } catch {
       setMatch(null)
@@ -43,15 +55,22 @@ export function BoardMatchPage() {
 
   useEffect(() => {
     void load()
-    const watch = matches.watch(id, () => void load())
+    const watch = matches.watch(
+      id,
+      () => void load(),
+      (from, emoji) => flash(from, emoji),
+      (line) => setLines((list) => (list.some((l) => l.id === line.id) ? list : [...list, line].slice(-60))),
+    )
     nudge.current = watch.nudge
+    sendReact.current = watch.react
+    void matches.lines(id).then(setLines).catch(() => {})
     // A safety net for a missed change.
     const timer = setInterval(() => document.visibilityState === 'visible' && void load(), 6000)
     return () => {
       watch.stop()
       clearInterval(timer)
     }
-  }, [id, load])
+  }, [id, load, flash])
 
   const now = useCallback(() => Date.now() + offset.current, [])
   const errorText = (error: unknown) => t(`tabletop.errors.${error instanceof BoardError ? error.code : 'unknown'}`, { defaultValue: t('errors.generic') })
@@ -176,20 +195,52 @@ export function BoardMatchPage() {
 
   async function rematch() {
     if (!match) return
-    const s = match.state
-    const again = newSession({ game: s.game, variant: s.variant, level: s.level, slots: s.slots, sides: s.sides, clock: s.clock ? { base: s.clock.base / 60_000, inc: s.clock.inc / 1000 } : null, pairs: (s.g as { pairs?: boolean }).pairs })
     await act(async () => {
       // Pressed by both at once, or one after the other: the server gives everyone the same match.
-      const next = await matches.rematch(match.id, again, slotToMove(again))
-      navigate(`/board/match/${next}`)
+      navigate(`/board/match/${await startRematch(match)}`)
     })
   }
+
+
+  // The score of this series of rematches, this game included once it's over.
+  const series = match.status === 'done' ? seriesAfter(match) : match.state.series
+  const humans = match.players.map((p) => p.user)
+  const seriesText =
+    series && humans.length === 2 && (series.draws > 0 || Object.keys(series.wins).length > 0)
+      ? `${series.wins[match.me] ?? 0} : ${series.wins[humans.find((u) => u.id !== match.me)?.id ?? ''] ?? 0}`
+      : null
 
   // The other player already asked for a rematch: say so, with a button to join it.
   const asker = match.status === 'done' && match.rematch_by && match.rematch_by !== match.me ? match.players.find((p) => p.user.id === match.rematch_by)?.user : null
 
   return (
     <>
+      <GameSocial
+        me={match.me}
+        people={humans}
+        lines={lines}
+        flashes={flashes}
+        onReact={(emoji) => {
+          flash(match.me, emoji)
+          sendReact.current(match.me, emoji)
+        }}
+        onSay={async (text) => {
+          try {
+            await matches.say(id, text)
+            return true
+          } catch (error) {
+            toast(errorText(error), 'error')
+            return false
+          }
+        }}
+      />
+      {seriesText && (
+        <div className="mx-auto mb-2 flex w-fit items-center gap-2 rounded-full border border-line bg-surface px-3 py-1 text-sm" title={t('tabletop.social.seriesHint')}>
+          <span className="text-muted">{t('tabletop.social.series')}</span>
+          <span className="font-display font-semibold tabular-nums">{seriesText}</span>
+          {series && series.draws > 0 && <span className="text-xs text-subtle">{t('tabletop.social.draws', { count: series.draws })}</span>}
+        </div>
+      )}
       {asker && (
         <div role="status" className="glass ring-gradient fixed inset-x-4 bottom-24 z-40 mx-auto flex max-w-md items-center gap-3 rounded-card bg-elevated p-3 lg:right-6 lg:bottom-6 lg:left-auto lg:mx-0 lg:w-96">
           <PersonAvatar user={asker} size={36} />

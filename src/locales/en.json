@@ -4163,7 +4163,10 @@
         "night": "Night"
       },
       "sets": {
-        "solid": "Solid",
+        "staunton": "Classic",
+        "wood": "Wooden",
+        "neon": "Neon",
+        "solid": "Symbols",
         "outline": "Printed",
         "letters": "Letters"
       },
@@ -4253,7 +4256,21 @@
         "around": "Empty next to a sunk ship"
       }
     },
-    "rematchAsked": "{{name}} wants a rematch"
+    "rematchAsked": "{{name}} wants a rematch",
+    "social": {
+      "reactions": "Reactions",
+      "chat": "Game chat",
+      "empty": "Quiet here so far. Say hi!",
+      "placeholder": "Write a message…",
+      "send": "Send",
+      "rules": "Only this game’s players see it. Community rules apply.",
+      "series": "Score",
+      "seriesHint": "The score of your series of rematches",
+      "draws_one": "{{count}} draw",
+      "draws_other": "{{count}} draws"
+    },
+    "recent": "Recent games",
+    "playAgain": "Play again"
   },
   "guestGate": {
     "signIn": "Sign in",

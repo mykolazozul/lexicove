@@ -28,8 +28,13 @@ export type Match = {
   rematch: string | null
   rematch_by: string | null
 }
+/** A line of the game's chat (already through the word filter). */
+export type BoardLine = { id: number; user_id: string; body: string; created_at: string }
+/** The reactions a player can flash during a game, drawn in Lexicove's own style (components/Emoji). */
+export const GAME_REACTIONS = ['👍', '👏', '😂', '😮', '🔥', '🤔', '😢', '😡', '🎉', '🤝', '😱', '👋'] as const
+
 export type BoardInvite = { id: string; game: BoardGame; variant: string; host: PublicCard; created_at: string }
-export type MyMatch = { id: string; game: BoardGame; variant: string; status: 'lobby' | 'playing'; updated_at: string; my_turn: boolean; others: PublicCard[] }
+export type MyMatch = { id: string; game: BoardGame; variant: string; status: 'lobby' | 'playing' | 'done'; updated_at: string; my_turn: boolean; others: PublicCard[] }
 
 export class BoardError extends Error {
   constructor(public code: string) {
@@ -75,20 +80,43 @@ export const matches = {
     return (data?.fleet as number[][] | undefined) ?? null
   },
 
-  /** Calls back whenever the match changes; the mover also nudges the others over the socket at once. */
-  watch(id: string, onChange: () => void): { stop: () => void; nudge: () => void } {
-    if (!supabase) return { stop: () => {}, nudge: () => {} }
+  /**
+   * Calls back whenever the match changes; the mover also nudges the others over the socket at
+   * once. The same socket carries the reactions (never stored) and new chat lines.
+   */
+  watch(
+    id: string,
+    onChange: () => void,
+    onReact?: (from: string, emoji: string) => void,
+    onLine?: (line: BoardLine) => void,
+  ): { stop: () => void; nudge: () => void; react: (from: string, emoji: string) => void } {
+    if (!supabase) return { stop: () => {}, nudge: () => {}, react: () => {} }
     const channel = supabase
       .channel(`board:${id}`, { config: { broadcast: { self: false } } })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'board_matches', filter: `id=eq.${id}` }, onChange)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'board_players', filter: `match=eq.${id}` }, onChange)
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'board_chat', filter: `match=eq.${id}` }, (event) => onLine?.(event.new as BoardLine))
       .on('broadcast', { event: 'nudge' }, onChange)
+      .on('broadcast', { event: 'react' }, (event) => {
+        const { from, emoji } = (event.payload ?? {}) as { from?: string; emoji?: string }
+        // Only the reactions offered, nothing else, is ever shown.
+        if (typeof from === 'string' && GAME_REACTIONS.includes(emoji as (typeof GAME_REACTIONS)[number])) onReact?.(from, emoji!)
+      })
       .subscribe()
     return {
       stop: () => void supabase?.removeChannel(channel),
       nudge: () => void channel.send({ type: 'broadcast', event: 'nudge', payload: {} }).catch(() => {}),
+      react: (from, emoji) => void channel.send({ type: 'broadcast', event: 'react', payload: { from, emoji } }).catch(() => {}),
     }
   },
+
+  /** The game's chat so far (the last 60 lines). */
+  async lines(id: string): Promise<BoardLine[]> {
+    if (!supabase) return []
+    const { data } = await supabase.from('board_chat').select('id, user_id, body, created_at').eq('match', id).order('id', { ascending: false }).limit(60)
+    return ((data ?? []) as BoardLine[]).reverse()
+  },
+  say: (id: string, text: string) => call<void>('board_say', { p_match: id, p_text: text }),
 
   /** Calls back when someone invites me to a match. */
   watchInvites(userId: string, onInvite: () => void): () => void {

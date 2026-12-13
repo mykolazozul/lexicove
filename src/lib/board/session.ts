@@ -40,6 +40,8 @@ export type Session = {
   turns: number
   clock: Clock | null
   end: End | null
+  /** Online, across rematches: wins per account ('bot' for the bot) and draws so far. */
+  series?: { wins: Record<string, number>; draws: number }
 }
 
 export const VARIANTS: Record<BoardGame, Variant[]> = {

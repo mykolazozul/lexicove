@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { around, randomFleet, shapeOf, shipAt, validFleet, type Fleet, type ShipMove, type ShipState } from '../../lib/board/battleship'
-import { SEAS, useBoardLook } from '../../lib/board/look'
+import { SEAS, seaSound, useBoardLook } from '../../lib/board/look'
 import { cx } from '../../lib/cx'
 import { RotateCw, Shuffle, Target, Trash2, Zap } from '../icons'
 
@@ -251,6 +251,17 @@ export function BattleshipView({ state, seat, fleet, canMove, onMove }: { state:
   useEffect(() => {
     setRadar(false)
   }, [state])
+
+  // Every new shot is heard, whoever fired it (mine, the friend's, the bot's); not on opening.
+  const heard = useRef(state.moves)
+  useEffect(() => {
+    if (state.moves === heard.current) return
+    heard.current = state.moves
+    const result = state.last?.result
+    if (result === 'm') seaSound('miss')
+    else if (result === 'h') seaSound('hit')
+    else if (result === 's') seaSound('sunk')
+  }, [state.moves, state.last])
 
   if (state.phase === 'place') {
     if (!state.placed[seat] && canMove) return <Placement variant={state.variant} size={state.size} onDone={(ships) => onMove({ kind: 'place', side: seat, ships })} />

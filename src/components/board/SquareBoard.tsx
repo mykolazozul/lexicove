@@ -136,7 +136,10 @@ export function useIds(board: readonly string[], moved: Array<[number, number]>,
   const counter = useRef(0)
   const fresh = () => board.map((p) => (p ? `p${counter.current++}` : ''))
   const prev = ref.current
+  // The same position again (a fresh copy from the server, say) is no new move: nothing moves.
+  const same = prev !== null && prev.board.length === board.length && prev.board.every((p, i) => p === board[i])
   if (!prev) ref.current = { key, board, ids: fresh() }
+  else if (prev.key !== key && same) ref.current = { ...prev, key }
   else if (prev.key !== key) {
     const ids = prev.ids.slice()
     for (const sq of taken) ids[sq] = ''
