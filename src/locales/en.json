@@ -3940,7 +3940,8 @@
       "left": "The other player left the game: a technical win.",
       "blockedDraw": "Nobody can move and the pips in hand are equal: a draw.",
       "lastStanding": "Everyone else went bankrupt.",
-      "richest": "Worth the most after 15 rounds."
+      "richest": "Worth the most after 15 rounds.",
+      "emptyHand": "{{name}} got rid of every card."
     },
     "rulesTitle": "Rules",
     "moves": "Moves",
@@ -3996,6 +3997,12 @@
         "short": "Buy plots, take rent, build cafés and malls. Two to four players.",
         "about": "Go round the town, buy whole quarters and build on them. Whoever can’t pay goes bankrupt. One is left.",
         "modes": "Bots · Two on one device · Friends online · 2–4 players · Quick game"
+      },
+      "chameleon": {
+        "name": "Chameleon",
+        "short": "A card game: get rid of your cards by colour or sign, and catch whoever forgets to say \"Last card!\". 2–4 players.",
+        "about": "Play a card of the same colour or sign. A chameleon changes the colour. The first with no cards wins.",
+        "modes": "Bots · One device · Friends online · 4 rule sets"
       }
     },
     "variants": {
@@ -4128,6 +4135,26 @@
         "name": "Quick game",
         "short": "15 rounds, the richest wins.",
         "rules": "The same rules, but the game lasts 15 rounds. Then whoever is worth the most wins: money, plots at their price and buildings. Going bankrupt still puts you out."
+      },
+      "chamClassic": {
+        "name": "Classic",
+        "short": "The usual rules.",
+        "rules": "Everyone gets 7 cards. Play a card of the same colour or the same number or sign. Nothing to play? Take one from the deck; if it fits, you may play it at once. Skip — the next player misses a turn. Turn — play goes the other way. +2 — the next takes two and misses a turn. Chameleon — pick a new colour. Chameleon +4 — a new colour, and the next takes four and misses a turn. Down to one card, press \"Last card!\" before playing your second-to-last. Forget, and the next player can catch you: you take two. The first with no cards wins."
+      },
+      "chamStack": {
+        "name": "Stacking",
+        "short": "+2 and +4 can be passed on.",
+        "rules": "The same rules, but a +2 or +4 can be passed on: play your own +2 or +4 and the count adds up. Whoever can’t pass it on takes the whole pile and misses a turn."
+      },
+      "chamDrawUntil": {
+        "name": "Draw until it fits",
+        "short": "Keep taking cards until one fits.",
+        "rules": "The same rules, but with nothing to play you take cards from the deck one by one until one fits."
+      },
+      "chamSevenZero": {
+        "name": "Seven and zero",
+        "short": "7 swaps hands, 0 passes them round.",
+        "rules": "The same rules, plus: play a 7 and swap your whole hand with a player you pick. Play a 0 and everyone passes their hand to the next player in the direction of play."
       }
     },
     "setup": {
@@ -4168,7 +4195,11 @@
       "friendHintTown": "Invite friends. Bots take the empty seats.",
       "coopHintTown": "",
       "teamBot": "A bot on our team",
-      "teamBotHint": "A bot plays on your side too: you, your friend and the bot take turns."
+      "teamBotHint": "A bot plays on your side too: you, your friend and the bot take turns.",
+      "botHintCham": "The other seats are bots: they catch whoever forgets to say “Last card!”.",
+      "localHintCham": "Play on one device: cards are hidden before each turn.",
+      "friendHintCham": "Invite friends. Bots take the empty seats.",
+      "coopHintCham": ""
     },
     "errors": {
       "not_friends": "You can only play friends online.",
@@ -4299,7 +4330,8 @@
       "tictactoe": "Tap a free square to put your mark there. X moves first.",
       "backgammon": "Press Roll the dice, then tap a checker and the highlighted point it goes to. Each die is a move of its own.",
       "battleship": "First place your ships: pick one, turn it and tap a square, or press Random. Then fire at the other sea.",
-      "town": "Roll, buy, build and bargain."
+      "town": "Roll, buy, build and bargain.",
+      "chameleon": "Colour or sign — and a card leaves your hand."
     },
     "bg": {
       "roll": "Roll the dice",
@@ -4629,7 +4661,40 @@
       "sharedWithLabel": "Shared quarter with",
       "noRivalHoldings": "Hasn’t bought anything yet."
     },
-    "elsewhere": "The game went on on another device."
+    "elsewhere": "The game went on on another device.",
+    "cham": {
+      "you": "You",
+      "draw": "Take a card",
+      "takePile": "Take {{count}}",
+      "pass": "Pass",
+      "call": "Last card!",
+      "called": "Said: \"Last card!\"",
+      "catch": "Catch {{name}}!",
+      "pickColor": "Which colour?",
+      "swapWith": "Swap hands with whom?",
+      "cards_one": "{{count}} card",
+      "cards_other": "{{count}} cards",
+      "lastCard": "Last card!",
+      "forgot": "Forgot to say it!",
+      "colors": {
+        "r": "Red",
+        "y": "Yellow",
+        "g": "Green",
+        "b": "Blue",
+        "w": "Chameleon"
+      },
+      "log": {
+        "take": "{{name}} takes {{count}}",
+        "skip": "{{name}} misses a turn",
+        "turn": "Direction changed",
+        "call": "{{name}}: \"Last card!\"",
+        "caught": "{{by}} catches {{name}}: +2 cards",
+        "swap": "{{name}} swaps hands with {{with}}",
+        "rotate": "Everyone passes their hand on",
+        "draw": "{{name}} takes {{count}}",
+        "shuffle": "The deck is shuffled"
+      }
+    }
   },
   "guestGate": {
     "signIn": "Sign in",

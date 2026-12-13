@@ -1,6 +1,7 @@
 import type { BoardGame } from '../../lib/board/session'
 import { ChessPiece, Disc, DominoTile } from './Pieces'
 import { Mark } from './TttView'
+import { ChamCard } from './ChameleonCards'
 
 const BACKGROUND: Record<BoardGame, string> = {
   chess: 'linear-gradient(135deg, #f0d9b5 0 50%, #b58863 50% 100%)',
@@ -10,6 +11,7 @@ const BACKGROUND: Record<BoardGame, string> = {
   backgammon: 'linear-gradient(160deg, #8a5a36, #5f3c22)',
   battleship: 'linear-gradient(160deg, #4f8fd6, #24558f)',
   town: 'linear-gradient(170deg, #ffd59a 0%, #ff9f6b 45%, #7b5cd6 100%)',
+  chameleon: 'radial-gradient(circle at 50% 40%, #2f8a5b, #14472d)',
 }
 
 /** A small picture of each board game, for its card and its page. */
@@ -62,6 +64,12 @@ export function GameArt({ game, size = 'md' }: { game: BoardGame; size?: 'md' | 
           <path d="M64 24 L76 36 M76 24 L64 36" stroke="#ff6b6b" strokeWidth="5" strokeLinecap="round" />
           <circle cx="30" cy="78" r="4" fill="#ffffffaa" />
         </svg>
+      )}
+      {game === 'chameleon' && (
+        <span className="relative size-full">
+          <span className="absolute top-[14%] left-[16%] w-[42%] -rotate-12"><ChamCard id={20} className="w-full" /></span>
+          <span className="absolute top-[12%] right-[16%] w-[42%] rotate-12"><ChamCard id={100} className="w-full" /></span>
+        </span>
       )}
       {game === 'town' && (
         <svg viewBox="0 0 100 100" className="size-full">

@@ -26,6 +26,8 @@ function material(s: Session, side: number): number | null {
       const g = s.g as ShipState
       return -g.shots[1 - side]!.filter((v) => v === 'h' || v === 's').length
     }
+    case 'chameleon':
+      return -(s.g as { hands: number[][] }).hands[s.sides[side]![0]!]!.length
     case 'town':
       return worth(s.g as TownState, side)
     case 'dominoes':

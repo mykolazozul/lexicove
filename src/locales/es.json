@@ -3957,7 +3957,8 @@
       "left": "El rival abandonó la partida: victoria técnica.",
       "blockedDraw": "Nadie puede mover y los puntos en la mano son iguales: empate.",
       "lastStanding": "Todos los demás quebraron.",
-      "richest": "El más rico tras 15 vueltas."
+      "richest": "El más rico tras 15 vueltas.",
+      "emptyHand": "{{name}} se quedó sin cartas."
     },
     "rulesTitle": "Reglas",
     "moves": "Jugadas",
@@ -4013,6 +4014,12 @@
         "short": "Compra parcelas, cobra alquiler, construye cafés y centros comerciales. De 2 a 4 jugadores.",
         "about": "Recorre el pueblo, compra barrios enteros y construye en ellos. Quien no puede pagar quiebra. Queda uno.",
         "modes": "Bots · Dos en un dispositivo · Amigos en línea · 2–4 jugadores · Partida rápida"
+      },
+      "chameleon": {
+        "name": "Camaleón",
+        "short": "Un juego de cartas: deshazte de tus cartas por color o signo, y pilla a quien olvide decir «¡Última!». De 2 a 4 jugadores.",
+        "about": "Juega una carta del mismo color o signo. Un camaleón cambia el color. Gana el primero que se quede sin cartas.",
+        "modes": "Bots · Un dispositivo · Amigos en línea · 4 reglas"
       }
     },
     "variants": {
@@ -4145,6 +4152,26 @@
         "name": "Partida rápida",
         "short": "15 vueltas, gana el más rico.",
         "rules": "Las mismas reglas, pero la partida dura 15 vueltas. Entonces gana quien más vale: dinero, parcelas a su precio y edificios. Quebrar también te elimina."
+      },
+      "chamClassic": {
+        "name": "Clásico",
+        "short": "Las reglas de siempre.",
+        "rules": "Cada uno recibe 7 cartas. Juega una carta del mismo color o del mismo número o signo. ¿Nada que jugar? Roba una del mazo; si sirve, puedes jugarla al momento. Salto: el siguiente pierde el turno. Giro: el juego cambia de sentido. +2: el siguiente roba dos y pierde el turno. Camaleón: eliges un color nuevo. Camaleón +4: color nuevo, y el siguiente roba cuatro y pierde el turno. Con una carta en la mano, pulsa «¡Última!» antes de jugar la penúltima. Si se te olvida, el siguiente puede pillarte: robas dos. Gana el primero que se quede sin cartas."
+      },
+      "chamStack": {
+        "name": "Acumular",
+        "short": "Los +2 y +4 se pueden pasar.",
+        "rules": "Las mismas reglas, pero un +2 o +4 se puede pasar: juega tu +2 o +4 y la cuenta se suma. Quien no pueda pasarlo roba todo y pierde el turno."
+      },
+      "chamDrawUntil": {
+        "name": "Roba hasta que sirva",
+        "short": "Roba cartas hasta encontrar una que sirva.",
+        "rules": "Las mismas reglas, pero si no puedes jugar, robas cartas una a una hasta que salga una que sirva."
+      },
+      "chamSevenZero": {
+        "name": "Siete y cero",
+        "short": "El 7 cambia manos, el 0 las pasa en ronda.",
+        "rules": "Las mismas reglas, y además: juega un 7 y cambia toda tu mano con el jugador que elijas. Juega un 0 y todos pasan su mano al siguiente en el sentido del juego."
       }
     },
     "setup": {
@@ -4186,7 +4213,11 @@
       "friendHintTown": "Invita a amigos. Los bots ocupan los asientos libres.",
       "coopHintTown": "",
       "teamBot": "Un bot en el equipo",
-      "teamBotHint": "Un bot juega también en vuestro lado: tú, tu amigo y el bot movéis por turnos."
+      "teamBotHint": "Un bot juega también en vuestro lado: tú, tu amigo y el bot movéis por turnos.",
+      "botHintCham": "Los demás asientos son bots: pillan a quien olvida decir «¡Última!».",
+      "localHintCham": "Jugad en un dispositivo: las cartas se ocultan antes de cada turno.",
+      "friendHintCham": "Invita a amigos. Los bots ocupan los asientos libres.",
+      "coopHintCham": ""
     },
     "errors": {
       "not_friends": "En línea solo puedes jugar con amigos.",
@@ -4318,7 +4349,8 @@
       "tictactoe": "Toca una casilla libre para poner tu ficha. Las X empiezan.",
       "backgammon": "Pulsa Tirar los dados, luego toca una ficha y el punto resaltado adonde va. Cada dado es una jugada.",
       "battleship": "Primero coloca tus barcos: elige uno, gíralo y toca una casilla, o pulsa Al azar. Luego dispara al mar del rival.",
-      "town": "Tira, compra, construye y negocia."
+      "town": "Tira, compra, construye y negocia.",
+      "chameleon": "Color o signo, y una carta menos."
     },
     "bg": {
       "roll": "Tirar los dados",
@@ -4653,7 +4685,40 @@
       "sharedWithLabel": "Barrio compartido con",
       "noRivalHoldings": "Aún no ha comprado nada."
     },
-    "elsewhere": "La partida continuó en otro dispositivo."
+    "elsewhere": "La partida continuó en otro dispositivo.",
+    "cham": {
+      "you": "Tú",
+      "draw": "Robar carta",
+      "takePile": "Robar {{count}}",
+      "pass": "Pasar",
+      "call": "¡Última!",
+      "called": "Dicho: «¡Última!»",
+      "catch": "¡Pillar a {{name}}!",
+      "pickColor": "¿Qué color?",
+      "swapWith": "¿Con quién cambiar la mano?",
+      "cards_one": "{{count}} carta",
+      "cards_other": "{{count}} cartas",
+      "lastCard": "¡Última!",
+      "forgot": "¡Se le olvidó!",
+      "colors": {
+        "r": "Rojo",
+        "y": "Amarillo",
+        "g": "Verde",
+        "b": "Azul",
+        "w": "Camaleón"
+      },
+      "log": {
+        "take": "{{name}} roba {{count}}",
+        "skip": "{{name}} pierde el turno",
+        "turn": "Cambio de sentido",
+        "call": "{{name}}: «¡Última!»",
+        "caught": "{{by}} pilla a {{name}}: +2 cartas",
+        "swap": "{{name}} cambia la mano con {{with}}",
+        "rotate": "Todos pasan su mano",
+        "draw": "{{name}} roba {{count}}",
+        "shuffle": "Se baraja el mazo"
+      }
+    }
   },
   "guestGate": {
     "signIn": "Entrar",

@@ -259,7 +259,7 @@ export function BoardPage() {
               </button>
             ))}
           </div>
-          <p className="text-xs text-muted">{t(`tabletop.setup.${opponent}Hint${game === 'dominoes' ? 'Domino' : game === 'town' ? 'Town' : ''}`)}</p>
+          <p className="text-xs text-muted">{t(`tabletop.setup.${opponent}Hint${game === 'dominoes' ? 'Domino' : game === 'town' ? 'Town' : game === 'chameleon' ? 'Cham' : ''}`)}</p>
           {viewer.isGuest && (
             <p className="text-xs text-muted">
               {t('tabletop.setup.guestOnline')}{' '}

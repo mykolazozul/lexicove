@@ -28,6 +28,8 @@ import { BackgammonView } from './BackgammonView'
 import { BattleshipView } from './BattleshipView'
 import { BotAvatar } from './BotAvatar'
 import { TownView } from './TownView'
+import { ChameleonView } from './ChameleonView'
+import type { ChamMove, ChamState } from '../../lib/board/chameleon'
 import { TownSummary } from './TownPanels'
 import { TownGuide } from './TownGuide'
 import { LOOKS as TOWN_LOOKS, TOWN_THEMES } from './TownThemes'
@@ -145,13 +147,14 @@ export function BoardPlay({
   // until they say they're ready.
   const localHumans = controls.filter((slot) => !bots.includes(slot))
   const domino = session.game === 'dominoes'
+  const cards = session.game === 'chameleon'
   const town = session.game === 'town'
   /** Games with their own players' panel instead of the two bars. */
-  const many = domino || town
+  const many = domino || town || cards
   const sea = session.game === 'battleship'
   // Games with something hidden from the other player: a domino hand, a fleet.
-  const secret = domino || sea
-  const handSeat = domino ? (localHumans.includes(turnSlot) ? turnSlot : (localHumans[0] ?? 0)) : 0
+  const secret = domino || sea || cards
+  const handSeat = domino || cards ? (localHumans.includes(turnSlot) ? turnSlot : (localHumans[0] ?? 0)) : 0
   const curtain = secret && localHumans.length > 1 && myTurn && shown !== turnSlot
   // At sea: the side whose fleet this screen shows (on one device, whoever's turn it is).
   const seaSide = (localHumans.length > 1 ? side : Math.max(0, mySide)) as 0 | 1
@@ -226,7 +229,7 @@ export function BoardPlay({
   // The bot's move, after a short pause so it can be followed.
   useEffect(() => {
     if (!thinking) return
-    const timer = setTimeout(() => play(botMove(session)), town ? townPause(session.g as TownState) : domino || sea ? 750 : session.game === 'backgammon' ? 650 : 450)
+    const timer = setTimeout(() => play(botMove(session)), town ? townPause(session.g as TownState) : domino || sea || cards ? 900 : session.game === 'backgammon' ? 650 : 450)
     return () => clearTimeout(timer)
   }, [session, thinking]) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -253,10 +256,10 @@ export function BoardPlay({
     recordTown(worth(g, me[0]!), end.winners.includes(me[0]!), session.variant, g.players, g.round)
   }, [end]) // eslint-disable-line react-hooks/exhaustive-deps
   const iLost = end ? end.winners.length > 0 && !iWon && me.length > 0 : false
-  const hotSeat = localHumans.length > 1 && !domino
+  const hotSeat = localHumans.length > 1 && !domino && !cards
 
   const sideName = (s: number) => {
-    if (domino) return seats[s]?.name ?? ''
+    if (domino || cards || town) return seats[s]?.name ?? ''
     const color = session.game === 'tictactoe' ? (s === 0 ? '✕' : '◯') : sea ? t(s === 0 ? 'tabletop.sea.fleet1' : 'tabletop.sea.fleet2') : t(s === 0 ? 'tabletop.white' : 'tabletop.black')
     const names = session.sides[s]!.map((slot) => seats[slot]?.name ?? '').join(' + ')
     return `${names} · ${color}`
@@ -267,14 +270,14 @@ export function BoardPlay({
     : end.winners.length === 0
       ? t('tabletop.end.draw')
       : hotSeat || me.length === 0
-        ? t('tabletop.end.won', { name: domino ? end.winners.map((s) => seats[s]?.name).join(' + ') : sideName(session.sides.findIndex((m) => m.includes(end.winners[0]!))) })
+        ? t('tabletop.end.won', { name: domino || cards || town ? end.winners.map((s) => seats[s]?.name).join(' + ') : sideName(session.sides.findIndex((m) => m.includes(end.winners[0]!))) })
         : iWon
           ? t('tabletop.end.youWon')
           : t('tabletop.end.youLost')
 
   /** A small mark of the side's colour: a white or black dot, X or O, fleet 1 or 2. */
   function sideMark(s: number) {
-    if (domino) return null
+    if (many) return null
     if (session.game === 'tictactoe') return <span className="font-bold text-muted">{s === 0 ? '✕' : '◯'}</span>
     const label = sea ? t(s === 0 ? 'tabletop.sea.fleet1' : 'tabletop.sea.fleet2') : t(s === 0 ? 'tabletop.white' : 'tabletop.black')
     return (
@@ -366,7 +369,23 @@ export function BoardPlay({
         )}
       </div>
     )
-  } else if (town)
+  } else if (cards)
+    board = (
+      <div className="relative">
+        <ChameleonView state={session.g as ChamState} seat={handSeat} names={seats.map((x) => x.name)} avatars={seats.map((_, i) => seatAvatar(i, 26))} mine={me} canMove={myTurn && !curtain} onMove={(m: ChamMove) => play(m)} />
+        {curtain && (
+          <div className="absolute inset-0 z-10 grid place-items-center rounded-card bg-bg/95 backdrop-blur">
+            <div className="flex flex-col items-center gap-3 text-center">
+              <p className="font-display text-xl font-semibold">{t('tabletop.passDevice', { name: seats[turnSlot]?.name })}</p>
+              <button type="button" className="btn btn-primary" onClick={() => setShown(turnSlot)}>
+                {t('tabletop.showHand')}
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+    )
+  else if (town)
     board = <TownView state={session.g as TownState} names={seats.map((x) => x.name)} avatars={seats.map((_, i) => seatAvatar(i, 30))} mine={me} controls={localHumans} canMove={myTurn} onMove={(m: TownMove) => play(m)} talk={talkerSide >= 0 ? { player: talkerSide, node: bubble(true) } : undefined} />
   else
     board = (
@@ -450,10 +469,11 @@ export function BoardPlay({
             session.game === 'backgammon' && 'mx-auto w-full max-w-[min(56rem,calc((100dvh-20rem)*1.3))] min-w-[min(100%,20rem)]',
             sea && 'mx-auto w-full max-w-4xl',
             town && 'mx-auto w-full max-w-3xl xl:max-w-[88rem]',
+            cards && 'mx-auto w-full max-w-4xl',
           )}
         >
           {top !== null && playerBar(top)}
-          {domino && talkerSide >= 0 && <div className="relative mx-auto h-0 w-full max-w-md">{bubble(true)}</div>}
+          {(domino || cards) && talkerSide >= 0 && <div className="relative mx-auto h-0 w-full max-w-md">{bubble(true)}</div>}
           {domino && session.clock && (
             <div className="flex flex-wrap justify-center gap-2">
               {session.sides.map((_, s) => (
@@ -525,7 +545,7 @@ export function BoardPlay({
               {myTurn ? (hotSeat ? t('tabletop.turnOf', { name: sideName(side) }) : t('tabletop.yourTurn')) : thinking ? t('tabletop.thinking') : t('tabletop.waiting', { name: seats[turnSlot]?.name })}
             </p>
           )}
-          {!end && domino && (
+          {!end && (domino || cards) && (
             <p className={cx('text-center text-sm font-semibold', myTurn ? 'text-accent' : 'text-muted')} aria-live="polite">
               {myTurn ? t('tabletop.yourTurn') : thinking ? t('tabletop.botPlays', { name: seats[turnSlot]?.name }) : t('tabletop.waiting', { name: seats[turnSlot]?.name })}
             </p>
