@@ -13,6 +13,7 @@ import { useViewer } from '../../lib/viewer'
 import { GameArt } from './GameArt'
 import { BotAvatar, BotFaces, botNames } from './BotAvatar'
 import { localRecent, playLocalAgain, type LocalRecent } from '../../lib/board/local'
+import { listCloud, type CloudSave } from '../../lib/board/cloud'
 
 /**
  * The board games tab of the games page: a short heading, the games themselves (the main thing),
@@ -38,8 +39,12 @@ export function BoardHub() {
     .sort((a, b) => b.at - a.at)
     .slice(0, 4)
 
+  // Games against bots kept in the account: they can go on here, whichever device started them.
+  const [saves, setSaves] = useState<CloudSave[]>([])
   useEffect(() => {
-    if (!viewer.isGuest) void matches.mine().then(setAll).catch(() => {})
+    if (viewer.isGuest) return
+    void matches.mine().then(setAll).catch(() => {})
+    void listCloud().then((list) => setSaves(list.filter((x) => !x.state.session.end))).catch(() => {})
   }, [viewer.isGuest])
 
   async function again(id: string) {
@@ -147,13 +152,36 @@ export function BoardHub() {
         ))}
       </div>
 
-      {(mine.length > 0 || recent.length > 0) && (
-        <div className={cx('grid gap-4', mine.length > 0 && recent.length > 0 && 'lg:grid-cols-2')}>
-          {mine.length > 0 && (
+      {(mine.length > 0 || saves.length > 0 || recent.length > 0) && (
+        <div className={cx('grid gap-4', (mine.length > 0 || saves.length > 0) && recent.length > 0 && 'lg:grid-cols-2')}>
+          {(mine.length > 0 || saves.length > 0) && (
             <Reveal>
               <Card className="flex h-full flex-col gap-3">
                 <h3 className="text-sm font-semibold tracking-wide text-subtle uppercase">{t('tabletop.myMatches')}</h3>
                 <ul className="flex flex-col divide-y divide-line">
+                  {saves.map((x) => (
+                    <li key={`save-${x.game}`} className="py-2 first:pt-0 last:pb-0">
+                      <Link to={`/board/${x.game}`} className="flex items-center gap-3 rounded-control hover:bg-surface/60">
+                        <span className="-m-2 shrink-0 scale-[0.72]">
+                          <GameArt game={x.game} />
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-sm font-semibold">{t(`tabletop.games.${x.game}.name`)}</span>
+                          <span className="flex min-w-0 items-center gap-1.5 text-xs text-muted">
+                            <span className="truncate">{t(`tabletop.variants.${x.state.session.variant}.name`)}</span>
+                            <span aria-hidden="true">·</span>
+                            <span className="flex -space-x-1">
+                              {x.state.seats.filter((seat) => seat.botId).map((seat, i) => (
+                                <BotAvatar key={i} id={seat.botId!} size={16} />
+                              ))}
+                            </span>
+                          </span>
+                        </span>
+                        <span className="rounded-full bg-accent px-2 py-0.5 text-xs font-semibold text-on-accent">{t('tabletop.setup.resumeButton')}</span>
+                        <ChevronRight className="size-4 text-subtle" />
+                      </Link>
+                    </li>
+                  ))}
                   {mine.map((m) => (
                     <li key={m.id} className="py-2 first:pt-0 last:pb-0">
                       <Link to={`/board/match/${m.id}`} className="block rounded-control hover:bg-surface/60">

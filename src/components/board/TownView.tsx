@@ -3,9 +3,9 @@ import { useTranslation } from 'react-i18next'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { Modal } from '../Modal'
 import { TownArt } from './TownArt'
-import { AuctionPanel, OfferPanel, TradeComposer } from './TownPanels'
+import { AuctionPanel, Holdings, OfferPanel, TradeComposer } from './TownPanels'
 import { Drift, LOOKS, Skyline } from './TownThemes'
-import { useBoardLook } from '../../lib/board/look'
+import { townSound, useBoardLook } from '../../lib/board/look'
 import { cx } from '../../lib/cx'
 import {
   CARDS,
@@ -254,48 +254,96 @@ export function TownView({ state: saved, names, avatars, mine, canMove, onMove, 
 
   // Where each pawn is drawn: it walks to where the state says, a square at a time.
   const [shown, setShown] = useState<number[]>(state.pos)
+  const pawnsAt = useRef<number[]>(state.pos)
   const [walking, setWalking] = useState(false)
   const target = useRef(state.pos)
   useEffect(() => {
     target.current = state.pos
     if (reduce) {
+      pawnsAt.current = state.pos
       setShown(state.pos)
       return
     }
     const rolledNow = state.events.some((e) => e.kind === 'roll')
+    if (rolledNow) townSound('dice')
     const jumps = new Set(state.events.flatMap((e) => (e.kind === 'move' && (e.jump || e.steps < 0) ? [e.player] : [])))
     let alive = true
     setWalking(true)
+    let timer = 0
     const step = () => {
       if (!alive) return
-      setShown((cur) => {
-        let moved = false
-        const next = cur.map((p, i) => {
-          const goal = target.current[i]!
-          if (p === goal) return p
-          moved = true
-          return jumps.has(i) ? goal : (p + 1) % SIZE
-        })
-        if (moved) window.setTimeout(step, STEP_MS)
-        else setWalking(false)
-        return moved ? next : cur
+      const cur = pawnsAt.current
+      let moved = false
+      const next = cur.map((p, i) => {
+        const goal = target.current[i]!
+        if (p === goal) return p
+        moved = true
+        return jumps.has(i) ? goal : (p + 1) % SIZE
       })
+      if (!moved) {
+        setWalking(false)
+        return
+      }
+      pawnsAt.current = next
+      setShown(next)
+      townSound('step')
+      timer = window.setTimeout(step, STEP_MS)
     }
     const id = window.setTimeout(step, rolledNow ? DICE_MS : 380)
     return () => {
       alive = false
       window.clearTimeout(id)
+      window.clearTimeout(timer)
     }
   }, [state.pos.join(), state.moves]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // What just happened, shown once the pawn has arrived.
   const [feed, setFeed] = useState<{ moves: number; events: TownEvent[] } | null>(null)
+  // Coins flying with the money: from one purse to another, into the Treasury, to and from the bank.
+  const root = useRef<HTMLDivElement>(null)
+  const purses = useRef<Array<HTMLDivElement | null>>([])
+  const pot = useRef<HTMLDivElement>(null)
+  const [flights, setFlights] = useState<Flight[]>([])
+  const launch = (events: TownEvent[], key: number) => {
+    const box = root.current?.getBoundingClientRect()
+    if (!box || reduce) return
+    const at = (el: Element | null | undefined) => {
+      const r = el?.getBoundingClientRect()
+      return r ? { x: r.left + r.width / 2 - box.left, y: r.top + r.height / 2 - box.top } : null
+    }
+    const bank = at(pot.current)
+    const purse = (p: number) => at(purses.current[p])
+    const out: Flight[] = []
+    events.forEach((e, n) => {
+      let from: Point | null = null
+      let to: Point | null = null
+      if (e.kind === 'rent' || e.kind === 'transfer' || e.kind === 'share') [from, to] = [purse(e.player), purse(e.to)]
+      else if (e.kind === 'tax' || e.kind === 'pay' || e.kind === 'buy' || e.kind === 'build' || e.kind === 'redeem' || e.kind === 'won') [from, to] = [purse(e.player), bank]
+      else if (e.kind === 'treasury' || e.kind === 'salary' || e.kind === 'gain' || e.kind === 'mortgage' || e.kind === 'sell') [from, to] = [bank, purse(e.player)]
+      if (from && to && 'amount' in e && e.amount > 0) out.push({ id: `${key}-${n}`, from, to, count: Math.min(7, 2 + Math.round(e.amount / 60)), delay: out.length * 0.25 })
+    })
+    if (!out.length) return
+    setFlights(out)
+    window.setTimeout(() => setFlights((f) => (f[0]?.id === out[0]!.id ? [] : f)), 2200)
+  }
   useEffect(() => {
     if (!state.events.length) return
     const steps = state.events.reduce((n, e) => (e.kind === 'move' && !e.jump ? n + Math.abs(e.steps) : n), 0)
     const rolledNow = state.events.some((e) => e.kind === 'roll')
     const delay = reduce ? 0 : (rolledNow ? DICE_MS : 150) + steps * STEP_MS
-    const id = window.setTimeout(() => setFeed({ moves: state.moves, events: state.events }), delay)
+    const events = state.events
+    const id = window.setTimeout(() => {
+      setFeed({ moves: state.moves, events })
+      launch(events, state.moves)
+      // What happened, heard as it shows.
+      const has = (...kinds: string[]) => events.some((e) => kinds.includes(e.kind))
+      if (has('bankrupt')) townSound('bankrupt')
+      else if (has('won', 'unsold')) townSound('gavel')
+      else if (has('build')) townSound('build')
+      else if (has('card')) townSound('card')
+      if (has('rent', 'transfer', 'share', 'tax', 'buy', 'pay', 'redeem')) window.setTimeout(() => townSound('coins'), has('card') ? 500 : 0)
+      else if (has('salary', 'gain', 'treasury', 'mortgage', 'sell')) window.setTimeout(() => townSound('gain'), has('card') ? 500 : 0)
+    }, delay)
     return () => window.clearTimeout(id)
   }, [state.moves]) // eslint-disable-line react-hooks/exhaustive-deps
   const drawn = feed?.events.find((e) => e.kind === 'card') as Extract<TownEvent, { kind: 'card' }> | undefined
@@ -361,6 +409,10 @@ export function TownView({ state: saved, names, avatars, mine, canMove, onMove, 
         return t('tabletop.town.log.accepted', { name: who(e.player) })
       case 'declined':
         return t('tabletop.town.log.declined', { name: who(e.player) })
+      case 'partners':
+        return t('tabletop.town.log.partners', { name: who(e.player), to: who(e.to), group: t(`tabletop.town.groups.${GROUPS[e.group]!.id}`) })
+      case 'share':
+        return t('tabletop.town.log.share', { name: who(e.player), to: who(e.to), amount: e.amount })
       default:
         return null
     }
@@ -368,6 +420,7 @@ export function TownView({ state: saved, names, avatars, mine, canMove, onMove, 
   const lines = (feed?.events ?? []).map(line).filter((l): l is string => Boolean(l))
 
   const me = state.turn
+  const holder = mine.length === 1 ? mine[0]! : state.turn
   const here = state.pos[me]!
   const hereCell = CELLS[here]!
   const canBuild = canMove && !walking ? buildable(state) : []
@@ -381,7 +434,7 @@ export function TownView({ state: saved, names, avatars, mine, canMove, onMove, 
       if (e.kind === 'buy' || e.kind === 'tax' || e.kind === 'pay' || e.kind === 'build') d[e.player] = d[e.player]! - e.amount
       if (e.kind === 'salary' || e.kind === 'treasury' || e.kind === 'gain' || e.kind === 'sell' || e.kind === 'mortgage') d[e.player] = d[e.player]! + e.amount
       if (e.kind === 'redeem' || e.kind === 'won') d[e.player] = d[e.player]! - e.amount
-      if (e.kind === 'rent' || e.kind === 'transfer') {
+      if (e.kind === 'rent' || e.kind === 'transfer' || e.kind === 'share') {
         d[e.player] = d[e.player]! - e.amount
         d[e.to] = d[e.to]! + e.amount
       }
@@ -390,11 +443,12 @@ export function TownView({ state: saved, names, avatars, mine, canMove, onMove, 
   }, [feed, state.players])
 
   return (
-    <div className="flex flex-col gap-3">
+    <div ref={root} className="relative flex flex-col gap-3">
+      <CoinFlights flights={flights} />
       {/* The players' purses. */}
       <div className={cx('grid gap-1.5 sm:gap-2', state.players === 2 ? 'grid-cols-2' : state.players === 3 ? 'grid-cols-3' : 'grid-cols-4')}>
         {names.slice(0, state.players).map((name, p) => (
-          <Purse key={p} name={name} avatar={avatars[p]} color={TOWN_COLORS[p]!} money={state.money[p]!} worth={worth(state, p)} out={state.out[p]!} active={state.turn === p && state.winner === null} delta={deltas[p]!} deltaKey={feed?.moves ?? 0} plots={CELLS.flatMap((c, i) => (state.owner[i] === p && c.group !== undefined ? [GROUPS[c.group]!.color] : state.owner[i] === p ? ['#94a3b8'] : []))}>
+          <Purse key={p} purseRef={(el) => { purses.current[p] = el }} name={name} avatar={avatars[p]} color={TOWN_COLORS[p]!} money={state.money[p]!} worth={worth(state, p)} out={state.out[p]!} active={state.turn === p && state.winner === null} delta={deltas[p]!} deltaKey={feed?.moves ?? 0} plots={CELLS.flatMap((c, i) => (state.owner[i] === p && c.group !== undefined ? [GROUPS[c.group]!.color] : state.owner[i] === p ? ['#94a3b8'] : []))}>
             {talk?.player === p && talk.node}
           </Purse>
         ))}
@@ -411,7 +465,7 @@ export function TownView({ state: saved, names, avatars, mine, canMove, onMove, 
             <Skyline theme={theme} />
             <Drift theme={theme} />
             <div className="relative flex h-full flex-col items-center justify-center gap-[3%] p-[4%] text-center">
-              <div className="flex items-center gap-2 rounded-full bg-black/35 px-3 py-1 text-[0.7rem] font-semibold text-white backdrop-blur sm:text-xs">
+              <div ref={pot} className="flex items-center gap-2 rounded-full bg-black/35 px-3 py-1 text-[0.7rem] font-semibold text-white backdrop-blur sm:text-xs">
                 <CellIcon cell={CELLS[14]!} className="size-3.5" />
                 {t('tabletop.town.pot')}: <Money value={state.pot} />
                 {state.variant === 'townQuick' && <span className="text-white/70">· {t('tabletop.town.round', { round: Math.min(state.round, QUICK_ROUNDS), total: QUICK_ROUNDS })}</span>}
@@ -507,6 +561,9 @@ export function TownView({ state: saved, names, avatars, mine, canMove, onMove, 
         </div>
       </div>
 
+      {/* Your deeds under the board (in a game on one device, the one whose turn it is). */}
+      <Holdings state={state} player={holder} names={names} title={mine.length === 1 ? t('tabletop.town.yourHoldings') : t('tabletop.town.holdingsOf', { name: names[holder] })} onOpen={(cell) => setDetail(cell)} />
+
       <TradeComposer key={trading ? 'open' : 'closed'} open={trading} onClose={() => setTrading(false)} state={state} names={names} onMove={onMove} />
 
       <CellSheet i={detail} state={state} names={names} canMove={canMove && !walking} onClose={() => setDetail(null)} onMove={onMove} />
@@ -543,11 +600,12 @@ export function TownView({ state: saved, names, avatars, mine, canMove, onMove, 
   )
 }
 
-function Purse({ name, avatar, color, money, worth: total, out, active, delta, deltaKey, plots, children }: { name: string; avatar: ReactNode; color: string; money: number; worth: number; out: boolean; active: boolean; delta: number; deltaKey: number; plots: string[]; children?: ReactNode }) {
+function Purse({ purseRef, name, avatar, color, money, worth: total, out, active, delta, deltaKey, plots, children }: { purseRef?: (el: HTMLDivElement | null) => void; name: string; avatar: ReactNode; color: string; money: number; worth: number; out: boolean; active: boolean; delta: number; deltaKey: number; plots: string[]; children?: ReactNode }) {
   const { t } = useTranslation()
   const shown = useCountUp(money)
   return (
     <div
+      ref={purseRef}
       className={cx('relative flex min-w-0 flex-col items-center gap-1 rounded-control border px-1.5 py-1.5 text-center transition-[border-color,background-color,box-shadow] duration-300 sm:flex-row sm:gap-2 sm:px-2.5 sm:py-2 sm:text-left', active ? 'bg-surface shadow-[0_0_0_1px_var(--accent),0_8px_24px_-10px_var(--accent)]' : 'border-line bg-surface/60', out && 'opacity-45 grayscale')}
       style={active ? { borderColor: 'var(--accent)' } : undefined}
     >
@@ -779,3 +837,36 @@ function CellSheet({ i, state, names, canMove, onClose, onMove }: { i: number | 
 
 /** The event cards' ids, for the rules. */
 export const TOWN_CARD_IDS = CARDS.map((c) => c.id)
+
+type Point = { x: number; y: number }
+type Flight = { id: string; from: Point; to: Point; count: number; delay: number }
+
+/** Coins arcing from one place to another, one after another, with a little spin. */
+function CoinFlights({ flights }: { flights: Flight[] }) {
+  return (
+    <div className="pointer-events-none absolute inset-0 z-40" aria-hidden="true">
+      {flights.flatMap((f) =>
+        Array.from({ length: f.count }, (_, k) => {
+          const lift = Math.min(90, 30 + Math.hypot(f.to.x - f.from.x, f.to.y - f.from.y) * 0.25)
+          return (
+            <motion.span
+              key={`${f.id}-${k}`}
+              className="absolute -mt-2.5 -ml-2.5 size-5"
+              initial={{ x: f.from.x, y: f.from.y, scale: 0.4, opacity: 0, rotate: 0 }}
+              animate={{
+                x: [f.from.x, (f.from.x + f.to.x) / 2 + (k % 2 ? 10 : -10), f.to.x],
+                y: [f.from.y, Math.min(f.from.y, f.to.y) - lift, f.to.y],
+                scale: [0.5, 1.15, 0.7],
+                opacity: [0, 1, 1, 0],
+                rotate: [0, 200, 360],
+              }}
+              transition={{ duration: 0.85, delay: f.delay + k * 0.07, ease: 'easeInOut', opacity: { duration: 0.85, delay: f.delay + k * 0.07, times: [0, 0.15, 0.85, 1] } }}
+            >
+              <TownCoin className="size-5 drop-shadow-[0_2px_3px_rgb(0_0_0/0.4)]" />
+            </motion.span>
+          )
+        }),
+      )}
+    </div>
+  )
+}

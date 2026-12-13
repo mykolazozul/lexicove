@@ -234,3 +234,68 @@ export function knock(kind: 'move' | 'take' | 'end' = 'move') {
     // No sound where the browser won't allow it.
   }
 }
+
+/** A short tone: a bell-like note for coins and building. */
+function tone(ctx: AudioContext, delay: number, freq: number, length: number, gain: number, type: OscillatorType = 'sine') {
+  const t = ctx.currentTime + delay
+  const osc = ctx.createOscillator()
+  const amp = ctx.createGain()
+  osc.type = type
+  osc.frequency.setValueAtTime(freq, t)
+  amp.gain.setValueAtTime(0.0001, t)
+  amp.gain.exponentialRampToValueAtTime(gain, t + 0.008)
+  amp.gain.exponentialRampToValueAtTime(0.0001, t + length)
+  osc.connect(amp).connect(ctx.destination)
+  osc.start(t)
+  osc.stop(t + length + 0.02)
+}
+
+/**
+ * Town's sounds: dice rattling and landing, coins clinking (paid or taken), a building going up
+ * (hammer taps and a rising chime), a card turned over, an auction's gavel, a bankruptcy.
+ */
+export function townSound(kind: 'dice' | 'coins' | 'gain' | 'build' | 'card' | 'gavel' | 'step' | 'bankrupt') {
+  if (!useSettings.getState().sounds || typeof window === 'undefined') return
+  try {
+    const ctx = wake()
+    switch (kind) {
+      case 'dice':
+        // A rattle in the hand, then two dice landing.
+        for (let i = 0; i < 9; i++) noise(ctx, i * 0.07 + Math.random() * 0.02, 0.05, 5200, 1600, 0.14)
+        noise(ctx, 0.78, 0.09, 2600, 500, 0.3)
+        noise(ctx, 0.88, 0.08, 2400, 500, 0.22)
+        break
+      case 'step':
+        noise(ctx, 0, 0.05, 1800, 400, 0.08)
+        break
+      case 'coins':
+        // Several coins chinking, a little falling in pitch.
+        ;[0, 0.06, 0.13, 0.19, 0.24].forEach((d, i) => {
+          tone(ctx, d, 2600 - i * 120, 0.18, 0.08, 'triangle')
+          tone(ctx, d, 3900 - i * 160, 0.1, 0.04)
+        })
+        break
+      case 'gain':
+        ;[0, 0.07, 0.14].forEach((d, i) => tone(ctx, d, 1568 + i * 330, 0.25, 0.09, 'triangle'))
+        break
+      case 'build':
+        noise(ctx, 0, 0.06, 1200, 300, 0.25)
+        noise(ctx, 0.14, 0.06, 1200, 300, 0.25)
+        ;[523, 659, 784, 1047].forEach((f, i) => tone(ctx, 0.3 + i * 0.08, f, 0.35, 0.08, 'triangle'))
+        break
+      case 'card':
+        noise(ctx, 0, 0.22, 6000, 1200, 0.12)
+        tone(ctx, 0.16, 880, 0.3, 0.05)
+        break
+      case 'gavel':
+        noise(ctx, 0, 0.1, 900, 120, 0.4)
+        tone(ctx, 0, 180, 0.15, 0.12, 'square')
+        break
+      case 'bankrupt':
+        ;[392, 330, 262, 196].forEach((f, i) => tone(ctx, i * 0.16, f, 0.4, 0.08, 'sawtooth'))
+        break
+    }
+  } catch {
+    // No sound here.
+  }
+}

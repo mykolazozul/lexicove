@@ -4314,7 +4314,8 @@
       "dominoes": "El juego tiene 28 fichas, de 0–0 a 6–6. Empieza quien tenga el doble más alto. Toca una ficha que encaje; si encaja en los dos extremos, elige dónde ponerla.",
       "tictactoe": "Toca una casilla libre para poner tu ficha. Las X empiezan.",
       "backgammon": "Pulsa Tirar los dados, luego toca una ficha y el punto resaltado adonde va. Cada dado es una jugada.",
-      "battleship": "Primero coloca tus barcos: elige uno, gíralo y toca una casilla, o pulsa Al azar. Luego dispara al mar del rival."
+      "battleship": "Primero coloca tus barcos: elige uno, gíralo y toca una casilla, o pulsa Al azar. Luego dispara al mar del rival.",
+      "town": "Tira, compra, construye y negocia."
     },
     "bg": {
       "roll": "Tirar los dados",
@@ -4544,7 +4545,9 @@
         "unsold": "Nadie compró «{{cell}}»",
         "offer": "{{name}} propone un trato ({{to}})",
         "accepted": "{{name}} acepta el trato",
-        "declined": "{{name}} lo rechaza"
+        "declined": "{{name}} lo rechaza",
+        "partners": "{{name}} y {{to}} comparten ahora «{{group}}»",
+        "share": "{{name}} da a {{to}} la mitad del alquiler: {{amount}}"
       },
       "offer": "«{{cell}}» está en venta. ¿La compras?",
       "auction": "Subasta",
@@ -4574,8 +4577,65 @@
       "pledged": "Hipotecada: sin alquiler y sin construir.",
       "pledgeHint": "Hipoteca: el banco paga la mitad del precio; recuperarla cuesta un poco más.",
       "mortgage": "Hipotecar",
-      "redeem": "Recuperar"
-    }
+      "redeem": "Recuperar",
+      "yourHoldings": "Tus propiedades",
+      "holdingsOf": "Propiedades: {{name}}",
+      "holdingsCount": "{{count}}",
+      "noHoldings": "Aún nada. Compra una parcela al caer en una libre y aparecerá aquí.",
+      "wholeShort": "entero",
+      "pledgedShort": "hipoteca",
+      "rentShort": "alquiler",
+      "guide": {
+        "goal": {
+          "title": "Objetivo",
+          "text": "Construye el pueblo más rico: compra parcelas, cobra alquiler a los demás y llévalos a la quiebra. Todos empiezan con {{money}}."
+        },
+        "turn": {
+          "title": "Un turno",
+          "text": "Tira dos dados y avanza esas casillas. Un doble tira otra vez, pero un tercer doble seguido te manda al Atasco. Pasar por la Salida paga un sueldo de {{salary}}."
+        },
+        "buy": {
+          "title": "Compras y subastas",
+          "text": "Si caes en una parcela libre, puedes comprarla a su precio. ¿No la quieres o no te llega? Sale a subasta para todos y gana la puja más alta."
+        },
+        "rent": {
+          "title": "Alquiler",
+          "text": "En la parcela de otro pagas alquiler a su dueño. Un barrio entero de un color duplica el alquiler, y los edificios lo suben mucho más:"
+        },
+        "build": {
+          "title": "Construir",
+          "text": "Cuando todo el barrio es tuyo, construye de forma pareja: quiosco, café, tienda, centro comercial. Una parcela no sube de nivel mientras otras del barrio estén más bajas. El precio depende del barrio:"
+        },
+        "transport": {
+          "title": "Transporte",
+          "text": "Estación y Puerto: alquiler 40, o 100 si son tuyos los dos. La carta del «tren más cercano» te lleva al más próximo."
+        },
+        "trade": {
+          "title": "Intercambios",
+          "text": "En tu turno pulsa «Cambiar»: elige jugador, parcelas y dinero en ambos sentidos. Las parcelas de un barrio con edificios no se cambian: vende antes los edificios."
+        },
+        "partner": {
+          "title": "Barrio compartido",
+          "text": "Si un barrio está repartido entre tú y otro jugador, proponed compartirlo: el alquiler allí se duplica y se reparte a medias, y cada uno puede construir en sus parcelas. Los socios no se pagan alquiler."
+        },
+        "pledge": {
+          "title": "Hipotecas",
+          "text": "Una parcela sin edificios se puede hipotecar al banco por la mitad de su precio y recuperar por un 10% más. Una parcela hipotecada no cobra alquiler. Si falta dinero, el juego vende edificios e hipoteca parcelas por ti."
+        },
+        "end": {
+          "title": "Ganar",
+          "text": "Quien no puede pagar ni tras vender edificios e hipotecar quiebra, y sus parcelas vuelven al pueblo. Gana el último que quede. En la partida rápida, gana el más rico tras {{rounds}} vueltas."
+        },
+        "special": "Casillas especiales",
+        "cards": "Cartas de evento (Correos y Feria)",
+        "toll": "Paga {{amount}} a la Hucha."
+      },
+      "partnerOffer": "Barrio compartido «{{group}}»: alquiler ×2, a medias; no os pagáis entre vosotros; cada uno construye en sus parcelas.",
+      "partnerHint": "El barrio está repartido entre vosotros dos. Compartirlo duplica el alquiler, que os repartís a medias.",
+      "shareGroup": "Compartir: {{group}}",
+      "sharedWith": "compartido con {{name}}"
+    },
+    "elsewhere": "La partida continuó en otro dispositivo."
   },
   "guestGate": {
     "signIn": "Entrar",

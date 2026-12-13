@@ -29,6 +29,7 @@ import { BattleshipView } from './BattleshipView'
 import { BotAvatar } from './BotAvatar'
 import { TownView } from './TownView'
 import { TownSummary } from './TownPanels'
+import { TownGuide } from './TownGuide'
 import { LOOKS as TOWN_LOOKS, TOWN_THEMES } from './TownThemes'
 import { townCompat, type TownMove, type TownState } from '../../lib/board/town'
 import { useBotTalk } from './useBotTalk'
@@ -171,7 +172,8 @@ export function BoardPlay({
             : session.game === 'backgammon'
               ? (next.g as BgState).bar.some((n, i) => n > (session.g as BgState).bar[i]!)
               : false
-    if (session.game !== 'battleship') knock(next.end ? 'end' : takes ? 'take' : 'move')
+    // Town plays its own sounds, in time with what it shows.
+    if (session.game !== 'battleship' && !town) knock(next.end ? 'end' : takes ? 'take' : 'move')
     else if (next.end) knock('end')
     onChange(next)
   }
@@ -183,7 +185,7 @@ export function BoardPlay({
       selfMoved.current = false
       return
     }
-    if (!before || before === session || session.game === 'battleship') return
+    if (!before || before === session || session.game === 'battleship' || session.game === 'town') return
     if (before.game !== session.game) return
     const takes =
       session.game === 'chess'
@@ -527,10 +529,14 @@ export function BoardPlay({
       </div>
 
       <Modal open={reading} onClose={() => setReading(false)} title={`${t(`tabletop.games.${session.game}.name`)} · ${t(`tabletop.variants.${session.variant}.name`)}`}>
-        <div className="flex flex-col gap-3 text-sm">
-          <p>{t(`tabletop.variants.${session.variant}.rules`)}</p>
-          <p className="text-muted">{t(`tabletop.basics.${session.game}`)}</p>
-        </div>
+        {town ? (
+          <TownGuide quick={session.variant === 'townQuick'} />
+        ) : (
+          <div className="flex flex-col gap-3 text-sm">
+            <p>{t(`tabletop.variants.${session.variant}.rules`)}</p>
+            <p className="text-muted">{t(`tabletop.basics.${session.game}`)}</p>
+          </div>
+        )}
       </Modal>
       <LookModal open={looking} onClose={() => setLooking(false)} game={session.game} />
     </div>

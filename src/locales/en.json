@@ -4295,7 +4295,8 @@
       "dominoes": "The set has 28 tiles, from 0–0 to 6–6. Whoever holds the highest double starts. Tap a tile that fits; if it fits both ends, choose where it goes.",
       "tictactoe": "Tap a free square to put your mark there. X moves first.",
       "backgammon": "Press Roll the dice, then tap a checker and the highlighted point it goes to. Each die is a move of its own.",
-      "battleship": "First place your ships: pick one, turn it and tap a square, or press Random. Then fire at the other sea."
+      "battleship": "First place your ships: pick one, turn it and tap a square, or press Random. Then fire at the other sea.",
+      "town": "Roll, buy, build and bargain."
     },
     "bg": {
       "roll": "Roll the dice",
@@ -4520,7 +4521,9 @@
         "unsold": "Nobody bought “{{cell}}”",
         "offer": "{{name}} offers a deal ({{to}})",
         "accepted": "{{name}} accepts the deal",
-        "declined": "{{name}} declines"
+        "declined": "{{name}} declines",
+        "partners": "{{name}} and {{to}} now share “{{group}}”",
+        "share": "{{name}} gives {{to}} half the rent: {{amount}}"
       },
       "offer": "“{{cell}}” is for sale. Buy it?",
       "auction": "Auction",
@@ -4550,8 +4553,65 @@
       "pledged": "Pledged to the bank: no rent, no building.",
       "pledgeHint": "Pledge: the bank pays half the price; buying it back costs a little more.",
       "mortgage": "Pledge",
-      "redeem": "Buy back"
-    }
+      "redeem": "Buy back",
+      "yourHoldings": "Your holdings",
+      "holdingsOf": "Holdings: {{name}}",
+      "holdingsCount": "{{count}}",
+      "noHoldings": "Nothing yet. Buy a plot when you stop on a free one, and it shows up here.",
+      "wholeShort": "whole",
+      "pledgedShort": "pledged",
+      "rentShort": "rent",
+      "guide": {
+        "goal": {
+          "title": "Goal",
+          "text": "Build the richest town: buy plots, take rent from others and drive them bankrupt. Everyone starts with {{money}}."
+        },
+        "turn": {
+          "title": "A turn",
+          "text": "Roll two dice and move that many squares. A double rolls again, but a third double in a row sends you into the Traffic jam. Passing Start pays a salary of {{salary}}."
+        },
+        "buy": {
+          "title": "Buying and auctions",
+          "text": "Stop on a free plot and you can buy it at its price. Don’t want it or can’t afford it? It goes to auction for everyone, and the highest bid wins."
+        },
+        "rent": {
+          "title": "Rent",
+          "text": "On someone else’s plot you pay its owner rent. A whole quarter of one colour doubles the rent, and buildings raise it much more:"
+        },
+        "build": {
+          "title": "Building",
+          "text": "Once the whole quarter is yours, build evenly: kiosk, café, shop, mall. A plot can’t go a level higher while others in the quarter are lower. A building’s cost depends on the quarter:"
+        },
+        "transport": {
+          "title": "Transport",
+          "text": "Station and Port: rent 40, or 100 if both are yours. The “nearest train” card takes you to the closer one."
+        },
+        "trade": {
+          "title": "Trades",
+          "text": "On your turn press “Trade”: pick a player, plots and money both ways. Plots in a quarter with buildings can’t be traded — sell the buildings first."
+        },
+        "partner": {
+          "title": "Shared quarter",
+          "text": "If a quarter is split between you and one other player, propose sharing it: rent there doubles and is split in half, and each of you can build on your own plots. Partners don’t pay each other rent."
+        },
+        "pledge": {
+          "title": "Pledges",
+          "text": "A plot with nothing built can be pledged to the bank for half its price and bought back for 10% more. A pledged plot earns no rent. When money runs short, the game sells buildings and pledges plots for you."
+        },
+        "end": {
+          "title": "Winning",
+          "text": "Whoever can’t pay even after selling buildings and pledging is bankrupt, and their plots go back to the town. The last one left wins. In a quick game, the richest after {{rounds}} rounds wins."
+        },
+        "special": "Special squares",
+        "cards": "Event cards (Post office and Fair)",
+        "toll": "Pay {{amount}} into the Treasury."
+      },
+      "partnerOffer": "Shared quarter “{{group}}”: rent ×2, split in half; you don’t pay each other; each builds on their own plots.",
+      "partnerHint": "The quarter is split between the two of you. Sharing it doubles the rent, which you split in half.",
+      "shareGroup": "Share: {{group}}",
+      "sharedWith": "shared with {{name}}"
+    },
+    "elsewhere": "The game went on on another device."
   },
   "guestGate": {
     "signIn": "Sign in",

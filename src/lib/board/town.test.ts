@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { CELLS, SALARY, START_MONEY, actorOf, buildable, legalTown, newTown, playTown, rentOf, townBotMove, worth, type TownState } from './town'
+import { CELLS, SALARY, START_MONEY, actorOf, buildable, shareable, legalTown, newTown, playTown, rentOf, townBotMove, worth, type TownState } from './town'
 
 const seq = (values: number[]) => {
   let i = 0
@@ -176,5 +176,27 @@ describe('town: auctions, trades, pledges', () => {
     s = playTown(s, { kind: 'end' })
     expect(s.history.length).toBe(2)
     expect(s.history[1]![0]).toBe(START_MONEY)
+  })
+})
+
+describe('town: shared quarters', () => {
+  it('shares a quarter split between two players: double rent, halved between them, free for each other', () => {
+    let s = newTown('townClassic', 3)
+    s = { ...s, owner: s.owner.map((o, i) => (i === 1 ? 0 : i === 3 ? 1 : o)) }
+    expect(shareable(s, 0, 1)).toEqual([0])
+    s = playTown(s, { kind: 'partner', to: 1, group: 0 })
+    s = playTown(s, { kind: 'accept' })
+    expect(s.partners).toEqual([{ group: 0, a: 0, b: 1 }])
+    expect(rentOf(s, 3)).toBe(CELLS[3]!.rent! * 2)
+    // Player 2 lands on player 1's plot: pays double, split in half with player 0.
+    s = { ...s, turn: 2, pos: [0, 0, 0] }
+    s = playTown(s, { kind: 'roll', dice: [1, 2] })
+    const rent = CELLS[3]!.rent! * 2
+    expect(s.money[2]).toBe(START_MONEY - rent)
+    expect(s.money[1]).toBe(START_MONEY + rent - Math.floor(rent / 2))
+    expect(s.money[0]).toBe(START_MONEY + Math.floor(rent / 2))
+    // Partners build on their own plots.
+    s = { ...s, turn: 0, phase: 'act' }
+    expect(buildable(s)).toEqual([1])
   })
 })

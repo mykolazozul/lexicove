@@ -2,7 +2,7 @@ import type { Seat } from '../../components/board/BoardPlay'
 import { newSession, type BoardGame, type Session } from './session'
 
 /** A game played on this device, kept as it goes (one per game). */
-export type Saved = { session: Session; seats: Seat[] }
+export type Saved = { session: Session; seats: Seat[]; /** When it was last saved (ms), to tell which copy is newer. */ savedAt?: number }
 
 export const savedKey = (game: BoardGame) => `lexicove-board-${game}`
 

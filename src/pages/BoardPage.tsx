@@ -14,6 +14,7 @@ import { toast } from '../stores/toast'
 import { botPersona } from '../lib/board/bots'
 import { useViewer } from '../lib/viewer'
 import { openGame, readSaved, rememberLocal, savedKey, setOpenGame, type Saved } from '../lib/board/local'
+import { deleteCloud, deviceId, loadCloud, saveCloud, watchCloud } from '../lib/board/cloud'
 
 /**
  * A board game (/board/chess, /board/checkers, /board/dominoes): pick the rules, who to play
@@ -61,8 +62,47 @@ export function BoardPage() {
       localStorage.removeItem(savedKey(game))
       rememberLocal(playing)
     }
-    else localStorage.setItem(savedKey(game), JSON.stringify(playing))
+    else localStorage.setItem(savedKey(game), JSON.stringify({ ...playing, savedAt: Date.now() }))
   }, [playing, game])
+
+  // The same game in the account, so it goes on on another device; finished, it's forgotten there too.
+  useEffect(() => {
+    if (!playing || !myId) return
+    if (playing.session.end) {
+      void deleteCloud(game).catch(() => {})
+      return
+    }
+    const id = window.setTimeout(() => void saveCloud(myId, game, { ...playing, savedAt: Date.now() }).catch(() => {}), 800)
+    return () => window.clearTimeout(id)
+  }, [playing, game, myId])
+
+  // A newer copy from another device: offered here as the game to continue.
+  useEffect(() => {
+    if (!myId) return
+    let off = false
+    void loadCloud(game)
+      .then((cloud) => {
+        if (off || !cloud || cloud.device === deviceId() || cloud.state.session.end) return
+        const local = readSaved(game)
+        if (local && (local.savedAt ?? 0) >= (cloud.state.savedAt ?? 0)) return
+        setSaved(cloud.state)
+        setPlaying((now) => (now && (now.savedAt ?? 0) < (cloud.state.savedAt ?? 0) ? null : now))
+      })
+      .catch(() => {})
+    return () => {
+      off = true
+    }
+  }, [game, myId])
+
+  // Picked up on another device while open here: this one steps back.
+  useEffect(() => {
+    if (!myId || !playing || playing.session.end) return
+    return watchCloud(myId, game, (cloud) => {
+      setPlaying(null)
+      setSaved(cloud.state)
+      toast(t('tabletop.elsewhere'), 'ok', '📱')
+    })
+  }, [myId, game, playing !== null && !playing.session.end]) // eslint-disable-line react-hooks/exhaustive-deps
   // Which game is open in this tab, so a reload comes back into it (cleared on leaving it).
   useEffect(() => {
     if (!playing || playing.session.end) return
@@ -172,7 +212,17 @@ export function BoardPage() {
         <Card className="flex flex-wrap items-center gap-3">
           <RotateCcw className="size-5 text-accent" />
           <p className="min-w-0 flex-1 text-sm">{t('tabletop.setup.resume', { rules: t(`tabletop.variants.${saved.session.variant}.name`) })}</p>
-          <button type="button" className="btn btn-primary" onClick={() => setPlaying(readSaved(game) ?? saved)}>
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() => {
+              // The clock stood still while it was put away; this device takes the game over at once.
+              const clock = saved.session.clock
+              const next: Saved = { ...saved, session: clock && clock.at !== null ? { ...saved.session, clock: { ...clock, at: Date.now() } } : saved.session, savedAt: Date.now() }
+              setPlaying(next)
+              if (myId) void saveCloud(myId, game, next).catch(() => {})
+            }}
+          >
             {t('tabletop.setup.resumeButton')}
           </button>
         </Card>

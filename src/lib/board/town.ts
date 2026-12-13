@@ -127,6 +127,8 @@ export type TownEvent =
   | { kind: 'offer'; player: number; to: number }
   | { kind: 'accepted'; player: number; to: number }
   | { kind: 'declined'; player: number; to: number }
+  | { kind: 'partners'; player: number; to: number; group: number }
+  | { kind: 'share'; player: number; to: number; amount: number }
 
 export type TownState = {
   variant: TownVariant
@@ -168,11 +170,15 @@ export type TownState = {
   earned: number[]
   /** The round each player last put a trade to someone (bots offer once a round at most). */
   offered: number[]
+  /** Shared quarters: two players who own a quarter between them, rent doubled and split. */
+  partners: Partnership[]
 }
+
+export type Partnership = { group: number; a: number; b: number }
 
 export type Auction = { cell: number; bid: number; leader: number; bidders: number[]; at: number }
 export type Deal = { cells: number[]; money: number }
-export type Offer = { from: number; to: number; give: Deal; get: Deal }
+export type Offer = { from: number; to: number; give: Deal; get: Deal; /** A shared quarter proposed instead of a trade. */ partner?: number }
 /** A plot's pledge (half its price) and what it costs to take it back (a tenth more). */
 export const pledgeOf = (cell: number) => Math.floor(CELLS[cell]!.price! / 2)
 export const redeemOf = (cell: number) => Math.ceil((CELLS[cell]!.price! / 2) * 1.1)
@@ -189,6 +195,7 @@ export type TownMove =
   | { kind: 'bid'; amount: number }
   | { kind: 'fold' }
   | { kind: 'offer'; to: number; give: Deal; get: Deal }
+  | { kind: 'partner'; to: number; group: number }
   | { kind: 'accept' }
   | { kind: 'decline' }
   | { kind: 'end' }
@@ -232,12 +239,13 @@ export function newTown(variant: TownVariant, players: number, random: () => num
     history: [new Array(n).fill(START_MONEY)],
     earned: new Array(n).fill(0),
     offered: new Array(n).fill(0),
+    partners: [],
   }
 }
 
 /** A game saved before trades, auctions and pledges came in: given their empty starting values. */
 export function townCompat(s: TownState): TownState {
-  if (s.mortgaged && s.history && s.earned && s.offered && s.auction !== undefined && s.offer !== undefined) return s
+  if (s.mortgaged && s.history && s.earned && s.offered && s.partners && s.auction !== undefined && s.offer !== undefined) return s
   return {
     ...s,
     mortgaged: s.mortgaged ?? CELLS.map(() => false),
@@ -246,6 +254,7 @@ export function townCompat(s: TownState): TownState {
     history: s.history ?? [new Array(s.players).fill(START_MONEY)],
     earned: s.earned ?? new Array(s.players).fill(0),
     offered: s.offered ?? new Array(s.players).fill(0),
+    partners: s.partners ?? [],
   }
 }
 
@@ -261,9 +270,32 @@ export function groupCells(group: number): number[] {
   return CELLS.flatMap((c, i) => (c.kind === 'plot' && c.group === group ? [i] : []))
 }
 
-/** Whether a player owns the whole quarter. */
+/** A player's partner in a shared quarter, while the two of them still own all of it (or -1). */
+export function partnerOf(s: TownState, player: number, group: number): number {
+  for (const x of s.partners ?? []) {
+    if (x.group !== group || (x.a !== player && x.b !== player)) continue
+    const other = x.a === player ? x.b : x.a
+    if (s.out[other] || s.out[player]) continue
+    if (groupCells(group).every((i) => s.owner[i] === player || s.owner[i] === other)) return other
+  }
+  return -1
+}
+
+/** Whether a player owns the whole quarter (alone, or with a partner in a shared quarter). */
 export function ownsGroup(s: TownState, player: number, group: number): boolean {
-  return groupCells(group).every((i) => s.owner[i] === player)
+  const cells = groupCells(group)
+  if (cells.every((i) => s.owner[i] === player)) return true
+  const other = partnerOf(s, player, group)
+  return other >= 0 && cells.every((i) => s.owner[i] === player || s.owner[i] === other) && cells.some((i) => s.owner[i] === player)
+}
+
+/** Quarters two players could share: all of it theirs between them, each with a plot, not shared yet. */
+export function shareable(s: TownState, a: number, b: number): number[] {
+  return GROUPS.flatMap((_, g) => {
+    const cells = groupCells(g)
+    const ok = cells.every((i) => s.owner[i] === a || s.owner[i] === b) && cells.some((i) => s.owner[i] === a) && cells.some((i) => s.owner[i] === b)
+    return ok && partnerOf(s, a, g) < 0 ? [g] : []
+  })
 }
 
 /** What standing on a square costs its visitor (0 when there's nothing to pay). */
@@ -427,7 +459,8 @@ function land(s: TownState, player: number, ev: TownEvent[], depth = 0) {
       s.phase = 'buy'
       return
     }
-    if (owner !== player) {
+    // Partners in a shared quarter don't pay each other.
+    if (owner !== player && !(c.kind === 'plot' && partnerOf(s, owner, c.group!) === player)) {
       const rent = rentOf(s, cell)
       if (rent > 0) {
         const before = s.money[owner]!
@@ -435,6 +468,16 @@ function land(s: TownState, player: number, ev: TownEvent[], depth = 0) {
         const paid = s.money[owner]! - before
         s.earned[owner] = s.earned[owner]! + paid
         ev.splice(ev.length, 0, { kind: 'rent', player, to: owner, cell, amount: paid })
+        // A shared quarter: half the rent goes to the partner.
+        const mate = c.kind === 'plot' ? partnerOf(s, owner, c.group!) : -1
+        if (mate >= 0 && paid > 1) {
+          const half = Math.floor(paid / 2)
+          s.money[owner] = s.money[owner]! - half
+          s.money[mate] = s.money[mate]! + half
+          s.earned[owner] = s.earned[owner]! - half
+          s.earned[mate] = s.earned[mate]! + half
+          ev.push({ kind: 'share', player: owner, to: mate, amount: half })
+        }
       }
     }
   } else if (c.kind === 'tax') {
@@ -559,7 +602,7 @@ function stepAuction(s: TownState, ev: TownEvent[], folded = false) {
 export function playTown(saved: TownState, move: TownMove, random: () => number = Math.random): TownState {
   const prev = townCompat(saved)
   if (prev.winner !== null) throw new Error('over')
-  const s: TownState = { ...prev, pos: [...prev.pos], money: [...prev.money], owner: [...prev.owner], level: [...prev.level], out: [...prev.out], skip: [...prev.skip], passes: [...prev.passes], mortgaged: [...prev.mortgaged], earned: [...prev.earned], offered: [...(prev.offered ?? new Array(prev.players).fill(0))], events: [], moves: prev.moves + 1 }
+  const s: TownState = { ...prev, pos: [...prev.pos], money: [...prev.money], owner: [...prev.owner], level: [...prev.level], out: [...prev.out], skip: [...prev.skip], passes: [...prev.passes], mortgaged: [...prev.mortgaged], earned: [...prev.earned], offered: [...(prev.offered ?? new Array(prev.players).fill(0))], partners: [...(prev.partners ?? [])], events: [], moves: prev.moves + 1 }
   const p = s.turn
   const actor = actorOf(prev)
   // An auction or a trade waiting for an answer: only that answer will do.
@@ -657,9 +700,24 @@ export function playTown(saved: TownState, move: TownMove, random: () => number 
       ev.push({ kind: 'offer', player: p, to: move.to })
       break
     }
+    case 'partner': {
+      if (s.phase === 'buy' || move.to === p || s.out[move.to] || !shareable(s, p, move.to).includes(move.group)) throw new Error('illegal')
+      s.offer = { from: p, to: move.to, give: { cells: [], money: 0 }, get: { cells: [], money: 0 }, partner: move.group }
+      s.offered[p] = s.round
+      ev.push({ kind: 'offer', player: p, to: move.to })
+      break
+    }
     case 'accept': {
       const o = s.offer
       if (!o) throw new Error('illegal')
+      if (o.partner !== undefined) {
+        s.offer = null
+        if (shareable(s, o.from, o.to).includes(o.partner)) {
+          s.partners = [...s.partners.filter((x) => x.group !== o.partner), { group: o.partner, a: o.from, b: o.to }]
+          ev.push({ kind: 'partners', player: o.to, to: o.from, group: o.partner })
+        } else ev.push({ kind: 'declined', player: o.to, to: o.from })
+        break
+      }
       if (!dealOk(s, o.from, o.give) || !dealOk(s, o.to, o.get)) {
         s.offer = null
         ev.push({ kind: 'declined', player: o.to, to: o.from })
@@ -768,6 +826,8 @@ export function townBotMove(saved: TownState, level: TownLevel, random: () => nu
   if (s.offer) {
     const me = s.offer.to
     const o = s.offer
+    // A shared quarter doubles the rent on plots it already has: worth it, unless it's careless.
+    if (o.partner !== undefined) return level === 'easy' && random() < 0.4 ? { kind: 'decline' } : { kind: 'accept' }
     const gain = dealValue(s, me, o.give.cells, true) + o.give.money
     const loss = dealValue(s, me, o.get.cells, false) + o.get.money
     const need = level === 'hard' ? 60 : level === 'normal' ? 20 : -30
@@ -789,8 +849,13 @@ export function townBotMove(saved: TownState, level: TownLevel, random: () => nu
     // Rich again: take pledged plots back.
     const back = redeemable(s, p).filter((i) => s.money[p]! - redeemOf(i) >= cushion + 300)
     if (back.length) return { kind: 'redeem', cell: back[0]! }
-    // One plot short of a quarter: offer its owner a good price, once a round.
+    // One plot short of a quarter: offer its owner a good price (or to share it), once a round.
     if (level !== 'easy' && s.phase === 'roll' && (s.offered?.[p] ?? 0) < s.round) {
+      for (let q = 0; q < s.players; q++) {
+        if (q === p || s.out[q]) continue
+        const g = shareable(s, p, q)[0]
+        if (g !== undefined && random() < 0.5) return { kind: 'partner', to: q, group: g }
+      }
       for (let g = 0; g < GROUPS.length; g++) {
         const cells = groupCells(g)
         const missing = cells.filter((i) => s.owner[i] !== p)
