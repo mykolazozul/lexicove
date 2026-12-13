@@ -4283,7 +4283,10 @@
       "send_other": "Invite {{count}} friends",
       "sent": "Invites sent",
       "readOnly": "Watchers read the chat and send reactions; only players write."
-    }
+    },
+    "leaveConfirm": "Leave the game?",
+    "leaveText": "It counts as a loss for you and a win for the other side. To just step away, open another section: the game will wait.",
+    "leave": "Leave and resign"
   },
   "guestGate": {
     "signIn": "Sign in",

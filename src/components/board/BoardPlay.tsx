@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { Link } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { AnimatePresence, motion } from 'motion/react'
 import { ArrowLeft, Bot, Clock, Flag, Info, Palette, RotateCcw, UserRound } from '../icons'
@@ -57,6 +57,7 @@ export function BoardPlay({
   title,
   remote,
   myFleet,
+  leaveLoses = false,
 }: {
   session: Session
   seats: Seat[]
@@ -74,8 +75,11 @@ export function BoardPlay({
   remote?: (move: AnyMove) => void
   /** Online sea battle: my own fleet, which the shared state doesn't carry. */
   myFleet?: Fleet | null
+  /** Online: leaving a game in progress (and saying yes) is a resignation, a loss. */
+  leaveLoses?: boolean
 }) {
   const { t } = useTranslation()
+  const navigate = useNavigate()
   const [looking, setLooking] = useState(false)
   const [reading, setReading] = useState(false)
   const [tick, setTick] = useState(() => nowOf())
@@ -286,7 +290,17 @@ export function BoardPlay({
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-4">
       {/* On a phone: an arrow back, the game's name over its rules, and three round buttons. */}
       <div className="flex items-center gap-1 sm:gap-2">
-        <Link to="/games?tab=board" aria-label={t('tabletop.allGames')} title={title} className="inline-flex size-9 shrink-0 items-center justify-center gap-1.5 rounded-full text-sm text-muted hover:bg-surface hover:text-fg sm:w-auto sm:px-2">
+        <Link
+          to="/games?tab=board"
+          onClick={async (event) => {
+            if (!leaveLoses || end || !onResign) return
+            event.preventDefault()
+            if (!(await confirmDialog({ title: t('tabletop.leaveConfirm'), text: t('tabletop.leaveText'), confirm: t('tabletop.leave'), tone: 'danger' }))) return
+            onResign()
+            navigate('/games?tab=board')
+          }}
+          aria-label={t('tabletop.allGames')}
+          title={title} className="inline-flex size-9 shrink-0 items-center justify-center gap-1.5 rounded-full text-sm text-muted hover:bg-surface hover:text-fg sm:w-auto sm:px-2">
           <ArrowLeft className="size-5 sm:size-4" />
           <span className="hidden sm:inline">{t('tabletop.allGames')}</span>
         </Link>

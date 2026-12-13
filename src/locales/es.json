@@ -4307,7 +4307,10 @@
       "send_other": "Invitar a {{count}} amigos",
       "sent": "Invitaciones enviadas",
       "readOnly": "Los espectadores leen el chat y envían reacciones; solo escriben los jugadores."
-    }
+    },
+    "leaveConfirm": "¿Salir de la partida?",
+    "leaveText": "Contará como derrota para ti y victoria para el rival. Para alejarte un momento, abre otra sección: la partida esperará.",
+    "leave": "Salir y rendirse"
   },
   "guestGate": {
     "signIn": "Entrar",
