@@ -221,25 +221,24 @@ export function ShopPage() {
         </Reveal>
       )}
 
-      <Reveal delay={0.05}>
-        <div className="sticky top-16 z-20 -mx-4 flex gap-2 overflow-x-auto border-b border-line/50 bg-bg/80 px-4 py-2 backdrop-blur-xl sm:mx-0 sm:rounded-full sm:border sm:px-2 [scrollbar-width:none]" role="tablist">
-          {filters.map((value) => (
-            <button
-              key={value}
-              type="button"
-              role="tab"
-              aria-selected={filter === value}
-              onClick={() => setFilter(value)}
-              className={cx(
-                'shrink-0 rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors',
-                filter === value ? 'bg-fg text-bg' : 'text-muted hover:bg-surface hover:text-fg',
-              )}
-            >
-              {t(`shop.kinds.${value}`)}
-            </button>
-          ))}
-        </div>
-      </Reveal>
+      {/* Not in a Reveal: its own box would be as tall as the bar, leaving it nowhere to stick. */}
+      <div className="sticky top-16 z-20 -mx-4 flex gap-2 overflow-x-auto border-b border-line/50 bg-bg/80 px-4 py-2 backdrop-blur-xl sm:mx-0 sm:rounded-full sm:border sm:px-2 [scrollbar-width:none]" role="tablist">
+        {filters.map((value) => (
+          <button
+            key={value}
+            type="button"
+            role="tab"
+            aria-selected={filter === value}
+            onClick={() => setFilter(value)}
+            className={cx(
+              'shrink-0 rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors',
+              filter === value ? 'bg-fg text-bg' : 'text-muted hover:bg-surface hover:text-fg',
+            )}
+          >
+            {t(`shop.kinds.${value}`)}
+          </button>
+        ))}
+      </div>
 
       {!catalogLoaded ? (
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">

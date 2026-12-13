@@ -23,5 +23,19 @@ createRoot(document.getElementById('root')!).render(
 
 // The installed web app works offline thanks to the service worker; the desktop app doesn't need one.
 if (import.meta.env.PROD && !isTauri) {
-  void import('virtual:pwa-register').then(({ registerSW }) => registerSW({ immediate: true }))
+  void import('virtual:pwa-register').then(({ registerSW }) =>
+    registerSW({
+      immediate: true,
+      // An app kept open on a phone is rarely loaded afresh, so it would keep an old version for
+      // days. Coming back to it after a while looks for a new one (which then loads by itself).
+      onRegisteredSW(_url, registration) {
+        if (!registration) return
+        let hiddenAt = 0
+        document.addEventListener('visibilitychange', () => {
+          if (document.hidden) hiddenAt = Date.now()
+          else if (hiddenAt && Date.now() - hiddenAt > 10 * 60_000) void registration.update()
+        })
+      },
+    }),
+  )
 }

@@ -612,12 +612,17 @@
     background: var(--bg);
     color: var(--fg);
     -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
+    /* Nothing may make the page wider than the screen: on a phone one wide line would otherwise
+       zoom the whole page out (iOS) or let it slide sideways. */
+    overflow-x: clip;
   }
 
   /* No background on body: it would paint over the fixed aurora and grain layers (z-index -1). */
   body {
     min-height: 100dvh;
+    overflow-x: clip;
     font-family: var(--app-font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
