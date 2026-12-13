@@ -2208,3 +2208,26 @@ html {
     linear-gradient(160deg, transparent 20%, rgb(214 211 209 / 0.14) 22%, transparent 25%),
     radial-gradient(120% 90% at 20% 10%, rgb(255 255 255 / 0.1), transparent 60%);
 }
+
+/* Drawn banners (src/components/BannerArt.tsx): their little movements. */
+.banner-twinkle { animation: banner-twinkle 3.2s ease-in-out infinite; }
+@keyframes banner-twinkle { 50% { opacity: 0.2; } }
+.banner-drift-slow { animation: banner-drift-x 26s ease-in-out infinite alternate; }
+@keyframes banner-drift-x { to { transform: translateX(-60px); } }
+.banner-aurora-sway { animation: banner-aurora 12s ease-in-out infinite alternate; }
+@keyframes banner-aurora { to { transform: translateX(-40px) skewX(-6deg); opacity: 0.75; } }
+.banner-spin { animation: banner-spin 140s linear infinite; }
+@keyframes banner-spin { to { transform: rotate(360deg); } }
+.banner-wave-a { animation: banner-wave 9s linear infinite; }
+.banner-wave-b { animation: banner-wave 13s linear infinite reverse; }
+@keyframes banner-wave { to { transform: translateX(100px); } }
+.banner-grid-run { animation: banner-grid 1.6s linear infinite; }
+@keyframes banner-grid { from { transform: translateY(-6px); } to { transform: translateY(0); } }
+.banner-birds { animation: banner-birds 18s ease-in-out infinite alternate; }
+@keyframes banner-birds { to { transform: translate(60px, -10px); } }
+.banner-flicker { animation: banner-flicker 2.4s steps(1) infinite; }
+.banner-flicker-slow { animation: banner-flicker 5s steps(1) infinite; }
+@keyframes banner-flicker { 0%, 100% { opacity: 1; } 47% { opacity: 0.2; } 50% { opacity: 1; } 53% { opacity: 0.3; } }
+@media (prefers-reduced-motion: reduce) {
+  [class*='banner-twinkle'], .banner-drift-slow, .banner-aurora-sway, .banner-spin, .banner-wave-a, .banner-wave-b, .banner-grid-run, .banner-birds, .banner-flicker, .banner-flicker-slow { animation: none; }
+}

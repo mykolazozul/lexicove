@@ -7,6 +7,7 @@ import type { Equipped, ShopItem } from '../stores/economy'
 import type { Theme } from '../stores/settings'
 import { Avatar } from './ui'
 import { AVATAR_ART } from './avatars/Art'
+import { BannerArt, hasBannerArt } from './BannerArt'
 import { Emoji } from './Emoji'
 
 /** A drawn avatar from the shop (src/components/avatars/Art.tsx), still: no idle animation. */
@@ -116,7 +117,17 @@ function avatarBody({ name, url, size, avatar, frame }: { name: string; url?: st
 }
 
 export function Banner({ banner, className, children }: { banner?: ShopItem; className?: string; children?: ReactNode }) {
-  return <div className={cx(`banner-${banner?.data.style ?? 'default'}`, className)}>{children}</div>
+  const style = banner?.data.style as string | undefined
+  // Drawn banners: the picture behind, whatever sits on it in front.
+  if (hasBannerArt(style)) {
+    return (
+      <div className={cx(!/\b(absolute|fixed)\b/.test(className ?? '') && 'relative', 'overflow-hidden', `banner-${style}`, className)}>
+        <BannerArt style={style!} />
+        {children !== undefined && <div className="relative h-full">{children}</div>}
+      </div>
+    )
+  }
+  return <div className={cx(`banner-${style ?? 'default'}`, className)}>{children}</div>
 }
 
 /** A name in the equipped colour; "gradient" is an animated rainbow. */

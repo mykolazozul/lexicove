@@ -3,17 +3,41 @@ import type { BotPersona } from './bots'
 /**
  * What the bots say during a game, each in its own character, at the moments that matter: the
  * start, an ordinary move, taking something, losing something, the other player thinking long,
- * and the end. Every line in Ukrainian, English and Spanish.
+ * the end, a check in chess (given or taken) and a ship sunk in sea battle. Every line in Ukrainian, English and Spanish.
  *
  * Pixel — cheerful and curious, still learning. Nova — calm and thoughtful, polite.
  * Rex — cocky and competitive, but a good sport. Mila — kind, cheers the other player on.
  * Bolt — fast and loud, all energy.
  */
-export type Moment = 'start' | 'move' | 'capture' | 'ouch' | 'slow' | 'win' | 'loss' | 'draw'
+export type Moment = 'start' | 'move' | 'capture' | 'ouch' | 'slow' | 'win' | 'loss' | 'draw' | 'check' | 'checked' | 'sink' | 'sunk'
 type Line = readonly [uk: string, en: string, es: string]
 
 const TALK: Record<BotPersona['id'], Record<Moment, readonly Line[]>> = {
   pixel: {
+    check: [
+      ['Шах! Ой, я правильно сказав?', 'Check! Oops, did I say it right?', '¡Jaque! Uy, ¿lo dije bien?'],
+      ['Твій король у небезпеці!', 'Your king is in danger!', '¡Tu rey está en peligro!'],
+      ['Шах! Я так довго цього чекав!', 'Check! I waited so long for that!', '¡Jaque! ¡Lo esperé mucho!'],
+      ['Ой, а це шах, здається!', 'Ooh, that’s check, I think!', '¡Uy, creo que eso es jaque!'],
+    ],
+    checked: [
+      ['Ой! Мій король!', 'Oh! My king!', '¡Ay! ¡Mi rey!'],
+      ['Куди ж мені тікати?', 'Where do I run?', '¿A dónde escapo?'],
+      ['Шах? Мені? Страшно!', 'Check? On me? Scary!', '¿Jaque? ¿A mí? ¡Qué miedo!'],
+      ['Тримайся, королю!', 'Hang on, king!', '¡Aguanta, rey!'],
+    ],
+    sink: [
+      ['Ура, потопив!', 'Yay, I sank it!', '¡Bien, lo hundí!'],
+      ['Буль-буль-буль!', 'Glug glug glug!', '¡Glu, glu, glu!'],
+      ['Я влучив аж до дна!', 'I hit it all the way down!', '¡Le di hasta el fondo!'],
+      ['Вибач, кораблику!', 'Sorry, little ship!', '¡Perdón, barquito!'],
+    ],
+    sunk: [
+      ['Мій кораблик!', 'My little ship!', '¡Mi barquito!'],
+      ['Ой, він потонув…', 'Oh, it sank…', 'Ay, se hundió…'],
+      ['Як ти його знайшов?', 'How did you find it?', '¿Cómo lo encontraste?'],
+      ['Прощавай, кораблику!', 'Goodbye, little ship!', '¡Adiós, barquito!'],
+    ],
     start: [
       ['Привіт! Пограємо? Я тільки вчуся!', "Hi! Let's play? I'm still learning!", '¡Hola! ¿Jugamos? ¡Todavía estoy aprendiendo!'],
       ['Ура, нова гра!', 'Yay, a new game!', '¡Bien, una partida nueva!'],
@@ -72,6 +96,30 @@ const TALK: Record<BotPersona['id'], Record<Moment, readonly Line[]>> = {
     ],
   },
   nova: {
+    check: [
+      ['Шах.', 'Check.', 'Jaque.'],
+      ['Шах. Подумай уважно.', 'Check. Think carefully.', 'Jaque. Piénsalo bien.'],
+      ['Король під ударом.', 'Your king is under attack.', 'Tu rey está bajo ataque.'],
+      ['Шах. Вибір у тебе невеликий.', 'Check. You don’t have many choices.', 'Jaque. No tienes muchas opciones.'],
+    ],
+    checked: [
+      ['Шах. Помічено.', 'Check. Noted.', 'Jaque. Anotado.'],
+      ['Влучно. Захищаюсь.', 'Precise. Defending.', 'Preciso. Me defiendo.'],
+      ['Мій король знайде вихід.', 'My king will find a way.', 'Mi rey encontrará una salida.'],
+      ['Гарна атака.', 'A nice attack.', 'Un buen ataque.'],
+    ],
+    sink: [
+      ['Корабель потоплено.', 'Ship sunk.', 'Barco hundido.'],
+      ['Розрахунок підтвердився.', 'The calculation was right.', 'El cálculo era correcto.'],
+      ['Один менше.', 'One fewer.', 'Uno menos.'],
+      ['Квадрат за квадратом — і на дно.', 'Square by square — and down it goes.', 'Casilla a casilla, y al fondo.'],
+    ],
+    sunk: [
+      ['Втрата прийнята.', 'Loss accepted.', 'Pérdida aceptada.'],
+      ['Точна стрільба.', 'Accurate shooting.', 'Tiro preciso.'],
+      ['Ти добре прочитав моє море.', 'You read my sea well.', 'Leíste bien mi mar.'],
+      ['Перегрупуюсь.', 'Regrouping.', 'Me reagrupo.'],
+    ],
     start: [
       ['Вітаю. Гарної гри.', 'Hello. Have a good game.', 'Hola. Que tengas una buena partida.'],
       ['Я готова. Твій перший хід визначить тон.', "I'm ready. Your first move sets the tone.", 'Estoy lista. Tu primera jugada marcará el tono.'],
@@ -130,6 +178,30 @@ const TALK: Record<BotPersona['id'], Record<Moment, readonly Line[]>> = {
     ],
   },
   rex: {
+    check: [
+      ['ШАХ! Тремти!', 'CHECK! Tremble!', '¡JAQUE! ¡Tiembla!'],
+      ['Король у пастці!', 'Your king is trapped!', '¡Tu rey está atrapado!'],
+      ['Шах! І це лише початок.', 'Check! And that’s just the start.', '¡Jaque! Y esto es solo el principio.'],
+      ['Тікай, королю, тікай!', 'Run, king, run!', '¡Corre, rey, corre!'],
+    ],
+    checked: [
+      ['Шах мені? Сміливо!', 'Check on me? Bold!', '¿Jaque a mí? ¡Qué valiente!'],
+      ['Подряпина. Не більше.', 'Just a scratch.', 'Solo un rasguño.'],
+      ['Ну все, ти мене розлютив!', 'That’s it, you made me mad!', '¡Ya está, me enfadaste!'],
+      ['Мій король не боїться!', 'My king isn’t scared!', '¡Mi rey no tiene miedo!'],
+    ],
+    sink: [
+      ['Бум! На дно!', 'Boom! To the bottom!', '¡Bum! ¡Al fondo!'],
+      ['Ще один у мою колекцію!', 'Another for my collection!', '¡Otro para mi colección!'],
+      ['Твій флот тане!', 'Your fleet is melting!', '¡Tu flota se derrite!'],
+      ['Капітане, ваш корабель — усе!', 'Captain, your ship is done!', '¡Capitán, su barco está acabado!'],
+    ],
+    sunk: [
+      ['Що?! Мій крейсер?!', 'What?! My cruiser?!', '¿¡Qué?! ¿¡Mi crucero?!'],
+      ['Пощастило тобі.', 'Lucky you.', 'Qué suerte tienes.'],
+      ['Нічого, у мене ще є!', 'No matter, I have more!', '¡No importa, tengo más!'],
+      ['Ти за це заплатиш!', 'You’ll pay for that!', '¡Me las pagarás!'],
+    ],
     start: [
       ['Готуйся програвати!', 'Get ready to lose!', '¡Prepárate para perder!'],
       ['Ох, ще один суперник. Почнімо.', "Oh, another challenger. Let's go.", 'Oh, otro rival. Empecemos.'],
@@ -188,6 +260,30 @@ const TALK: Record<BotPersona['id'], Record<Moment, readonly Line[]>> = {
     ],
   },
   mila: {
+    check: [
+      ['Шах! Обережно з королем!', 'Check! Careful with your king!', '¡Jaque! ¡Cuidado con tu rey!'],
+      ['Вибач, але це шах!', 'Sorry, but that’s check!', 'Perdón, ¡pero es jaque!'],
+      ['Шах. Ти впораєшся!', 'Check. You can handle it!', 'Jaque. ¡Tú puedes!'],
+      ['Подивись, де твій король!', 'Look where your king is!', '¡Mira dónde está tu rey!'],
+    ],
+    checked: [
+      ['Ой, гарний шах!', 'Oh, a lovely check!', '¡Ay, qué buen jaque!'],
+      ['Ти мене налякав!', 'You scared me!', '¡Me asustaste!'],
+      ['Браво, гарна атака!', 'Bravo, a nice attack!', '¡Bravo, buen ataque!'],
+      ['Мій король ховається!', 'My king is hiding!', '¡Mi rey se esconde!'],
+    ],
+    sink: [
+      ['Вибач, кораблик потонув!', 'Sorry, the ship sank!', '¡Perdón, el barco se hundió!'],
+      ['Не сумуй, у тебе ще є!', 'Don’t be sad, you have more!', '¡No estés triste, tienes más!'],
+      ['Ой, я влучила!', 'Oh, I hit it!', '¡Ay, le di!'],
+      ['Тримайся, капітане!', 'Hang in there, captain!', '¡Aguanta, capitán!'],
+    ],
+    sunk: [
+      ['Влучно! Молодець!', 'Great shot! Well done!', '¡Buen tiro! ¡Muy bien!'],
+      ['Ти знайшов його!', 'You found it!', '¡Lo encontraste!'],
+      ['Ох, мій корабель!', 'Oh, my ship!', '¡Ay, mi barco!'],
+      ['Чесна перемога в цьому бою!', 'A fair win in this battle!', '¡Una victoria justa en esta batalla!'],
+    ],
     start: [
       ['Привіт! Хай щастить нам обом!', 'Hi! Good luck to us both!', '¡Hola! ¡Suerte a los dos!'],
       ['Я рада, що ти тут.', "I'm happy you're here.", 'Me alegra que estés aquí.'],
@@ -246,6 +342,30 @@ const TALK: Record<BotPersona['id'], Record<Moment, readonly Line[]>> = {
     ],
   },
   bolt: {
+    check: [
+      ['Шах-шах-шах!', 'Check-check-check!', '¡Jaque, jaque, jaque!'],
+      ['Розряд у короля!', 'A shock to the king!', '¡Descarga al rey!'],
+      ['Блискавичний шах!', 'Lightning check!', '¡Jaque relámpago!'],
+      ['Бзз! Шах!', 'Bzz! Check!', '¡Bzz! ¡Jaque!'],
+    ],
+    checked: [
+      ['Ай! Удар струмом!', 'Ouch! A shock!', '¡Ay! ¡Un calambre!'],
+      ['Короля атакують!', 'The king is under attack!', '¡Atacan al rey!'],
+      ['Швидко ховаюсь!', 'Hiding fast!', '¡Me escondo rápido!'],
+      ['Перезарядка оборони!', 'Recharging defence!', '¡Recargando la defensa!'],
+    ],
+    sink: [
+      ['Бабах! Потоплено!', 'Ka-boom! Sunk!', '¡Pum! ¡Hundido!'],
+      ['Блискавка в ціль!', 'Lightning on target!', '¡Rayo en el blanco!'],
+      ['Ще один! Швидше!', 'Another one! Faster!', '¡Otro! ¡Más rápido!'],
+      ['Йухуу, на дно!', 'Woo-hoo, to the bottom!', '¡Yuju, al fondo!'],
+    ],
+    sunk: [
+      ['Коротке замикання на борту!', 'Short circuit on board!', '¡Cortocircuito a bordo!'],
+      ['Ай, мій корабель!', 'Ouch, my ship!', '¡Ay, mi barco!'],
+      ['Швидкий постріл!', 'Quick shot!', '¡Disparo rápido!'],
+      ['Нічого, відіграюсь!', 'No worries, I’ll get you back!', '¡No pasa nada, me desquito!'],
+    ],
     start: [
       ['Поїхали-поїхали-поїхали!', "Let's go, let's go, let's go!", '¡Vamos, vamos, vamos!'],
       ['Заряджений на сто відсотків!', 'Charged to a hundred percent!', '¡Cargado al cien por cien!'],

@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { Check, Coins, Eye, HelpCircle, Lock, Sparkles } from '../components/icons'
+import { Check, ChevronRight, Coins, Eye, HelpCircle, Lock, Sparkles } from '../components/icons'
 import { Banner, DisplayName, ItemPreview, TitleBadge, UserAvatar } from '../components/cosmetics'
 import { BadgeButton } from '../components/BadgePicker'
 import { ShopChests } from '../components/chests/ShopChests'
@@ -32,6 +32,7 @@ function useOfferPrice(item: ShopItem | null): { price: number; was?: number; pc
 // Avatars left the shop (supabase/migrations/20261128100000_shop_refresh.sql).
 const KINDS: ItemKind[] = ['frame', 'banner', 'theme', 'title', 'name_color', 'card_back', 'sound', 'boost']
 type Filter = 'all' | 'owned' | ItemKind
+const RARITY_ORDER = ['common', 'rare', 'epic', 'legendary']
 
 const SLOT_OF: Partial<Record<ItemKind, keyof Equipped>> = {
   avatar: 'avatar',
@@ -76,12 +77,14 @@ export function ShopPage() {
     })
   }, [viewer.isGuest])
 
+  // In every section: common first, then rare, epic, legendary (cheaper first within each).
+  const sorted = useMemo(() => [...items].sort((a, b) => RARITY_ORDER.indexOf(a.rarity) - RARITY_ORDER.indexOf(b.rarity) || a.price - b.price || a.sort - b.sort), [items])
   const visible = useMemo(
     () =>
-      items.filter((item) =>
+      sorted.filter((item) =>
         filter === 'all' ? true : filter === 'owned' ? (inventory.get(item.id) ?? 0) > 0 : item.kind === filter,
       ),
-    [items, inventory, filter],
+    [sorted, inventory, filter],
   )
 
   function actionFor(item: ShopItem): Action {
@@ -144,8 +147,8 @@ export function ShopPage() {
   // The kinds in the shop's order, each with its items.
   const shelves = useMemo(() => {
     const order = [...new Set(items.map((item) => item.kind))].sort((a, b) => (KINDS.indexOf(a) + 100) % 100 - (KINDS.indexOf(b) + 100) % 100)
-    return order.map((kind) => [kind, items.filter((item) => item.kind === kind)] as const)
-  }, [items])
+    return order.map((kind) => [kind, sorted.filter((item) => item.kind === kind)] as const)
+  }, [items, sorted])
 
   // Today's offer: one rare-or-better thing not yet owned, the same all day.
   // Today's offer: the server picks it for each person (rare or better, not yet theirs) with a
@@ -176,14 +179,17 @@ export function ShopPage() {
       <Reveal>
         {/* The shop's front: a warm glow of coins and the accent, the name and the purse. */}
         <section
-          className="relative z-10 overflow-hidden rounded-card border border-line p-5 sm:p-7"
+          className="relative z-10 rounded-card border border-line p-5 sm:p-7"
           style={{
             background:
               'radial-gradient(120% 90% at 100% 0%, color-mix(in oklab, var(--coin) 22%, transparent), transparent 55%), radial-gradient(90% 90% at 0% 100%, color-mix(in oklab, var(--accent) 24%, transparent), transparent 60%), var(--surface)',
           }}
         >
-          <div aria-hidden="true" className="pointer-events-none absolute -top-6 -right-4 flex rotate-12 gap-1 opacity-20 sm:right-8">
-            <CoinIcon amount={9999} className="size-20 text-coin" />
+          {/* The big coin is clipped to the card; the help popover below is not. */}
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden rounded-card">
+            <div className="absolute -top-6 -right-4 rotate-12 opacity-20 sm:right-8">
+              <CoinIcon amount={9999} className="size-20 text-coin" />
+            </div>
           </div>
           <div className="relative flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
             <div>
@@ -191,7 +197,7 @@ export function ShopPage() {
               <h2 className="mt-1 font-display text-3xl font-semibold tracking-tight sm:text-4xl">{t('shop.title')}</h2>
               <p className="mt-2 max-w-lg text-sm text-muted sm:text-base">{t('shop.subtitle')}</p>
             </div>
-            <div className="flex items-center gap-3 self-start rounded-full border border-coin/30 bg-bg/60 py-2 pr-2 pl-3 backdrop-blur sm:self-auto">
+            <div className="relative flex items-center gap-3 self-start rounded-full border border-coin/30 bg-bg/60 py-2 pr-2 pl-3 backdrop-blur sm:self-auto">
               <CoinIcon amount={viewer.coins} className="size-7 text-coin" />
               <div className="leading-tight">
                 <div className="font-display text-xl font-semibold tabular-nums">{viewer.coins.toLocaleString()}</div>
@@ -251,12 +257,22 @@ export function ShopPage() {
             <div className="flex flex-col gap-8">
               {shelves.map(([kind, list]) => (
                 <section key={kind} className="flex flex-col gap-3">
-                  <div className="flex items-baseline justify-between gap-3">
+                  <div className="flex items-center justify-between gap-3">
                     <h3 className="font-display text-xl font-semibold">
                       {t(`shop.kinds.${kind}`)} <span className="text-sm font-normal text-subtle tabular-nums">{list.length}</span>
                     </h3>
-                    <button type="button" className="text-sm font-semibold text-accent hover:underline" onClick={() => setFilter(kind)}>
+                    <button
+                      type="button"
+                      className="group inline-flex shrink-0 items-center gap-1.5 rounded-full border border-line bg-surface py-1.5 pr-2 pl-3.5 text-sm font-semibold transition-colors hover:border-accent/60 hover:bg-accent/10"
+                      onClick={() => {
+                        setFilter(kind)
+                        window.scrollTo({ top: 0, behavior: 'smooth' })
+                      }}
+                    >
                       {t('shop.seeAll')}
+                      <span className="grid size-6 place-items-center rounded-full bg-accent text-on-accent transition-transform group-hover:translate-x-0.5">
+                        <ChevronRight className="size-3.5" strokeWidth={2.6} />
+                      </span>
                     </button>
                   </div>
                   <ul className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:snap-none sm:grid-cols-3 sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-4">
@@ -557,7 +573,7 @@ function EarnHelp() {
     }
   }, [open])
   return (
-    <div ref={box} className="relative ml-2" onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>
+    <div ref={box} className="ml-2 sm:relative" onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
@@ -569,7 +585,7 @@ function EarnHelp() {
         <HelpCircle className="size-4.5" />
       </button>
       {open && (
-        <div role="tooltip" className="absolute top-full right-0 z-30 mt-2 w-72 rounded-card border border-line bg-elevated p-3 shadow-[var(--shadow-card)]">
+        <div role="tooltip" className="absolute top-full left-0 z-30 mt-2 w-72 max-w-[calc(100vw-2.5rem)] sm:right-0 sm:left-auto rounded-card border border-line bg-elevated p-3 shadow-[var(--shadow-card)]">
           <p className="mb-2 text-sm font-semibold">{t('shop.howToEarn')}</p>
           <ul className="flex flex-col gap-1.5 text-sm text-muted">
             {(t('shop.earn', { returnObjects: true }) as string[]).map((line) => (

@@ -4,7 +4,7 @@ import { botLine, type Moment } from '../../lib/board/botTalk'
 import { botById } from '../../lib/board/bots'
 import { useBoardLook } from '../../lib/board/look'
 import { sideToMove, type End, type Session } from '../../lib/board/session'
-import type { ChessState } from '../../lib/board/chess'
+import { inCheck, type ChessState } from '../../lib/board/chess'
 import type { CheckersState } from '../../lib/board/checkers'
 import type { BgState } from '../../lib/board/backgammon'
 import type { ShipState } from '../../lib/board/battleship'
@@ -64,15 +64,33 @@ export function useBotTalk(session: Session, end: End | null, talker: number | n
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   // After each change: who moved, and whether anything was taken.
-  const last = useRef<{ side: number; mats: Array<number | null>; ended: boolean }>({ side: sideToMove(session), mats: session.sides.map((_, i) => material(session, i)), ended: Boolean(end) })
+  const sunkOf = (s: Session) => (s.game === 'battleship' ? [(s.g as ShipState).sunk[0].length, (s.g as ShipState).sunk[1].length] : undefined)
+  const last = useRef<{ side: number; mats: Array<number | null>; ended: boolean; sunk?: number[] }>({ side: sideToMove(session), mats: session.sides.map((_, i) => material(session, i)), ended: Boolean(end), sunk: sunkOf(session) })
   useEffect(() => {
     const before = last.current
     const mats = session.sides.map((_, i) => material(session, i))
-    last.current = { side: sideToMove(session), mats, ended: Boolean(end) }
+    last.current = { side: sideToMove(session), mats, ended: Boolean(end), sunk: before.sunk }
     if (end) {
       if (before.ended) return
       say(end.winners.length === 0 ? 'draw' : talker !== null && end.winners.includes(talker) ? 'win' : 'loss')
       return
+    }
+    // A check in chess, a ship gone in sea battle: their own words, before anything else.
+    if (session.game === 'chess') {
+      const g = session.g as ChessState
+      if (inCheck(g)) {
+        const checkedSide = g.turn === 'w' ? 0 : 1
+        say(checkedSide === talkerSide ? 'checked' : 'check', checkedSide === talkerSide ? 0.8 : 0.9)
+        return
+      }
+    }
+    if (session.game === 'battleship') {
+      const g = session.g as ShipState
+      const lastSunk = last.current.sunk ?? [0, 0]
+      const sunk = [g.sunk[0].length, g.sunk[1].length]
+      last.current.sunk = sunk
+      if (sunk[talkerSide]! > lastSunk[talkerSide]!) return say('sink', 0.9)
+      if (sunk.some((n, i) => i !== talkerSide && n > lastSunk[i]!)) return say('sunk', 0.9)
     }
     const dropped = (side: number) => side >= 0 && before.mats[side] !== null && mats[side] !== null && mats[side]! < before.mats[side]!
     const others = session.sides.map((_, i) => i).filter((i) => i !== talkerSide)
