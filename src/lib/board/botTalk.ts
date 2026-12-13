@@ -4,17 +4,41 @@ import type { BotPersona } from './bots'
  * What the bots say during a game, each in its own character, at the moments that matter: the
  * start, an ordinary move, taking something, losing something, the other player thinking long,
  * the end, a check in chess (given or taken), a ship sunk in sea battle, castling, a
- * draughts king and a domino double. Every line in Ukrainian, English and Spanish.
+ * draughts king, a domino double, en passant and a pawn promoted. Every line in Ukrainian, English and Spanish.
  *
  * Pixel — cheerful and curious, still learning. Nova — calm and thoughtful, polite.
  * Rex — cocky and competitive, but a good sport. Mila — kind, cheers the other player on.
  * Bolt — fast and loud, all energy.
  */
-export type Moment = 'start' | 'move' | 'capture' | 'ouch' | 'slow' | 'win' | 'loss' | 'draw' | 'check' | 'checked' | 'sink' | 'sunk' | 'castle' | 'crown' | 'crowned' | 'double'
+export type Moment = 'start' | 'move' | 'capture' | 'ouch' | 'slow' | 'win' | 'loss' | 'draw' | 'check' | 'checked' | 'sink' | 'sunk' | 'castle' | 'crown' | 'crowned' | 'double' | 'passant' | 'passanted' | 'promote' | 'promoted'
 type Line = readonly [uk: string, en: string, es: string]
 
 const TALK: Record<BotPersona['id'], Record<Moment, readonly Line[]>> = {
   pixel: {
+    passant: [
+      ['Взяття на проході! Я знаю це правило!', 'En passant! I know that rule!', '¡Captura al paso! ¡Me sé esa regla!'],
+      ['Ой, пішак пройшов повз — і я його взяв!', 'Oops, your pawn walked by — and I took it!', '¡Uy, tu peón pasó al lado y me lo comí!'],
+      ['Хитре правило, правда?', 'A sneaky rule, right?', 'Una regla traviesa, ¿verdad?'],
+      ['Я так довго чекав, щоб це зробити!', 'I waited so long to do that!', '¡Llevaba mucho esperando hacerlo!'],
+    ],
+    passanted: [
+      ['Що?! Так можна?', 'What?! Is that allowed?', '¿¡Qué?! ¿Se puede hacer eso?'],
+      ['Ой, я забув про це правило!', 'Oh, I forgot that rule!', '¡Ay, olvidé esa regla!'],
+      ['Мій пішак просто проходив повз…', 'My pawn was just walking by…', 'Mi peón solo pasaba por ahí…'],
+      ['Ти знаєш секретні ходи!', 'You know secret moves!', '¡Conoces movimientos secretos!'],
+    ],
+    promote: [
+      ['Пішак став ферзем! Дивись!', 'My pawn became a queen! Look!', '¡Mi peón se hizo reina! ¡Mira!'],
+      ['Перетворення! Як у казці!', 'Promotion! Like a fairy tale!', '¡Coronación! ¡Como en un cuento!'],
+      ['Мій маленький пішак виріс!', 'My little pawn grew up!', '¡Mi peoncito creció!'],
+      ['Ура, нова фігура!', 'Yay, a new piece!', '¡Bien, una pieza nueva!'],
+    ],
+    promoted: [
+      ['Ого, у тебе новий ферзь!', 'Whoa, you got a new queen!', '¡Guau, tienes una reina nueva!'],
+      ['Ой-ой, тепер мені буде важко!', 'Uh-oh, this will be hard now!', '¡Ay, ay, ahora será difícil!'],
+      ['Як твій пішак туди дійшов?', 'How did your pawn get there?', '¿Cómo llegó tu peón ahí?'],
+      ['Вітаю з перетворенням!', 'Congrats on the promotion!', '¡Felicidades por la coronación!'],
+    ],
     castle: [
       ['Рокіровка! Я вивчив це вчора!', 'Castling! I learned that yesterday!', '¡Enroque! ¡Lo aprendí ayer!'],
       ['Король сховався, тура вийшла!', 'King hides, rook comes out!', '¡El rey se esconde, sale la torre!'],
@@ -121,6 +145,30 @@ const TALK: Record<BotPersona['id'], Record<Moment, readonly Line[]>> = {
     ],
   },
   nova: {
+    passant: [
+      ['Взяття на проході. Правило є правило.', 'En passant. Rules are rules.', 'Captura al paso. Las reglas son las reglas.'],
+      ['Ти дав мені цей шанс.', 'You gave me that chance.', 'Me diste esa oportunidad.'],
+      ['Рідкісний хід. Доречний.', 'A rare move. A fitting one.', 'Una jugada rara. Y oportuna.'],
+      ['Пішак за пішака — точніше, мій за твого.', 'Pawn for pawn — well, mine for yours.', 'Peón por peón, bueno, el mío por el tuyo.'],
+    ],
+    passanted: [
+      ['Взяття на проході. Влучно.', 'En passant. Sharp.', 'Captura al paso. Preciso.'],
+      ['Я це не врахувала.', 'I missed that.', 'No lo tuve en cuenta.'],
+      ['Знання правил — сила.', 'Knowing the rules is power.', 'Conocer las reglas es poder.'],
+      ['Гарно помічено.', 'Nicely spotted.', 'Bien visto.'],
+    ],
+    promote: [
+      ['Перетворення. Нова фігура в грі.', 'Promotion. A new piece in play.', 'Coronación. Una pieza nueva en juego.'],
+      ['Пішак завершив свій шлях.', 'The pawn finished its journey.', 'El peón terminó su viaje.'],
+      ['Сили зміщуються на мою користь.', 'The balance shifts my way.', 'El equilibrio se inclina a mi favor.'],
+      ['Терпіння винагороджується.', 'Patience pays off.', 'La paciencia tiene premio.'],
+    ],
+    promoted: [
+      ['Твій пішак дійшов. Заслужено.', 'Your pawn made it. Deserved.', 'Tu peón llegó. Merecido.'],
+      ['Я мала це зупинити раніше.', 'I should have stopped that earlier.', 'Debí detenerlo antes.'],
+      ['Нова фігура — новий план.', 'A new piece, a new plan.', 'Pieza nueva, plan nuevo.'],
+      ['Сильно зіграно.', 'Strongly played.', 'Bien jugado.'],
+    ],
     castle: [
       ['Рокіровка. Король у безпеці.', 'Castling. The king is safe.', 'Enroque. El rey está a salvo.'],
       ['Класичне рішення.', 'A classic choice.', 'Una decisión clásica.'],
@@ -227,6 +275,30 @@ const TALK: Record<BotPersona['id'], Record<Moment, readonly Line[]>> = {
     ],
   },
   rex: {
+    passant: [
+      ['На проході! Не чекав, га?', 'En passant! Didn’t see that coming, huh?', '¡Al paso! No te lo esperabas, ¿eh?'],
+      ['Профі знають усі правила!', 'Pros know every rule!', '¡Los profesionales conocen todas las reglas!'],
+      ['Пройти повз мене? Не вийде!', 'Sneak past me? Not happening!', '¿Pasar a mi lado? ¡Ni hablar!'],
+      ['Ха! Класика!', 'Ha! A classic!', '¡Ja! ¡Un clásico!'],
+    ],
+    passanted: [
+      ['Що?! На проході?!', 'What?! En passant?!', '¿¡Qué?! ¿¡Al paso?!'],
+      ['Ну ти й хитрун!', 'You sneaky one!', '¡Qué tramposillo!'],
+      ['Гаразд, правило знаєш. Респект.', 'Okay, you know the rule. Respect.', 'Vale, conoces la regla. Respeto.'],
+      ['Я спеціально перевіряв, чи ти знаєш!', 'I was testing if you knew it!', '¡Solo comprobaba si lo sabías!'],
+    ],
+    promote: [
+      ['НОВИЙ ФЕРЗЬ! Тремти!', 'A NEW QUEEN! Tremble!', '¡UNA REINA NUEVA! ¡Tiembla!'],
+      ['Мій пішак — чемпіон!', 'My pawn is a champion!', '¡Mi peón es un campeón!'],
+      ['Тепер у мене армія!', 'Now I have an army!', '¡Ahora tengo un ejército!'],
+      ['Коронація! Як і належить!', 'Coronation! As it should be!', '¡Coronación! ¡Como debe ser!'],
+    ],
+    promoted: [
+      ['Ферзь? Пощастило.', 'A queen? Lucky.', '¿Una reina? Qué suerte.'],
+      ['Нічого, я її з’їм.', 'No matter, I’ll take it.', 'No importa, me la como.'],
+      ['Як ти туди проліз?!', 'How did you sneak there?!', '¿¡Cómo te colaste ahí?!'],
+      ['Гаразд, ти мене розізлив!', 'Fine, now I’m mad!', '¡Vale, ahora estoy enfadado!'],
+    ],
     castle: [
       ['Рокіровка! Мій король у фортеці!', 'Castling! My king is in a fortress!', '¡Enroque! ¡Mi rey está en una fortaleza!'],
       ['Спробуй тепер дістати!', 'Try to reach him now!', '¡Intenta alcanzarlo ahora!'],
@@ -333,6 +405,30 @@ const TALK: Record<BotPersona['id'], Record<Moment, readonly Line[]>> = {
     ],
   },
   mila: {
+    passant: [
+      ['Вибач, це взяття на проході!', 'Sorry, that’s en passant!', '¡Perdona, es captura al paso!'],
+      ['Є таке правило, я тобі покажу!', 'There’s such a rule, let me show you!', '¡Existe esa regla, te la enseño!'],
+      ['Пішачок проходив повз — і ой!', 'A little pawn passed by — and oops!', 'Un peoncito pasó y… ¡uy!'],
+      ['Не засмучуйся, це хитре правило!', 'Don’t be sad, it’s a tricky rule!', '¡No te pongas triste, es una regla difícil!'],
+    ],
+    passanted: [
+      ['Браво, ти знаєш взяття на проході!', 'Bravo, you know en passant!', '¡Bravo, conoces la captura al paso!'],
+      ['Ох, який гарний хід!', 'Oh, what a lovely move!', '¡Ay, qué jugada tan bonita!'],
+      ['Ти справжній знавець!', 'You’re a real expert!', '¡Eres todo un experto!'],
+      ['Мене спіймали!', 'You caught me!', '¡Me pillaste!'],
+    ],
+    promote: [
+      ['Мій пішачок став ферзем!', 'My little pawn became a queen!', '¡Mi peoncito se hizo reina!'],
+      ['Яке перетворення!', 'What a transformation!', '¡Qué transformación!'],
+      ['Вона так старалась!', 'She tried so hard!', '¡Se esforzó tanto!'],
+      ['Не хвилюйся, ти теж так зможеш!', 'Don’t worry, you can do it too!', '¡No te preocupes, tú también puedes!'],
+    ],
+    promoted: [
+      ['Вітаю з новим ферзем!', 'Congrats on your new queen!', '¡Felicidades por tu nueva reina!'],
+      ['Ти так гарно провів пішака!', 'You led that pawn so well!', '¡Llevaste muy bien el peón!'],
+      ['Ох, тепер ти дуже сильний!', 'Oh, now you’re very strong!', '¡Ay, ahora eres muy fuerte!'],
+      ['Браво! Заслужено!', 'Bravo! Well deserved!', '¡Bravo! ¡Merecido!'],
+    ],
     castle: [
       ['Рокіровка, щоб королю було затишно.', 'Castling, so the king feels cosy.', 'Enroque, para que el rey esté cómodo.'],
       ['Король у безпеці, можна грати далі!', 'King is safe, let’s keep playing!', '¡Rey a salvo, sigamos jugando!'],
@@ -439,6 +535,30 @@ const TALK: Record<BotPersona['id'], Record<Moment, readonly Line[]>> = {
     ],
   },
   bolt: {
+    passant: [
+      ['Вжух — на проході!', 'Whoosh — en passant!', '¡Zuum, al paso!'],
+      ['Блискавично перехопив!', 'Intercepted at lightning speed!', '¡Interceptado a la velocidad del rayo!'],
+      ['Пройти повз блискавку? Ні!', 'Sneak past lightning? No way!', '¿Pasar junto al rayo? ¡Nada de eso!'],
+      ['Бзз! Попався!', 'Bzz! Got you!', '¡Bzz! ¡Te pillé!'],
+    ],
+    passanted: [
+      ['Ай! Перехопили!', 'Ouch! Intercepted!', '¡Ay! ¡Interceptado!'],
+      ['Швидкий ти!', 'You’re fast!', '¡Qué rápido eres!'],
+      ['Коротке замикання!', 'Short circuit!', '¡Cortocircuito!'],
+      ['Нічого, відіграюсь!', 'No worries, I’ll get it back!', '¡No pasa nada, lo recupero!'],
+    ],
+    promote: [
+      ['Турбо-ферзь готовий!', 'Turbo queen ready!', '¡Reina turbo lista!'],
+      ['Апгрейд пішака! Бззз!', 'Pawn upgrade! Bzzz!', '¡Mejora de peón! ¡Bzzz!'],
+      ['Повна потужність!', 'Full power!', '¡A toda potencia!'],
+      ['Йухуу, перетворення!', 'Woo-hoo, promotion!', '¡Yuju, coronación!'],
+    ],
+    promoted: [
+      ['Ого, твій ферзь іскрить!', 'Whoa, your queen is sparking!', '¡Guau, tu reina echa chispas!'],
+      ['Напруга росте!', 'The voltage is rising!', '¡Sube el voltaje!'],
+      ['Швидко ти дійшов!', 'You got there fast!', '¡Llegaste rápido!'],
+      ['Перезаряджаюсь для відповіді!', 'Recharging to strike back!', '¡Recargando para responder!'],
+    ],
     castle: [
       ['Блискавична рокіровка!', 'Lightning castling!', '¡Enroque relámpago!'],
       ['Вжух — і король сховався!', 'Whoosh — king’s hidden!', '¡Zuum, el rey escondido!'],
