@@ -104,9 +104,9 @@ export function BoardHub() {
             <span className="truncate">{bots.map((seat) => seat.name).join(', ')}</span>
           </span>
         </span>
-        <button type="button" className="btn btn-secondary h-8 shrink-0 px-3 text-xs" onClick={() => navigate(playLocalAgain(r))}>
+        <button type="button" className="btn btn-secondary h-8 shrink-0 px-2.5 text-xs min-[460px]:px-3" onClick={() => navigate(playLocalAgain(r))} aria-label={t('tabletop.playAgain')}>
           <RotateCcw className="size-3.5" />
-          {t('tabletop.playAgain')}
+          <span className="hidden min-[460px]:inline">{t('tabletop.playAgain')}</span>
         </button>
       </div>
     )
@@ -153,7 +153,7 @@ export function BoardHub() {
       </div>
 
       {(mine.length > 0 || saves.length > 0 || recent.length > 0) && (
-        <div className={cx('grid gap-4', (mine.length > 0 || saves.length > 0) && recent.length > 0 && 'lg:grid-cols-2')}>
+        <div className={cx('grid grid-cols-1 gap-4 [&>*]:min-w-0', (mine.length > 0 || saves.length > 0) && recent.length > 0 && 'lg:grid-cols-2')}>
           {(mine.length > 0 || saves.length > 0) && (
             <Reveal>
               <Card className="flex h-full flex-col gap-3">
@@ -177,8 +177,8 @@ export function BoardHub() {
                             </span>
                           </span>
                         </span>
-                        <span className="rounded-full bg-accent px-2 py-0.5 text-xs font-semibold text-on-accent">{t('tabletop.setup.resumeButton')}</span>
-                        <ChevronRight className="size-4 text-subtle" />
+                        <span className="shrink-0 rounded-full bg-accent px-2 py-0.5 text-xs font-semibold text-on-accent">{t('tabletop.setup.resumeButton')}</span>
+                        <ChevronRight className="size-4 shrink-0 text-subtle" />
                       </Link>
                     </li>
                   ))}
@@ -213,9 +213,9 @@ export function BoardHub() {
                       {m
                         ? row(
                             m,
-                            <button type="button" className="btn btn-secondary h-8 shrink-0 px-3 text-xs" disabled={busy !== null} onClick={() => void again(m.id)}>
+                            <button type="button" className="btn btn-secondary h-8 shrink-0 px-2.5 text-xs min-[460px]:px-3" disabled={busy !== null} onClick={() => void again(m.id)} aria-label={t('tabletop.playAgain')}>
                               {busy === m.id ? <Loader2 className="size-3.5 animate-spin" /> : <RotateCcw className="size-3.5" />}
-                              {t('tabletop.playAgain')}
+                              <span className="hidden min-[460px]:inline">{t('tabletop.playAgain')}</span>
                             </button>,
                           )
                         : r && localRow(r)}
