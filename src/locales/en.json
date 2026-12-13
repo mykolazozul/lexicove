@@ -4165,7 +4165,9 @@
       "botHintTown": "The other seats are bots. They buy and build wisely.",
       "localHintTown": "Play on one device, passing it round.",
       "friendHintTown": "Invite friends. Bots take the empty seats.",
-      "coopHintTown": ""
+      "coopHintTown": "",
+      "teamBot": "A bot on our team",
+      "teamBotHint": "A bot plays on your side too: you, your friend and the bot take turns."
     },
     "errors": {
       "not_friends": "You can only play friends online.",
@@ -4523,7 +4525,8 @@
         "accepted": "{{name}} accepts the deal",
         "declined": "{{name}} declines",
         "partners": "{{name}} and {{to}} now share “{{group}}”",
-        "share": "{{name}} gives {{to}} half the rent: {{amount}}"
+        "share": "{{name}} gives {{to}} half the rent: {{amount}}",
+        "withdrawn": "{{name}} takes the offer back"
       },
       "offer": "“{{cell}}” is for sale. Buy it?",
       "auction": "Auction",
@@ -4609,7 +4612,21 @@
       "partnerOffer": "Shared quarter “{{group}}”: rent ×2, split in half; you don’t pay each other; each builds on their own plots.",
       "partnerHint": "The quarter is split between the two of you. Sharing it doubles the rent, which you split in half.",
       "shareGroup": "Share: {{group}}",
-      "sharedWith": "shared with {{name}}"
+      "sharedWith": "shared with {{name}}",
+      "board": {
+        "title": "Richest games",
+        "friends": "Friends",
+        "all": "Everyone",
+        "empty": "Nobody has finished a game yet. Be the first!",
+        "stats": "wins: {{wins}} · games: {{games}}",
+        "mine": "You’re {{place}} of {{of}}: {{best}}"
+      },
+      "cancelOffer": "Take the offer back",
+      "brokeTitle": "{{name}} is bankrupt!",
+      "brokeTo": "{{name}} takes whatever was left. The plots go back to the town.",
+      "brokeTown": "The plots go back to the town.",
+      "sharedWithLabel": "Shared quarter with",
+      "noRivalHoldings": "Hasn’t bought anything yet."
     },
     "elsewhere": "The game went on on another device."
   },

@@ -204,13 +204,15 @@ export function botMove(s: Session): AnyMove {
 /** Seats for a game: `opponent` decides who sits where. */
 export type Opponent = 'bot' | 'local' | 'friend' | 'coop'
 
-export function seatsFor(game: BoardGame, opponent: Opponent, o: { friends: string[]; players: number; pairs: boolean; me: string | null }): { slots: Slot[]; sides: number[][] } {
+export function seatsFor(game: BoardGame, opponent: Opponent, o: { friends: string[]; players: number; pairs: boolean; me: string | null; /** Co-op: a bot joins our side too. */ teamBot?: boolean }): { slots: Slot[]; sides: number[][] } {
   const meSlot: Slot = { kind: 'me', userId: o.me ?? undefined }
   if (!MANY_PLAYERS(game)) {
     if (opponent === 'bot') return { slots: [meSlot, { kind: 'bot' }], sides: [[0], [1]] }
     if (opponent === 'local') return { slots: [meSlot, { kind: 'local' }], sides: [[0], [1]] }
     if (opponent === 'friend') return { slots: [meSlot, { kind: 'user', userId: o.friends[0] }], sides: [[0], [1]] }
-    // Co-op: me and a friend take turns on white against the bot.
+    // Co-op: me and a friend take turns on white against the bot; with a bot teammate, it takes
+    // its turns on our side too.
+    if (o.teamBot) return { slots: [meSlot, { kind: 'user', userId: o.friends[0] }, { kind: 'bot' }, { kind: 'bot' }], sides: [[0, 1, 2], [3]] }
     return { slots: [meSlot, { kind: 'user', userId: o.friends[0] }, { kind: 'bot' }], sides: [[0, 1], [2]] }
   }
   const count = o.pairs && game === 'dominoes' ? 4 : Math.min(4, Math.max(2, o.players))

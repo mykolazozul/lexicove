@@ -4,8 +4,9 @@ import { useTranslation } from 'react-i18next'
 import { ArrowLeft, Bot, Loader2, Play, RotateCcw, Users } from '../components/icons'
 import { BoardPlay, type Seat } from '../components/board/BoardPlay'
 import { GameArt } from '../components/board/GameArt'
+import { TownLeaderboard } from '../components/board/TownLeaderboard'
 import { FriendPicker } from '../components/games/PlayWithFriends'
-import { Card, Segmented } from '../components/ui'
+import { Card, Segmented, Switch } from '../components/ui'
 import { cx } from '../lib/cx'
 import { BoardError, matches } from '../lib/board/matches'
 import { BOARD_GAMES, CLOCKS, HAS_CLOCK, HAS_COOP, MANY_PLAYERS, TWO_SIDES, endBy, newSession, seatsFor, slotToMove, VARIANTS, type BoardGame, type Level, type Opponent, type Session, type Variant } from '../lib/board/session'
@@ -35,6 +36,7 @@ export function BoardPage() {
   const [color, setColor] = useState<'w' | 'b' | 'random'>('w')
   const [players, setPlayers] = useState(2)
   const [pairs, setPairs] = useState(false)
+  const [teamBot, setTeamBot] = useState(false)
   const [friends, setFriends] = useState<string[]>([])
   const [busy, setBusy] = useState(false)
   // A game that was open when the page reloaded (a new version of the site, a refresh) opens
@@ -140,7 +142,7 @@ export function BoardPage() {
   }
 
   async function start() {
-    const seating = seatsFor(game, opponent, { friends, players, pairs, me: myId })
+    const seating = seatsFor(game, opponent, { friends, players, pairs, me: myId, teamBot })
     let sides = seating.sides
     // Chess and draughts: the colour I asked for (the other side moves first if I'm black).
     if (TWO_SIDES(game)) {
@@ -288,6 +290,16 @@ export function BoardPage() {
           </section>
         )}
 
+        {opponent === 'coop' && TWO_SIDES(game) && (
+          <section className="flex items-start justify-between gap-4 rounded-control border border-line p-3">
+            <span>
+              <span className="block text-sm font-semibold">{t('tabletop.setup.teamBot')}</span>
+              <span className="block text-xs text-muted">{t('tabletop.setup.teamBotHint')}</span>
+            </span>
+            <Switch checked={teamBot} onChange={setTeamBot} label={t('tabletop.setup.teamBot')} />
+          </section>
+        )}
+
         {TWO_SIDES(game) && opponent !== 'local' && (
           <section className="flex flex-col gap-2">
             <h2 className="text-sm font-semibold">{t('tabletop.setup.color')}</h2>
@@ -334,6 +346,9 @@ export function BoardPage() {
           {online ? t('tabletop.setup.invite') : t('tabletop.setup.start')}
         </button>
       </Card>
+
+      {/* Town's richest games, among friends or everyone. */}
+      {game === 'town' && !viewer.isGuest && <TownLeaderboard />}
     </div>
   )
 }

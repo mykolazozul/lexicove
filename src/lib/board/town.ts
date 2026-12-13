@@ -128,6 +128,7 @@ export type TownEvent =
   | { kind: 'accepted'; player: number; to: number }
   | { kind: 'declined'; player: number; to: number }
   | { kind: 'partners'; player: number; to: number; group: number }
+  | { kind: 'withdrawn'; player: number; to: number }
   | { kind: 'share'; player: number; to: number; amount: number }
 
 export type TownState = {
@@ -198,6 +199,8 @@ export type TownMove =
   | { kind: 'partner'; to: number; group: number }
   | { kind: 'accept' }
   | { kind: 'decline' }
+  /** The one who put a trade takes it back before the answer. */
+  | { kind: 'cancel' }
   | { kind: 'end' }
 
 function shuffled(n: number, random: () => number): number[] {
@@ -606,7 +609,7 @@ export function playTown(saved: TownState, move: TownMove, random: () => number 
   const p = s.turn
   const actor = actorOf(prev)
   // An auction or a trade waiting for an answer: only that answer will do.
-  if ((s.auction && move.kind !== 'bid' && move.kind !== 'fold') || (s.offer && move.kind !== 'accept' && move.kind !== 'decline')) throw new Error('illegal')
+  if ((s.auction && move.kind !== 'bid' && move.kind !== 'fold') || (s.offer && move.kind !== 'accept' && move.kind !== 'decline' && move.kind !== 'cancel')) throw new Error('illegal')
   const ev = s.events
   switch (move.kind) {
     case 'roll': {
@@ -729,6 +732,13 @@ export function playTown(saved: TownState, move: TownMove, random: () => number 
       s.money[o.to] = s.money[o.to]! + o.give.money - o.get.money
       s.offer = null
       ev.push({ kind: 'accepted', player: o.to, to: o.from })
+      break
+    }
+    case 'cancel': {
+      const o = s.offer
+      if (!o) throw new Error('illegal')
+      s.offer = null
+      ev.push({ kind: 'withdrawn', player: o.from, to: o.to })
       break
     }
     case 'decline': {

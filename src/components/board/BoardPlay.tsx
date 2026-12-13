@@ -31,7 +31,8 @@ import { TownView } from './TownView'
 import { TownSummary } from './TownPanels'
 import { TownGuide } from './TownGuide'
 import { LOOKS as TOWN_LOOKS, TOWN_THEMES } from './TownThemes'
-import { townCompat, type TownMove, type TownState } from '../../lib/board/town'
+import { townCompat, worth, type TownMove, type TownState } from '../../lib/board/town'
+import { recordTown } from './TownLeaderboard'
 import { useBotTalk } from './useBotTalk'
 import { ChessPiece, Disc, DominoTile } from './Pieces'
 
@@ -111,7 +112,9 @@ export function BoardPlay({
   const side = sideToMove(session)
   const myTurn = !end && controls.includes(turnSlot) && !bots.includes(turnSlot)
   // One bot talks (the first), when someone here plays against it.
-  const talker = bots.length > 0 && me.length > 0 ? bots[0]! : null
+  // A bot on the other side, if there is one (a bot teammate would be cheering the wrong way).
+  const rivalBots = bots.filter((b) => !session.sides.some((m) => m.includes(b) && me.some((x) => m.includes(x))))
+  const talker = me.length > 0 && (rivalBots[0] ?? bots[0]) !== undefined ? (rivalBots[0] ?? bots[0])! : null
   const { talk, talkerSide } = useBotTalk(session, end, talker, talker !== null ? seats[talker]?.botId : undefined, myTurn)
   /** The bot's line in a bubble, under the bar at the top or over the one at the bottom. */
   const bubble = (below: boolean) => (
@@ -153,6 +156,15 @@ export function BoardPlay({
   // At sea: the side whose fleet this screen shows (on one device, whoever's turn it is).
   const seaSide = (localHumans.length > 1 ? side : Math.max(0, mySide)) as 0 | 1
 
+  // The newest state: two quick moves in a row (two buildings) must build on each other, not both
+  // on the last state drawn, or the second would wipe out the first.
+  const latest = useRef(session)
+  const drawnSession = useRef(session)
+  if (drawnSession.current !== session) {
+    drawnSession.current = session
+    latest.current = session
+  }
+
   function play(move: AnyMove) {
     // This screen's own move: its sound plays here; any other change is heard below.
     selfMoved.current = true
@@ -161,16 +173,24 @@ export function BoardPlay({
       if (session.game !== 'battleship') knock('move')
       return remote(move)
     }
-    const next = apply(session, move, nowOf())
+    const base = latest.current
+    let next: Session
+    try {
+      next = apply(base, move, nowOf())
+    } catch {
+      // A move that no longer fits (a double click on a button just gone): nothing happens.
+      return
+    }
+    latest.current = next
     const takes =
       session.game === 'chess'
-        ? Boolean((session.g as ChessState).board[(move as ChessMove).to]) || ((next.g as ChessState).history.at(-1) ?? '').includes('x')
+        ? Boolean((base.g as ChessState).board[(move as ChessMove).to]) || ((next.g as ChessState).history.at(-1) ?? '').includes('x')
         : session.game === 'checkers'
           ? (move as CheckersMove).taken.length > 0
           : session.game === 'battleship'
             ? (next.g as ShipState).last?.result === 'h' || (next.g as ShipState).last?.result === 's'
             : session.game === 'backgammon'
-              ? (next.g as BgState).bar.some((n, i) => n > (session.g as BgState).bar[i]!)
+              ? (next.g as BgState).bar.some((n, i) => n > (base.g as BgState).bar[i]!)
               : false
     // Town plays its own sounds, in time with what it shows.
     if (session.game !== 'battleship' && !town) knock(next.end ? 'end' : takes ? 'take' : 'move')
@@ -224,6 +244,14 @@ export function BoardPlay({
   }, [sideLeft <= 0]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const iWon = end ? end.winners.some((slot) => me.includes(slot)) : false
+  // Town: my worth at the end goes to the leaderboard, once (not for friends sharing a device).
+  const recorded = useRef(Boolean(session.end))
+  useEffect(() => {
+    if (!town || !end || recorded.current || me.length !== 1) return
+    recorded.current = true
+    const g = townCompat(session.g as TownState)
+    recordTown(worth(g, me[0]!), end.winners.includes(me[0]!), session.variant, g.players, g.round)
+  }, [end]) // eslint-disable-line react-hooks/exhaustive-deps
   const iLost = end ? end.winners.length > 0 && !iWon && me.length > 0 : false
   const hotSeat = localHumans.length > 1 && !domino
 
@@ -339,7 +367,7 @@ export function BoardPlay({
       </div>
     )
   } else if (town)
-    board = <TownView state={session.g as TownState} names={seats.map((x) => x.name)} avatars={seats.map((_, i) => seatAvatar(i, 30))} mine={me} canMove={myTurn} onMove={(m: TownMove) => play(m)} talk={talkerSide >= 0 ? { player: talkerSide, node: bubble(true) } : undefined} />
+    board = <TownView state={session.g as TownState} names={seats.map((x) => x.name)} avatars={seats.map((_, i) => seatAvatar(i, 30))} mine={me} controls={localHumans} canMove={myTurn} onMove={(m: TownMove) => play(m)} talk={talkerSide >= 0 ? { player: talkerSide, node: bubble(true) } : undefined} />
   else
     board = (
       <div className="relative">
@@ -421,7 +449,7 @@ export function BoardPlay({
             (session.game === 'chess' || session.game === 'checkers' || session.game === 'tictactoe') && 'mx-auto w-full max-w-[min(40rem,calc(100dvh-21rem))] min-w-[min(100%,18rem)] lg:max-w-[min(40rem,calc(100dvh-15rem))]',
             session.game === 'backgammon' && 'mx-auto w-full max-w-[min(56rem,calc((100dvh-20rem)*1.3))] min-w-[min(100%,20rem)]',
             sea && 'mx-auto w-full max-w-4xl',
-            town && 'mx-auto w-full max-w-3xl',
+            town && 'mx-auto w-full max-w-3xl xl:max-w-[88rem]',
           )}
         >
           {top !== null && playerBar(top)}

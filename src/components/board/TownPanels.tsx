@@ -108,7 +108,7 @@ function DealSide({ title, deal, color }: { title: string; deal: Deal; color: st
 }
 
 /** A trade waiting for an answer: what each side gives, and the answer buttons for the one asked. */
-export function OfferPanel({ state, names, canMove, onMove }: { state: TownState; names: string[]; canMove: boolean; onMove: (m: TownMove) => void }) {
+export function OfferPanel({ state, names, canMove, canCancel, onMove }: { state: TownState; names: string[]; canMove: boolean; canCancel?: boolean; onMove: (m: TownMove) => void }) {
   const { t } = useTranslation()
   const o = state.offer!
   return (
@@ -138,7 +138,14 @@ export function OfferPanel({ state, names, canMove, onMove }: { state: TownState
           </button>
         </div>
       ) : (
-        <p className="mt-2 text-center text-xs text-[#6b5f8f]">{t('tabletop.town.thinksTrade', { name: names[o.to] })}</p>
+        <div className="mt-2 flex flex-col items-center gap-1.5">
+          <p className="text-center text-xs text-[#6b5f8f]">{t('tabletop.town.thinksTrade', { name: names[o.to] })}</p>
+          {canCancel && (
+            <button type="button" className="btn h-8 bg-[#2a2540]/10 px-3 text-xs text-[#2a2540] hover:bg-[#2a2540]/20" onClick={() => onMove({ kind: 'cancel' })}>
+              {t('tabletop.town.cancelOffer')}
+            </button>
+          )}
+        </div>
       )}
     </motion.div>
   )
@@ -321,11 +328,11 @@ export function Holdings({ state, player, title, names, onOpen }: { state: TownS
       {owned.length === 0 ? (
         <p className="rounded-control border border-dashed border-line px-4 py-5 text-center text-sm text-muted">{t('tabletop.town.noHoldings')}</p>
       ) : (
-        <div className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
+        <div className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:thin] sm:mx-0 sm:px-0">
           {groups.map((g) => {
             const whole = g.id !== 'transport' && ownsGroup(state, player, GROUPS.findIndex((x) => x.id === g.id))
             return (
-              <div key={g.id} className="flex shrink-0 snap-start flex-col gap-1.5 rounded-card border p-2" style={{ borderColor: `color-mix(in oklab, ${g.color} 45%, transparent)`, background: `color-mix(in oklab, ${g.color} 8%, transparent)` }}>
+              <div key={g.id} className="flex flex-1 shrink-0 basis-auto snap-start flex-col gap-1.5 rounded-card border p-2" style={{ borderColor: `color-mix(in oklab, ${g.color} 45%, transparent)`, background: `color-mix(in oklab, ${g.color} 8%, transparent)` }}>
                 <p className="flex items-center gap-1.5 px-1 text-[0.68rem] font-bold tracking-wide uppercase" style={{ color: g.color }}>
                   {g.id === 'transport' ? t('tabletop.town.kinds.station') : t(`tabletop.town.groups.${g.id}`)}
                   {whole && <span className="rounded-full px-1.5 py-px text-[0.6rem] text-white" style={{ background: g.color }}>{mateOf(g.id) >= 0 ? t('tabletop.town.sharedWith', { name: names?.[mateOf(g.id)] ?? '' }) : t('tabletop.town.wholeShort')}</span>}
@@ -395,4 +402,56 @@ function Deed({ cell, state, onOpen }: { cell: number; state: TownState; onOpen:
 
 function groupCellsOf(group: number): number[] {
   return CELLS.flatMap((c, i) => (c.kind === 'plot' && c.group === group ? [i] : []))
+}
+
+/**
+ * Another player's deeds, small: which plots they hold and how built up they are (all of it on
+ * the board anyway), without their hand of cards opened like mine.
+ */
+export function RivalDeeds({ state, player, name, avatar, onOpen }: { state: TownState; player: number; name: string; avatar: ReactNode; onOpen: (cell: number) => void }) {
+  const { t } = useTranslation()
+  const owned = CELLS.flatMap((c, i) => (state.owner[i] === player && c.price ? [i] : []))
+  const out = state.out[player]
+  return (
+    <section className={cx('flex flex-col gap-2 rounded-card border border-line bg-surface/70 p-2.5', out && 'opacity-50 grayscale')}>
+      <div className="flex items-center gap-2">
+        <span className="relative shrink-0">
+          {avatar}
+          <span className="absolute -right-1 -bottom-1 size-3 rounded-full ring-2 ring-surface" style={{ background: TOWN_COLORS[player] }} />
+        </span>
+        <span className="min-w-0 flex-1 truncate text-sm font-semibold">{name}</span>
+        <span className="text-xs text-muted">{out ? t('tabletop.town.bankrupt') : t('tabletop.town.holdingsCount', { count: owned.length })}</span>
+      </div>
+      {owned.length === 0 ? (
+        <p className="text-xs text-subtle">{t('tabletop.town.noRivalHoldings')}</p>
+      ) : (
+        <div className="flex flex-wrap gap-1">
+          <AnimatePresence initial={false}>
+            {owned.map((cell) => {
+              const c = CELLS[cell]!
+              const color = c.group !== undefined ? GROUPS[c.group]!.color : '#94a3b8'
+              const level = state.level[cell]!
+              return (
+                <motion.button
+                  layout
+                  key={cell}
+                  type="button"
+                  initial={{ scale: 0, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  exit={{ scale: 0, opacity: 0 }}
+                  onClick={() => onOpen(cell)}
+                  title={t(`tabletop.town.cells.${c.id}`)}
+                  className={cx('relative grid size-10 place-items-center rounded-md bg-[#fbf8f1]', state.mortgaged?.[cell] && 'grayscale')}
+                  style={{ boxShadow: `inset 0 -3px 0 ${color}` }}
+                >
+                  <TownArt id={c.id} className="size-7" />
+                  {level > 0 && <span className="absolute -top-1 -right-1 grid size-4 place-items-center rounded-full text-[0.6rem] font-bold text-white" style={{ background: color }}>{level}</span>}
+                </motion.button>
+              )
+            })}
+          </AnimatePresence>
+        </div>
+      )}
+    </section>
+  )
 }

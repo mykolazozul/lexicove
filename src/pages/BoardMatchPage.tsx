@@ -45,6 +45,9 @@ export function BoardMatchPage() {
     window.setTimeout(() => setFlashes((list) => list.filter((f) => f.key !== key)), 2200)
   }, [])
 
+  const pending = useRef(0)
+  const sentVersion = useRef(0)
+  const queue = useRef<Promise<void>>(Promise.resolve())
   const load = useCallback(async () => {
     if (loading.current) return
     loading.current = true
@@ -52,7 +55,8 @@ export function BoardMatchPage() {
       const next = await matches.state(id)
       if (next) offset.current = Date.parse(next.now) - Date.now()
       // An unchanged match keeps its state object, so the board doesn't play the last move again.
-      setMatch((prev) => (prev && next && prev.id === next.id && prev.version === next.version ? { ...next, state: prev.state } : next))
+      // While my own moves are still on their way, what's on screen is newer than the server's copy.
+      setMatch((prev) => (pending.current > 0 && prev ? prev : prev && next && prev.id === next.id && prev.version === next.version ? { ...next, state: prev.state } : next))
       if (next?.game === 'battleship' && !next.watching) setFleet(await matches.myFleet(id).catch(() => null))
       // A watcher opening the game: the invite has done its job.
       if (next?.watching) void matches.watchSeen(id).catch(() => {})
@@ -207,19 +211,29 @@ export function BoardMatchPage() {
 
   const endOverride = match.result === 'resigned' || match.result === 'timeout' || match.result === 'left' ? endBy(session, match.loser_slot ?? 0, match.result) : null
 
+  // My moves go to the server one after another, each on the version the last one made: quick
+  // moves in a row (several buildings) can't overtake each other and be turned away.
   async function send(next: Session) {
     if (!match) return
-    const version = match.version
-    setMatch({ ...match, state: next, version: version + 1 })
+    if (pending.current === 0) sentVersion.current = match.version
+    const version = sentVersion.current
+    sentVersion.current = version + 1
+    pending.current += 1
+    setMatch((m) => (m ? { ...m, state: next, version: version + 1 } : m))
     const side = sideToMove(next)
     const left = next.clock && !next.end ? timeLeft(next, side, now()) : null
-    try {
-      await matches.move(id, version, next, slotToMove(next), Boolean(next.end), left)
-      nudge.current()
-    } catch (error) {
-      toast(errorText(error), 'error')
-    }
-    await load()
+    queue.current = queue.current.then(async () => {
+      try {
+        await matches.move(id, version, next, slotToMove(next), Boolean(next.end), left)
+        nudge.current()
+      } catch (error) {
+        toast(errorText(error), 'error')
+      } finally {
+        pending.current -= 1
+      }
+      if (pending.current === 0) await load()
+    })
+    await queue.current
   }
 
   /** Sea battle: the move goes to the server, which knows the other fleet. */

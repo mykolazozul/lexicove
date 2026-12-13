@@ -4183,7 +4183,9 @@
       "botHintTown": "Los demás asientos son bots. Compran y construyen con cabeza.",
       "localHintTown": "Jugad en un mismo dispositivo, pasándolo por turnos.",
       "friendHintTown": "Invita a amigos. Los bots ocupan los asientos libres.",
-      "coopHintTown": ""
+      "coopHintTown": "",
+      "teamBot": "Un bot en el equipo",
+      "teamBotHint": "Un bot juega también en vuestro lado: tú, tu amigo y el bot movéis por turnos."
     },
     "errors": {
       "not_friends": "En línea solo puedes jugar con amigos.",
@@ -4547,7 +4549,8 @@
         "accepted": "{{name}} acepta el trato",
         "declined": "{{name}} lo rechaza",
         "partners": "{{name}} y {{to}} comparten ahora «{{group}}»",
-        "share": "{{name}} da a {{to}} la mitad del alquiler: {{amount}}"
+        "share": "{{name}} da a {{to}} la mitad del alquiler: {{amount}}",
+        "withdrawn": "{{name}} retira la oferta"
       },
       "offer": "«{{cell}}» está en venta. ¿La compras?",
       "auction": "Subasta",
@@ -4633,7 +4636,21 @@
       "partnerOffer": "Barrio compartido «{{group}}»: alquiler ×2, a medias; no os pagáis entre vosotros; cada uno construye en sus parcelas.",
       "partnerHint": "El barrio está repartido entre vosotros dos. Compartirlo duplica el alquiler, que os repartís a medias.",
       "shareGroup": "Compartir: {{group}}",
-      "sharedWith": "compartido con {{name}}"
+      "sharedWith": "compartido con {{name}}",
+      "board": {
+        "title": "Partidas más ricas",
+        "friends": "Amigos",
+        "all": "Todos",
+        "empty": "Nadie ha terminado una partida aún. ¡Sé el primero!",
+        "stats": "victorias: {{wins}} · partidas: {{games}}",
+        "mine": "Eres {{place}}.º de {{of}}: {{best}}"
+      },
+      "cancelOffer": "Retirar la oferta",
+      "brokeTitle": "¡{{name}} está en quiebra!",
+      "brokeTo": "{{name}} se queda con lo que quedaba. Las parcelas vuelven al pueblo.",
+      "brokeTown": "Las parcelas vuelven al pueblo.",
+      "sharedWithLabel": "Barrio compartido con",
+      "noRivalHoldings": "Aún no ha comprado nada."
     },
     "elsewhere": "La partida continuó en otro dispositivo."
   },

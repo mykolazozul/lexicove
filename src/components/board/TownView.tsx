@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { Modal } from '../Modal'
 import { TownArt } from './TownArt'
-import { AuctionPanel, Holdings, OfferPanel, TradeComposer } from './TownPanels'
+import { AuctionPanel, Holdings, OfferPanel, RivalDeeds, TradeComposer } from './TownPanels'
 import { Drift, LOOKS, Skyline } from './TownThemes'
 import { townSound, useBoardLook } from '../../lib/board/look'
 import { cx } from '../../lib/cx'
@@ -22,6 +22,7 @@ import {
   redeemOf,
   tradeable,
   townCompat,
+  partnerOf,
   groupCells,
   ownsGroup,
   rentOf,
@@ -233,6 +234,8 @@ type Props = {
   mine: number[]
   canMove: boolean
   onMove: (move: TownMove) => void
+  /** Players this screen moves for (friends on one device too): who may take back their own trade. */
+  controls?: number[]
   /** A bot's line, shown under its purse. */
   talk?: { player: number; node: ReactNode }
 }
@@ -242,7 +245,7 @@ type Props = {
  * happened and the buttons, the players' purses above. Pawns walk square by square, the dice
  * tumble, event cards turn over, money counts up and down, houses pop up on the plots.
  */
-export function TownView({ state: saved, names, avatars, mine, canMove, onMove, talk }: Props) {
+export function TownView({ state: saved, names, avatars, mine, canMove, onMove, talk, controls }: Props) {
   const state = useMemo(() => townCompat(saved), [saved])
   const { t } = useTranslation()
   const reduce = useReducedMotion()
@@ -355,6 +358,15 @@ export function TownView({ state: saved, names, avatars, mine, canMove, onMove, 
     return () => window.clearTimeout(id)
   }, [feed]) // eslint-disable-line react-hooks/exhaustive-deps
   const card = drawn && cardGone !== feed?.moves ? drawn : undefined
+  // Someone going bankrupt: a big moment for everyone at the table.
+  const broke = feed?.events.find((e) => e.kind === 'bankrupt') as Extract<TownEvent, { kind: 'bankrupt' }> | undefined
+  const [brokeGone, setBrokeGone] = useState<number | null>(null)
+  useEffect(() => {
+    if (!broke || !feed) return
+    const id = window.setTimeout(() => setBrokeGone(feed.moves), 3600)
+    return () => window.clearTimeout(id)
+  }, [feed]) // eslint-disable-line react-hooks/exhaustive-deps
+  const bankrupt = broke && brokeGone !== feed?.moves ? broke : undefined
   const rolled = state.events.find((e) => e.kind === 'roll') as Extract<TownEvent, { kind: 'roll' }> | undefined
 
   const who = (p: number) => (mine.includes(p) && mine.length === 1 ? t('tabletop.town.you') : names[p] ?? '')
@@ -409,6 +421,8 @@ export function TownView({ state: saved, names, avatars, mine, canMove, onMove, 
         return t('tabletop.town.log.accepted', { name: who(e.player) })
       case 'declined':
         return t('tabletop.town.log.declined', { name: who(e.player) })
+      case 'withdrawn':
+        return t('tabletop.town.log.withdrawn', { name: who(e.player) })
       case 'partners':
         return t('tabletop.town.log.partners', { name: who(e.player), to: who(e.to), group: t(`tabletop.town.groups.${GROUPS[e.group]!.id}`) })
       case 'share':
@@ -421,6 +435,8 @@ export function TownView({ state: saved, names, avatars, mine, canMove, onMove, 
 
   const me = state.turn
   const holder = mine.length === 1 ? mine[0]! : state.turn
+  const others = Array.from({ length: state.players }, (_, i) => i).filter((i) => i !== holder)
+  const rival = (p: number) => <RivalDeeds key={p} state={state} player={p} name={names[p] ?? ''} avatar={avatars[p]} onOpen={(cell) => setDetail(cell)} />
   const here = state.pos[me]!
   const hereCell = CELLS[here]!
   const canBuild = canMove && !walking ? buildable(state) : []
@@ -454,7 +470,9 @@ export function TownView({ state: saved, names, avatars, mine, canMove, onMove, 
         ))}
       </div>
 
-      {/* The board. */}
+      {/* The board, with the other players' deeds at its sides on a wide screen. */}
+      <div className="xl:grid xl:grid-cols-[minmax(0,15rem)_minmax(0,1fr)_minmax(0,15rem)] xl:items-start xl:gap-5">
+      <aside className="hidden flex-col gap-3 xl:flex">{others.filter((_, k) => k % 2 === 0).map(rival)}</aside>
       <div className="relative mx-auto aspect-square w-full max-w-[min(44rem,calc(100dvh-13rem))] min-w-[min(100%,20rem)] select-none">
         <div className="absolute inset-0 grid grid-cols-[1.35fr_repeat(6,1fr)_1.35fr] grid-rows-[1.35fr_repeat(6,1fr)_1.35fr] gap-[2px] overflow-hidden rounded-[1.25rem] border p-[2px] shadow-[0_20px_50px_-12px_rgb(0_0_0/0.6)]" style={{ background: look.frame, borderColor: look.frame }}>
           {CELLS.map((cell, i) => (
@@ -531,7 +549,37 @@ export function TownView({ state: saved, names, avatars, mine, canMove, onMove, 
             </div>
 
             {state.auction && settled && <AuctionPanel state={state} names={names} canMove={canMove} onMove={onMove} />}
-            {state.offer && settled && <OfferPanel state={state} names={names} canMove={canMove} onMove={onMove} />}
+            {state.offer && settled && <OfferPanel state={state} names={names} canMove={canMove} canCancel={!canMove && (controls ?? mine).includes(state.offer.from)} onMove={onMove} />}
+            <AnimatePresence>
+              {bankrupt && (
+                <motion.div
+                  key={`broke${feed!.moves}`}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  className="pointer-events-none absolute inset-0 z-20 grid place-items-center bg-[#1a0f16]/70 backdrop-blur-[2px]"
+                >
+                  {/* Coins falling out of a cracked piggy bank. */}
+                  {Array.from({ length: 10 }, (_, k) => (
+                    <motion.span key={k} className="absolute top-1/2 left-1/2" initial={{ x: 0, y: 0, opacity: 1 }} animate={{ x: (k - 4.5) * 22, y: [0, -40 - (k % 3) * 15, 160], opacity: [1, 1, 0], rotate: k * 70 }} transition={{ duration: 1.6, delay: 0.3 + k * 0.05, ease: 'easeIn' }}>
+                      <TownCoin className="size-5" />
+                    </motion.span>
+                  ))}
+                  <motion.div initial={{ scale: 0.5, rotate: -8 }} animate={{ scale: [0.5, 1.15, 1], rotate: [-8, 4, 0] }} transition={{ duration: 0.6 }} className="flex flex-col items-center gap-1 rounded-2xl border-2 border-[#ef4444] bg-[#fff1f1] px-5 py-3 text-center text-[#7f1d1d] shadow-[0_18px_40px_rgb(0_0_0/0.5)]">
+                    <svg viewBox="0 0 64 48" className="h-12 w-16" aria-hidden="true">
+                      <ellipse cx="32" cy="27" rx="24" ry="17" fill="#f9a8d4" stroke="#2a2540" strokeWidth="2" />
+                      <path d="M30 10 L34 22 L28 28 L33 42" fill="none" stroke="#2a2540" strokeWidth="2.2" strokeLinejoin="round" />
+                      <circle cx="20" cy="23" r="2.2" fill="#2a2540" />
+                      <path d="M50 22 Q58 20 58 28 Q58 34 52 32" fill="#f9a8d4" stroke="#2a2540" strokeWidth="2" />
+                      <path d="M16 42 V47 M44 42 V47" stroke="#2a2540" strokeWidth="3" strokeLinecap="round" />
+                      <rect x="26" y="6" width="12" height="3" rx="1.5" fill="#2a2540" />
+                    </svg>
+                    <p className="font-display text-lg leading-tight font-bold sm:text-2xl">{t('tabletop.town.brokeTitle', { name: names[bankrupt.player] })}</p>
+                    <p className="text-xs sm:text-sm">{bankrupt.to !== null ? t('tabletop.town.brokeTo', { name: names[bankrupt.to] }) : t('tabletop.town.brokeTown')}</p>
+                  </motion.div>
+                </motion.div>
+              )}
+            </AnimatePresence>
             {/* An event card, turned over in the middle. */}
             <AnimatePresence>
               {card && settled && !state.auction && !state.offer && (
@@ -560,9 +608,13 @@ export function TownView({ state: saved, names, avatars, mine, canMove, onMove, 
           )}
         </div>
       </div>
+      <aside className="hidden flex-col gap-3 xl:flex">{others.filter((_, k) => k % 2 === 1).map(rival)}</aside>
+      </div>
 
       {/* Your deeds under the board (in a game on one device, the one whose turn it is). */}
       <Holdings state={state} player={holder} names={names} title={mine.length === 1 ? t('tabletop.town.yourHoldings') : t('tabletop.town.holdingsOf', { name: names[holder] })} onOpen={(cell) => setDetail(cell)} />
+      {/* The other players' deeds, below on narrower screens. */}
+      {others.length > 0 && <div className="grid gap-3 sm:grid-cols-2 xl:hidden">{others.map(rival)}</div>}
 
       <TradeComposer key={trading ? 'open' : 'closed'} open={trading} onClose={() => setTrading(false)} state={state} names={names} onMove={onMove} />
 
@@ -647,6 +699,7 @@ function Square({ i, cell, state, name, square, onOpen }: { i: number; cell: Cel
   const { r, c, side } = spot(i)
   const owner = state.owner[i]!
   const group = cell.group !== undefined ? GROUPS[cell.group]! : null
+  const mate = owner >= 0 && cell.group !== undefined ? partnerOf(state, owner, cell.group) : -1
   const corner = side === 'corner'
   // The colour band sits on the side that faces the town.
   const band = side === 'b' ? 'top' : side === 't' ? 'bottom' : side === 'l' ? 'right' : side === 'r' ? 'left' : null
@@ -681,7 +734,10 @@ function Square({ i, cell, state, name, square, onOpen }: { i: number; cell: Cel
           <span
             className="pointer-events-none absolute inset-0 rounded-[3px]"
             style={{
-              background: `repeating-linear-gradient(135deg, color-mix(in oklab, ${TOWN_COLORS[owner]} 22%, transparent) 0 3px, transparent 3px 8px)`,
+              // A shared quarter: stripes in both partners' colours.
+              background: mate >= 0
+                ? `repeating-linear-gradient(135deg, color-mix(in oklab, ${TOWN_COLORS[owner]} 30%, transparent) 0 3px, transparent 3px 6px, color-mix(in oklab, ${TOWN_COLORS[mate]} 30%, transparent) 6px 9px, transparent 9px 12px)`
+                : `repeating-linear-gradient(135deg, color-mix(in oklab, ${TOWN_COLORS[owner]} 22%, transparent) 0 3px, transparent 3px 8px)`,
               boxShadow: `inset 0 0 0 2.5px ${TOWN_COLORS[owner]}`,
             }}
           />
@@ -689,6 +745,12 @@ function Square({ i, cell, state, name, square, onOpen }: { i: number; cell: Cel
             <path d="M2 1 V13" stroke="#2a2540" strokeWidth="1.4" strokeLinecap="round" />
             <path d="M2.5 1.5 H11 L9 4.5 L11 7.5 H2.5 Z" fill={TOWN_COLORS[owner]} stroke="#2a2540" strokeWidth="0.8" strokeLinejoin="round" />
           </svg>
+          {mate >= 0 && (
+            <svg viewBox="0 0 12 14" className="pointer-events-none absolute top-[3px] right-[calc(3px+18%)] z-[2] h-[22%] max-h-4 w-auto drop-shadow-[0_1px_1px_rgb(0_0_0/0.35)]" aria-hidden="true">
+              <path d="M2 1 V13" stroke="#2a2540" strokeWidth="1.4" strokeLinecap="round" />
+              <path d="M2.5 1.5 H11 L9 4.5 L11 7.5 H2.5 Z" fill={TOWN_COLORS[mate]} stroke="#2a2540" strokeWidth="0.8" strokeLinejoin="round" />
+            </svg>
+          )}
         </>
       )}
       {/* Pledged to the bank: greyed and striped. */}
@@ -776,6 +838,12 @@ function CellSheet({ i, state, names, canMove, onClose, onMove }: { i: number | 
                   t('tabletop.town.free')
                 )}
               </dd>
+              {owner >= 0 && cell.group !== undefined && partnerOf(state, owner, cell.group) >= 0 && (
+                <>
+                  <dt className="text-muted">{t('tabletop.town.sharedWithLabel')}</dt>
+                  <dd className="text-right font-semibold">{names[partnerOf(state, owner, cell.group)]}</dd>
+                </>
+              )}
               {owner >= 0 && (
                 <>
                   <dt className="text-muted">{t('tabletop.town.rentHere')}</dt>

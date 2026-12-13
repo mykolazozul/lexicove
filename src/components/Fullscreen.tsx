@@ -60,5 +60,5 @@ export function FullscreenButton({ on, onClick, className }: { on: boolean; onCl
   )
 }
 
-/** The classes a game's box takes while on the whole screen. */
-export const FULLSCREEN_BOX = 'fixed inset-0 z-[70] max-w-none overflow-y-auto overscroll-contain bg-bg px-3 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-6'
+/** The classes a game's box takes while on the whole screen: over the app's bars (z-30), under dialogs (z-50). */
+export const FULLSCREEN_BOX = 'fixed inset-0 z-40 max-w-none overflow-y-auto overscroll-contain bg-bg px-3 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-6'
