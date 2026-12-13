@@ -272,7 +272,7 @@ export function BoardMatchPage() {
           }
         >
           <Eye className="size-4" />
-          {t('tabletop.watch.send', { count: watchPick.length })}
+          {watchPick.length ? t('tabletop.watch.send', { count: watchPick.length }) : t('tabletop.watch.pick')}
         </button>
       </Modal>
       {seriesText && (

@@ -4306,7 +4306,8 @@
       "send_many": "Invitar a {{count}} amigos",
       "send_other": "Invitar a {{count}} amigos",
       "sent": "Invitaciones enviadas",
-      "readOnly": "Los espectadores leen el chat y envían reacciones; solo escriben los jugadores."
+      "readOnly": "Los espectadores leen el chat y envían reacciones; solo escriben los jugadores.",
+      "pick": "Elige amigos"
     },
     "leaveConfirm": "¿Salir de la partida?",
     "leaveText": "Contará como derrota para ti y victoria para el rival. Para alejarte un momento, abre otra sección: la partida esperará.",

@@ -4282,7 +4282,8 @@
       "send_one": "Invite {{count}} friend",
       "send_other": "Invite {{count}} friends",
       "sent": "Invites sent",
-      "readOnly": "Watchers read the chat and send reactions; only players write."
+      "readOnly": "Watchers read the chat and send reactions; only players write.",
+      "pick": "Pick friends"
     },
     "leaveConfirm": "Leave the game?",
     "leaveText": "It counts as a loss for you and a win for the other side. To just step away, open another section: the game will wait.",
