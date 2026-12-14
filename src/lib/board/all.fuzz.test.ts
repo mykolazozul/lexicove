@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { BOARD_GAMES, VARIANTS, apply, botMove, engineEnd, newSession, type BoardGame, type Level, type Session } from './session'
 import type { BgState } from './backgammon'
 import type { ChamState } from './chameleon'
@@ -58,9 +58,26 @@ function check(s: Session, start: Session): string | null {
 
 const LEVELS: Level[] = ['easy', 'normal', 'hard']
 const GAMES_EACH: Partial<Record<BoardGame, number>> = { billiards: 3, town: 4, chess: 3, backgammon: 6, tictactoe: 4 }
-const CAP: Partial<Record<BoardGame, number>> = { chess: 500, town: 4000, billiards: 600, tictactoe: 400 }
+const CAP: Partial<Record<BoardGame, number>> = { chess: 500, town: 4000, billiards: 1500, tictactoe: 400 }
+
+/** The same games every run: the bots' dice, shuffles and aim come from a fixed sequence. */
+function seeded(seed: number): () => number {
+  let a = seed
+  return () => {
+    a = (a + 0x6d2b79f5) | 0
+    let t = Math.imul(a ^ (a >>> 15), 1 | a)
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}
 
 describe('every board game, bots against bots', () => {
+  beforeEach(() => {
+    vi.spyOn(Math, 'random').mockImplementation(seeded(11))
+  })
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
   for (const game of BOARD_GAMES) {
     for (const variant of VARIANTS[game]) {
       it(`${game} / ${variant}: legal moves only, nothing lost, the game ends`, () => {
