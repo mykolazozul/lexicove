@@ -197,7 +197,8 @@ export function ChameleonView({ state, seat, names, avatars, mine, canMove, onMo
                 <ChamCard back className="w-full" />
               </span>
               {canMove && !state.drew && !legal.size && <span className="absolute -inset-1 animate-pulse rounded-xl ring-4 ring-white/70" />}
-              <span className="absolute -bottom-6 left-1/2 -translate-x-1/2 text-xs font-semibold whitespace-nowrap text-white/80 tabular-nums">{state.deck.length}</span>
+              {/* How many are left, on the deck's corner (below it, it ran into the line of what happened). */}
+              <span className="absolute -top-2 -left-2 z-10 rounded-full border border-white/30 bg-black/65 px-1.5 py-px text-[0.65rem] font-bold text-white tabular-nums shadow">{state.deck.length}</span>
             </button>
             <div className="relative w-[40%] shrink-0">
               {/* The colour in play, glowing round the pile. */}
@@ -239,7 +240,7 @@ export function ChameleonView({ state, seat, names, avatars, mine, canMove, onMo
           </div>
 
           {/* What just happened. */}
-          <div className="pointer-events-none absolute inset-x-0 bottom-[8%] flex justify-center px-4">
+          <div className="pointer-events-none absolute inset-x-0 bottom-[5%] flex justify-center px-4">
             <AnimatePresence mode="wait">
               {lines.length > 0 && (
                 <motion.p key={state.moves} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="rounded-full bg-black/45 px-3 py-1 text-center text-xs font-semibold text-white backdrop-blur sm:text-sm">
@@ -371,12 +372,13 @@ function Opponent({ place, name, avatar, count, active, unsafe, called, took, to
   const { t } = useTranslation()
   const shown = Math.min(count, 12)
   const step = shown > 1 ? Math.min(10, 70 / (shown - 1)) : 0
-  const pos = place === 'top' ? 'top-[3%] left-1/2 -translate-x-1/2' : place === 'left' ? 'top-[30%] left-[2%] -translate-y-1/2' : 'top-[30%] right-[2%] -translate-y-1/2'
+  // The side hands sit in from the edge, so their fans stay on the cloth.
+  const pos = place === 'top' ? 'top-[3%] left-1/2 -translate-x-1/2' : place === 'left' ? 'top-[31%] left-[5%] -translate-y-1/2' : 'top-[31%] right-[5%] -translate-y-1/2'
   const turn = place === 'top' ? 180 : place === 'left' ? 90 : -90
   return (
-    <div className={cx('absolute z-[1] flex flex-col items-center gap-1', pos)}>
+    <div className={cx('absolute z-[1] flex flex-col items-center', place === 'top' ? 'gap-1' : 'gap-2.5', pos)}>
       {took > 0 && <TookBadge key={tookKey} count={took} className="top-[18%]" />}
-      <motion.div className={cx('relative', place === 'top' ? 'h-[clamp(2.6rem,9vw,4.4rem)] w-[clamp(5rem,18vw,8.5rem)]' : 'h-[clamp(2.2rem,7vw,3.6rem)] w-[clamp(4rem,13vw,6.5rem)]')} style={{ rotate: place === 'top' ? 0 : turn / 2 }} animate={active ? { y: [0, -3, 0] } : { y: 0 }} transition={{ duration: 1.4, repeat: active ? Infinity : 0 }}>
+      <motion.div className={cx('relative', place === 'top' ? 'h-[clamp(2.6rem,9vw,4.4rem)] w-[clamp(5rem,18vw,8.5rem)]' : 'h-[clamp(2.2rem,7vw,3.6rem)] w-[clamp(4rem,13vw,6.5rem)]')} style={{ rotate: place === 'top' ? 0 : turn / 4 }} animate={active ? { y: [0, -3, 0] } : { y: 0 }} transition={{ duration: 1.4, repeat: active ? Infinity : 0 }}>
         <AnimatePresence initial={false}>
           {Array.from({ length: shown }, (_, k) => (
             <motion.span
