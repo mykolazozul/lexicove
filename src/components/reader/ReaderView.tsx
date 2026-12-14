@@ -9,6 +9,7 @@ import { WordSheet, type Tapped } from './WordSheet'
 import { normalize } from '../../lib/dictionary'
 import type { Book } from '../../lib/reader/parse'
 import { baseForms, isCommon, looksLikeName, phraseAfter, neighbour, sentenceAt, wordAt } from '../../lib/reader/text'
+import { cx } from '../../lib/cx'
 import { speak } from '../../lib/speech'
 import { useLibrary } from '../../stores/library'
 import { useReader, useReaderLook, type ReaderDoc, type ReaderTheme } from '../../stores/reader'
@@ -155,6 +156,16 @@ export function ReaderView({
     return () => observer.disconnect()
   }, [current, chapter]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  // A page shown as the original (a PDF page, a photo) has no paragraphs to watch: turning to it is the progress.
+  useEffect(() => {
+    if (!current || !chapters.length) return
+    const id = requestAnimationFrame(() => {
+      if (article.current?.querySelector('[data-block]')) return
+      saveProgress(doc, { chapter, block: 0, share: Math.round(((chapter + 1) / chapters.length) * 1000) / 1000 })
+    })
+    return () => cancelAnimationFrame(id)
+  }, [current, chapter]) // eslint-disable-line react-hooks/exhaustive-deps
+
   // Underline the words already in the table (CSS highlights: no extra elements in the text).
   const known = useMemo(() => {
     const set = new Set<string>()
@@ -236,6 +247,14 @@ export function ReaderView({
       at: { chapter, block: Number(block.dataset.block) },
     })
     setSpot({ block: Number(block.dataset.block), start, end })
+    // On a phone the sheet covers the lower half: the tapped line goes up above it.
+    if (window.innerWidth < 1024) {
+      const root = scroller.current
+      const range = document.createRange()
+      const node = block.firstChild
+      const top = node && node.nodeType === Node.TEXT_NODE && end <= (node.textContent ?? '').length ? (range.setStart(node, start), range.setEnd(node, end), range.getBoundingClientRect().top) : block.getBoundingClientRect().top
+      if (root && top > window.innerHeight * 0.38) requestAnimationFrame(() => root.scrollBy({ top: top - window.innerHeight * 0.2, behavior: 'smooth' }))
+    }
   }
 
   useEffect(() => {
@@ -399,7 +418,8 @@ export function ReaderView({
 
   return (
     <div className="relative flex h-full min-h-0 flex-col text-fg" style={READER_THEMES[look.theme]}>
-      <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto">
+      {/* With the word open, the text moves out of its way: up from the sheet on a phone, left of the panel on a wide screen. */}
+      <div ref={scroller} className={cx('min-h-0 flex-1 overflow-y-auto', tapped && 'pb-[60vh] lg:pr-[440px] lg:pb-0')}>
         {failed ? (
           <div className="grid h-full place-items-center p-8 text-center">
             <p className="max-w-sm text-sm text-muted">{t(failed === 'elsewhere' ? 'reader.elsewhere' : 'reader.openFailed')}</p>

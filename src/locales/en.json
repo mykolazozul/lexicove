@@ -1052,7 +1052,7 @@
     "noWordsText": "Pick a starter deck, connect a Notion table, import a CSV or add a few words by hand.",
     "lesson": {
       "title": "Today's lesson",
-      "text": "To review: {{due}}, new words: {{fresh}}. The modes rotate on their own.",
+      "text": "This lesson has {{due}} words to review and {{fresh}} new ones; the rest wait for the next lessons. The modes rotate on their own.",
       "ahead": "Everything is reviewed on time. The lesson goes over {{count}} words a little ahead of schedule.",
       "start": "Start the lesson",
       "quick": "Quick · 2 min"

@@ -1878,7 +1878,7 @@ html[data-frame] .h-dvh {
 
   /* The flashcard: two faces on one card turned in perspective. */
   .flip-scene {
-    perspective: 1400px;
+    perspective: 2600px;
   }
   .flip-card {
     position: relative;

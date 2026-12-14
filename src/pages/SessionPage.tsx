@@ -322,13 +322,16 @@ export function SessionPage() {
         </span>
       </div>
 
-      <AnimatePresence mode="wait">
+      {/* The next question comes in while the last one leaves, in the same place: no empty frame,
+          and the counter above changes together with it. */}
+      <div className="grid [&>*]:[grid-area:1/1]">
+      <AnimatePresence initial={false}>
         <motion.div
           key={`${step.id}-${index}`}
           initial={{ opacity: 0, x: 24 }}
           animate={{ opacity: 1, x: 0 }}
-          exit={{ opacity: 0, x: -24 }}
-          transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+          exit={{ opacity: 0, x: -24, pointerEvents: 'none' }}
+          transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
         >
           {/* A flashcard is a card of its own, so it isn't put in a second frame. */}
           {step.mode === 'cards' ? (
@@ -346,6 +349,7 @@ export function SessionPage() {
           )}
         </motion.div>
       </AnimatePresence>
+      </div>
 
       <AnimatePresence>{result && <Feedback step={step} result={result} onNext={next} />}</AnimatePresence>
 
@@ -477,7 +481,7 @@ function Feedback({ step, result, onNext }: { step: Step; result: QuestionResult
     <motion.div
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0 }}
+      exit={{ opacity: 0, transition: { duration: 0.1 } }}
       className={cx(
         'glass flex flex-col gap-3 rounded-card border-2 p-5 sm:flex-row sm:items-center',
         result.correct && !close ? 'is-right' : close ? 'border-coin bg-coin/15' : 'is-wrong',

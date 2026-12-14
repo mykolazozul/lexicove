@@ -1053,7 +1053,7 @@
     "noWordsText": "Elige una baraja inicial, conecta una tabla de Notion, importa un CSV o añade unas cuantas palabras a mano.",
     "lesson": {
       "title": "Lección de hoy",
-      "text": "Para repasar: {{due}}, palabras nuevas: {{fresh}}. Los modos se alternan solos.",
+      "text": "Esta lección tiene {{due}} palabras para repasar y {{fresh}} nuevas; el resto espera a las siguientes. Los modos se alternan solos.",
       "ahead": "Todo está repasado a tiempo. La lección repasa {{count}} palabras un poco antes de su fecha.",
       "start": "Empezar la lección",
       "quick": "Rápido · 2 min"

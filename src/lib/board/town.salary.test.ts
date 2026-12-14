@@ -23,3 +23,23 @@ describe('town salary', () => {
     expect(SALARY).toBe(200)
   })
 })
+
+describe('town jam', () => {
+  it('a double that ends in the jam gives no second roll, even with a free pass', () => {
+    for (let game = 0; game < 200; game++) {
+      let s: TownState = newTown('townClassic', 3)
+      for (let k = 0; k < 600 && s.winner === null; k++) {
+        const turn = s.turn
+        s = playTown(s, townBotMove(s, 'normal'))
+        if (s.events.some((e) => e.kind === 'freed' || e.kind === 'jam') && s.events.some((e) => e.kind === 'roll')) {
+          let t = s
+          while (t.phase !== 'act' && t.winner === null && t.turn === turn) t = playTown(t, townBotMove(t, 'normal'))
+          if (t.phase === 'act' && t.turn === turn && !t.auction && !t.offer) {
+            const after = playTown(t, { kind: 'end' })
+            if (!after.out[turn]) expect(after.turn).not.toBe(turn)
+          }
+        }
+      }
+    }
+  })
+})

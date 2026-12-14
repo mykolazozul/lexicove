@@ -450,6 +450,8 @@ function advance(s: TownState, player: number, steps: number, ev: TownEvent[]) {
 }
 
 function sendToJam(s: TownState, player: number, ev: TownEvent[]) {
+  // Into the jam ends the turn: a double rolled on the way there earns no second roll.
+  s.doubles = 0
   const jam = CELLS.findIndex((c) => c.kind === 'jam')
   ev.push({ kind: 'move', player, from: s.pos[player]!, to: jam, steps: 0, jump: true })
   s.pos[player] = jam

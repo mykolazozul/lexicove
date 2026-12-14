@@ -131,6 +131,12 @@ export const useStudy = create<StudyState>()((set, get) => ({
           total: summary.accuracy_30d.total + 1,
         },
       }
+      // Learned and due straight from the progress held here, so no page shows an old count first.
+      if (get().progressLoaded) {
+        const rows = [...get().progress.values()]
+        const at = Date.now()
+        Object.assign(updated, { learned: rows.filter((r) => r.state === 2).length, due: rows.filter((r) => Date.parse(r.due as unknown as string) <= at).length, started: rows.length })
+      }
       set({ summary: updated, streak: streakFrom(days, today) })
     }
   },

@@ -77,6 +77,13 @@ export function Flashcard({
   useEffect(() => {
     if (flipped && window.matchMedia('(prefers-reduced-motion: reduce)').matches) setSettled(true)
   }, [flipped])
+  // Turning edge-on, the near side grows in perspective: the card dips a little on the way so it
+  // stays inside its own place.
+  const scene = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!flipped || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    scene.current?.animate?.([{ scale: 1 }, { scale: 0.88 }, { scale: 1 }], { duration: 380, easing: 'ease-in-out' })
+  }, [flipped])
   const now = useMemo(() => new Date(), [])
   const preview = useMemo(() => previewDue(progress, now), [progress, now])
   // The sentence the word was met in, in a book: shown on the front, as the memory to recall it by.
@@ -91,7 +98,7 @@ export function Flashcard({
   // perspective (src/styles/index.css .flip-card). Space or Enter turns it, 1–4 rate it.
   return (
     <div className="flex flex-col gap-5">
-      <div className="flip-scene">
+      <div ref={scene} className="flip-scene">
         <div className="flip-card" data-flipped={flipped} data-settled={settled} onTransitionEnd={(event) => event.target === event.currentTarget && flipped && setSettled(true)}>
           <section
             className={cx('glass ring-gradient flip-face flip-front flex min-h-80 flex-col items-center justify-center gap-3 rounded-card px-6 py-12 text-center sm:px-10', skin)}
@@ -114,7 +121,7 @@ export function Flashcard({
             </button>
           </section>
           <section
-            className={cx('glass flip-face flip-back flex min-h-80 flex-col items-center justify-center gap-3 rounded-card bg-elevated px-6 py-10 text-center sm:px-10', skin)}
+            className={cx('glass ring-gradient flip-face flip-back flex min-h-80 flex-col items-center justify-center gap-3 rounded-card bg-elevated px-6 py-10 text-center sm:px-10', skin)}
             aria-hidden={!flipped}
             aria-live="polite"
           >
