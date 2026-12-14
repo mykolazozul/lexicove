@@ -71,10 +71,16 @@ export function AppShell() {
   }, [loadCatalog])
 
   const userId = session?.user.id
+  // The stores are emptied only when the account changes: on the first opening they're empty
+  // already, and emptying them then made the page's own loading start a second time.
+  const firstUser = useRef(true)
   useEffect(() => {
-    resetLibrary()
-    resetStudy()
-    resetEconomy()
+    if (!firstUser.current) {
+      resetLibrary()
+      resetStudy()
+      resetEconomy()
+    }
+    firstUser.current = false
     if (!userId) {
       clearProfile()
       return
@@ -196,6 +202,7 @@ export function AppShell() {
         >
           <Outlet />
         </motion.div>
+        <PageHeading pathname={pathname} />
       </main>
       <BottomBar />
       {/* Not over the trial lesson a guest is sent straight into: the tour waits for the next page. */}
@@ -208,6 +215,31 @@ export function AppShell() {
         </Suspense>
       )}
     </div>
+  )
+}
+
+/**
+ * Every page has one main heading (for screen readers and search): a page without its own gets
+ * the section's name, unseen. Pages load lazily, so it looks again whenever the page changes.
+ */
+function PageHeading({ pathname }: { pathname: string }) {
+  const { t } = useTranslation()
+  const ref = useRef<HTMLHeadingElement>(null)
+  const [needed, setNeeded] = useState(false)
+  const key = currentKey(pathname)
+  useEffect(() => {
+    const main = ref.current?.closest('main')
+    if (!main) return
+    const check = () => setNeeded(!main.querySelector('h1:not([data-shell])'))
+    check()
+    const watch = new MutationObserver(check)
+    watch.observe(main, { childList: true, subtree: true })
+    return () => watch.disconnect()
+  }, [pathname])
+  return (
+    <h1 ref={ref} data-shell="" className="sr-only" hidden={!needed || !key}>
+      {key ? t(`nav.${key}`) : ''}
+    </h1>
   )
 }
 

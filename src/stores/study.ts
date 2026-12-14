@@ -54,6 +54,10 @@ export function localToday(): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone: timeZone() }).format(new Date())
 }
 
+/** The summary request in flight, shared by everyone who asks meanwhile. */
+let summaryAsk: Promise<void> | null = null
+let summaryAt = 0
+
 export const useStudy = create<StudyState>()((set, get) => ({
   progress: new Map(),
   progressLoaded: false,
@@ -76,12 +80,25 @@ export const useStudy = create<StudyState>()((set, get) => ({
     set({ progress: new Map(rows.map((row) => [row.word_id, row])), progressLoaded: true })
   },
 
-  refreshSummary: async () => {
-    if (!supabase) return
-    const { data, error } = await supabase.rpc('study_summary', { p_time_zone: timeZone() })
-    if (error) return
-    const summary = data as StudySummary
-    set({ summary, streak: streakFrom(summary.days, localToday()) })
+  refreshSummary: () => {
+    if (!supabase) return Promise.resolve()
+    // Several parts of a page asking at once share one request.
+    if (summaryAsk) return summaryAsk
+    // Fetched a moment ago (the app and the page opening together): that one is fresh enough.
+    if (Date.now() - summaryAt < 3000) return Promise.resolve()
+    const client = supabase
+    summaryAsk = (async () => {
+      try {
+        const { data, error } = await client.rpc('study_summary', { p_time_zone: timeZone() })
+        if (error) return
+        const summary = data as StudySummary
+        summaryAt = Date.now()
+        set({ summary, streak: streakFrom(summary.days, localToday()) })
+      } finally {
+        summaryAsk = null
+      }
+    })()
+    return summaryAsk
   },
 
   loadInsights: async () => {
@@ -141,5 +158,8 @@ export const useStudy = create<StudyState>()((set, get) => ({
     }
   },
 
-  reset: () => set({ progress: new Map(), progressLoaded: false, summary: null, insights: null, streak: 0 }),
+  reset: () => {
+    summaryAt = 0
+    set({ progress: new Map(), progressLoaded: false, summary: null, insights: null, streak: 0 })
+  },
 }))
