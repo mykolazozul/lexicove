@@ -402,8 +402,8 @@ function Opponent({ place, name, avatar, count, active, unsafe, called, took, to
   return (
     <div className={cx('absolute z-[1] flex items-center gap-1.5', side ? 'flex-row' : 'flex-col', pos)}>
       {/* Badges over the hand: at the sides kept on the table's side of the player, never past the rail. */}
-      {took > 0 && <TookBadge key={tookKey} count={took} className={cx(place === 'top' ? 'top-full mt-1' : 'top-[12%]', place === 'left' && 'left-0! translate-x-0!', place === 'right' && 'right-0 left-auto! translate-x-0!')} />}
-      {skipped && <SkipBadge key={`s${tookKey}`} label={t('tabletop.cham.signs.skip')} className={cx(place === 'top' ? (took > 0 ? 'top-full mt-10' : 'top-full mt-1') : took > 0 ? 'top-[48%]' : 'top-[22%]', place === 'left' && 'left-0! translate-x-0!', place === 'right' && 'right-0 left-auto! translate-x-0!')} />}
+      {took > 0 && <TookBadge key={tookKey} count={took} className={cx(place === 'top' ? (skipped ? 'top-full mt-1 -translate-x-[110%]!' : 'top-full mt-1') : 'top-[12%]', place === 'left' && 'left-0! translate-x-0!', place === 'right' && 'right-0 left-auto! translate-x-0!')} />}
+      {skipped && <SkipBadge key={`s${tookKey}`} label={t('tabletop.cham.signs.skip')} className={cx(place === 'top' ? (took > 0 ? 'top-full mt-2 translate-x-[6%]!' : 'top-full mt-1') : took > 0 ? 'top-[48%]' : 'top-[22%]', place === 'left' && 'left-0! translate-x-0!', place === 'right' && 'right-0 left-auto! translate-x-0!')} />}
       {/* A side hand: its box takes the turned fan's size, and the fan inside is turned a quarter, the
           cards' tops toward the middle of the table. */}
       <div className={cx('relative', side && 'h-[clamp(4rem,13vw,6.5rem)] w-[clamp(2.2rem,7vw,3.6rem)]')}>

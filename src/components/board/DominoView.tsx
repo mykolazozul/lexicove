@@ -92,6 +92,7 @@ export function DominoView({
   }
 
   const others = names.map((_, i) => i).filter((i) => i !== seat)
+  const crowd = others.length > 1
   const fish = state.over?.reason === 'blocked'
   const pipsOf = (i: number) => (state.hands[i] ?? []).reduce((sum, [x, y]) => sum + x + y, 0)
   // The wave goes round the table starting after me; my own hand is counted last.
@@ -122,7 +123,8 @@ export function DominoView({
     <div className="flex flex-col gap-3 land:grid land:grid-cols-[minmax(0,1fr)_minmax(15rem,19rem)] land:grid-rows-[auto_1fr_auto] land:gap-x-3 land:gap-y-2">
       {/* The others hold their tiles face down, fanned in a half circle as in a hand, swaying a
           little; a tile played flies out of the fan. */}
-      <ul className="flex flex-wrap items-end justify-center gap-x-6 gap-y-3 land:col-start-2 land:row-start-1 land:gap-x-2 land:gap-y-1">
+      {/* Several others share one row on a phone: smaller fans, short names. */}
+      <ul className={cx("items-end justify-center gap-y-3", crowd ? "grid grid-cols-3 gap-x-1 sm:flex sm:flex-wrap sm:gap-x-6" : "flex flex-wrap gap-x-6", "land:col-start-2 land:row-start-1 land:gap-x-2 land:gap-y-1")}>
         {others.map((i) => {
           const count = state.hands[i]!.length
           const shown = Math.min(count, 14)
@@ -140,9 +142,9 @@ export function DominoView({
                     <FlipTile key={k} tile={tile} skin={look.tiles} size={wide ? 20 : 15} delay={0.5 + order(i) * 0.35 + k * 0.08} />
                   ))}
                 </div>
-                <span className={cx('flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm', fishWinner(i) ? 'border-coin bg-coin/15' : 'border-line bg-surface')}>
+                <span className={cx('flex max-w-full items-center gap-1.5 rounded-full border py-1', crowd ? 'px-1.5 text-xs sm:px-3 sm:text-sm' : 'px-3 text-sm', fishWinner(i) ? 'border-coin bg-coin/15' : 'border-line bg-surface')}>
                   {avatars?.[i] && <span className="-ml-2 grid shrink-0 place-items-center [&>*]:size-5! [&_img]:size-5! [&_svg]:size-5!">{avatars[i]}</span>}
-                <span className="max-w-32 truncate font-semibold">{names[i]}</span>
+                <span className={cx("truncate font-semibold", crowd ? "max-w-16 sm:max-w-32" : "max-w-32")}>{avatars?.[i] ? names[i]!.replace(/\s*\(.*\)\s*$/, '') : names[i]}</span>
                   <span className="text-xs font-bold text-coin tabular-nums">
                     <CountUp to={pipsOf(i)} delay={0.6 + order(i) * 0.35} />
                   </span>
@@ -152,7 +154,7 @@ export function DominoView({
           return (
             <li key={i} className="flex flex-col items-center gap-1">
               <motion.div
-                className="relative h-20 w-56 sm:h-24 sm:w-72 land:h-12 land:w-36"
+                className={cx("relative sm:h-24 sm:w-72 land:h-12 land:w-36", crowd ? "h-12 w-[6.5rem]" : "h-20 w-56")}
                 animate={reduce ? undefined : { rotate: turn ? [0, -2, 2, 0] : [0, 0.8, -0.8, 0] }}
                 transition={{ duration: turn ? 1.6 : 4, repeat: Infinity, ease: 'easeInOut' }}
                 aria-label={t('tabletop.domino.tilesLeft', { count })}
@@ -172,16 +174,16 @@ export function DominoView({
                         exit={{ opacity: 0, y: 70, scale: 0.6, transition: { duration: 0.35 } }}
                         transition={{ type: 'spring', stiffness: 260, damping: 22 }}
                       >
-                        <DominoTile a={0} b={0} vertical skin={look.tiles} size={wide ? 20 : 16} back />
+                        <DominoTile a={0} b={0} vertical skin={look.tiles} size={wide ? 20 : crowd ? 10 : 16} back />
                       </motion.span>
                     )
                   })}
                 </AnimatePresence>
               </motion.div>
-              <span className={cx('flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm transition-colors', turn ? 'border-accent bg-accent/12' : 'border-line bg-surface')}>
+              <span className={cx('flex max-w-full items-center gap-1.5 rounded-full border py-1 transition-colors', crowd ? 'px-1.5 text-xs sm:px-3 sm:text-sm' : 'px-3 text-sm', turn ? 'border-accent bg-accent/12' : 'border-line bg-surface')}>
                 {avatars?.[i] && <span className="-ml-2 grid shrink-0 place-items-center [&>*]:size-5! [&_img]:size-5! [&_svg]:size-5!">{avatars[i]}</span>}
-                <span className="max-w-32 truncate font-semibold">{names[i]}</span>
-                {state.pairs && i % 2 === seat % 2 && <span className="text-xs text-accent">{t('tabletop.domino.partner')}</span>}
+                <span className={cx("truncate font-semibold", crowd ? "max-w-16 sm:max-w-32" : "max-w-32")}>{avatars?.[i] ? names[i]!.replace(/\s*\(.*\)\s*$/, '') : names[i]}</span>
+                {state.pairs && i % 2 === seat % 2 && <span className="text-xs text-accent">{crowd ? '★' : t('tabletop.domino.partner')}</span>}
                 <span className="text-xs text-muted tabular-nums">{count}</span>
                 {fives && !state.pairs && <span className="text-xs font-semibold text-coin tabular-nums">{state.points[i]}</span>}
               </span>
