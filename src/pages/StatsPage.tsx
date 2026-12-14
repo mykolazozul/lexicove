@@ -51,8 +51,8 @@ export function StatsPage() {
   useEffect(() => {
     if (viewer.isGuest) return
     void loadInsights()
-    if (!summary) void refreshSummary()
-  }, [viewer.isGuest, loadInsights, refreshSummary, summary])
+    void refreshSummary()
+  }, [viewer.isGuest, loadInsights, refreshSummary])
 
   if (viewer.isGuest) return <GuestNotice title={t('stats.title')} text={t('stats.guest')} />
 

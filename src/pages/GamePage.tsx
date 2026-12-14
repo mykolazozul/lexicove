@@ -183,7 +183,7 @@ export function GameShell({ meta, embedded = false }: { meta: GameMeta; embedded
           <p className="max-w-md text-muted">{t(`games.items.${meta.id}.rules`)}</p>
           <p className={cx('inline-flex h-5 items-center gap-1.5 text-sm font-semibold transition-opacity duration-300', best !== undefined ? 'text-coin opacity-100' : 'text-subtle opacity-70')}>
             <Trophy className="size-4" />
-            {best !== undefined ? t('games.best', { score: formatScore(meta, best, t) }) : t('games.noBestYet')}
+            {best !== undefined && best > 0 ? t('games.best', { score: formatScore(meta, best, t) }) : t('games.noBestYet')}
           </p>
           {words === null ? (
             <Loader2 className="size-6 animate-spin text-accent" />
@@ -230,7 +230,7 @@ export function GameShell({ meta, embedded = false }: { meta: GameMeta; embedded
           </span>
           <h2 className="font-display text-3xl font-semibold">{formatScore(meta, result.score, t)}</h2>
           <p className="text-muted">
-            {result.newBest ? t('games.newBest') : best !== undefined ? t('games.best', { score: formatScore(meta, best, t) }) : ''}
+            {result.newBest ? t('games.newBest') : best !== undefined && best > 0 ? t('games.best', { score: formatScore(meta, best, t) }) : ''}
           </p>
           {reward && (reward.xp > 0 || reward.coins > 0) && (
             <div className="flex flex-col items-center gap-1.5">

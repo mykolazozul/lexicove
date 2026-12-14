@@ -283,6 +283,7 @@
       "loss": "Loss",
       "draw": "Draw"
     },
+    "byTime": "on time",
     "leaders": "Top by rating",
     "noLeaders": "No ranked games yet. Be the first!",
     "rules": "Ten questions, fifteen seconds each. More right answers wins; on a tie the faster player wins. A ranked win pays 10 coins (up to 10 wins a day). In a friendly duel the stake goes to the winner and comes back to both on a draw.",
@@ -1836,7 +1837,7 @@
     "vocab": {
       "mature": "Solid",
       "matureHint": "remembered for three weeks or more",
-      "young": "Learnt",
+      "young": "Known",
       "youngHint": "you know them, still settling",
       "learning": "Learning",
       "learningHint": "new ones and ones that slipped"
@@ -4655,6 +4656,7 @@
       "chart": "Each player’s worth round by round",
       "short": "Not enough money",
       "toAuction": "To auction",
+      "noBuy": "Don't buy",
       "tradeButton": "Trade",
       "pledged": "Pledged to the bank: no rent, no building.",
       "pledgeHint": "Pledge: the bank pays half the price; buying it back costs a little more.",

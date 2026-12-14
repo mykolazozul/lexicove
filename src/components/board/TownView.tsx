@@ -608,6 +608,9 @@ export function TownView({ state: saved, names, avatars, mine, canMove, onMove, 
                       <button type="button" className="btn h-10 bg-black/40 px-4 text-sm text-white backdrop-blur hover:bg-black/55 sm:h-11 land:h-8" onClick={() => onMove({ kind: 'skip' })}>
                         {t('tabletop.town.toAuction')}
                       </button>
+                      <button type="button" className="btn h-10 bg-black/40 px-4 text-sm text-white backdrop-blur hover:bg-black/55 sm:h-11 land:h-8" onClick={() => onMove({ kind: 'nobuy' })}>
+                        {t('tabletop.town.noBuy')}
+                      </button>
                     </>
                   )}
                   {state.phase === 'act' && settled && (

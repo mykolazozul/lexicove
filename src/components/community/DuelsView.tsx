@@ -132,6 +132,8 @@ export function DuelsView() {
                     )}
                   >
                     {t(`duels.outcomeShort.${duel.outcome}`)}
+                    {/* Equal scores: the faster one won. */}
+                    {duel.outcome !== 'draw' && duel.my_correct === duel.their_correct && ` ${t('duels.byTime')}`}
                     {duel.rating_change !== null && ` ${duel.rating_change >= 0 ? '+' : ''}${duel.rating_change}`}
                   </span>
                 </button>

@@ -179,6 +179,8 @@ export function SessionPage() {
 
   const [steps, setSteps] = useState<Step[] | null>(null)
   const [index, setIndex] = useState(0)
+  // One answer per question, even if two arrive before the screen catches up.
+  const answeredAt = useRef(-1)
   const [result, setResult] = useState<QuestionResult | null>(null)
   const [outcomes, setOutcomes] = useState<Outcome[]>([])
   const [saveError, setSaveError] = useState<string | null>(null)
@@ -198,6 +200,7 @@ export function SessionPage() {
     if (!mode) return
     setSteps(buildSteps(mode, words, rules, useStudy.getState().progress, quick))
     setIndex(0)
+    answeredAt.current = -1
     setResult(null)
     setOutcomes([])
     startedAt.current = Date.now()
@@ -237,7 +240,8 @@ export function SessionPage() {
   }, [])
 
   function onResult(value: QuestionResult) {
-    if (!step) return
+    if (!step || answeredAt.current === index) return
+    answeredAt.current = index
     setResult(value)
     record(step, value.grade, value.correct, value.expected)
     // Another word's option picked: the two get counted as mixed up.

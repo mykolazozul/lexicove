@@ -284,6 +284,7 @@
       "loss": "Derrota",
       "draw": "Empate"
     },
+    "byTime": "por tiempo",
     "leaders": "Top por puntuación",
     "noLeaders": "Aún no hay partidas clasificatorias. ¡Sé el primero!",
     "rules": "Diez preguntas, quince segundos cada una. Gana quien tenga más respuestas correctas; en caso de empate, el más rápido. Una victoria clasificatoria da 10 monedas (hasta 10 victorias al día). En un duelo amistoso, la apuesta es para el ganador y, si empatáis, vuelve a los dos.",
@@ -1846,7 +1847,7 @@
     "vocab": {
       "mature": "Sólidas",
       "matureHint": "las recuerdas tres semanas o más",
-      "young": "Aprendidas",
+      "young": "Conocidas",
       "youngHint": "ya las sabes, aún se asientan",
       "learning": "Aprendiendo",
       "learningHint": "nuevas y las que se olvidaron"
@@ -4679,6 +4680,7 @@
       "chart": "El patrimonio de cada uno, vuelta a vuelta",
       "short": "No te llega el dinero",
       "toAuction": "A subasta",
+      "noBuy": "No comprar",
       "tradeButton": "Cambiar",
       "pledged": "Hipotecada: sin alquiler y sin construir.",
       "pledgeHint": "Hipoteca: el banco paga la mitad del precio; recuperarla cuesta un poco más.",

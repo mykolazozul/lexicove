@@ -182,9 +182,12 @@ export function ChoiceQuestion({
   onResult: (result: QuestionResult) => void
 }) {
   const [picked, setPicked] = useState<number | null>(null)
+  // Two keys in the same frame: the state isn't updated yet, so only the first answer counts.
+  const done = useRef(false)
 
   function choose(index: number) {
-    if (picked !== null) return
+    if (picked !== null || done.current) return
+    done.current = true
     setPicked(index)
     const correct = options[index] === answer
     onResult({ correct, grade: gradeFor({ correct }), expected: answer, picked: options[index] })
@@ -241,9 +244,12 @@ export function TypeQuestion({
 
   useEffect(() => input.current?.focus(), [])
 
+  const sent = useRef(false)
+
   function submit(event: FormEvent) {
     event.preventDefault()
-    if (result || !value.trim()) return
+    if (result || sent.current || !value.trim()) return
+    sent.current = true
     const checked = checkTyped(value, target)
     setResult(checked)
     const correct = checked !== 'wrong'
@@ -327,7 +333,11 @@ export function BuilderQuestion({
 
   const complete = chosen.length === builder.shuffled.length
 
+  const sent = useRef(false)
+
   function check() {
+    if (sent.current) return
+    sent.current = true
     const answer = chosen.map((i) => builder.shuffled[i]).join(' ')
     const correct = normalize(answer) === normalize(builder.sentence)
     setChecked(correct)

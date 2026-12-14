@@ -68,6 +68,10 @@ export function ProfilePage() {
     if (previewId && !catalogLoaded) void loadCatalog()
   }, [previewId, catalogLoaded, loadCatalog])
   const { summary } = useStudy()
+  // The counts here match every other page: fetched fresh each time the page opens.
+  useEffect(() => {
+    if (!viewer.isGuest) void useStudy.getState().refreshSummary()
+  }, [viewer.isGuest])
   const [filter, setFilter] = useState<'all' | 'done' | 'open'>('all')
 
   useEffect(() => {

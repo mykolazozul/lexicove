@@ -189,6 +189,8 @@ export type TownMove =
   | { kind: 'roll'; dice?: [number, number] }
   | { kind: 'buy' }
   | { kind: 'skip' }
+  /** Leaves the free plot as it is: no purchase and no auction. */
+  | { kind: 'nobuy' }
   | { kind: 'build'; cell: number }
   | { kind: 'sell'; cell: number }
   | { kind: 'mortgage'; cell: number }
@@ -385,7 +387,7 @@ export function legalTown(s: TownState): TownMove[] {
   }
   if (s.offer) return [{ kind: 'accept' }, { kind: 'decline' }]
   if (s.phase === 'roll') return [{ kind: 'roll' }, ...buildable(s).map((cell) => ({ kind: 'build' as const, cell })), ...sellable(s).map((cell) => ({ kind: 'sell' as const, cell }))]
-  if (s.phase === 'buy') return [{ kind: 'buy' }, { kind: 'skip' }]
+  if (s.phase === 'buy') return [{ kind: 'buy' }, { kind: 'skip' }, { kind: 'nobuy' }]
   return [{ kind: 'end' }, ...buildable(s).map((cell) => ({ kind: 'build' as const, cell })), ...sellable(s).map((cell) => ({ kind: 'sell' as const, cell }))]
 }
 
@@ -668,6 +670,11 @@ export function playTown(saved: TownState, move: TownMove, random: () => number 
         s.auction = { cell, bid: 0, leader: -1, bidders, at: 0 }
         ev.push({ kind: 'auction', cell })
       }
+      break
+    }
+    case 'nobuy': {
+      if (s.phase !== 'buy') throw new Error('illegal')
+      s.phase = 'act'
       break
     }
     case 'bid': {

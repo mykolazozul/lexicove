@@ -152,6 +152,8 @@ export function WordsPage() {
           onChange={(next) => {
             setTab(next)
             setGroup(null)
+            // A search belongs to the tab it was typed in.
+            setQuery('')
           }}
           options={[
             { value: 'words', label: `${t('words.tabs.words')} · ${words.length}` },

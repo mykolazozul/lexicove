@@ -36,6 +36,10 @@ export function HomePage() {
   const viewer = useViewer()
   const dailyGoal = viewer.dailyGoal
   const summary = useStudy((s) => s.summary)
+  // The counts here match every other page: fetched fresh each time the page opens.
+  useEffect(() => {
+    if (!viewer.isGuest) void useStudy.getState().refreshSummary()
+  }, [viewer.isGuest])
   // The Notion invitation is only for people who haven't linked a table yet.
   const notionLinked = useLibrary((s) => s.sources.some((source) => source.kind === 'words'))
   const libraryLoaded = useLibrary((s) => s.loaded)

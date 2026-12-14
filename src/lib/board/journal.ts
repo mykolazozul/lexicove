@@ -21,8 +21,11 @@ export function snap(s: Session): Record<string, unknown> {
   const g = s.g as unknown as Record<string, unknown>
   if (s.game === 'town') {
     Object.assign(out, pick(g, ['turn', 'phase', 'pos', 'money', 'dice', 'doubles', 'jail', 'out', 'winner']))
-    const ev = g.events as unknown[] | undefined
+    const ev = g.events as { kind: string; player?: number; from?: number; steps?: number; jump?: boolean }[] | undefined
     if (ev?.length) out.events = ev.slice(-6)
+    // Passed or stopped on Start without the 200: the bug a player saw.
+    const size = (g.owner as unknown[] | undefined)?.length ?? 28
+    if (ev?.some((e) => e.kind === 'move' && !e.jump && (e.steps ?? 0) > 0 && (e.from ?? 0) + (e.steps ?? 0) >= size && !ev.some((x) => x.kind === 'salary' && x.player === e.player))) out.missedSalary = true
   } else if (s.game === 'chameleon') {
     Object.assign(out, pick(g, ['turn', 'dir', 'color', 'pending', 'winner', 'called', 'unsafe']))
     out.hands = (g.hands as unknown[][] | undefined)?.map((h) => h.length)
@@ -53,6 +56,7 @@ function safe<T>(f: () => T): T | null {
 
 /** Writes one line to the journal. */
 export function jot(match: string, game: string, kind: string, data: Record<string, unknown>) {
+  for (const v of Object.values(data)) if (v && typeof v === 'object' && (v as Record<string, unknown>).missedSalary) kind = 'warn'
   const line: Line = { match, game, kind, data: trim(data), client_at: new Date().toISOString() }
   queue.push(line)
   try {
