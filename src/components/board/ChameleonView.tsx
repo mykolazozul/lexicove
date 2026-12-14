@@ -397,19 +397,20 @@ function Opponent({ place, name, avatar, count, active, unsafe, called, took, to
   const step = shown > 1 ? Math.min(8, 48 / (shown - 1)) : 0
   // The side players sit at the table's sides, against the rail: the name along the rail, the
   // hand turned to face the middle.
-  const pos = place === 'top' ? 'top-[6%] left-1/2 -translate-x-1/2' : place === 'left' ? 'top-[42%] left-[1.5%] -translate-y-1/2' : 'top-[42%] right-[1.5%] -translate-y-1/2'
+  const pos = place === 'top' ? 'top-[2%] left-1/2 -translate-x-1/2' : place === 'left' ? 'top-[42%] left-[3%] -translate-y-1/2' : 'top-[42%] right-[3%] -translate-y-1/2'
   const side = place !== 'top'
   return (
     <div className={cx('absolute z-[1] flex items-center gap-1.5', side ? 'flex-row' : 'flex-col', pos)}>
       {/* Badges over the hand: at the sides kept on the table's side of the player, never past the rail. */}
-      {took > 0 && <TookBadge key={tookKey} count={took} className={cx('top-[12%]', place === 'left' && 'left-0! translate-x-0!', place === 'right' && 'right-0 left-auto! translate-x-0!')} />}
-      {skipped && <SkipBadge key={`s${tookKey}`} label={t('tabletop.cham.signs.skip')} className={cx(took > 0 ? 'top-[48%]' : 'top-[22%]', place === 'left' && 'left-0! translate-x-0!', place === 'right' && 'right-0 left-auto! translate-x-0!')} />}
+      {took > 0 && <TookBadge key={tookKey} count={took} className={cx(place === 'top' ? 'top-full mt-1' : 'top-[12%]', place === 'left' && 'left-0! translate-x-0!', place === 'right' && 'right-0 left-auto! translate-x-0!')} />}
+      {skipped && <SkipBadge key={`s${tookKey}`} label={t('tabletop.cham.signs.skip')} className={cx(place === 'top' ? (took > 0 ? 'top-full mt-10' : 'top-full mt-1') : took > 0 ? 'top-[48%]' : 'top-[22%]', place === 'left' && 'left-0! translate-x-0!', place === 'right' && 'right-0 left-auto! translate-x-0!')} />}
       {/* A side hand: its box takes the turned fan's size, and the fan inside is turned a quarter, the
           cards' tops toward the middle of the table. */}
       <div className={cx('relative', side && 'h-[clamp(4rem,13vw,6.5rem)] w-[clamp(2.2rem,7vw,3.6rem)]')}>
       <motion.div
         className={cx(side ? 'absolute top-1/2 left-1/2 h-[clamp(2.2rem,7vw,3.6rem)] w-[clamp(4rem,13vw,6.5rem)] -translate-1/2' : 'relative h-[clamp(2.6rem,9vw,4.4rem)] w-[clamp(5rem,18vw,8.5rem)]')}
-        style={{ rotate: place === 'left' ? 90 : place === 'right' ? -90 : 0 }}
+        // Every hand faces the middle: the top one upside down, the side ones a quarter turned.
+        style={{ rotate: place === 'left' ? 90 : place === 'right' ? -90 : 180 }}
         animate={{ y: active ? [0, -3, 0] : 0, opacity: skipped ? [1, 0.45, 0.45, 1] : 1 }}
         transition={{ y: { duration: 1.4, repeat: active ? Infinity : 0 }, opacity: { duration: 2.2, delay: 0.2, times: [0, 0.2, 0.75, 1] } }}
       >
@@ -430,14 +431,14 @@ function Opponent({ place, name, avatar, count, active, unsafe, called, took, to
         </AnimatePresence>
       </motion.div>
       </div>
-      {/* The name: along the rail at the sides, read from outside the table (down on the left, up on
-          the right). */}
+      {/* The name, at the rail and read from outside the table: along it at the sides (down on the
+          left, up on the right), upside down at the top. */}
       <span
         className={cx(
           'inline-flex items-center gap-1.5 rounded-full text-xs font-semibold backdrop-blur',
-          side ? 'max-h-[9.5rem] px-0.5 py-1.5 [writing-mode:vertical-rl]' : 'max-w-[9.5rem] py-0.5 pr-2.5 pl-0.5',
-          place === 'left' && 'order-first',
-          place === 'right' && 'rotate-180',
+          side ? 'max-h-[9.5rem] px-1 pt-1 pb-2.5 leading-none [writing-mode:vertical-rl]' : 'max-w-[9.5rem] py-0.5 pr-2.5 pl-0.5',
+          (place === 'left' || place === 'top') && 'order-first',
+          (place === 'right' || place === 'top') && 'rotate-180',
           active ? 'bg-white text-[#1b5e3c]' : 'bg-black/40 text-white',
         )}
       >
