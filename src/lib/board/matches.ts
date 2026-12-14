@@ -67,6 +67,8 @@ export const matches = {
   move: (id: string, version: number, state: Session, next: number, over: boolean, leftMs: number | null) =>
     call<number>('board_move', { p_match: id, p_version: version, p_state: state, p_next: next, p_over: over, p_left_ms: leftMs === null || !Number.isFinite(leftMs) ? null : Math.round(leftMs) }),
   resign: (id: string) => call<void>('board_resign', { p_match: id }),
+  /** Left before anyone moved: off my list, and called off once everyone has left. */
+  abandon: (id: string) => call<boolean>('board_abandon', { p_match: id }),
   flag: (id: string) => call<boolean>('board_flag', { p_match: id }),
   /** "Still here" every 20 seconds while a game is open. */
   ping: (id: string) => call<void>('board_ping', { p_match: id }),

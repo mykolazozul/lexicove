@@ -97,6 +97,18 @@ export function BoardMatchPage() {
 
   const now = useCallback(() => Date.now() + offset.current, [])
 
+  // Leaving a game nobody has moved in yet (by any way out of this page): it isn't kept as one
+  // to finish, and once everyone has left it's called off.
+  const latestMatch = useRef(match)
+  latestMatch.current = match
+  useEffect(
+    () => () => {
+      const m = latestMatch.current
+      if (m && m.status === 'playing' && !m.watching && m.state.turns === 0) void matches.abandon(m.id).then(() => nudge.current()).catch(() => {})
+    },
+    [id],
+  )
+
   // "Still here", every 20 seconds while playing (watchers don't count), even in a hidden tab.
   const playingHere = match?.status === 'playing' && !match.watching && match.state.leaveTimer !== false
   useEffect(() => {
