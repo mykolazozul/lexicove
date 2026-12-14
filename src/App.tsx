@@ -32,19 +32,50 @@ import { ShareSheet } from './components/ShareSheet'
 // Bigger pages load on first visit, so the first screen downloads less.
 // A file gone after a new deploy reloads the page once (src/lib/reload.ts).
 /**
- * The main pages are fetched in the background once the app is idle, so a tap in the menu opens
- * them at once instead of waiting for their code then.
+ * A page's code is fetched when a link to it is pointed at, touched or focused, a moment before
+ * the tap, so it opens at once; nothing else is fetched up front.
  */
-const WARM: Array<() => Promise<unknown>> = []
-function warmPages() {
-  const run = () => WARM.forEach((load, i) => setTimeout(() => void load().catch(() => {}), i * 150))
-  const idle = (window as Window & { requestIdleCallback?: (cb: () => void) => void }).requestIdleCallback
-  if (idle) idle(run)
-  else setTimeout(run, 2500)
+const WARM: Array<[RegExp, () => Promise<unknown>]> = [
+  [/^\/learn\/?$/, () => import('./pages/LearnPage')],
+  [/^\/learn\/confusions/, () => import('./pages/ConfusionsPage')],
+  [/^\/learn\/trial/, () => import('./pages/TrialPage')],
+  [/^\/learn\/./, () => import('./pages/SessionPage')],
+  [/^\/words/, () => import('./pages/WordsPage')],
+  [/^\/reader/, () => import('./pages/ReaderPage')],
+  [/^\/focus/, () => import('./pages/FocusPage')],
+  [/^\/games\/?$/, () => import('./pages/GamesPage')],
+  [/^\/games\/./, () => import('./pages/GamePage')],
+  [/^\/board\/match/, () => import('./pages/BoardMatchPage')],
+  [/^\/board\//, () => import('./pages/BoardPage')],
+  [/^\/shop/, () => import('./pages/ShopPage')],
+  [/^\/community/, () => import('./pages/CommunityPage')],
+  [/^\/chats/, () => import('./pages/ChatsPage')],
+  [/^\/decks/, () => import('./pages/DecksPage')],
+  [/^\/duel\//, () => import('./pages/DuelPage')],
+  [/^\/profile/, () => import('./pages/ProfilePage')],
+  [/^\/people\//, () => import('./pages/PersonPage')],
+  [/^\/play\//, () => import('./pages/RoomPage')],
+  [/^\/stats/, () => import('./pages/StatsPage')],
+  [/^\/settings/, () => import('./pages/SettingsPage')],
+  [/^\/admin/, () => import('./pages/AdminPage')],
+]
+const warmed = new Set<RegExp>()
+function warmLinks(): () => void {
+  const onPoint = (event: Event) => {
+    const link = (event.target as Element | null)?.closest?.('a[href^="/"]')
+    if (!link) return
+    const path = new URL((link as HTMLAnchorElement).href).pathname
+    const hit = WARM.find(([match]) => match.test(path))
+    if (!hit || warmed.has(hit[0])) return
+    warmed.add(hit[0])
+    void hit[1]().catch(() => warmed.delete(hit[0]))
+  }
+  const events = ['pointerover', 'touchstart', 'focusin'] as const
+  events.forEach((name) => document.addEventListener(name, onPoint, { passive: true, capture: true }))
+  return () => events.forEach((name) => document.removeEventListener(name, onPoint, { capture: true }))
 }
 
 function page<K extends string, P>(load: () => Promise<Record<K, ComponentType<P>>>, name: K) {
-  WARM.push(load)
   return lazy(importFresh(() => load().then((module) => ({ default: module[name] }))))
 }
 const AdminPage = page(() => import('./pages/AdminPage'), 'AdminPage')
@@ -177,7 +208,7 @@ export function App() {
   const ready = useAuth((s) => s.ready)
   useEffect(() => init(), [init])
   useEffect(() => syncAccountLocale(), [])
-  useEffect(() => warmPages(), [])
+  useEffect(() => warmLinks(), [])
   useEffect(() => watchLocaleUse(), [])
   // Best scores in games follow the account across devices (once someone is signed in).
   const signedInId = useAuth((s) => s.session?.user.id)

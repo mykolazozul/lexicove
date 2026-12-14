@@ -1181,7 +1181,13 @@
     "nothingToStudyText": "Las palabras de este modo ya están repasadas. Vuelve más tarde o elige otro modo.",
     "needRules": "El test necesita al menos 4 reglas con explicación.",
     "saveError": "No se pudo guardar la respuesta: {{message}}",
-    "fromBook": "De: {{title}}"
+    "fromBook": "De: {{title}}",
+    "leave": {
+      "title": "¿Salir de la lección?",
+      "text": "Hechas {{done}} de {{total}}. Esas respuestas se guardaron; las demás palabras esperarán a la próxima vez.",
+      "confirm": "Salir",
+      "stay": "Seguir"
+    }
   },
   "words": {
     "tabs": {

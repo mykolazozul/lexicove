@@ -38,6 +38,7 @@ import { useProfile } from '../stores/profile'
 import { useStudy } from '../stores/study'
 import { Emoji } from '../components/Emoji'
 import { EmojiText } from '../components/Emoji'
+import { confirmDialog } from '../components/Confirm'
 import { CoinIcon } from '../components/CoinIcon'
 
 /** XP and achievements before the session, to show what it earned at the end. */
@@ -257,6 +258,31 @@ export function SessionPage() {
     next()
   }
 
+  // Leaving (Esc or the X): a lesson begun asks first; its answers so far are already saved.
+  const asking = useRef(false)
+  async function leave() {
+    if (asking.current) return
+    if (step && (index > 0 || result !== null)) {
+      asking.current = true
+      const ok = await confirmDialog({ title: t('learn.leave.title'), text: t('learn.leave.text', { done: index + (result ? 1 : 0), total: steps.length }), confirm: t('learn.leave.confirm') })
+      asking.current = false
+      if (!ok) return
+    }
+    navigate('/learn')
+  }
+  const leaveRef = useRef(leave)
+  leaveRef.current = leave
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      // A dialog open (this question, a word's card) takes its own Esc.
+      if (event.key !== 'Escape' || asking.current || document.querySelector('[role="dialog"]')) return
+      event.preventDefault()
+      void leaveRef.current()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
+
   // Enter moves on once an answer is shown.
   useEffect(() => {
     if (!result) return
@@ -310,7 +336,7 @@ export function SessionPage() {
       <div className="flex items-center gap-3">
         <button
           type="button"
-          onClick={() => navigate('/learn')}
+          onClick={() => void leave()}
           aria-label={t('common.close')}
           className="grid size-10 shrink-0 place-items-center rounded-full text-muted transition-colors hover:bg-surface hover:text-fg"
         >

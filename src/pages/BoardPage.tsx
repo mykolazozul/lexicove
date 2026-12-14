@@ -57,9 +57,10 @@ export function BoardPage() {
     setPlaying(openGame() === game ? readSaved(game) : null)
   }, [game])
 
-  // A game on this device is kept as it goes, and forgotten once it ends.
+  // A game on this device is kept as it goes, and forgotten once it ends; one nobody has moved in
+  // yet (only started, or only the bot's first move) isn't kept at all.
   useEffect(() => {
-    if (!playing) return
+    if (!playing || playing.touched === false) return
     if (playing.session.end) {
       localStorage.removeItem(savedKey(game))
       rememberLocal(playing)
@@ -69,7 +70,7 @@ export function BoardPage() {
 
   // The same game in the account, so it goes on on another device; finished, it's forgotten there too.
   useEffect(() => {
-    if (!playing || !myId) return
+    if (!playing || !myId || playing.touched === false) return
     if (playing.session.end) {
       void deleteCloud(game).catch(() => {})
       return
@@ -152,7 +153,7 @@ export function BoardPage() {
     const pick = HAS_CLOCK[game] ? (CLOCKS[clock] ?? null) : null
     const session = newSession({ game, variant, level, slots: seating.slots, sides, clock: pick, pairs: pairs || opponent === 'coop' })
     if (!online) {
-      setPlaying({ session, seats: seatNames(session) })
+      setPlaying({ session, seats: seatNames(session), touched: false })
       return
     }
     if (!myId) return
@@ -186,12 +187,12 @@ export function BoardPage() {
         bots={bots}
         me={me}
         title={title}
-        onChange={(next) => setPlaying({ ...playing, session: next })}
+        onChange={(next) => setPlaying({ ...playing, session: next, touched: playing.touched !== false || !bots.includes(slotToMove(s)) })}
         rewardable={!hotSeat && me.length === 1 && bots.length > 0}
         onResign={() => setPlaying({ ...playing, session: { ...s, end: endBy(s, hotSeat ? slotToMove(s) : (me[0] ?? 0), 'resigned') } })}
         onAgain={() => {
           const again = newSession({ game: s.game, variant: s.variant, level: s.level, slots: s.slots, sides: s.sides, clock: s.clock ? { base: s.clock.base / 60_000, inc: s.clock.inc / 1000 } : null, pairs: game === 'dominoes' && (s.g as { pairs?: boolean }).pairs })
-          setPlaying({ ...playing, session: again })
+          setPlaying({ ...playing, session: again, touched: false })
         }}
       />
     )

@@ -22,6 +22,7 @@ import { useStudy } from '../stores/study'
 import { useProfile } from '../stores/profile'
 import { useSettings } from '../stores/settings'
 import { toast } from '../stores/toast'
+import { Confetti } from './Confetti'
 import { DisplayName, UserAvatar, VerifiedBadge } from './cosmetics'
 import { Logo, LogoMark } from './Logo'
 import { AppBanner } from './AppBanner'
@@ -203,6 +204,7 @@ export function AppShell() {
           <Outlet />
         </motion.div>
         <PageHeading pathname={pathname} />
+        <LevelUp />
       </main>
       <BottomBar />
       {/* Not over the trial lesson a guest is sent straight into: the tour waits for the next page. */}
@@ -216,6 +218,25 @@ export function AppShell() {
       )}
     </div>
   )
+}
+
+/** A new level: confetti and a word about it, wherever it happens (not the level loading in). */
+function LevelUp() {
+  const { t } = useTranslation()
+  const level = useViewer().level
+  const last = useRef(level)
+  const born = useRef(performance.now())
+  const [party, setParty] = useState(0)
+  useEffect(() => {
+    const before = last.current
+    last.current = level
+    if (level <= before || performance.now() - born.current < 4000) return
+    toast(t('learn.summary.levelUp', { level }), 'reward', '🎉')
+    setParty(Date.now())
+    const timer = setTimeout(() => setParty(0), 3000)
+    return () => clearTimeout(timer)
+  }, [level, t])
+  return party ? <Confetti key={party} /> : null
 }
 
 /**
@@ -426,7 +447,7 @@ function TopBar() {
           <div className="flex h-9 items-center rounded-full border border-line bg-surface text-sm font-bold tabular-nums sm:h-10">
             <Stat icon={Flame} value={viewer.streak} label={t('common.streak')} tone={viewer.streak > 0 ? 'text-fire' : 'text-subtle'} />
             <span className="h-5 w-px bg-line" aria-hidden="true" />
-            <Stat icon={coinIconFor(viewer.coins) as LucideIcon} value={viewer.coins} label={t('common.coins')} tone="text-coin" to="/shop" />
+            <Stat icon={coinIconFor(viewer.coins) as LucideIcon} value={viewer.coins} label={t('common.coins')} tone="text-coin" to="/shop" badge="bg-coin" />
             <span className="h-5 w-px bg-line" aria-hidden="true" />
             <Stat icon={Sparkles} value={viewer.level} label={t('common.level', { level: viewer.level })} tone="text-xp"  to="/profile" />
           </div>
@@ -470,13 +491,26 @@ function BoostPill({ until }: { until: Date }) {
 
 /** One number in the top bar's capsule; a link when it leads somewhere (coins: the shop). */
 /** A number that rolls up to its new value when it grows (coins coming in), and jumps when it falls. */
-function useRolling(value: number): [number, boolean] {
+function useRolling(value: number): [number, boolean, { n: number; key: number } | null] {
   const [shown, setShown] = useState(value)
   const [rolling, setRolling] = useState(false)
+  // What just came in ("+16"), for a moment; not the first count loading in with the page.
+  const [gain, setGain] = useState<{ n: number; key: number } | null>(null)
+  const born = useRef(performance.now())
   const from = useRef(value)
+  const shownFrom = useRef(value)
   useEffect(() => {
     const start = from.current
     from.current = value
+    if (value > start && performance.now() - born.current > 4000) {
+      setGain({ n: value - start, key: Date.now() })
+      const timer = setTimeout(() => setGain(null), 1800)
+      return () => clearTimeout(timer)
+    }
+  }, [value])
+  useEffect(() => {
+    const start = shownFrom.current
+    shownFrom.current = value
     if (value <= start || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       setShown(value)
       return
@@ -493,15 +527,29 @@ function useRolling(value: number): [number, boolean] {
     raf = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(raf)
   }, [value])
-  return [shown, rolling]
+  return [shown, rolling, gain]
 }
 
-function Stat({ icon: Icon, value, label, tone, to, className }: { icon: LucideIcon; value: number; label: string; tone: string; to?: string; className?: string }) {
-  const [shown, rolling] = useRolling(value)
+function Stat({ icon: Icon, value, label, tone, to, className, badge }: { icon: LucideIcon; value: number; label: string; tone: string; to?: string; className?: string; /** A colour for the "+16" that floats out when the number grows. */ badge?: string }) {
+  const [shown, rolling, gain] = useRolling(value)
   const inner = (
     <>
       <Icon className={cx('size-[1.1rem] transition-transform duration-300', tone, rolling && 'scale-125 rotate-12')} strokeWidth={2.4} aria-hidden="true" />
-      <span className={cx('tabular-nums transition-colors duration-300', rolling && tone)}>{formatNumber(shown)}</span>
+      <span className={cx('relative tabular-nums transition-colors duration-300', rolling && tone)}>
+        {formatNumber(shown)}
+        {badge && gain && (
+          <motion.span
+            key={gain.key}
+            aria-hidden="true"
+            initial={{ opacity: 0, y: -4, scale: 0.7 }}
+            animate={{ opacity: [0, 1, 1, 0], y: [-4, 8, 12, 18], scale: [0.7, 1.1, 1, 1] }}
+            transition={{ duration: 1.7, times: [0, 0.15, 0.7, 1] }}
+            className={cx('pointer-events-none absolute top-full left-1/2 mt-1 -translate-x-1/2 rounded-full px-2 py-0.5 text-xs font-bold whitespace-nowrap text-bg shadow-md', badge)}
+          >
+            +{formatNumber(gain.n)}
+          </motion.span>
+        )}
+      </span>
     </>
   )
   const look = cx('inline-flex h-full items-center gap-1.5 px-2.5 sm:px-3', className)

@@ -365,7 +365,7 @@ export function BoardMatchPage() {
       title={`${t(`tabletop.games.${match.game}.name`)} · ${t(`tabletop.variants.${match.variant}.name`)}`}
       onChange={(next) => void send(next)}
       onResign={watching ? undefined : () => void act(() => matches.resign(id))}
-      leaveLoses={!watching && match.status === 'playing'}
+      leaveLoses={!watching && match.status === 'playing' && session.turns > 0}
       onTimeout={() => {
         // The server goes by its own clock: ask again a moment later if it isn't quite time there yet.
         const ask = (tries: number) => void matches.flag(id).then((done) => {
