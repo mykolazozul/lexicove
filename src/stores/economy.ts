@@ -213,6 +213,7 @@ export function useLook(equipped: Partial<Record<Slot, string>> | undefined) {
     cardBack: find('card_back'),
     sound: find('sound'),
     nameColor: find('name_color'),
+    dice: find('dice'),
   }
 }
 

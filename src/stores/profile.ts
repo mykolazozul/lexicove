@@ -4,7 +4,7 @@ import { supabase } from '../lib/supabase'
 export type Role = 'user' | 'tester' | 'moderator' | 'admin' | 'owner'
 
 /** Cosmetic slots that can hold one shop item each. */
-export type Slot = 'avatar' | 'frame' | 'banner' | 'title' | 'card_back' | 'sound' | 'name_color'
+export type Slot = 'avatar' | 'frame' | 'banner' | 'title' | 'card_back' | 'sound' | 'name_color' | 'dice'
 
 export type Profile = {
   id: string

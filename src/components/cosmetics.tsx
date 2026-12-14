@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { DicePreview, type DiceSkin } from './board/Dice3D'
 import { BadgeCheck, CheckCircle, Crown, Volume2 } from './icons'
 import type { ReactNode } from 'react'
 import { cx } from '../lib/cx'
@@ -312,6 +313,8 @@ export function ItemPreview({ item, name, url, equipped }: { item: ShopItem; nam
           Hello
         </div>
       )
+    case 'dice':
+      return <DicePreview skin={(item.data.style as DiceSkin) ?? 'ivory'} />
     case 'sound':
       return (
         <button

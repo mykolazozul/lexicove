@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import { AnimatePresence, motion } from 'motion/react'
 import { legalBg, pipCount, type BgMove, type BgState, type From } from '../../lib/board/backgammon'
 import { BOARD_THEMES, DISC_COLORS, TABLES, useBoardLook } from '../../lib/board/look'
 import { cx } from '../../lib/cx'
+import { Die3D, useDiceSkin } from './Dice3D'
 
 type Step = Extract<BgMove, { kind: 'step' }>
 
@@ -24,36 +25,6 @@ function place(abs: number): { x: number; top: boolean } {
   return { x, top }
 }
 
-const PIPS: Record<number, Array<[number, number]>> = {
-  1: [[50, 50]],
-  2: [[28, 28], [72, 72]],
-  3: [[28, 28], [50, 50], [72, 72]],
-  4: [[28, 28], [72, 28], [28, 72], [72, 72]],
-  5: [[28, 28], [72, 28], [50, 50], [28, 72], [72, 72]],
-  6: [[28, 26], [72, 26], [28, 50], [72, 50], [28, 74], [72, 74]],
-}
-
-/** One die, tumbling in when it's rolled. */
-function Die({ value, used, rollKey }: { value: number; used: boolean; rollKey: string }) {
-  const reduce = useReducedMotion()
-  return (
-    <motion.svg
-      key={rollKey}
-      viewBox="0 0 100 100"
-      className={cx('size-12 drop-shadow-[0_4px_6px_rgb(0_0_0/0.4)] sm:size-14', used && 'opacity-35')}
-      initial={reduce ? false : { rotate: -200, scale: 0.4, y: -30 }}
-      animate={{ rotate: 0, scale: 1, y: 0 }}
-      transition={{ type: 'spring', stiffness: 260, damping: 16 }}
-      aria-label={String(value)}
-      role="img"
-    >
-      <rect x="4" y="4" width="92" height="92" rx="18" fill="#fbfaf6" stroke="#cfc8b8" strokeWidth="3" />
-      {PIPS[value]!.map(([x, y], i) => (
-        <circle key={i} cx={x} cy={y} r="8.5" fill="#1d1d22" />
-      ))}
-    </motion.svg>
-  )
-}
 
 /**
  * The backgammon board: points as triangles, checkers stacked on them (a number when there are
@@ -63,6 +34,7 @@ function Die({ value, used, rollKey }: { value: number; used: boolean; rollKey: 
 export function BackgammonView({ state, canMove, onMove }: { state: BgState; canMove: boolean; onMove: (m: BgMove) => void }) {
   const { t } = useTranslation()
   const look = useBoardLook()
+  const diceSkin = useDiceSkin()
   const colors = BOARD_THEMES[look.board]
   const discs = DISC_COLORS[look.discs]
   const [selected, setSelected] = useState<From | null>(null)
@@ -198,7 +170,8 @@ export function BackgammonView({ state, canMove, onMove }: { state: BgState; can
         </svg>
 
         <div className="pointer-events-none absolute inset-y-0 right-[calc(7%+12px)] left-[calc(50%+3%)] flex items-center justify-center gap-2">
-          {state.rolled && state.phase === 'move' && used.map((u, i) => <Die key={i} value={u.d} used={u.used} rollKey={`${rollKey}-${i}`} />)}
+          {/* Real dice, thrown in on each roll (a double shows four); a spent one fades. */}
+          {state.rolled && state.phase === 'move' && used.map((u, i) => <Die3D key={`${rollKey}-${i}`} value={u.d} rolling dim={u.used} delay={i * 0.08} skin={diceSkin} className="size-11 sm:size-14" />)}
         </div>
         {canMove && state.phase === 'roll' && (
           <div className="absolute inset-0 grid place-items-center">

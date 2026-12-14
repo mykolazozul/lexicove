@@ -2609,7 +2609,8 @@
       "name_color": "Color del nombre",
       "card_back": "Tarjetas",
       "sound": "Sonidos",
-      "boost": "Potenciadores"
+      "boost": "Potenciadores",
+      "dice": "Dados"
     },
     "rarity": {
       "common": "Común",
@@ -2712,7 +2713,12 @@
       "sound_chime": "Campanillas",
       "sound_harp": "Arpa",
       "sound_kalimba": "Kalimba",
-      "sound_bubble": "Burbujas"
+      "sound_bubble": "Burbujas",
+      "dice_wood": "Dados de madera",
+      "dice_marble": "Dados de mármol",
+      "dice_obsidian": "Dados de obsidiana",
+      "dice_neon": "Dados de neón",
+      "dice_gold": "Dados de oro"
     },
     "describe": {
       "avatar": "Un avatar animado en lugar de una letra en tu perfil, menús y clasificaciones.",
@@ -2723,7 +2729,8 @@
       "name_color": "El color de tu nombre en tu perfil y en los menús.",
       "card_back": "Un dibujo en la tarjeta de la lección.",
       "sound": "Otro conjunto de sonidos para respuestas, Monedas y niveles nuevos. Toca para escuchar.",
-      "boost": "Congelar racha guarda tu racha solo si te saltas un día. La XP doble la activas tú: 15 minutos con el doble de XP."
+      "boost": "Congelar racha guarda tu racha solo si te saltas un día. La XP doble la activas tú: 15 minutos con el doble de XP.",
+      "dice": "Dados para Pueblito y el backgammon: son los que se tiran en cada partida con dados."
     },
     "inStock_one": "Disponibles: {{count}}",
     "inStock_other": "Disponibles: {{count}}",
@@ -2761,7 +2768,8 @@
     "kicker": "La tienda de Lexicove",
     "seeAll": "Ver todo",
     "featured": "Destacado del día",
-    "try": "Probar"
+    "try": "Probar",
+    "throwDice": "Tirar"
   },
   "quests": {
     "title": "Misiones",

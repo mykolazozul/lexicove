@@ -2599,7 +2599,8 @@
       "name_color": "Name colour",
       "card_back": "Cards",
       "sound": "Sounds",
-      "boost": "Boosts"
+      "boost": "Boosts",
+      "dice": "Dice"
     },
     "rarity": {
       "common": "Common",
@@ -2702,7 +2703,12 @@
       "sound_chime": "Chimes",
       "sound_harp": "Harp",
       "sound_kalimba": "Kalimba",
-      "sound_bubble": "Bubbles"
+      "sound_bubble": "Bubbles",
+      "dice_wood": "Wooden dice",
+      "dice_marble": "Marble dice",
+      "dice_obsidian": "Obsidian dice",
+      "dice_neon": "Neon dice",
+      "dice_gold": "Golden dice"
     },
     "describe": {
       "avatar": "An animated avatar instead of a letter in your profile, menus and leaderboards.",
@@ -2713,7 +2719,8 @@
       "name_color": "The colour of your name in your profile and menus.",
       "card_back": "A pattern on the lesson card.",
       "sound": "A different set of sounds for answers, Coins and new levels. Tap to listen.",
-      "boost": "A streak freeze saves your streak by itself if you miss a day. Double XP is yours to start: 15 minutes of twice the XP."
+      "boost": "A streak freeze saves your streak by itself if you miss a day. Double XP is yours to start: 15 minutes of twice the XP.",
+      "dice": "Dice for Town and backgammon: these are the ones thrown in every game with dice."
     },
     "inStock_one": "In stock: {{count}}",
     "inStock_other": "In stock: {{count}}",
@@ -2751,7 +2758,8 @@
     "kicker": "The Lexicove store",
     "seeAll": "See all",
     "featured": "Today's pick",
-    "try": "Try on"
+    "try": "Try on",
+    "throwDice": "Throw"
   },
   "quests": {
     "title": "Quests",

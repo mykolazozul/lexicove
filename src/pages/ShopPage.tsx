@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { DicePreview, type DiceSkin } from '../components/board/Dice3D'
 import { useNavigate } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { Check, ChevronRight, Coins, Eye, HelpCircle, Lock, Sparkles } from '../components/icons'
@@ -30,7 +31,7 @@ function useOfferPrice(item: ShopItem | null): { price: number; was?: number; pc
 }
 
 // Avatars left the shop (supabase/migrations/20261128100000_shop_refresh.sql).
-const KINDS: ItemKind[] = ['frame', 'banner', 'theme', 'title', 'name_color', 'card_back', 'sound', 'boost']
+const KINDS: ItemKind[] = ['frame', 'banner', 'theme', 'title', 'name_color', 'card_back', 'dice', 'sound', 'boost']
 type Filter = 'all' | 'owned' | ItemKind
 const RARITY_ORDER = ['common', 'rare', 'epic', 'legendary']
 
@@ -40,6 +41,7 @@ const SLOT_OF: Partial<Record<ItemKind, keyof Equipped>> = {
   banner: 'banner',
   title: 'title',
   card_back: 'cardBack',
+  dice: 'dice',
   sound: 'sound',
   name_color: 'nameColor',
 }
@@ -489,6 +491,8 @@ function TryOn({
     >
       {item && (
         <div className="flex flex-col gap-4">
+          {/* Dice show on a table, not on the profile card. */}
+          {item.kind !== 'dice' && (
           <div data-theme={item.kind === 'theme' ? item.data.theme : undefined} className="overflow-hidden rounded-card bg-bg">
             <div className="glass overflow-hidden rounded-card">
               <Banner banner={look.banner} className="h-32 sm:h-36" />
@@ -518,6 +522,8 @@ function TryOn({
               )}
             </div>
           </div>
+          )}
+          {item.kind === 'dice' && <DicePreview skin={(item.data.style as DiceSkin) ?? 'ivory'} rollable label={t('shop.throwDice')} />}
           {(item.kind === 'sound' || item.kind === 'boost') && (
             <div className="grid place-items-center py-2">
               <ItemPreview item={item} name={viewer.name} url={viewer.avatarUrl} equipped={equipped} />
@@ -541,7 +547,7 @@ function TryOn({
               </div>
             </div>
           )}
-          {slot && slot !== 'cardBack' && slot !== 'sound' && (
+          {slot && slot !== 'cardBack' && slot !== 'sound' && slot !== 'dice' && (
             <button type="button" className="btn btn-secondary self-start" onClick={() => navigate(`/profile?preview=${item.id}`)}>
               <Eye className="size-4" />
               {t('shop.previewOnProfile')}

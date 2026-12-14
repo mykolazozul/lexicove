@@ -7,6 +7,7 @@ import { AuctionPanel, Holdings, OfferPanel, RivalDeeds, TradeComposer } from '.
 import { Drift, LOOKS, Skyline } from './TownThemes'
 import { townSound, useBoardLook } from '../../lib/board/look'
 import { cx } from '../../lib/cx'
+import { DICE_MS, Die3D, useDiceSkin } from './Dice3D'
 import {
   CARDS,
   CELLS,
@@ -36,9 +37,8 @@ import {
 
 /** Each player's colour: their pawn, their flags on the plots they own. */
 export const TOWN_COLORS = ['#ef4444', '#3b82f6', '#22c55e', '#f59e0b'] as const
-/** A pawn's step, and how long the dice roll before it sets off. */
+/** A pawn's step (the dice roll for DICE_MS before it sets off). */
 export const STEP_MS = 290
-export const DICE_MS = 1150
 
 /** Where a square sits on the 8×8 board: Start at the bottom right, round to the left and up. */
 function spot(i: number): { r: number; c: number; side: 'b' | 'l' | 't' | 'r' | 'corner' } {
@@ -256,88 +256,6 @@ function Buildings({ level, color }: { level: number; color: string }) {
   )
 }
 
-const DIE_PIPS: Record<number, Array<[number, number]>> = {
-  1: [[50, 50]],
-  2: [[28, 28], [72, 72]],
-  3: [[26, 26], [50, 50], [74, 74]],
-  4: [[28, 28], [72, 28], [28, 72], [72, 72]],
-  5: [[26, 26], [74, 26], [50, 50], [26, 74], [74, 74]],
-  6: [[28, 24], [72, 24], [28, 50], [72, 50], [28, 76], [72, 76]],
-}
-
-/** Where each face sits on the cube, and how the cube turns to show it on top (rotateX, rotateY). */
-const DIE_FACES: Record<number, { place: string; show: [number, number] }> = {
-  1: { place: 'rotateY(0deg)', show: [0, 0] },
-  6: { place: 'rotateY(180deg)', show: [0, 180] },
-  2: { place: 'rotateY(90deg)', show: [0, -90] },
-  5: { place: 'rotateY(-90deg)', show: [0, 90] },
-  3: { place: 'rotateX(90deg)', show: [-90, 0] },
-  4: { place: 'rotateX(-90deg)', show: [90, 0] },
-}
-
-/** One face of the die: ivory with a soft shine, its pips sunk in (the one in red). */
-function DieFace({ n, place, shade }: { n: number; place: string; shade: number }) {
-  return (
-    <div className="absolute inset-0 overflow-hidden rounded-[22%] border border-[#d6d0ea]" style={{ transform: `${place} translateZ(50cqw)`, background: `linear-gradient(140deg, #ffffff, #ece8f8 70%, #dcd6ef)`, boxShadow: `inset 0 0 0 1px #fff, inset 0 -6px 10px rgb(0 0 0 / ${0.08 + shade})`, backfaceVisibility: 'hidden' }}>
-      <svg viewBox="0 0 100 100" className="size-full" aria-hidden="true">
-        {DIE_PIPS[n]!.map(([x, y], i) => (
-          <g key={i}>
-            <circle cx={x} cy={y + 1.2} r="9" fill="#fff" opacity="0.8" />
-            <circle cx={x} cy={y} r="8.5" fill={n === 1 ? '#d8453a' : '#2a2540'} />
-            <circle cx={x - 2.5} cy={y - 2.8} r="2.4" fill="#fff" opacity="0.35" />
-          </g>
-        ))}
-      </svg>
-      <div className="absolute inset-0" style={{ background: `rgb(20 10 40 / ${shade})` }} />
-    </div>
-  )
-}
-
-/**
- * A die, a real cube: thrown in from the side, it tumbles through the air, bounces twice and
- * settles showing `value` on top, its shadow growing and shrinking under it. At rest it sits a
- * little turned, so two of its sides show.
- */
-function Die({ value, rolling, delay = 0 }: { value: number; rolling: boolean; delay?: number }) {
-  const reduce = useReducedMotion()
-  const [rx, ry] = DIE_FACES[value]!.show
-  // Rest a little turned, so the cube reads as a cube.
-  const tilt = { x: rx - 14, y: ry + 18 }
-  // Spins on the way: whole turns, so it ends on the right face (from a random start).
-  const spin = useMemo(() => ({ x: 360 * (2 + Math.floor(Math.random() * 2)), y: 360 * (1 + Math.floor(Math.random() * 2)), side: Math.random() < 0.5 ? -1 : 1 }), [])
-  const throwing = rolling && !reduce
-  const T = DICE_MS / 1000 - 0.1
-  return (
-    <div className="relative size-11 [perspective:420px] [container-type:size] sm:size-14 land:size-10" role="img" aria-label={String(value)}>
-      {/* The shadow on the table: small while the die is high, full as it lands. */}
-      <motion.span
-        className="absolute -bottom-[14%] left-1/2 h-[18%] w-[86%] -translate-x-1/2 rounded-[50%] bg-black/40 blur-[3px]"
-        initial={throwing ? { scale: 0.3, opacity: 0, x: `${spin.side * 90}%` } : false}
-        animate={{ scale: throwing ? [0.3, 0.45, 1, 0.7, 1, 0.9, 1] : 1, opacity: throwing ? [0, 0.4, 0.9, 0.6, 0.9, 0.8, 0.9] : 0.9, x: '0%' }}
-        transition={{ duration: T, delay, times: [0, 0.2, 0.42, 0.56, 0.72, 0.86, 1], ease: 'easeOut', x: { duration: T * 0.42, delay, ease: 'easeOut' } }}
-      />
-      {/* The flight: in from the side on an arc, then two bounces. */}
-      <motion.div
-        className="absolute inset-0"
-        initial={throwing ? { x: `${spin.side * 170}%`, y: '-90%' } : false}
-        animate={throwing ? { x: [`${spin.side * 170}%`, `${spin.side * 60}%`, '0%', '0%', '0%', '0%', '0%'], y: ['-90%', '-140%', '0%', '-38%', '0%', '-10%', '0%'] } : { x: '0%', y: '0%' }}
-        transition={{ duration: T, delay, times: [0, 0.2, 0.42, 0.56, 0.72, 0.86, 1], ease: 'easeOut' }}
-      >
-        <motion.div
-          className="absolute inset-0 [transform-style:preserve-3d]"
-          initial={throwing ? { rotateX: tilt.x - spin.x, rotateY: tilt.y - spin.y, rotateZ: spin.side * -90 } : false}
-          animate={{ rotateX: tilt.x, rotateY: tilt.y, rotateZ: 0 }}
-          transition={{ duration: throwing ? T * 0.9 : 0, delay, ease: [0.16, 0.9, 0.3, 1] }}
-        >
-          {[1, 2, 3, 4, 5, 6].map((n) => (
-            <DieFace key={n} n={n} place={DIE_FACES[n]!.place} shade={n === value ? 0 : n === 6 || n === 4 ? 0.22 : 0.1} />
-          ))}
-        </motion.div>
-      </motion.div>
-    </div>
-  )
-}
-
 /** A player's pawn: a glossy piece in their colour. */
 function Pawn({ color, active }: { color: string; active: boolean }) {
   return (
@@ -380,6 +298,7 @@ export function TownView({ state: saved, names, avatars, mine, canMove, onMove, 
   const state = useMemo(() => townCompat(saved), [saved])
   const { t } = useTranslation()
   const reduce = useReducedMotion()
+  const diceSkin = useDiceSkin()
   const [detail, setDetail] = useState<number | null>(null)
   const [building, setBuilding] = useState(false)
   const [trading, setTrading] = useState(false)
@@ -631,8 +550,8 @@ export function TownView({ state: saved, names, avatars, mine, canMove, onMove, 
               </div>
 
               <div className="flex gap-3">
-                <Die value={state.dice?.[0] ?? rolled?.dice[0] ?? 5} rolling={Boolean(rolled)} key={`a${state.moves}`} />
-                <Die value={state.dice?.[1] ?? rolled?.dice[1] ?? 3} rolling={Boolean(rolled)} delay={0.08} key={`b${state.moves}`} />
+                <Die3D skin={diceSkin} className="size-11 sm:size-14 land:size-10" value={state.dice?.[0] ?? rolled?.dice[0] ?? 5} rolling={Boolean(rolled)} key={`a${state.moves}`} />
+                <Die3D skin={diceSkin} className="size-11 sm:size-14 land:size-10" value={state.dice?.[1] ?? rolled?.dice[1] ?? 3} rolling={Boolean(rolled)} delay={0.08} key={`b${state.moves}`} />
               </div>
 
               <div className="flex min-h-[2.6rem] w-full max-w-[22rem] flex-col items-center justify-center gap-0.5 sm:min-h-[3.4rem] land:min-h-[2.2rem]">
