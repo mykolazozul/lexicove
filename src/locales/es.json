@@ -4758,8 +4758,8 @@
       "noRivalHoldings": "Aún no ha comprado nada.",
       "offersYou": "{{from}} te propone un trato",
       "offersMe": "Propones un trato a {{to}}",
-      "rolled": "Salió {{a}} + {{b}} = {{sum}}",
-      "rolledDouble": "Dobles {{a}} + {{b}} = {{sum}}: tira otra vez"
+      "rolled": "Avanza {{sum}}",
+      "rolledDouble": "Dobles · avanza {{sum}} · tira otra vez"
     },
     "elsewhere": "La partida continuó en otro dispositivo.",
     "cham": {

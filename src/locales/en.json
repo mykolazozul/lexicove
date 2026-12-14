@@ -4734,8 +4734,8 @@
       "noRivalHoldings": "Hasn’t bought anything yet.",
       "offersYou": "{{from}} offers you a deal",
       "offersMe": "You offer {{to}} a deal",
-      "rolled": "Rolled {{a}} + {{b}} = {{sum}}",
-      "rolledDouble": "Double {{a}} + {{b}} = {{sum}}: roll again"
+      "rolled": "Move {{sum}}",
+      "rolledDouble": "Double · move {{sum}} · roll again"
     },
     "elsewhere": "The game went on on another device.",
     "cham": {
