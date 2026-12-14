@@ -71,6 +71,24 @@ function TookBadge({ count, className = '-top-3' }: { count: number; className?:
   )
 }
 
+/** A light "⊘ Skip" over whoever loses their turn to a card, rising and fading. */
+function SkipBadge({ label, className = '-top-3' }: { label: string; className?: string }) {
+  return (
+    <motion.span
+      className={cx('pointer-events-none absolute left-1/2 z-10 inline-flex -translate-x-1/2 items-center gap-1 rounded-full border border-white/70 bg-[#f5b301] px-2 py-0.5 text-[0.7rem] font-black whitespace-nowrap text-[#2a2540] shadow-[0_4px_12px_rgb(0_0_0/0.35)] sm:text-xs', className)}
+      initial={{ opacity: 0, scale: 0.5 }}
+      animate={{ opacity: [0, 1, 1, 0], scale: [0.5, 1.1, 1, 0.95], y: [6, 0, -4, -14] }}
+      transition={{ duration: 2.4, delay: 0.25, times: [0, 0.15, 0.8, 1] }}
+    >
+      <svg viewBox="0 0 20 20" className="size-3.5" aria-hidden="true">
+        <circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" strokeWidth="2.6" />
+        <path d="M5.2 14.8 L14.8 5.2" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
+      </svg>
+      {label}
+    </motion.span>
+  )
+}
+
 const sortHand = (hand: number[]) => [...hand].sort((a, b) => ORDER[cardOf(a).color]! - ORDER[cardOf(b).color]! || cardOf(a).sign.localeCompare(cardOf(b).sign))
 
 /**
@@ -130,6 +148,8 @@ export function ChameleonView({ state, seat, names, avatars, mine, canMove, onMo
   }
   const lines = state.events.map(line).filter((x): x is string => Boolean(x))
   // Who had to take cards just now (a take card, or caught without "Last card!"), and how many.
+  // Who loses their turn to a card just now.
+  const skipped = new Set(state.events.flatMap((e) => (e.kind === 'skip' ? [e.player] : [])))
   const took = new Map<number, number>()
   for (const e of state.events) if (e.kind === 'take' || e.kind === 'caught') took.set(e.player, (took.get(e.player) ?? 0) + (e.kind === 'take' ? e.count : 2))
   // This move put down a chameleon: the colour was just chosen.
@@ -166,7 +186,7 @@ export function ChameleonView({ state, seat, names, avatars, mine, canMove, onMo
 
           {/* The others' hands. */}
           {others.map((p, k) => (
-            <Opponent key={p} place={where[k]!} name={names[p] ?? ''} avatar={avatars[p]} count={state.hands[p]!.length} active={state.turn === p && state.winner === null} unsafe={state.unsafe === p} called={state.called[p]!} took={reduce ? 0 : took.get(p) ?? 0} tookKey={state.moves} />
+            <Opponent key={p} place={where[k]!} name={names[p] ?? ''} avatar={avatars[p]} count={state.hands[p]!.length} active={state.turn === p && state.winner === null} unsafe={state.unsafe === p} called={state.called[p]!} took={reduce ? 0 : took.get(p) ?? 0} tookKey={state.moves} skipped={!reduce && skipped.has(p)} />
           ))}
 
           {/* Direction of play: arrows going round. */}
@@ -181,7 +201,7 @@ export function ChameleonView({ state, seat, names, avatars, mine, canMove, onMo
 
           {/* The deck and the pile. */}
           {/* Low on the table and not too big, so it never comes near the others' hands and names. */}
-          <div className="absolute top-[63%] left-1/2 flex w-[38%] -translate-x-1/2 -translate-y-1/2 items-center gap-[6%] sm:w-[34%] land:top-[62%] land:w-[30%]">
+          <div className="absolute top-[66%] left-1/2 flex w-[38%] -translate-x-1/2 -translate-y-1/2 items-center gap-[6%] sm:w-[34%] land:top-[62%] land:w-[30%]">
             <button
               type="button"
               disabled={!canMove || state.drew}
@@ -290,6 +310,7 @@ export function ChameleonView({ state, seat, names, avatars, mine, canMove, onMo
         {/* My hand. */}
         <div className="relative mx-auto flex min-h-[clamp(6.5rem,22vw,9rem)] w-full max-w-[56rem] justify-center px-2 pb-2 land:col-start-2 land:row-start-1 land:min-h-0 land:self-end land:px-0">
           {!reduce && (took.get(seat) ?? 0) > 0 && <TookBadge key={state.moves} count={took.get(seat)!} />}
+          {!reduce && skipped.has(seat) && <SkipBadge key={`s${state.moves}`} label={t('tabletop.cham.signs.skip')} className={(took.get(seat) ?? 0) > 0 ? 'top-6' : '-top-3'} />}
           <div className="flex items-end [--cw:clamp(3.6rem,14vw,5.6rem)] land:[--cw:3.5rem]">
             <AnimatePresence initial={false}>
               {hand.map((id, i) => {
@@ -369,17 +390,29 @@ export function ChameleonView({ state, seat, names, avatars, mine, canMove, onMo
 }
 
 /** Another player: their cards face down in a fan, their name, and how many they hold. */
-function Opponent({ place, name, avatar, count, active, unsafe, called, took, tookKey }: { place: 'top' | 'left' | 'right'; name: string; avatar: ReactNode; count: number; active: boolean; unsafe: boolean; called: boolean; took: number; tookKey: number }) {
+function Opponent({ place, name, avatar, count, active, unsafe, called, took, tookKey, skipped }: { place: 'top' | 'left' | 'right'; name: string; avatar: ReactNode; count: number; active: boolean; unsafe: boolean; called: boolean; took: number; tookKey: number; skipped: boolean }) {
   const { t } = useTranslation()
   const shown = Math.min(count, 12)
   // A gentle fan (at most 24° each way): the end cards dip less, so they stay clear of the name.
   const step = shown > 1 ? Math.min(8, 48 / (shown - 1)) : 0
-  // The side hands sit in from the edge, so their fans stay on the cloth.
-  const pos = place === 'top' ? 'top-[6%] left-1/2 -translate-x-1/2' : place === 'left' ? 'top-[34%] left-[4%] -translate-y-1/2' : 'top-[34%] right-[4%] -translate-y-1/2'
+  // The side players sit at the table's sides, against the rail: the name along the rail, the
+  // hand turned to face the middle.
+  const pos = place === 'top' ? 'top-[6%] left-1/2 -translate-x-1/2' : place === 'left' ? 'top-[42%] left-[1.5%] -translate-y-1/2' : 'top-[42%] right-[1.5%] -translate-y-1/2'
+  const side = place !== 'top'
   return (
-    <div className={cx('absolute z-[1] flex flex-col items-center gap-1.5', pos)}>
-      {took > 0 && <TookBadge key={tookKey} count={took} className="top-[18%]" />}
-      <motion.div className={cx('relative', place === 'top' ? 'h-[clamp(2.6rem,9vw,4.4rem)] w-[clamp(5rem,18vw,8.5rem)]' : 'h-[clamp(2.2rem,7vw,3.6rem)] w-[clamp(4rem,13vw,6.5rem)]')} animate={active ? { y: [0, -3, 0] } : { y: 0 }} transition={{ duration: 1.4, repeat: active ? Infinity : 0 }}>
+    <div className={cx('absolute z-[1] flex items-center gap-1.5', side ? 'flex-row' : 'flex-col', pos)}>
+      {/* Badges over the hand: at the sides kept on the table's side of the player, never past the rail. */}
+      {took > 0 && <TookBadge key={tookKey} count={took} className={cx('top-[12%]', place === 'left' && 'left-0! translate-x-0!', place === 'right' && 'right-0 left-auto! translate-x-0!')} />}
+      {skipped && <SkipBadge key={`s${tookKey}`} label={t('tabletop.cham.signs.skip')} className={cx(took > 0 ? 'top-[48%]' : 'top-[22%]', place === 'left' && 'left-0! translate-x-0!', place === 'right' && 'right-0 left-auto! translate-x-0!')} />}
+      {/* A side hand: its box takes the turned fan's size, and the fan inside is turned a quarter, the
+          cards' tops toward the middle of the table. */}
+      <div className={cx('relative', side && 'h-[clamp(4rem,13vw,6.5rem)] w-[clamp(2.2rem,7vw,3.6rem)]')}>
+      <motion.div
+        className={cx(side ? 'absolute top-1/2 left-1/2 h-[clamp(2.2rem,7vw,3.6rem)] w-[clamp(4rem,13vw,6.5rem)] -translate-1/2' : 'relative h-[clamp(2.6rem,9vw,4.4rem)] w-[clamp(5rem,18vw,8.5rem)]')}
+        style={{ rotate: place === 'left' ? 90 : place === 'right' ? -90 : 0 }}
+        animate={{ y: active ? [0, -3, 0] : 0, opacity: skipped ? [1, 0.45, 0.45, 1] : 1 }}
+        transition={{ y: { duration: 1.4, repeat: active ? Infinity : 0 }, opacity: { duration: 2.2, delay: 0.2, times: [0, 0.2, 0.75, 1] } }}
+      >
         <AnimatePresence initial={false}>
           {Array.from({ length: shown }, (_, k) => (
             <motion.span
@@ -396,14 +429,25 @@ function Opponent({ place, name, avatar, count, active, unsafe, called, took, to
           ))}
         </AnimatePresence>
       </motion.div>
-      <span className={cx('inline-flex max-w-[9.5rem] items-center gap-1.5 rounded-full py-0.5 pr-2.5 pl-0.5 text-xs font-semibold backdrop-blur', active ? 'bg-white text-[#1b5e3c]' : 'bg-black/40 text-white')}>
-        {avatar && <span className="grid shrink-0 place-items-center [&>*]:size-5! [&_img]:size-5! [&_svg]:size-5!">{avatar}</span>}
+      </div>
+      {/* The name: along the rail at the sides, read from outside the table (down on the left, up on
+          the right). */}
+      <span
+        className={cx(
+          'inline-flex items-center gap-1.5 rounded-full text-xs font-semibold backdrop-blur',
+          side ? 'max-h-[9.5rem] px-0.5 py-1.5 [writing-mode:vertical-rl]' : 'max-w-[9.5rem] py-0.5 pr-2.5 pl-0.5',
+          place === 'left' && 'order-first',
+          place === 'right' && 'rotate-180',
+          active ? 'bg-white text-[#1b5e3c]' : 'bg-black/40 text-white',
+        )}
+      >
+        {avatar && <span className={cx('grid shrink-0 place-items-center [&>*]:size-5! [&_img]:size-5! [&_svg]:size-5!', place === 'right' && 'rotate-180')}>{avatar}</span>}
         {/* With the face showing who it is, "(bot)" isn't needed: the tag stays short. */}
         <span className="truncate">{avatar ? name.replace(/\s*\(.*\)\s*$/, '') : name}</span>
         <span className="tabular-nums opacity-80">{count}</span>
       </span>
       {(unsafe || called) && count === 1 && (
-        <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} className={cx('rounded-full px-2 py-0.5 text-[0.65rem] font-black', called ? 'bg-[#f5b301] text-[#2a2540]' : 'bg-[#ef4444] text-white')}>
+        <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} className={cx('rounded-full px-2 py-0.5 text-[0.65rem] font-black whitespace-nowrap', side && 'absolute -bottom-6 left-1/2 -translate-x-1/2', called ? 'bg-[#f5b301] text-[#2a2540]' : 'bg-[#ef4444] text-white')}>
           {called ? t('tabletop.cham.lastCard') : t('tabletop.cham.forgot')}
         </motion.span>
       )}
