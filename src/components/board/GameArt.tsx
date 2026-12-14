@@ -82,28 +82,7 @@ export function GameArt({ game, size = 'md' }: { game: BoardGame; size?: 'md' | 
           <span className="absolute top-[12%] right-[16%] w-[42%] rotate-12"><ChamCard id={100} className="w-full" /></span>
         </span>
       )}
-      {game === 'town' && (
-        <svg viewBox="0 0 100 100" className="size-full">
-          <circle cx="72" cy="30" r="12" fill="#fff3c4" />
-          <path d="M0 70 Q25 58 50 66 T100 62 V100 H0Z" fill="#5cbf6a" />
-          <rect x="14" y="44" width="18" height="30" rx="2" fill="#fef3e2" />
-          <path d="M11 46 L23 34 L35 46Z" fill="#e2574c" />
-          <rect x="38" y="30" width="22" height="44" rx="2" fill="#ffffff" />
-          <path d="M36 32 L49 20 L62 32Z" fill="#4fb3d9" />
-          <rect x="66" y="48" width="20" height="26" rx="2" fill="#fef3e2" />
-          <path d="M63 50 L76 40 L89 50Z" fill="#8b7cf6" />
-          {[[18, 52], [24, 52], [42, 38], [52, 38], [42, 50], [52, 50], [70, 56], [78, 56]].map(([x, y], i) => (
-            <rect key={i} x={x} y={y} width="5" height="6" rx="1" fill="#ffc94d" />
-          ))}
-          <rect x="45" y="62" width="8" height="12" rx="1" fill="#c98a5a" />
-          <g transform="translate(70 78) rotate(-12)">
-            <rect x="-9" y="-9" width="18" height="18" rx="4" fill="#fff" stroke="#d9d4f3" strokeWidth="1.5" />
-            <circle cx="-4" cy="-4" r="2" fill="#7b5cd6" />
-            <circle cx="4" cy="4" r="2" fill="#7b5cd6" />
-            <circle cx="0" cy="0" r="2" fill="#7b5cd6" />
-          </g>
-        </svg>
-      )}
+      {game === 'town' && <TownLogo />}
       {game === 'dominoes' && (
         <span className="flex -rotate-12 gap-0.5">
           <DominoTile a={6} b={6} vertical skin="ivory" size={size === 'lg' ? 18 : 13} />
@@ -111,5 +90,112 @@ export function GameArt({ game, size = 'md' }: { game: BoardGame; size?: 'md' | 
         </span>
       )}
     </span>
+  )
+}
+
+/**
+ * Town's picture: a little town on green hills in the evening sun - three houses with a lit and a
+ * shaded wall, warm windows, roofs in the quarters' colours, a tree and a winding road - and in
+ * front, a gold coin and a die.
+ */
+function TownLogo() {
+  // One house drawn with two walls (front lit, side in shade) and a roof over both.
+  const house = (x: number, base: number, w: number, h: number, depth: number, roof: string, roofDark: string, wins: Array<[number, number]>) => (
+    <g>
+      {/* Side wall in shade, going back to the right. */}
+      <path d={`M${x + w} ${base} L${x + w + depth} ${base - depth * 0.55} L${x + w + depth} ${base - h - depth * 0.55} L${x + w} ${base - h} Z`} fill="#d9cdb8" />
+      {/* Front wall. */}
+      <rect x={x} y={base - h} width={w} height={h} fill="url(#town-wall)" />
+      {/* Roof: front slope and side slope. */}
+      <path d={`M${x - 2} ${base - h} L${x + w / 2} ${base - h - w * 0.5} L${x + w + 2} ${base - h} Z`} fill={roof} />
+      <path d={`M${x + w / 2} ${base - h - w * 0.5} L${x + w / 2 + depth} ${base - h - w * 0.5 - depth * 0.55} L${x + w + depth + 2} ${base - h - depth * 0.55} L${x + w + 2} ${base - h} Z`} fill={roofDark} />
+      {wins.map(([wx, wy], i) => (
+        <g key={i}>
+          <rect x={x + wx} y={base - h + wy} width="4.6" height="5.4" rx="0.8" fill="url(#town-window)" />
+          <rect x={x + wx} y={base - h + wy} width="4.6" height="5.4" rx="0.8" fill="none" stroke="#8a6a3a" strokeOpacity="0.5" strokeWidth="0.6" />
+        </g>
+      ))}
+    </g>
+  )
+  return (
+    <svg viewBox="0 0 100 100" className="size-full">
+      <defs>
+        <linearGradient id="town-sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#ffb983" />
+          <stop offset="0.55" stopColor="#ffd9a3" />
+          <stop offset="1" stopColor="#fff1d0" />
+        </linearGradient>
+        <radialGradient id="town-sun" cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" stopColor="#fffbe8" />
+          <stop offset="0.45" stopColor="#ffe08a" />
+          <stop offset="1" stopColor="#ffe08a" stopOpacity="0" />
+        </radialGradient>
+        <linearGradient id="town-hill-back" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#8fd18a" />
+          <stop offset="1" stopColor="#5daa63" />
+        </linearGradient>
+        <linearGradient id="town-hill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#6cc46f" />
+          <stop offset="1" stopColor="#2f8a4c" />
+        </linearGradient>
+        <linearGradient id="town-wall" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#fffaf0" />
+          <stop offset="1" stopColor="#f1e4cc" />
+        </linearGradient>
+        <linearGradient id="town-window" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#fff3b0" />
+          <stop offset="1" stopColor="#ffb84d" />
+        </linearGradient>
+        <radialGradient id="town-coin" cx="0.35" cy="0.3" r="0.8">
+          <stop offset="0" stopColor="#fff6c2" />
+          <stop offset="0.5" stopColor="#f6c343" />
+          <stop offset="1" stopColor="#c98a1b" />
+        </radialGradient>
+      </defs>
+      <rect width="100" height="100" fill="url(#town-sky)" />
+      <circle cx="74" cy="26" r="20" fill="url(#town-sun)" />
+      <circle cx="74" cy="26" r="8" fill="#fffbe8" />
+      {/* A few birds. */}
+      <path d="M18 20 q3 -3 6 0 q3 -3 6 0 M32 14 q2 -2 4 0 q2 -2 4 0" fill="none" stroke="#a0603a" strokeOpacity="0.55" strokeWidth="1.1" strokeLinecap="round" />
+      <path d="M0 64 Q22 50 46 58 T100 52 V100 H0Z" fill="url(#town-hill-back)" />
+      {house(9, 70, 17, 18, 6, '#e2574c', '#b53b32', [[3, 4], [9.5, 4], [3, 11]])}
+      {house(36, 72, 20, 30, 7, '#4fa3d9', '#2f7bb0', [[3.5, 5], [11.5, 5], [3.5, 13], [11.5, 13], [3.5, 21]])}
+      {house(67, 70, 15, 14, 5, '#8b7cf6', '#6655d6', [[2.5, 4], [8, 4]])}
+      {/* The big house's door. */}
+      <rect x="47.5" y="63" width="6" height="9" rx="3" fill="#a5683e" />
+      {/* A tree by the big house. */}
+      <rect x="30.4" y="62" width="1.8" height="8" fill="#7a4b22" />
+      <circle cx="31.3" cy="59" r="5" fill="#3f9e4f" />
+      <circle cx="29.5" cy="57.5" r="2.2" fill="#7ed07a" opacity="0.7" />
+      <path d="M0 76 Q28 66 52 73 T100 70 V100 H0Z" fill="url(#town-hill)" />
+      {/* The road winding down. */}
+      <path d="M50 74 C46 82 58 86 52 100" fill="none" stroke="#f3e3bf" strokeWidth="7" strokeLinecap="round" />
+      <path d="M50 74 C46 82 58 86 52 100" fill="none" stroke="#d9c49a" strokeWidth="1" strokeDasharray="2.5 3" />
+      {/* A gold coin, standing a little turned. */}
+      <g transform="translate(22 85)">
+        <ellipse cx="0.8" cy="8.5" rx="9" ry="2.2" fill="#000" opacity="0.2" />
+        <ellipse cx="0" cy="0" rx="9" ry="9.5" fill="#b37a17" />
+        <ellipse cx="-1.4" cy="0" rx="8.4" ry="9.2" fill="url(#town-coin)" />
+        <ellipse cx="-1.4" cy="0" rx="5.6" ry="6.4" fill="none" stroke="#b37a17" strokeOpacity="0.6" strokeWidth="1" />
+        {/* An embossed star. */}
+        <path d="M-1.40 -4.20 L-0.28 -1.34 L2.78 -1.16 L0.41 0.79 L1.19 3.76 L-1.40 2.10 L-3.99 3.76 L-3.21 0.79 L-5.58 -1.16 L-2.52 -1.34 Z" fill="#e0a52c" stroke="#9a6510" strokeWidth="0.7" strokeLinejoin="round" />
+        <path d="M-6 -6 l1.6 0.8 l0.8 1.6 l0.8 -1.6 l1.6 -0.8 l-1.6 -0.8 l-0.8 -1.6 l-0.8 1.6 z" fill="#fff" transform="translate(-1 -1)" />
+      </g>
+      {/* A die, a cube with its top and side showing. */}
+      <g transform="translate(78 84)">
+        <ellipse cx="1" cy="9" rx="10" ry="2.4" fill="#000" opacity="0.22" />
+        <path d="M-8 -4 L0 -8 L8 -4 L0 0 Z" fill="#ffffff" />
+        <path d="M-8 -4 L0 0 L0 9 L-8 5 Z" fill="#ece8f8" />
+        <path d="M0 0 L8 -4 L8 5 L0 9 Z" fill="#d6d0ea" />
+        <path d="M-8 -4 L0 -8 L8 -4 L8 5 L0 9 L-8 5 Z" fill="none" stroke="#b9b2d6" strokeWidth="0.6" strokeLinejoin="round" />
+        <ellipse cx="0" cy="-4" rx="1.3" ry="0.8" fill="#d8453a" />
+        <circle cx="-5.6" cy="0.4" r="0.9" fill="#2a2540" />
+        <circle cx="-2.4" cy="3.6" r="0.9" fill="#2a2540" />
+        <circle cx="2.4" cy="0.6" r="0.9" fill="#2a2540" />
+        <circle cx="5.6" cy="-1.2" r="0.9" fill="#2a2540" />
+        <circle cx="2.4" cy="4.6" r="0.9" fill="#2a2540" />
+        <circle cx="5.6" cy="2.8" r="0.9" fill="#2a2540" />
+      </g>
+    </svg>
   )
 }

@@ -4822,6 +4822,20 @@
       "win_other": "+{{count}} monedas por la victoria",
       "limit": "Monedas por victorias: hoy ya están",
       "soon": "Monedas con la próxima victoria"
+    },
+    "endSave": {
+      "button": "Terminar partida",
+      "title": "¿Terminar {{name}}?",
+      "text": "La partida guardada contra los bots se borrará en todos tus dispositivos: no se podrá continuar.",
+      "confirm": "Terminar"
+    },
+    "endMatch": {
+      "button": "Terminar partida",
+      "title": "¿Rendirte en {{name}}?",
+      "text": "La partida terminará y ganarán los demás.",
+      "lobbyTitle": "¿Cancelar {{name}}?",
+      "lobbyText": "La partida aún no ha empezado: se cancelará la invitación.",
+      "lobbyConfirm": "Cancelar partida"
     }
   },
   "guestGate": {

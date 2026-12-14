@@ -64,9 +64,10 @@ export function AuctionPanel({ state, names, canMove, onMove }: { state: TownSta
           t('tabletop.town.noBids')
         )}
       </p>
-      <div className="mt-1.5 hidden flex-wrap justify-center gap-1 sm:flex">
+      {/* Who is still in, whose call it is highlighted. */}
+      <div className="mt-1 flex flex-wrap justify-center gap-1 sm:mt-1.5">
         {a.bidders.map((b) => (
-          <span key={b} className={cx('rounded-full px-2 py-0.5 text-[0.65rem] font-semibold sm:text-xs', b === me ? 'bg-[#6d4fd8] text-white' : 'bg-white/70 text-[#4b4270]')}>
+          <span key={b} className={cx('max-w-[6.5rem] truncate rounded-full px-2 py-0.5 text-[0.6rem] font-semibold sm:max-w-none sm:text-xs', b === me ? 'bg-[#6d4fd8] text-white' : 'bg-white/70 text-[#4b4270]', b === a.leader && b !== me && 'ring-1 ring-coin')}>
             {names[b]}
           </span>
         ))}

@@ -1,7 +1,8 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { ArrowRight, ChevronRight, Loader2, RotateCcw } from '../icons'
+import { ArrowRight, ChevronRight, Loader2, RotateCcw, X } from '../icons'
+import { confirmDialog } from '../Confirm'
 import { Card, Reveal } from '../ui'
 import { PersonAvatar } from '../community/People'
 import { cx } from '../../lib/cx'
@@ -12,8 +13,8 @@ import { BOARD_GAMES } from '../../lib/board/session'
 import { useViewer } from '../../lib/viewer'
 import { GameArt } from './GameArt'
 import { BotAvatar, BotFaces, botNames } from './BotAvatar'
-import { localRecent, playLocalAgain, type LocalRecent } from '../../lib/board/local'
-import { listCloud, type CloudSave } from '../../lib/board/cloud'
+import { localRecent, openGame, playLocalAgain, savedKey, setOpenGame, type LocalRecent } from '../../lib/board/local'
+import { deleteCloud, listCloud, type CloudSave } from '../../lib/board/cloud'
 
 /**
  * The board games tab of the games page: a short heading, the games themselves (the main thing),
@@ -46,6 +47,56 @@ export function BoardHub() {
     void matches.mine().then(setAll).catch(() => {})
     void listCloud().then((list) => setSaves(list.filter((x) => !x.state.session.end))).catch(() => {})
   }, [viewer.isGuest])
+
+  /** A game against bots I don't want to finish: asked first, then gone from here and every device. */
+  async function dropSave(x: CloudSave) {
+    const name = t(`tabletop.games.${x.game}.name`)
+    if (!(await confirmDialog({ title: t('tabletop.endSave.title', { name }), text: t('tabletop.endSave.text'), confirm: t('tabletop.endSave.confirm'), tone: 'danger' }))) return
+    setBusy(`save-${x.game}`)
+    try {
+      await deleteCloud(x.game)
+      localStorage.removeItem(savedKey(x.game))
+      if (openGame() === x.game) setOpenGame(null)
+      setSaves((list) => list.filter((y) => y.game !== x.game))
+    } catch {
+      toast(t('errors.generic'), 'error')
+    }
+    setBusy(null)
+  }
+
+  /** An online game: a waiting one is called off, one under way is resigned (the others win). */
+  async function dropMatch(m: MyMatch) {
+    const lobby = m.status === 'lobby'
+    const name = t(`tabletop.games.${m.game}.name`)
+    const ok = await confirmDialog(
+      lobby
+        ? { title: t('tabletop.endMatch.lobbyTitle', { name }), text: t('tabletop.endMatch.lobbyText'), confirm: t('tabletop.endMatch.lobbyConfirm'), tone: 'danger' }
+        : { title: t('tabletop.endMatch.title', { name }), text: t('tabletop.endMatch.text'), confirm: t('tabletop.resign'), tone: 'danger' },
+    )
+    if (!ok) return
+    setBusy(m.id)
+    try {
+      await matches.resign(m.id)
+      setAll((list) => list.filter((y) => y.id !== m.id))
+    } catch (error) {
+      toast(t(`tabletop.errors.${error instanceof BoardError ? error.code : 'unknown'}`, { defaultValue: t('errors.generic') }), 'error')
+    }
+    setBusy(null)
+  }
+
+  /** The little cross at the end of a row in "My games". */
+  const endButton = (label: string, onClick: () => void, id: string) => (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={busy !== null}
+      aria-label={label}
+      title={label}
+      className="grid size-8 shrink-0 place-items-center rounded-full text-subtle transition-colors hover:bg-danger/10 hover:text-danger disabled:opacity-40"
+    >
+      {busy === id ? <Loader2 className="size-4 animate-spin" /> : <X className="size-4" />}
+    </button>
+  )
 
   async function again(id: string) {
     setBusy(id)
@@ -160,8 +211,8 @@ export function BoardHub() {
                 <h3 className="text-sm font-semibold tracking-wide text-subtle uppercase">{t('tabletop.myMatches')}</h3>
                 <ul className="flex flex-col divide-y divide-line">
                   {saves.map((x) => (
-                    <li key={`save-${x.game}`} className="py-2 first:pt-0 last:pb-0">
-                      <Link to={`/board/${x.game}`} className="flex items-center gap-3 rounded-control hover:bg-surface/60">
+                    <li key={`save-${x.game}`} className="flex items-center gap-1 py-2 first:pt-0 last:pb-0">
+                      <Link to={`/board/${x.game}`} className="flex min-w-0 flex-1 items-center gap-3 rounded-control hover:bg-surface/60">
                         <span className="-m-2 shrink-0 scale-[0.72]">
                           <GameArt game={x.game} />
                         </span>
@@ -180,11 +231,12 @@ export function BoardHub() {
                         <span className="shrink-0 rounded-full bg-accent px-2 py-0.5 text-xs font-semibold text-on-accent">{t('tabletop.setup.resumeButton')}</span>
                         <ChevronRight className="size-4 shrink-0 text-subtle" />
                       </Link>
+                      {endButton(t('tabletop.endSave.button'), () => void dropSave(x), `save-${x.game}`)}
                     </li>
                   ))}
                   {mine.map((m) => (
-                    <li key={m.id} className="py-2 first:pt-0 last:pb-0">
-                      <Link to={`/board/match/${m.id}`} className="block rounded-control hover:bg-surface/60">
+                    <li key={m.id} className="flex items-center gap-1 py-2 first:pt-0 last:pb-0">
+                      <Link to={`/board/match/${m.id}`} className="block min-w-0 flex-1 rounded-control hover:bg-surface/60">
                         {row(
                           m,
                           <span className="flex shrink-0 items-center gap-1.5">
@@ -197,6 +249,7 @@ export function BoardHub() {
                           </span>,
                         )}
                       </Link>
+                      {endButton(t(m.status === 'lobby' ? 'tabletop.endMatch.lobbyConfirm' : 'tabletop.endMatch.button'), () => void dropMatch(m), m.id)}
                     </li>
                   ))}
                 </ul>

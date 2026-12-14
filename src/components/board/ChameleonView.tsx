@@ -30,10 +30,7 @@ const FROM: Record<'top' | 'left' | 'right' | 'me', { x: number; y: number }> = 
 const tilt = (id: number) => ((id * 37) % 25) - 12
 
 const ORDER: Record<string, number> = { r: 0, y: 1, g: 2, b: 3, w: 4 }
-/**
- * A chameleon card just set the colour: a big chameleon over the table takes the new colour from
- * the tip of its tail to its nose, and the colour spreads across the cloth in a wave.
- */
+/** A chameleon card just set the colour: it spreads across the cloth from the pile in soft rings. */
 function ColorWave({ color }: { color: Color }) {
   const c = CHAM_COLORS[color]
   return (
@@ -46,28 +43,16 @@ function ColorWave({ color }: { color: Color }) {
           style={{ background: `radial-gradient(circle, ${c.main}00 35%, ${c.main}99 55%, ${c.main}00 72%)` }}
           initial={{ scale: 0.2, opacity: 0 }}
           animate={{ scale: [0.2, 5], opacity: [0, 0.9, 0] }}
-          transition={{ duration: 1.4, delay: 0.55 + k * 0.25, ease: 'easeOut' }}
+          transition={{ duration: 1.2, delay: 0.15 + k * 0.2, ease: 'easeOut' }}
         />
       ))}
       <motion.span
         className="absolute inset-0"
         style={{ background: c.main, mixBlendMode: 'soft-light' }}
         initial={{ opacity: 0 }}
-        animate={{ opacity: [0, 0.7, 0] }}
-        transition={{ duration: 1.8, delay: 0.6 }}
+        animate={{ opacity: [0, 0.45, 0] }}
+        transition={{ duration: 1.3, delay: 0.2 }}
       />
-      {/* The chameleon changing colour from its tail. */}
-      <motion.div
-        className="absolute top-[38%] left-1/2 w-[34%] -translate-1/2"
-        initial={{ opacity: 0, scale: 0.5, y: 10 }}
-        animate={{ opacity: [0, 1, 1, 0], scale: [0.5, 1.05, 1, 0.9], y: [10, 0, 0, -6] }}
-        transition={{ duration: 1.9, times: [0, 0.15, 0.8, 1] }}
-      >
-        <ChameleonMark className="block w-full drop-shadow-[0_6px_12px_rgb(0_0_0/0.45)]" gid="cham-wave-from" />
-        <motion.div className="absolute inset-0" initial={{ clipPath: 'inset(0 100% 0 0)' }} animate={{ clipPath: 'inset(0 0% 0 0)' }} transition={{ duration: 0.7, delay: 0.3, ease: 'easeInOut' }}>
-          <ChameleonMark className="block w-full" colors={[c.light, c.main, c.main, c.dark]} gid="cham-wave-to" />
-        </motion.div>
-      </motion.div>
     </div>
   )
 }

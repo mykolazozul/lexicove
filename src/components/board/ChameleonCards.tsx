@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import { cx } from '../../lib/cx'
 import { cardOf, type Color } from '../../lib/board/chameleon'
 
@@ -10,109 +11,263 @@ export const CHAM_COLORS: Record<Color | 'w', { main: string; dark: string; ligh
   w: { main: '#2a2540', dark: '#141022', light: '#6d5fa8' },
 }
 
-/** The chameleon itself: a curled tail, a crest, a big eye — the game's own mark. */
-export function ChameleonMark({ className, colors = ['#ef4444', '#f5b301', '#16a34a', '#2563eb'], x, y, width, height, gid = 'cham-body' }: { className?: string; colors?: string[]; x?: number; y?: number; width?: number; height?: number; /** Its gradient's id: one of its own when two in other colours show at once. */ gid?: string }) {
+/**
+ * The chameleon, the game's own mark: a head in profile looking right - the tall casque over its
+ * head, the turret eye with its rings and a bright pupil, scales, the long smile of the jaw, a
+ * striped throat - coloured in `colors` from the back of the casque to the snout, lit from above.
+ */
+export function ChameleonMark({ className, colors = ['#ef4444', '#f5b301', '#16a34a', '#2563eb'], x, y, width, height, gid }: { className?: string; colors?: string[]; x?: number; y?: number; width?: number; height?: number; /** Its gradients' ids (each drawing gets its own otherwise). */ gid?: string }) {
+  const own = useId().replace(/:/g, '')
+  const id = gid ?? `cham-${own}`
+  const ink = '#1d1830'
   // Inside another picture (a card) it takes a place and size there; alone, its class sizes it.
+  // The picture is cut to the head itself (outline included), so it sits centred wherever it goes.
   return (
-    <svg viewBox="0 0 64 48" x={x} y={y} width={width} height={height} className={className} aria-hidden="true">
+    <svg viewBox="2.3 2.4 60.6 41.6" x={x} y={y} width={width} height={height} className={className} aria-hidden="true">
       <defs>
-        <linearGradient id={gid} x1="0" y1="0" x2="1" y2="1">
+        <linearGradient id={`${id}-skin`} x1="0" y1="0" x2="1" y2="0.6">
           <stop offset="0" stopColor={colors[0]} />
-          <stop offset="0.35" stopColor={colors[1]} />
-          <stop offset="0.65" stopColor={colors[2]} />
+          <stop offset="0.38" stopColor={colors[1]} />
+          <stop offset="0.68" stopColor={colors[2]} />
           <stop offset="1" stopColor={colors[3]} />
         </linearGradient>
+        {/* Light from above, shade under the jaw. */}
+        <linearGradient id={`${id}-light`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#fff" stopOpacity="0.45" />
+          <stop offset="0.45" stopColor="#fff" stopOpacity="0" />
+          <stop offset="1" stopColor="#000" stopOpacity="0.35" />
+        </linearGradient>
+        <radialGradient id={`${id}-eye`} cx="0.38" cy="0.32" r="0.75">
+          <stop offset="0" stopColor="#fff" stopOpacity="0.55" />
+          <stop offset="0.5" stopColor="#fff" stopOpacity="0" />
+          <stop offset="1" stopColor="#000" stopOpacity="0.3" />
+        </radialGradient>
+        <pattern id={`${id}-scales`} width="4" height="4" patternUnits="userSpaceOnUse">
+          <circle cx="2" cy="2" r="1.1" fill="#fff" opacity="0.22" />
+        </pattern>
+        <clipPath id={`${id}-clip`}>
+          <path d="M5 40 C3 29 7 17 16 9 C22 4 31 3 37 8 C40 11 43 14 47 16 C53 18 58 22 60.5 27 C62 30 60 33 56 34.5 C50 37 44 39 37 40.5 C27 42.5 14 44 5 40 Z" />
+        </clipPath>
       </defs>
-      {/* Tail curling under, body, head with a crest. */}
-      <path d="M14 30 Q4 30 5 22 Q6 14 14 15 Q20 16 19 22 Q18 26 14 25 Q11 24 12 21" fill="none" stroke={`url(#${gid})`} strokeWidth="4.5" strokeLinecap="round" />
-      <path d="M14 26 Q20 16 34 15 Q44 14 50 18 L58 22 Q60 25 56 27 L50 28 Q44 36 32 36 Q20 36 14 26 Z" fill={`url(#${gid})`} stroke="#1d1830" strokeWidth="1.6" strokeLinejoin="round" />
-      <path d="M36 15 Q40 9 46 12" fill="none" stroke="#1d1830" strokeWidth="1.6" strokeLinecap="round" />
-      <circle cx="45" cy="21" r="5" fill="#fff" stroke="#1d1830" strokeWidth="1.4" />
-      <circle cx="46.5" cy="21" r="2.2" fill="#1d1830" />
-      <path d="M22 36 L20 42 M32 36 L33 42" stroke="#1d1830" strokeWidth="2.2" strokeLinecap="round" />
-      <path d="M24 22 Q28 20 32 22 M26 28 Q30 26 34 28" stroke="#fff" strokeOpacity="0.5" strokeWidth="1.4" fill="none" strokeLinecap="round" />
+      {/* The head and its casque in one shape. */}
+      <path d="M5 40 C3 29 7 17 16 9 C22 4 31 3 37 8 C40 11 43 14 47 16 C53 18 58 22 60.5 27 C62 30 60 33 56 34.5 C50 37 44 39 37 40.5 C27 42.5 14 44 5 40 Z" fill={`url(#${id}-skin)`} />
+      <g clipPath={`url(#${id}-clip)`}>
+        <rect width="64" height="48" fill={`url(#${id}-scales)`} />
+        {/* Rows of bigger scales along the casque. */}
+        {[[14, 14], [19, 10.5], [25, 8.5], [31, 9], [12, 21], [18, 17], [24, 14.5], [30, 14.5]].map(([cx, cy], i) => (
+          <circle key={i} cx={cx} cy={cy} r={1.5} fill="none" stroke={ink} strokeOpacity="0.28" strokeWidth="0.6" />
+        ))}
+        {/* The throat: soft stripes. */}
+        {[0, 1, 2, 3].map((k) => (
+          <path key={k} d={`M${30 + k * 5} 42 Q${31 + k * 5} 37 ${34 + k * 5} 35`} fill="none" stroke="#fff" strokeOpacity="0.35" strokeWidth="1.3" strokeLinecap="round" />
+        ))}
+        <rect width="64" height="48" fill={`url(#${id}-light)`} />
+      </g>
+      {/* Outline, the ridge of the casque, the brow. */}
+      <path d="M5 40 C3 29 7 17 16 9 C22 4 31 3 37 8 C40 11 43 14 47 16 C53 18 58 22 60.5 27 C62 30 60 33 56 34.5 C50 37 44 39 37 40.5 C27 42.5 14 44 5 40 Z" fill="none" stroke={ink} strokeWidth="1.5" strokeLinejoin="round" />
+      <path d="M8 31 C9 21 15 12 24 8.5" fill="none" stroke="#fff" strokeOpacity="0.5" strokeWidth="1.2" strokeLinecap="round" />
+      <path d="M34 15 C38 13.5 43 14.5 46 17.5" fill="none" stroke={ink} strokeWidth="1.2" strokeLinecap="round" />
+      {/* The long smile of the jaw, and a nostril. */}
+      <path d="M60 29.5 C54 31.5 47 32 41 31.5" fill="none" stroke={ink} strokeWidth="1.3" strokeLinecap="round" />
+      <circle cx="56.5" cy="24.5" r="0.9" fill={ink} />
+      {/* The turret eye: rings round a little opening, the pupil looking ahead. */}
+      <circle cx="39.5" cy="23" r="8" fill={`url(#${id}-skin)`} stroke={ink} strokeWidth="1.4" />
+      <circle cx="39.5" cy="23" r="8" fill={`url(#${id}-eye)`} />
+      <circle cx="40.2" cy="22.8" r="5.6" fill="none" stroke={ink} strokeOpacity="0.35" strokeWidth="0.8" />
+      <circle cx="40.8" cy="22.6" r="3.6" fill="#fffbe6" stroke={ink} strokeWidth="1" />
+      <circle cx="41.6" cy="22.4" r="2" fill={ink} />
+      <circle cx="40.9" cy="21.6" r="0.75" fill="#fff" />
     </svg>
   )
 }
 
-/** A card's sign, drawn: numbers as text, the action cards as pictures. */
-function Sign({ sign, color, big }: { sign: string; color: string; big?: boolean }) {
-  if (/\d/.test(sign)) {
-    return (
-      <text x="50" y={big ? 66 : 64} textAnchor="middle" fontSize={big ? 46 : 40} fontWeight="900" fontFamily="'Manrope', 'Segoe UI', system-ui, sans-serif" fill={color} stroke="#fff" strokeWidth="1" paintOrder="stroke">
-        {sign}
-      </text>
-    )
+const FONT = "'Manrope', 'Segoe UI', system-ui, sans-serif"
+
+/**
+ * A card's sign, drawn big: numbers as type (6 and 9 underlined so they can't be mixed up), the
+ * action cards as pictures. Each with a dark offset shadow under it, so it stands off the card.
+ */
+function Sign({ sign, color }: { sign: string; color: string }) {
+  const draw = (stroke: string, dx = 0, dy = 0, opacity = 1) => {
+    if (/\d/.test(sign))
+      return (
+        <g transform={`translate(${dx} ${dy})`} opacity={opacity}>
+          <text x="50" y="92" textAnchor="middle" fontSize="50" fontWeight="900" fontFamily={FONT} fill={stroke} letterSpacing="-1">
+            {sign}
+          </text>
+          {(sign === '6' || sign === '9') && <rect x="38" y="96" width="24" height="4.5" rx="2.2" fill={stroke} />}
+        </g>
+      )
+    const st = { fill: 'none', stroke, strokeWidth: 8, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const }
+    if (sign === 'S')
+      return (
+        <g transform={`translate(${dx} ${dy})`} opacity={opacity}>
+          <circle cx="50" cy="75" r="19" {...st} />
+          <path d="M36.5 88.5 L63.5 61.5" {...st} />
+        </g>
+      )
+    if (sign === 'T')
+      return (
+        <g transform={`translate(${dx} ${dy})`} opacity={opacity}>
+          <path d="M33 71 Q35 56 52 56 L61 56" {...st} />
+          <path d="M55 48.5 L62.5 56 L55 63.5" {...st} />
+          <path d="M67 79 Q65 94 48 94 L39 94" {...st} />
+          <path d="M45 86.5 L37.5 94 L45 101.5" {...st} />
+        </g>
+      )
+    if (sign === '+')
+      return (
+        <g transform={`translate(${dx} ${dy})`} opacity={opacity}>
+          {/* Two cards fanned behind, "+2" big over them. */}
+          <rect x="31" y="52" width="20" height="28" rx="3.5" fill="none" stroke={stroke} strokeOpacity="0.35" strokeWidth="2.4" transform="rotate(-14 41 66)" />
+          <rect x="49" y="52" width="20" height="28" rx="3.5" fill="none" stroke={stroke} strokeOpacity="0.35" strokeWidth="2.4" transform="rotate(14 59 66)" />
+          <text x="50" y="90" textAnchor="middle" fontSize="31" fontWeight="900" fontFamily={FONT} fill={stroke} letterSpacing="-1">
+            +2
+          </text>
+        </g>
+      )
+    return null
   }
-  const s = { fill: 'none', stroke: color, strokeWidth: 7, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const }
-  if (sign === 'S') return <g><circle cx="50" cy="50" r="18" {...s} /><path d="M37 63 L63 37" {...s} /></g>
-  if (sign === 'T') return <g><path d="M34 46 Q36 32 52 32 L60 32" {...s} /><path d="M55 25 L62 32 L55 39" {...s} /><path d="M66 54 Q64 68 48 68 L40 68" {...s} /><path d="M45 61 L38 68 L45 75" {...s} /></g>
-  if (sign === '+') return <text x="50" y="62" textAnchor="middle" fontSize="34" fontWeight="900" fontFamily="'Manrope', system-ui, sans-serif" fill={color}>+2</text>
-  return null
+  return (
+    <g>
+      {draw('#000', 1.6, 2.2, 0.22)}
+      {draw(color)}
+    </g>
+  )
+}
+
+/** The small sign in a corner, readable in a fanned hand, with a pip of the card's colour. */
+function Index({ sign, x, y, flip }: { sign: string; x: number; y: number; flip?: boolean }) {
+  // The big sign drawn small, in white (a picture, not a font's symbol), centred on (x, y) inside
+  // the inner frame; the bottom one is the top one turned round, the same distance from its edges.
+  const picture = sign !== 'W' && sign !== 'F' && sign !== '+'
+  return (
+    <g transform={flip ? `rotate(180 ${x} ${y})` : undefined}>
+      {picture ? (
+        <g transform={`translate(${x} ${y}) scale(0.3) translate(-50 -75)`}>
+          <Sign sign={sign} color="#fff" />
+        </g>
+      ) : (
+        <text x={x} y={y + 4.6} textAnchor="middle" fontSize={sign === 'W' ? 13 : 11} fontWeight="900" fontFamily={FONT} fill="#fff">
+          {cornerOf(sign)}
+        </text>
+      )}
+    </g>
+  )
+}
+
+/** Shared gradients for the faces, once per page (the same ids drawn twice paint the same). */
+function FaceDefs({ gid, c }: { gid: string; c: { main: string; dark: string; light: string } }) {
+  return (
+    <defs>
+      <linearGradient id={gid} x1="0" y1="0" x2="0.45" y2="1">
+        <stop offset="0" stopColor={c.light} />
+        <stop offset="0.22" stopColor={c.main} />
+        <stop offset="1" stopColor={c.dark} />
+      </linearGradient>
+      {/* Chameleon scales, faint. */}
+      <pattern id={`${gid}-scales`} width="10" height="9" patternUnits="userSpaceOnUse">
+        <path d="M0 9 Q5 1 10 9" fill="none" stroke="#fff" strokeOpacity="0.13" strokeWidth="1.1" />
+        <path d="M-5 4.5 Q0 -3.5 5 4.5 M5 4.5 Q10 -3.5 15 4.5" fill="none" stroke="#fff" strokeOpacity="0.07" strokeWidth="1" />
+      </pattern>
+      <linearGradient id="cham-gloss" x1="0" y1="0" x2="0.7" y2="1">
+        <stop offset="0" stopColor="#fff" stopOpacity="0.42" />
+        <stop offset="0.32" stopColor="#fff" stopOpacity="0.06" />
+        <stop offset="0.33" stopColor="#fff" stopOpacity="0" />
+        <stop offset="1" stopColor="#000" stopOpacity="0.12" />
+      </linearGradient>
+      <radialGradient id="cham-oval" cx="0.4" cy="0.32" r="0.8">
+        <stop offset="0" stopColor="#ffffff" />
+        <stop offset="0.75" stopColor="#f4f1fb" />
+        <stop offset="1" stopColor="#dcd6ee" />
+      </radialGradient>
+      <linearGradient id="cham-gold" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stopColor="#fff1b8" />
+        <stop offset="0.3" stopColor="#e9c46a" />
+        <stop offset="0.55" stopColor="#b8862b" />
+        <stop offset="0.8" stopColor="#f3d982" />
+        <stop offset="1" stopColor="#a8741c" />
+      </linearGradient>
+    </defs>
+  )
 }
 
 /**
- * A card, face up or face down. Colour cards: their colour with a soft wave pattern, the sign big
- * in a white diamond and small in two corners. Chameleons: dark, with the four colours and the
- * chameleon. The back: the game's mark on deep violet.
+ * A card, face up or face down. Colour cards: their colour with chameleon scales, a white inner
+ * frame, the sign big on a white tilted oval with a shadow under it, and small in two corners;
+ * gloss across the top. Chameleons: midnight with a gold frame, four glossy petals and the
+ * chameleon in a white medallion. The back: deep violet, a gold lattice and gold frame, a
+ * medallion with rays and the four colours, and a sheen of foil.
  */
 export function ChamCard({ id, back, className, dim, glow }: { id?: number; back?: boolean; className?: string; dim?: boolean; glow?: boolean }) {
   if (back || id === undefined) {
-    // The back: deep violet with a fine gold lattice, a double gold frame with corner ornaments,
-    // and in the middle a medallion — rays, a ring of the four colours, the chameleon.
     const ring = (['r', 'y', 'g', 'b'] as const).map((k, i) => {
-      const a0 = (i * Math.PI) / 2 - Math.PI / 2 + 0.06
-      const a1 = a0 + Math.PI / 2 - 0.12
-      const r = 23
-      return <path key={k} d={`M${50 + Math.cos(a0) * r} ${75 + Math.sin(a0) * r} A${r} ${r} 0 0 1 ${50 + Math.cos(a1) * r} ${75 + Math.sin(a1) * r}`} fill="none" stroke={CHAM_COLORS[k].main} strokeWidth="4.2" strokeLinecap="round" />
+      const a0 = (i * Math.PI) / 2 - Math.PI / 2 + 0.07
+      const a1 = a0 + Math.PI / 2 - 0.14
+      const r = 22.5
+      return <path key={k} d={`M${50 + Math.cos(a0) * r} ${75 + Math.sin(a0) * r} A${r} ${r} 0 0 1 ${50 + Math.cos(a1) * r} ${75 + Math.sin(a1) * r}`} fill="none" stroke={CHAM_COLORS[k].main} strokeWidth="5" strokeLinecap="round" />
     })
     const corner = (x: number, y: number, rot: number) => (
-      <g transform={`translate(${x} ${y}) rotate(${rot})`} fill="none" stroke="#e9c46a" strokeWidth="1.1" strokeLinecap="round">
-        <path d="M0 9 Q0 0 9 0" />
-        <path d="M3 12 Q3 3 12 3" opacity="0.6" />
-        <circle cx="4.5" cy="4.5" r="1.4" fill="#e9c46a" stroke="none" />
+      <g transform={`translate(${x} ${y}) rotate(${rot})`} fill="none" stroke="url(#cham-gold)" strokeWidth="1.3" strokeLinecap="round">
+        <path d="M0 11 Q0 0 11 0" />
+        <path d="M3.5 14 Q3.5 3.5 14 3.5" opacity="0.6" />
+        <path d="M6 6 q3 -5 8 -3 M6 6 q-5 3 -3 8" opacity="0.8" />
+        <circle cx="5.5" cy="5.5" r="1.7" fill="url(#cham-gold)" stroke="none" />
       </g>
     )
     return (
       <svg viewBox="0 0 100 150" className={cx('block drop-shadow-[0_3px_5px_rgb(0_0_0/0.35)]', className)} aria-hidden="true">
+        <FaceDefs gid="cham-back-face" c={CHAM_COLORS.w} />
         <defs>
           <linearGradient id="cham-back" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#4a2bb8" />
-            <stop offset="0.55" stopColor="#2a1677" />
-            <stop offset="1" stopColor="#140a3d" />
+            <stop offset="0" stopColor="#5333c9" />
+            <stop offset="0.5" stopColor="#2b1679" />
+            <stop offset="1" stopColor="#120933" />
           </linearGradient>
-          <pattern id="cham-lattice" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-            <path d="M0 0 H10 M0 0 V10" fill="none" stroke="#e9c46a" strokeOpacity="0.13" strokeWidth="0.7" />
+          <pattern id="cham-lattice" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <path d="M0 0 H9 M0 0 V9" fill="none" stroke="#f3d982" strokeOpacity="0.14" strokeWidth="0.6" />
+            <circle cx="0" cy="0" r="0.9" fill="#f3d982" fillOpacity="0.25" />
           </pattern>
           <radialGradient id="cham-glow" cx="0.5" cy="0.5" r="0.5">
-            <stop offset="0" stopColor="#a78bfa" stopOpacity="0.55" />
-            <stop offset="1" stopColor="#a78bfa" stopOpacity="0" />
+            <stop offset="0" stopColor="#b79cff" stopOpacity="0.6" />
+            <stop offset="1" stopColor="#b79cff" stopOpacity="0" />
           </radialGradient>
-          <linearGradient id="cham-shine" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#fff" stopOpacity="0.18" />
-            <stop offset="0.45" stopColor="#fff" stopOpacity="0" />
+          <radialGradient id="cham-medal" cx="0.4" cy="0.35" r="0.7">
+            <stop offset="0" stopColor="#2c1b6e" />
+            <stop offset="1" stopColor="#0e0730" />
+          </radialGradient>
+          {/* Foil: a band of light across the card. */}
+          <linearGradient id="cham-foil" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0.28" stopColor="#fff" stopOpacity="0" />
+            <stop offset="0.4" stopColor="#ffffff" stopOpacity="0.2" />
+            <stop offset="0.46" stopColor="#fdf2c4" stopOpacity="0.12" />
+            <stop offset="0.6" stopColor="#fff" stopOpacity="0" />
           </linearGradient>
         </defs>
-        <rect x="2" y="2" width="96" height="146" rx="12" fill="url(#cham-back)" stroke="#fff" strokeWidth="3" />
-        <rect x="7" y="7" width="86" height="136" rx="8" fill="url(#cham-lattice)" />
-        <rect x="8" y="8" width="84" height="134" rx="7" fill="none" stroke="#e9c46a" strokeWidth="1.2" />
-        <rect x="11" y="11" width="78" height="128" rx="5" fill="none" stroke="#e9c46a" strokeOpacity="0.55" strokeWidth="0.6" />
-        {corner(12, 12, 0)}
-        {corner(88, 12, 90)}
-        {corner(88, 138, 180)}
-        {corner(12, 138, 270)}
-        {/* Little diamonds above and below the medallion. */}
-        <path d="M50 22 l3 5 l-3 5 l-3 -5z M50 118 l3 5 l-3 5 l-3 -5z" fill="#e9c46a" />
-        <path d="M50 34 V44 M50 106 V116" stroke="#e9c46a" strokeOpacity="0.6" strokeWidth="0.8" />
-        <circle cx="50" cy="75" r="40" fill="url(#cham-glow)" />
-        {Array.from({ length: 24 }, (_, i) => {
-          const a2 = (i / 24) * Math.PI * 2
-          return <line key={i} x1={50 + Math.cos(a2) * 27} y1={75 + Math.sin(a2) * 27} x2={50 + Math.cos(a2) * (i % 2 ? 31 : 35)} y2={75 + Math.sin(a2) * (i % 2 ? 31 : 35)} stroke="#e9c46a" strokeOpacity="0.5" strokeWidth="0.8" strokeLinecap="round" />
+        <rect x="1.5" y="1.5" width="97" height="147" rx="11" fill="#fff" />
+        <rect x="4" y="4" width="92" height="142" rx="9" fill="url(#cham-back)" />
+        <rect x="7" y="7" width="86" height="136" rx="7" fill="url(#cham-lattice)" />
+        <rect x="8.5" y="8.5" width="83" height="133" rx="6.5" fill="none" stroke="url(#cham-gold)" strokeWidth="1.6" />
+        <rect x="11.5" y="11.5" width="77" height="127" rx="4.5" fill="none" stroke="url(#cham-gold)" strokeOpacity="0.55" strokeWidth="0.7" />
+        {corner(13, 13, 0)}
+        {corner(87, 13, 90)}
+        {corner(87, 137, 180)}
+        {corner(13, 137, 270)}
+        <path d="M50 20 l3.4 5.6 l-3.4 5.6 l-3.4 -5.6z M50 119 l3.4 5.6 l-3.4 5.6 l-3.4 -5.6z" fill="url(#cham-gold)" />
+        <path d="M50 33 V44 M50 106 V117" stroke="url(#cham-gold)" strokeOpacity="0.7" strokeWidth="0.9" />
+        <circle cx="50" cy="75" r="42" fill="url(#cham-glow)" />
+        {Array.from({ length: 32 }, (_, i) => {
+          const a2 = (i / 32) * Math.PI * 2
+          const long = i % 2 === 0
+          return <line key={i} x1={50 + Math.cos(a2) * 27} y1={75 + Math.sin(a2) * 27} x2={50 + Math.cos(a2) * (long ? 36 : 31)} y2={75 + Math.sin(a2) * (long ? 36 : 31)} stroke="url(#cham-gold)" strokeOpacity={long ? 0.75 : 0.45} strokeWidth={long ? 1 : 0.7} strokeLinecap="round" />
         })}
+        <circle cx="50" cy="75" r="26" fill="none" stroke="url(#cham-gold)" strokeWidth="1" />
         {ring}
-        <circle cx="50" cy="75" r="19.5" fill="#1a0f45" stroke="#e9c46a" strokeWidth="0.8" />
-        <ChameleonMark x={33} y={62} width={34} height={26} />
-        <rect x="2" y="2" width="96" height="146" rx="12" fill="url(#cham-shine)" />
+        <circle cx="50" cy="75" r="19.5" fill="url(#cham-medal)" stroke="url(#cham-gold)" strokeWidth="1.4" />
+        <circle cx="50" cy="75" r="17" fill="none" stroke="url(#cham-gold)" strokeOpacity="0.4" strokeWidth="0.6" />
+        <ChameleonMark x={35.5} y={65.05} width={29} height={19.9} />
+        <rect x="4" y="4" width="92" height="142" rx="9" fill="url(#cham-foil)" />
+        <rect x="4" y="4" width="92" height="142" rx="9" fill="url(#cham-gloss)" opacity="0.6" />
       </svg>
     )
   }
@@ -122,49 +277,59 @@ export function ChamCard({ id, back, className, dim, glow }: { id?: number; back
   const gid = `cham-${card.color}`
   return (
     <svg viewBox="0 0 100 150" className={cx('block drop-shadow-[0_3px_5px_rgb(0_0_0/0.35)] transition-[filter,opacity]', dim && 'opacity-55 saturate-50', glow && 'drop-shadow-[0_0_10px_rgb(255_255_255/0.6)]', className)} role="img" aria-label={`${card.color}${card.sign}`}>
-      <defs>
-        <linearGradient id={gid} x1="0" y1="0" x2="0.4" y2="1">
-          <stop offset="0" stopColor={c.light} />
-          <stop offset="0.25" stopColor={c.main} />
-          <stop offset="1" stopColor={c.dark} />
-        </linearGradient>
-        <pattern id={`${gid}-wave`} width="24" height="12" patternUnits="userSpaceOnUse">
-          <path d="M0 6 Q6 0 12 6 T24 6" fill="none" stroke="#fff" strokeOpacity="0.12" strokeWidth="1.5" />
-        </pattern>
-      </defs>
-      <rect x="2" y="2" width="96" height="146" rx="12" fill={`url(#${gid})`} stroke="#fff" strokeWidth="3" />
-      <rect x="8" y="8" width="84" height="134" rx="8" fill={`url(#${gid}-wave)`} />
+      <FaceDefs gid={gid} c={c} />
+      {/* The white border of a printed card, then the colour. */}
+      <rect x="1.5" y="1.5" width="97" height="147" rx="11" fill="#fff" />
+      <rect x="4.5" y="4.5" width="91" height="141" rx="8.5" fill={`url(#${gid})`} />
+      <rect x="4.5" y="4.5" width="91" height="141" rx="8.5" fill={`url(#${gid}-scales)`} />
       {wild ? (
         <g>
-          {/* Four colour petals around the chameleon. */}
-          {(['r', 'y', 'g', 'b'] as const).map((k, i) => (
-            <path key={k} d="M50 75 L50 37 A38 38 0 0 1 88 75 Z" fill={CHAM_COLORS[k].main} transform={`rotate(${i * 90} 50 75)`} opacity="0.95" />
-          ))}
-          <circle cx="50" cy="75" r="22" fill="#fff" />
-          <ChameleonMark x={31} y={61} width={38} height={28} />
-          {card.sign === 'F' && (
-            <text x="50" y="136" textAnchor="middle" fontSize="20" fontWeight="900" fill="#fff" fontFamily="'Manrope', system-ui, sans-serif">
-              +4
-            </text>
+          <rect x="8" y="8" width="84" height="134" rx="6" fill="none" stroke="url(#cham-gold)" strokeWidth="1.4" />
+          {/* A ring of the four colours round the chameleon, each a glossy segment, and rays of gold. */}
+          {Array.from({ length: 24 }, (_, i) => {
+            const t = (i / 24) * Math.PI * 2
+            return <line key={i} x1={50 + Math.cos(t) * 37} y1={75 + Math.sin(t) * 37} x2={50 + Math.cos(t) * (i % 2 ? 40 : 44)} y2={75 + Math.sin(t) * (i % 2 ? 40 : 44)} stroke="url(#cham-gold)" strokeOpacity="0.7" strokeWidth="1" strokeLinecap="round" />
+          })}
+          {(['r', 'y', 'g', 'b'] as const).map((k, i) => {
+            const a0 = (i * Math.PI) / 2 - Math.PI / 2 + 0.05
+            const a1 = a0 + Math.PI / 2 - 0.1
+            const R = 34
+            const r = 22
+            const pt = (rad: number, t: number) => `${50 + Math.cos(t) * rad} ${75 + Math.sin(t) * rad}`
+            return (
+              <g key={k}>
+                <path d={`M${pt(R, a0)} A${R} ${R} 0 0 1 ${pt(R, a1)} L${pt(r, a1)} A${r} ${r} 0 0 0 ${pt(r, a0)} Z`} fill={CHAM_COLORS[k].main} stroke="#fff" strokeOpacity="0.55" strokeWidth="0.8" />
+                <path d={`M${pt(R - 3, a0 + 0.12)} A${R - 3} ${R - 3} 0 0 1 ${pt(R - 3, a1 - 0.12)}`} fill="none" stroke="#fff" strokeOpacity="0.4" strokeWidth="2.2" strokeLinecap="round" />
+              </g>
+            )
+          })}
+          <circle cx="50" cy="75" r="20.5" fill="url(#cham-oval)" stroke="url(#cham-gold)" strokeWidth="2" />
+          {card.sign === 'F' ? (
+            <g>
+              <text x="51" y="84.5" textAnchor="middle" fontSize="25" fontWeight="900" fontFamily={FONT} fill="#000" opacity="0.2" letterSpacing="-1">
+                +4
+              </text>
+              <text x="50" y="83" textAnchor="middle" fontSize="25" fontWeight="900" fontFamily={FONT} fill="#1d1830" letterSpacing="-1">
+                +4
+              </text>
+            </g>
+          ) : (
+            <ChameleonMark x={35} y={64.7} width={30} height={20.6} />
           )}
         </g>
       ) : (
         <g>
-          <rect x="22" y="47" width="56" height="56" rx="14" fill="#fff" transform="rotate(45 50 75)" />
-          <g transform="translate(0 25)">
-            <Sign sign={card.sign} color={c.main} big />
-          </g>
+          <rect x="9" y="9" width="82" height="132" rx="6" fill="none" stroke="#fff" strokeOpacity="0.5" strokeWidth="1.2" />
+          {/* The white oval, tilted, with a shadow under it. */}
+          <ellipse cx="51.5" cy="78" rx="30" ry="44" fill="#000" opacity="0.18" transform="rotate(28 51.5 78)" />
+          <ellipse cx="50" cy="75" rx="30" ry="44" fill="url(#cham-oval)" transform="rotate(28 50 75)" />
+          <ellipse cx="50" cy="75" rx="27" ry="41" fill="none" stroke={c.main} strokeOpacity="0.25" strokeWidth="1" transform="rotate(28 50 75)" />
+          <Sign sign={card.sign} color={c.main} />
         </g>
       )}
-      {/* The sign small in two corners, readable in a fanned hand. */}
-      <g>
-        <text x="14" y="26" fontSize="17" fontWeight="900" fill="#fff" fontFamily="'Manrope', system-ui, sans-serif">
-          {cornerOf(card.sign)}
-        </text>
-        <text x="86" y="124" fontSize="17" fontWeight="900" fill="#fff" fontFamily="'Manrope', system-ui, sans-serif" transform="rotate(180 86 129)" textAnchor="start">
-          {cornerOf(card.sign)}
-        </text>
-      </g>
+      <Index sign={card.sign} x={21} y={25} />
+      <Index sign={card.sign} x={79} y={125} flip />
+      <rect x="4.5" y="4.5" width="91" height="141" rx="8.5" fill="url(#cham-gloss)" />
     </svg>
   )
 }

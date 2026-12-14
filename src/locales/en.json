@@ -4798,6 +4798,20 @@
       "win_other": "+{{count}} coins for the win",
       "limit": "Coins for wins: done for today",
       "soon": "Coins come with the next win"
+    },
+    "endSave": {
+      "button": "End game",
+      "title": "End {{name}}?",
+      "text": "The saved game against the bots will be deleted on all your devices: it can’t be continued.",
+      "confirm": "End"
+    },
+    "endMatch": {
+      "button": "End game",
+      "title": "Resign in {{name}}?",
+      "text": "The game will end and the others win.",
+      "lobbyTitle": "Call off {{name}}?",
+      "lobbyText": "The game hasn’t started yet: the invitation will be cancelled.",
+      "lobbyConfirm": "Call off"
     }
   },
   "guestGate": {

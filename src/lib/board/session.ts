@@ -119,7 +119,7 @@ export function legal(s: Session): AnyMove[] {
   return []
 }
 
-function engineEnd(s: Session): End | null {
+export function engineEnd(s: Session): End | null {
   if (s.game === 'tictactoe') {
     const g = s.g as TttState
     return g.over ? { winners: g.winner === null ? [] : s.sides[g.winner]!, reason: g.winner === null ? 'full' : 'line' } : null

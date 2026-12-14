@@ -827,7 +827,11 @@ export function townBotMove(saved: TownState, level: TownLevel, random: () => nu
     const a = s.auction
     const c = CELLS[a.cell]!
     const completes = c.kind === 'plot' && groupCells(c.group!).every((i) => i === a.cell || s.owner[i] === me)
-    const limit = Math.min(s.money[me]! - Math.floor(cushion / 2), Math.round(c.price! * (completes ? 1.6 : 1) * (level === 'easy' ? 0.75 : level === 'normal' ? 0.95 : 1.1)))
+    // A plot that would give a rival a whole quarter (double rent, then houses): worth paying to
+    // keep from them - unless it's an easy bot, which doesn't look that far.
+    const blocks = level !== 'easy' && c.kind === 'plot' && a.leader !== me && [...new Set(groupCells(c.group!).filter((i) => i !== a.cell).map((i) => s.owner[i]))].some((o) => o !== undefined && o >= 0 && o !== me && groupCells(c.group!).every((i) => i === a.cell || s.owner[i] === o))
+    const want = completes ? 1.6 : blocks ? (level === 'hard' ? 1.45 : 1.25) : 1
+    const limit = Math.min(s.money[me]! - Math.floor(cushion / 2), Math.round(c.price! * want * (level === 'easy' ? 0.75 : level === 'normal' ? 0.95 : 1.1)))
     // Big steps while far from its limit, small ones near it: auctions don't drag.
     const next = a.bid + Math.max(MIN_BID, Math.round(((limit - a.bid) * 0.4) / 10) * 10)
     if (next <= limit && !(level === 'easy' && random() < 0.25)) return { kind: 'bid', amount: next }
