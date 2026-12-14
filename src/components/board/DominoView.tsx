@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { endSum, legalDominoes, sameTile, teamPoints, type DominoMove, type DominoState, type Tile } from '../../lib/board/dominoes'
@@ -49,12 +49,15 @@ export function DominoView({
   state,
   seat,
   names,
+  avatars,
   canMove,
   onMove,
 }: {
   state: DominoState
   seat: number
   names: string[]
+  /** Each player's face, by their name. */
+  avatars?: ReactNode[]
   canMove: boolean
   onMove: (m: DominoMove) => void
 }) {
@@ -138,7 +141,8 @@ export function DominoView({
                   ))}
                 </div>
                 <span className={cx('flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm', fishWinner(i) ? 'border-coin bg-coin/15' : 'border-line bg-surface')}>
-                  <span className="max-w-32 truncate font-semibold">{names[i]}</span>
+                  {avatars?.[i] && <span className="-ml-2 grid shrink-0 place-items-center [&>*]:size-5! [&_img]:size-5! [&_svg]:size-5!">{avatars[i]}</span>}
+                <span className="max-w-32 truncate font-semibold">{names[i]}</span>
                   <span className="text-xs font-bold text-coin tabular-nums">
                     <CountUp to={pipsOf(i)} delay={0.6 + order(i) * 0.35} />
                   </span>
@@ -175,6 +179,7 @@ export function DominoView({
                 </AnimatePresence>
               </motion.div>
               <span className={cx('flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm transition-colors', turn ? 'border-accent bg-accent/12' : 'border-line bg-surface')}>
+                {avatars?.[i] && <span className="-ml-2 grid shrink-0 place-items-center [&>*]:size-5! [&_img]:size-5! [&_svg]:size-5!">{avatars[i]}</span>}
                 <span className="max-w-32 truncate font-semibold">{names[i]}</span>
                 {state.pairs && i % 2 === seat % 2 && <span className="text-xs text-accent">{t('tabletop.domino.partner')}</span>}
                 <span className="text-xs text-muted tabular-nums">{count}</span>

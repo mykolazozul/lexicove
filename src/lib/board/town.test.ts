@@ -44,10 +44,11 @@ describe('town', () => {
     expect(s.money[0]).toBe(START_MONEY + SALARY)
   })
 
-  it('builds evenly on a whole quarter only', () => {
+  it('builds on any plot of yours, evenly across your plots in the quarter', () => {
     let s: TownState = newTown('townClassic', 2)
     s = { ...s, owner: s.owner.map((o, i) => (i === 1 ? 0 : o)), phase: 'act' }
-    expect(buildable(s)).toEqual([])
+    // One plot of a quarter is enough to build on.
+    expect(buildable(s)).toEqual([1])
     s = { ...s, owner: s.owner.map((o, i) => (i === 3 ? 0 : o)) }
     expect(buildable(s).sort()).toEqual([1, 3])
     s = playTown(s, { kind: 'build', cell: 1 })

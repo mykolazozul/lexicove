@@ -4168,7 +4168,7 @@
       "townClassic": {
         "name": "Hasta el último",
         "short": "Jugad hasta que quede uno.",
-        "rules": "Tira dos dados y avanza. Una parcela libre se puede comprar; en la de otro pagas alquiler a su dueño. Un barrio entero de un color duplica el alquiler y permite construir: un quiosco, un café, una tienda, un centro comercial (de forma pareja). Cada vuelta por la Salida: un sueldo de 200. Los impuestos van a la Hucha; quien cae en ella se lo lleva todo. Un atasco te quita el siguiente turno, igual que un tercer doble seguido. Un doble da otra tirada. Correo y Feria son cartas de evento. ¿No puedes pagar? Los edificios se venden a mitad de precio; si no basta, quiebras. Gana el último que quede. Una parcela que no compras sale a subasta para todos. Las parcelas se pueden intercambiar con otros jugadores (con dinero o sin él), y una parcela sin edificios se puede hipotecar al banco por la mitad de su precio y recuperar por algo más; una parcela hipotecada no cobra alquiler. Si falta dinero, el juego vende edificios e hipoteca parcelas por ti, y solo entonces quiebras."
+        "rules": "Tira dos dados y avanza. Una parcela libre se puede comprar; en la de otro pagas alquiler a su dueño. Puedes construir en tus parcelas: un quiosco, un café, una tienda, un centro comercial (de forma pareja). Un barrio entero de un color duplica el alquiler de las parcelas vacías. Cada vuelta por la Salida: un sueldo de 200. Los impuestos van a la Hucha; quien cae en ella se lo lleva todo. Un atasco te quita el siguiente turno, igual que un tercer doble seguido. Un doble da otra tirada. Correo y Feria son cartas de evento. ¿No puedes pagar? Los edificios se venden a mitad de precio; si no basta, quiebras. Gana el último que quede. Una parcela que no compras sale a subasta para todos. Las parcelas se pueden intercambiar con otros jugadores (con dinero o sin él), y una parcela sin edificios se puede hipotecar al banco por la mitad de su precio y recuperar por algo más; una parcela hipotecada no cobra alquiler. Si falta dinero, el juego vende edificios e hipoteca parcelas por ti, y solo entonces quiebras."
       },
       "townQuick": {
         "name": "Partida rápida",
@@ -4513,7 +4513,7 @@
       "buildCost": "Cada edificio aquí cuesta {{amount}}.",
       "rentNow": "alquiler {{amount}}",
       "stationRent": "Alquiler: 40, o 100 si tienes la Estación y el Puerto.",
-      "needQuarter": "Puedes construir cuando todo el barrio ({{count}} parcelas) sea tuyo.",
+      "needQuarter": "Reúne el barrio entero ({{count}} parcelas) y el alquiler de las parcelas vacías se duplica.",
       "levels": {
         "0": "Parcela vacía",
         "1": "Quiosco",
@@ -4542,7 +4542,7 @@
       },
       "about": {
         "start": "Cada vuelta por la Salida: un sueldo de 200.",
-        "plot": "Cómprala, reúne el barrio entero y construye.",
+        "plot": "Cómprala y construye. El barrio entero duplica el alquiler de las parcelas vacías.",
         "station": "Estación y Puerto: alquiler 40, los dos de un mismo dueño 100.",
         "event": "Saca una carta de evento: dinero, un viaje o una sorpresa.",
         "tax": "Paga el impuesto a la Hucha.",
@@ -4710,7 +4710,7 @@
         },
         "build": {
           "title": "Construir",
-          "text": "Cuando todo el barrio es tuyo, construye de forma pareja: quiosco, café, tienda, centro comercial. Una parcela no sube de nivel mientras otras del barrio estén más bajas. El precio depende del barrio:"
+          "text": "Puedes construir en cualquier parcela tuya: quiosco, café, tienda, centro comercial. De forma pareja: una parcela tuya del barrio no sube de nivel mientras otras tuyas allí estén más bajas. El barrio entero no hace falta, pero duplica el alquiler de las parcelas vacías. El precio depende del barrio:"
         },
         "transport": {
           "title": "Transporte",
@@ -4755,7 +4755,9 @@
       "sharedWithLabel": "Barrio compartido con",
       "noRivalHoldings": "Aún no ha comprado nada.",
       "offersYou": "{{from}} te propone un trato",
-      "offersMe": "Propones un trato a {{to}}"
+      "offersMe": "Propones un trato a {{to}}",
+      "rolled": "Salió {{a}} + {{b}} = {{sum}}",
+      "rolledDouble": "Dobles {{a}} + {{b}} = {{sum}}: tira otra vez"
     },
     "elsewhere": "La partida continuó en otro dispositivo.",
     "cham": {
@@ -4797,6 +4799,11 @@
         "swap_me": "Cambias la mano con {{with}}",
         "swap_with": "{{name}} cambia la mano contigo",
         "draw_me": "Robas {{count}}"
+      },
+      "signs": {
+        "skip": "Salto",
+        "turn": "Cambio de sentido",
+        "wild": "Cambio de color"
       }
     },
     "pool": {

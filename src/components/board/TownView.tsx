@@ -319,24 +319,30 @@ export function TownView({ state: saved, names, avatars, mine, canMove, onMove, 
     }
     const rolledNow = state.events.some((e) => e.kind === 'roll')
     if (rolledNow) townSound('dice')
-    const jumps = new Set(state.events.flatMap((e) => (e.kind === 'move' && (e.jump || e.steps < 0) ? [e.player] : [])))
+    // Each move in its order: the dice's steps first, a square at a time, then (after a pause)
+    // whatever a card did - a jump, or more steps. So the pawn goes exactly what the dice say.
+    const legs = state.events.flatMap((e) => (e.kind === 'move' ? [{ player: e.player, to: e.to, jump: Boolean(e.jump) || e.steps < 0 }] : []))
+    // Pawns not moved by any event (a fresh copy of the game, say) just go where they are.
+    for (let i = 0; i < state.pos.length; i++) if (pawnsAt.current[i] !== state.pos[i] && !legs.some((l) => l.player === i)) legs.push({ player: i, to: state.pos[i]!, jump: true })
     let alive = true
     setWalking(true)
     let timer = 0
+    let leg = 0
     const step = () => {
       if (!alive) return
-      const cur = pawnsAt.current
-      let moved = false
-      const next = cur.map((p, i) => {
-        const goal = target.current[i]!
-        if (p === goal) return p
-        moved = true
-        return jumps.has(i) ? goal : (p + 1) % SIZE
-      })
-      if (!moved) {
+      const l = legs[leg]
+      if (!l) {
         setWalking(false)
         return
       }
+      const cur = pawnsAt.current
+      if (cur[l.player] === l.to) {
+        leg++
+        timer = window.setTimeout(step, legs[leg] ? 420 : 0)
+        return
+      }
+      const next = cur.slice()
+      next[l.player] = l.jump ? l.to : (cur[l.player]! + 1) % SIZE
       pawnsAt.current = next
       setShown(next)
       townSound('step')
@@ -383,7 +389,8 @@ export function TownView({ state: saved, names, avatars, mine, canMove, onMove, 
     if (!state.events.length) return
     const steps = state.events.reduce((n, e) => (e.kind === 'move' && !e.jump ? n + Math.abs(e.steps) : n), 0)
     const rolledNow = state.events.some((e) => e.kind === 'roll')
-    const delay = reduce ? 0 : (rolledNow ? DICE_MS : 150) + steps * STEP_MS
+    const legs = state.events.filter((e) => e.kind === 'move').length
+    const delay = reduce ? 0 : (rolledNow ? DICE_MS : 150) + steps * STEP_MS + Math.max(0, legs - 1) * 420 + state.events.filter((e) => e.kind === 'move' && e.jump).length * STEP_MS
     const events = state.events
     const id = window.setTimeout(() => {
       setFeed({ moves: state.moves, events })
@@ -549,9 +556,23 @@ export function TownView({ state: saved, names, avatars, mine, canMove, onMove, 
                 {state.variant === 'townQuick' && <span className="text-white/70">· {t('tabletop.town.round', { round: Math.min(state.round, QUICK_ROUNDS), total: QUICK_ROUNDS })}</span>}
               </div>
 
-              <div className="flex gap-3">
-                <Die3D skin={diceSkin} className="size-11 sm:size-14 land:size-10" value={state.dice?.[0] ?? rolled?.dice[0] ?? 5} rolling={Boolean(rolled)} key={`a${state.moves}`} />
-                <Die3D skin={diceSkin} className="size-11 sm:size-14 land:size-10" value={state.dice?.[1] ?? rolled?.dice[1] ?? 3} rolling={Boolean(rolled)} delay={0.08} key={`b${state.moves}`} />
+              <div className="flex flex-col items-center gap-1">
+                <div className="flex gap-4">
+                  <Die3D skin={diceSkin} className="size-14 sm:size-16 land:size-11" value={state.dice?.[0] ?? rolled?.dice[0] ?? 5} rolling={Boolean(rolled)} key={`a${state.moves}`} />
+                  <Die3D skin={diceSkin} className="size-14 sm:size-16 land:size-11" value={state.dice?.[1] ?? rolled?.dice[1] ?? 3} rolling={Boolean(rolled)} delay={0.08} key={`b${state.moves}`} />
+                </div>
+                {/* What fell, in words, once the dice have landed: no guessing from the faces. */}
+                {state.dice && (
+                  <motion.span
+                    key={`sum${state.moves}`}
+                    initial={reduce ? false : { opacity: 0, y: -4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: rolled && !reduce ? DICE_MS / 1000 : 0 }}
+                    className={cx('rounded-full px-2.5 py-0.5 text-[0.7rem] font-bold tabular-nums backdrop-blur sm:text-xs', state.dice[0] === state.dice[1] ? 'bg-[#f5b301] text-[#2a2540]' : 'bg-black/40 text-white')}
+                  >
+                    {state.dice[0] === state.dice[1] ? t('tabletop.town.rolledDouble', { a: state.dice[0], b: state.dice[1], sum: state.dice[0] + state.dice[1] }) : t('tabletop.town.rolled', { a: state.dice[0], b: state.dice[1], sum: state.dice[0] + state.dice[1] })}
+                  </motion.span>
+                )}
               </div>
 
               <div className="flex min-h-[2.6rem] w-full max-w-[22rem] flex-col items-center justify-center gap-0.5 sm:min-h-[3.4rem] land:min-h-[2.2rem]">

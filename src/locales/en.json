@@ -4151,7 +4151,7 @@
       "townClassic": {
         "name": "To the last one",
         "short": "Play until only one is left.",
-        "rules": "Roll two dice and go round. A free plot can be bought; on someone else’s you pay them rent. A whole quarter of one colour doubles the rent and lets you build: a kiosk, a café, a shop, a mall (built evenly). Each time round past Start: a salary of 200. Taxes go into the Treasury; whoever stops on it takes it all. A traffic jam costs your next turn, and so does a third double in a row. A double gives another roll. Post and Fair are event cards. Can’t pay? Buildings sell for half price; if that’s not enough, you’re bankrupt. The last one standing wins. A plot you don’t buy goes to auction for everyone. Plots can be traded with other players (with money or without), and a plot with nothing built can be pledged to the bank for half its price and bought back for a little more; a pledged plot earns no rent. When money runs short, the game sells buildings and pledges plots for you, and only then are you bankrupt."
+        "rules": "Roll two dice and go round. A free plot can be bought; on someone else’s you pay them rent. You can build on your plots: a kiosk, a café, a shop, a mall (evenly). A whole quarter of one colour doubles the rent of empty plots. Each time round past Start: a salary of 200. Taxes go into the Treasury; whoever stops on it takes it all. A traffic jam costs your next turn, and so does a third double in a row. A double gives another roll. Post and Fair are event cards. Can’t pay? Buildings sell for half price; if that’s not enough, you’re bankrupt. The last one standing wins. A plot you don’t buy goes to auction for everyone. Plots can be traded with other players (with money or without), and a plot with nothing built can be pledged to the bank for half its price and bought back for a little more; a pledged plot earns no rent. When money runs short, the game sells buildings and pledges plots for you, and only then are you bankrupt."
       },
       "townQuick": {
         "name": "Quick game",
@@ -4489,7 +4489,7 @@
       "buildCost": "Each building here costs {{amount}}.",
       "rentNow": "rent {{amount}}",
       "stationRent": "Rent: 40, or 100 if you own both the Station and the Port.",
-      "needQuarter": "You can build once the whole quarter ({{count}} plots) is yours.",
+      "needQuarter": "Gather the whole quarter ({{count}} plots) and the rent of empty plots doubles.",
       "levels": {
         "0": "Empty plot",
         "1": "Kiosk",
@@ -4518,7 +4518,7 @@
       },
       "about": {
         "start": "Each time round past Start: a salary of 200.",
-        "plot": "Buy it, gather the whole quarter, and build.",
+        "plot": "Buy it and build. A whole quarter doubles the rent of empty plots.",
         "station": "Station and Port: rent 40, both in one hand 100.",
         "event": "Draw an event card: money, a trip or a surprise.",
         "tax": "Pay the tax into the Treasury.",
@@ -4686,7 +4686,7 @@
         },
         "build": {
           "title": "Building",
-          "text": "Once the whole quarter is yours, build evenly: kiosk, café, shop, mall. A plot can’t go a level higher while others in the quarter are lower. A building’s cost depends on the quarter:"
+          "text": "You can build on any plot of yours: kiosk, café, shop, mall. Build evenly: one of your plots in a quarter can’t go a level higher while your others there are lower. A whole quarter isn’t needed, but it doubles the rent of empty plots. A building’s cost depends on the quarter:"
         },
         "transport": {
           "title": "Transport",
@@ -4731,7 +4731,9 @@
       "sharedWithLabel": "Shared quarter with",
       "noRivalHoldings": "Hasn’t bought anything yet.",
       "offersYou": "{{from}} offers you a deal",
-      "offersMe": "You offer {{to}} a deal"
+      "offersMe": "You offer {{to}} a deal",
+      "rolled": "Rolled {{a}} + {{b}} = {{sum}}",
+      "rolledDouble": "Double {{a}} + {{b}} = {{sum}}: roll again"
     },
     "elsewhere": "The game went on on another device.",
     "cham": {
@@ -4773,6 +4775,11 @@
         "swap_me": "You swap hands with {{with}}",
         "swap_with": "{{name}} swaps hands with you",
         "draw_me": "You take {{count}}"
+      },
+      "signs": {
+        "skip": "Skip",
+        "turn": "Turn around",
+        "wild": "Change colour"
       }
     },
     "pool": {

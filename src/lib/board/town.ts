@@ -317,13 +317,21 @@ export function rentOf(s: TownState, cell: number): number {
   return ownsGroup(s, owner, c.group!) ? c.rent! * 2 : c.rent!
 }
 
-/** The plots a player could build on now: a whole quarter, built evenly, money enough. */
+/** A player's own plots in a quarter. */
+const mineIn = (s: TownState, player: number, group: number) => groupCells(group).filter((j) => s.owner[j] === player)
+
+/**
+ * The plots a player could build on now: any plot of theirs (a whole quarter isn't needed - it
+ * doubles the rent of empty plots instead), built evenly across their plots in that quarter, not
+ * pledged, money enough.
+ */
 export function buildable(s: TownState, player = s.turn): number[] {
   if (s.phase !== 'act' && s.phase !== 'roll') return []
   return CELLS.flatMap((c, i) => {
     if (c.kind !== 'plot' || s.owner[i] !== player || s.level[i]! >= MAX_LEVEL) return []
-    if (!ownsGroup(s, player, c.group!) || groupCells(c.group!).some((j) => s.mortgaged?.[j])) return []
-    const lowest = Math.min(...groupCells(c.group!).map((j) => s.level[j]!))
+    const mine = mineIn(s, player, c.group!)
+    if (mine.some((j) => s.mortgaged?.[j])) return []
+    const lowest = Math.min(...mine.map((j) => s.level[j]!))
     if (s.level[i]! > lowest) return []
     return s.money[player]! >= c.build! ? [i] : []
   })
@@ -333,7 +341,7 @@ export function buildable(s: TownState, player = s.turn): number[] {
 export function sellable(s: TownState, player = s.turn): number[] {
   return CELLS.flatMap((c, i) => {
     if (c.kind !== 'plot' || s.owner[i] !== player || s.level[i]! === 0) return []
-    const highest = Math.max(...groupCells(c.group!).map((j) => s.level[j]!))
+    const highest = Math.max(...mineIn(s, player, c.group!).map((j) => s.level[j]!))
     return s.level[i] === highest ? [i] : []
   })
 }
@@ -344,22 +352,22 @@ export function worth(s: TownState, player: number): number {
   return CELLS.reduce((sum, c, i) => (s.owner[i] === player ? sum + (c.price ?? 0) + s.level[i]! * (c.build ?? 0) : sum), s.money[player]!)
 }
 
-/** Plots a player can pledge (nothing built in their quarter) or buy back. */
+/** Plots a player can pledge (nothing built on their plots in that quarter) or buy back. */
 export function pledgeable(s: TownState, player = s.turn): number[] {
   return CELLS.flatMap((c, i) => {
     if (s.owner[i] !== player || s.mortgaged?.[i] || !c.price) return []
-    if (c.kind === 'plot' && groupCells(c.group!).some((j) => s.level[j]! > 0)) return []
+    if (c.kind === 'plot' && mineIn(s, player, c.group!).some((j) => s.level[j]! > 0)) return []
     return [i]
   })
 }
 export function redeemable(s: TownState, player = s.turn): number[] {
   return CELLS.flatMap((_, i) => (s.owner[i] === player && s.mortgaged?.[i] && s.money[player]! >= redeemOf(i) ? [i] : []))
 }
-/** Plots that can change hands in a trade: nothing built in their quarter. */
+/** Plots that can change hands in a trade: nothing built on their owner's plots in that quarter. */
 export function tradeable(s: TownState, player: number): number[] {
   return CELLS.flatMap((c, i) => {
     if (s.owner[i] !== player || !c.price) return []
-    if (c.kind === 'plot' && groupCells(c.group!).some((j) => s.level[j]! > 0)) return []
+    if (c.kind === 'plot' && mineIn(s, player, c.group!).some((j) => s.level[j]! > 0)) return []
     return [i]
   })
 }

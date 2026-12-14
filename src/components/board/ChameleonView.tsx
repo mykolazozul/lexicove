@@ -57,6 +57,20 @@ function ColorWave({ color }: { color: Color }) {
   )
 }
 
+/** "+2" / "+4" popping over whoever just had to take cards, so a take card is seen working. */
+function TookBadge({ count, className = '-top-3' }: { count: number; className?: string }) {
+  return (
+    <motion.span
+      className={cx('pointer-events-none absolute left-1/2 z-10 -translate-x-1/2 rounded-full border-2 border-white bg-[#ef4444] px-2.5 py-0.5 font-display text-base font-black text-white shadow-[0_6px_16px_rgb(0_0_0/0.45)] sm:text-lg', className)}
+      initial={{ opacity: 0, scale: 0.3, y: 10 }}
+      animate={{ opacity: [0, 1, 1, 0], scale: [0.3, 1.25, 1, 0.9], y: [10, -6, -10, -22] }}
+      transition={{ duration: 2.8, times: [0, 0.12, 0.82, 1] }}
+    >
+      +{count}
+    </motion.span>
+  )
+}
+
 const sortHand = (hand: number[]) => [...hand].sort((a, b) => ORDER[cardOf(a).color]! - ORDER[cardOf(b).color]! || cardOf(a).sign.localeCompare(cardOf(b).sign))
 
 /**
@@ -115,6 +129,9 @@ export function ChameleonView({ state, seat, names, avatars, mine, canMove, onMo
     }
   }
   const lines = state.events.map(line).filter((x): x is string => Boolean(x))
+  // Who had to take cards just now (a take card, or caught without "Last card!"), and how many.
+  const took = new Map<number, number>()
+  for (const e of state.events) if (e.kind === 'take' || e.kind === 'caught') took.set(e.player, (took.get(e.player) ?? 0) + (e.kind === 'take' ? e.count : 2))
   // This move put down a chameleon: the colour was just chosen.
   const wild = state.events.some((e) => e.kind === 'play' && cardOf(e.card).color === 'w')
   const lastPlay = [...state.events].reverse().find((e) => e.kind === 'play') as Extract<ChamEvent, { kind: 'play' }> | undefined
@@ -149,7 +166,7 @@ export function ChameleonView({ state, seat, names, avatars, mine, canMove, onMo
 
           {/* The others' hands. */}
           {others.map((p, k) => (
-            <Opponent key={p} place={where[k]!} name={names[p] ?? ''} avatar={null} count={state.hands[p]!.length} active={state.turn === p && state.winner === null} unsafe={state.unsafe === p} called={state.called[p]!} />
+            <Opponent key={p} place={where[k]!} name={names[p] ?? ''} avatar={avatars[p]} count={state.hands[p]!.length} active={state.turn === p && state.winner === null} unsafe={state.unsafe === p} called={state.called[p]!} took={reduce ? 0 : took.get(p) ?? 0} tookKey={state.moves} />
           ))}
 
           {/* Direction of play: arrows going round. */}
@@ -270,6 +287,7 @@ export function ChameleonView({ state, seat, names, avatars, mine, canMove, onMo
 
         {/* My hand. */}
         <div className="relative mx-auto flex min-h-[clamp(6.5rem,22vw,9rem)] w-full max-w-[56rem] justify-center px-2 pb-2 land:col-start-2 land:row-start-1 land:min-h-0 land:self-end land:px-0">
+          {!reduce && (took.get(seat) ?? 0) > 0 && <TookBadge key={state.moves} count={took.get(seat)!} />}
           <div className="flex items-end [--cw:clamp(3.6rem,14vw,5.6rem)] land:[--cw:3.5rem]">
             <AnimatePresence initial={false}>
               {hand.map((id, i) => {
@@ -291,7 +309,7 @@ export function ChameleonView({ state, seat, names, avatars, mine, canMove, onMo
                     transition={{ type: 'spring', stiffness: 320, damping: 26 }}
                     className={cx('relative w-[var(--cw)] shrink-0 origin-bottom', can ? 'cursor-pointer' : 'cursor-default')}
                     style={{ marginLeft: i === 0 ? 0 : `calc(var(--cw) * -${overlap})`, zIndex: i }}
-                    aria-label={`${t(`tabletop.cham.colors.${cardOf(id).color}`)} ${cardOf(id).sign}`}
+                    aria-label={`${t(`tabletop.cham.colors.${cardOf(id).color}`)} ${({ S: t('tabletop.cham.signs.skip'), T: t('tabletop.cham.signs.turn'), '+': '+2', W: t('tabletop.cham.signs.wild'), F: '+4' } as Record<string, string>)[cardOf(id).sign] ?? cardOf(id).sign}`}
                   >
                     <ChamCard id={id} className="w-full" dim={canMove && !can} glow={can} />
                   </motion.button>
@@ -349,7 +367,7 @@ export function ChameleonView({ state, seat, names, avatars, mine, canMove, onMo
 }
 
 /** Another player: their cards face down in a fan, their name, and how many they hold. */
-function Opponent({ place, name, count, active, unsafe, called }: { place: 'top' | 'left' | 'right'; name: string; avatar: ReactNode; count: number; active: boolean; unsafe: boolean; called: boolean }) {
+function Opponent({ place, name, avatar, count, active, unsafe, called, took, tookKey }: { place: 'top' | 'left' | 'right'; name: string; avatar: ReactNode; count: number; active: boolean; unsafe: boolean; called: boolean; took: number; tookKey: number }) {
   const { t } = useTranslation()
   const shown = Math.min(count, 12)
   const step = shown > 1 ? Math.min(10, 70 / (shown - 1)) : 0
@@ -357,6 +375,7 @@ function Opponent({ place, name, count, active, unsafe, called }: { place: 'top'
   const turn = place === 'top' ? 180 : place === 'left' ? 90 : -90
   return (
     <div className={cx('absolute z-[1] flex flex-col items-center gap-1', pos)}>
+      {took > 0 && <TookBadge key={tookKey} count={took} className="top-[18%]" />}
       <motion.div className={cx('relative', place === 'top' ? 'h-[clamp(2.6rem,9vw,4.4rem)] w-[clamp(5rem,18vw,8.5rem)]' : 'h-[clamp(2.2rem,7vw,3.6rem)] w-[clamp(4rem,13vw,6.5rem)]')} style={{ rotate: place === 'top' ? 0 : turn / 2 }} animate={active ? { y: [0, -3, 0] } : { y: 0 }} transition={{ duration: 1.4, repeat: active ? Infinity : 0 }}>
         <AnimatePresence initial={false}>
           {Array.from({ length: shown }, (_, k) => (
@@ -374,7 +393,8 @@ function Opponent({ place, name, count, active, unsafe, called }: { place: 'top'
           ))}
         </AnimatePresence>
       </motion.div>
-      <span className={cx('inline-flex max-w-[9rem] items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold backdrop-blur', active ? 'bg-white text-[#1b5e3c]' : 'bg-black/40 text-white')}>
+      <span className={cx('inline-flex max-w-[9.5rem] items-center gap-1.5 rounded-full py-0.5 pr-2.5 pl-0.5 text-xs font-semibold backdrop-blur', active ? 'bg-white text-[#1b5e3c]' : 'bg-black/40 text-white')}>
+        {avatar && <span className="grid shrink-0 place-items-center [&>*]:size-5! [&_img]:size-5! [&_svg]:size-5!">{avatar}</span>}
         <span className="truncate">{name}</span>
         <span className="tabular-nums opacity-80">{count}</span>
       </span>

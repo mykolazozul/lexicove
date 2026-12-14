@@ -32,13 +32,14 @@ const turnX = (d: number, [x, y, z]: V): V => [x, y * Math.cos(rad(d)) - z * Mat
 const turnY = (d: number, [x, y, z]: V): V => [x * Math.cos(rad(d)) + z * Math.sin(rad(d)), y, -x * Math.sin(rad(d)) + z * Math.cos(rad(d))]
 // The light comes from above, a little to the left and in front.
 const LIGHT: V = (() => {
-  const v: V = [-0.35, -0.75, 0.56]
+  // Mostly from the front, so the face with the number is the brightest one.
+  const v: V = [-0.25, -0.42, 0.87]
   const l = Math.hypot(...v)
   return [v[0] / l, v[1] / l, v[2] / l]
 })()
 
-/** How the die rests: a little turned, so its top and left side show too. */
-const REST = { x: -16, y: 20 }
+/** How the die rests: turned just enough to read as a cube, its number face to the player. */
+const REST = { x: -9, y: 13 }
 
 /**
  * How much light a face catches once the die rests showing `value`: 0 in shadow to 1 full on.

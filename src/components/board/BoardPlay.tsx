@@ -266,7 +266,7 @@ export function BoardPlay({
     })
   }, [end, iWon, rewardable, session.g, session.game, session.level])
   const hotSeat = localHumans.length > 1 && !domino && !cards
-  const endDelay = !end ? 0 : domino && end.reason === 'blocked' ? 0.9 + (session.g as DominoState).players * 0.35 + 1.2 : sea ? 2.1 : 0
+  const endDelay = !end ? 0 : domino && end.reason === 'blocked' ? 0.9 + (session.g as DominoState).players * 0.35 + 1.2 : sea ? 2.1 : pool && (session.g as PoolState).last ? (session.g as PoolState).last!.steps / 240 + 0.8 : 0
   // Why it ended, said to me: "you resigned" when I gave up, not "the other side resigned".
   const losers = end ? seats.map((_, i) => i).filter((i) => !end.winners.includes(i)) : []
   const reasonKey = !end
@@ -413,7 +413,7 @@ export function BoardPlay({
   else
     board = (
       <div className="relative">
-        <DominoView state={session.g as DominoState} seat={handSeat} names={seats.map((s) => s.name)} canMove={myTurn && !curtain} onMove={(m: DominoMove) => play(m)} />
+        <DominoView state={session.g as DominoState} seat={handSeat} names={seats.map((s) => s.name)} avatars={seats.map((_, i) => seatAvatar(i, 20))} canMove={myTurn && !curtain} onMove={(m: DominoMove) => play(m)} />
         {curtain && (
           <div className="absolute inset-0 z-10 grid place-items-center rounded-card bg-bg/90 backdrop-blur">
             <div className="flex flex-col items-center gap-3 text-center">
