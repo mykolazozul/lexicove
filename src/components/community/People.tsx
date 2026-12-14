@@ -14,6 +14,7 @@ import { admin, ROLE_RANK } from '../../lib/admin'
 import { useLook } from '../../stores/economy'
 import { toast } from '../../stores/toast'
 import { EmojiText } from '../Emoji'
+import { formatNumber } from '../charts'
 
 export function errorText(t: (key: string, options?: Record<string, unknown>) => string, error: unknown): string {
   const code = error instanceof CommunityError ? error.code : 'unknown'
@@ -194,7 +195,7 @@ export function UserCardModal({
 
           <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {[
-              { label: t('common.level', { level: levelFromXp(user.xp).level }), value: `${user.xp.toLocaleString()} XP` },
+              { label: t('common.level', { level: levelFromXp(user.xp).level }), value: `${formatNumber(user.xp)} XP` },
               { label: t(`league.tiers.${TIERS[profile.league_tier]}`), value: TIER_ICONS[profile.league_tier] },
               { label: t('community.card.streak'), value: `🔥 ${profile.streak}`, hint: t('community.card.best', { count: profile.best_streak }) },
               { label: t('community.card.achievements'), value: `🏅 ${profile.achievements}` },
@@ -369,7 +370,7 @@ export function WeekXp({ value }: { value: number }) {
   return (
     <span className="inline-flex items-center gap-1 text-sm font-semibold tabular-nums">
       <Trophy className="size-3.5 text-coin" />
-      {value.toLocaleString()} XP
+      {formatNumber(value)} XP
     </span>
   )
 }

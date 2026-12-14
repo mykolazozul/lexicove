@@ -8,6 +8,7 @@ import type { PublicCard } from '../../lib/community'
 import { supabase } from '../../lib/supabase'
 import { Emoji } from '../Emoji'
 import { TownCoin } from './TownView'
+import { formatNumber } from '../charts'
 
 type Row = { place: number; best: number; wins: number; games: number; me: boolean; user: PublicCard }
 type Board = { rows: Row[]; me: { place: number; best: number; wins: number; games: number; of: number } | null }
@@ -58,7 +59,7 @@ export function TownLeaderboard() {
               </span>
               <span className="inline-flex items-center gap-1 font-display font-semibold tabular-nums">
                 <TownCoin className="size-4" />
-                {r.best.toLocaleString()}
+                {formatNumber(r.best)}
               </span>
             </li>
           ))}

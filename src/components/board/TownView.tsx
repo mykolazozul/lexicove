@@ -34,6 +34,7 @@ import {
   type TownMove,
   type TownState,
 } from '../../lib/board/town'
+import { formatNumber } from '../charts'
 
 /** Each player's colour: their pawn, their flags on the plots they own. */
 export const TOWN_COLORS = ['#ef4444', '#3b82f6', '#22c55e', '#f59e0b'] as const
@@ -73,7 +74,7 @@ function Money({ value, className }: { value: number; className?: string }) {
   return (
     <span className={cx('inline-flex items-center gap-1 tabular-nums', className)}>
       <TownCoin />
-      {value.toLocaleString()}
+      {formatNumber(value)}
     </span>
   )
 }

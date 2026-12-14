@@ -17,6 +17,7 @@ import { useSettings, type Theme } from '../stores/settings'
 import { toast } from '../stores/toast'
 import { CoinIcon } from '../components/CoinIcon'
 import { supabase } from '../lib/supabase'
+import { formatNumber } from '../components/charts'
 
 /** Today's offer for this person: the item and its discount (the server charges the same). */
 type Offer = { item: string; pct: number }
@@ -202,7 +203,7 @@ export function ShopPage() {
             <div className="relative flex items-center gap-3 self-start rounded-full border border-coin/30 bg-bg/60 py-2 pr-2 pl-3 backdrop-blur sm:self-auto">
               <CoinIcon amount={viewer.coins} className="size-7 text-coin" />
               <div className="leading-tight">
-                <div className="font-display text-xl font-semibold tabular-nums">{viewer.coins.toLocaleString()}</div>
+                <div className="font-display text-xl font-semibold tabular-nums">{formatNumber(viewer.coins)}</div>
                 <div className="text-[0.7rem] whitespace-nowrap text-muted">{t('shop.balance')}</div>
               </div>
               <EarnHelp />
@@ -416,7 +417,7 @@ function ActionButton({ action, price, was, busy, onClick }: { action: Action; p
           {price > 0 && (
             <>
               <Coins className="size-4 text-coin" strokeWidth={2.4} />
-              <span className="tabular-nums">{price.toLocaleString()}</span>
+              <span className="tabular-nums">{formatNumber(price)}</span>
               <span className="text-subtle">·</span>
             </>
           )}
@@ -436,8 +437,8 @@ function ActionButton({ action, price, was, busy, onClick }: { action: Action; p
       return (
         <button type="button" className={cx(base, 'btn-primary')} disabled={busy || !action.affordable} onClick={onClick} title={action.affordable ? undefined : t('shop.errors.not_enough_coins')}>
           <Coins className="size-4" strokeWidth={2.4} />
-          {was !== undefined && <span className="text-xs tabular-nums line-through opacity-70">{was.toLocaleString()}</span>}
-          <span className="tabular-nums">{price.toLocaleString()}</span>
+          {was !== undefined && <span className="text-xs tabular-nums line-through opacity-70">{formatNumber(was)}</span>}
+          <span className="tabular-nums">{formatNumber(price)}</span>
         </button>
       )
     case 'equip':

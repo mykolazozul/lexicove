@@ -19,6 +19,7 @@ import { useProfile } from '../stores/profile'
 import { toast } from '../stores/toast'
 import { Emoji } from '../components/Emoji'
 import { EmojiText } from '../components/Emoji'
+import { formatNumber } from '../components/charts'
 
 /**
  * Someone's whole profile (/people/<id>). Anyone signed in sees the card and the numbers;
@@ -86,11 +87,11 @@ export function PersonPage() {
   const date = (iso: string) => new Date(iso).toLocaleDateString(i18n.language, { day: 'numeric', month: 'long', year: 'numeric' })
 
   const stats = [
-    { label: t('common.level', { level: levelFromXp(user.xp).level }), value: `${user.xp.toLocaleString()} XP` },
+    { label: t('common.level', { level: levelFromXp(user.xp).level }), value: `${formatNumber(user.xp)} XP` },
     { label: t(`league.tiers.${TIERS[profile.league_tier]}`), value: TIER_ICONS[profile.league_tier] },
     { label: t('community.card.streak'), value: `🔥 ${profile.streak}`, hint: t('community.card.best', { count: profile.best_streak }) },
     { label: t('community.card.achievements'), value: `🏅 ${profile.achievements}` },
-    { label: t('person.answers'), value: profile.answers.toLocaleString() },
+    { label: t('person.answers'), value: formatNumber(profile.answers) },
     ...(profile.duels ? [{ label: t('person.rating'), value: `⚔️ ${profile.duels.rating}`, hint: t('person.duelRecord', { wins: profile.duels.wins, losses: profile.duels.losses }) }] : []),
   ]
 

@@ -6,12 +6,13 @@ import { cx } from '../../lib/cx'
 import { CELLS, GROUPS, MIN_BID, actorOf, ownsGroup, partnerOf, redeemOf, rentOf, shareable, tradeable, worth, type Deal, type TownMove, type TownState } from '../../lib/board/town'
 import { TownArt } from './TownArt'
 import { TownCoin, TOWN_COLORS } from './TownView'
+import { formatNumber } from '../charts'
 
 function Money({ value, className }: { value: number; className?: string }) {
   return (
     <span className={cx('inline-flex items-center gap-1 tabular-nums', className)}>
       <TownCoin />
-      {value.toLocaleString()}
+      {formatNumber(value)}
     </span>
   )
 }

@@ -33,6 +33,7 @@ import { unreadTotal, useChats } from '../lib/chats'
 import { ProgressBar } from './ui'
 import { Emoji } from './Emoji'
 import { CoinIcon, coinIconFor } from './CoinIcon'
+import { formatNumber } from './charts'
 
 // Duel invites need the community code, so they load after the first screen.
 const RoomInvites = lazy(importFresh(() => import('./games/RoomInvites').then((module) => ({ default: module.RoomInvites }))))
@@ -278,7 +279,7 @@ function Sidebar() {
             </span>
             <span className="inline-flex items-center gap-1 text-xs font-bold text-coin tabular-nums">
               <CoinIcon amount={viewer.coins} className="size-4" />
-              {viewer.coins.toLocaleString()}
+              {formatNumber(viewer.coins)}
             </span>
           </span>
           <ProgressBar value={viewer.intoLevel} max={viewer.needed} className="h-1.5" />
@@ -468,7 +469,7 @@ function Stat({ icon: Icon, value, label, tone, to, className }: { icon: LucideI
   const inner = (
     <>
       <Icon className={cx('size-[1.1rem] transition-transform duration-300', tone, rolling && 'scale-125 rotate-12')} strokeWidth={2.4} aria-hidden="true" />
-      <span className={cx('tabular-nums transition-colors duration-300', rolling && tone)}>{shown.toLocaleString()}</span>
+      <span className={cx('tabular-nums transition-colors duration-300', rolling && tone)}>{formatNumber(shown)}</span>
     </>
   )
   const look = cx('inline-flex h-full items-center gap-1.5 px-2.5 sm:px-3', className)

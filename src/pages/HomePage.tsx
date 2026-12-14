@@ -6,7 +6,7 @@ import { BrandIcon } from '../components/BrandIcon'
 import { ChestCard, QuestsCard } from '../components/home/Rewards'
 import { TeamChestCard } from '../components/chests/TeamChest'
 import { WordOfDayCard } from '../components/home/WordOfDay'
-import { ColumnChart } from '../components/charts'
+import { ColumnChart, formatNumber } from '../components/charts'
 import { Card, IconChip, ProgressBar, ProgressRing, Reveal, SectionTitle, type ChipTone } from '../components/ui'
 import { cx } from '../lib/cx'
 import { useViewer } from '../lib/viewer'
@@ -146,7 +146,7 @@ export function HomePage() {
                           <Check className="size-3.5" strokeWidth={3} />
                         </span>
                         <span className={cx('min-w-0 flex-1 font-medium', item.done && 'text-muted line-through decoration-line')}>{item.title}</span>
-                        <span className="max-w-[45%] truncate text-sm text-muted tabular-nums">{item.meta}</span>
+                        <span className="max-w-[50%] text-right text-sm leading-snug text-muted tabular-nums">{item.meta}</span>
                         <ChevronRight className="size-4 shrink-0 text-subtle transition-transform duration-(--dur-hover) group-hover:translate-x-0.5" />
                       </Link>
                     </li>
@@ -190,7 +190,7 @@ export function HomePage() {
                 </Stat>
                 <Stat icon={Trophy} tone="success" label={t('home.stats.learned')} value={String(summary?.learned ?? 0)} />
                 <Stat icon={Target} tone="accent-2" label={t('home.stats.accuracy')} value={accuracy} />
-                <Stat icon={coinIconFor(viewer.coins) as typeof Coins} tone="coin" label={t('home.stats.coins')} value={viewer.coins.toLocaleString()} />
+                <Stat icon={coinIconFor(viewer.coins) as typeof Coins} tone="coin" label={t('home.stats.coins')} value={formatNumber(viewer.coins)} />
               </dl>
             </Card>
           </Reveal>

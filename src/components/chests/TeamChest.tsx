@@ -10,6 +10,7 @@ import type { PublicCard } from '../../lib/community'
 import { cx } from '../../lib/cx'
 import { supabase } from '../../lib/supabase'
 import { useViewer } from '../../lib/viewer'
+import { formatNumber } from '../charts'
 
 type TeamState = {
   total: number
@@ -84,7 +85,7 @@ export function TeamChestCard() {
           </span>
           <span className="min-w-0 flex-1">
             <span className="block font-semibold">{t('teamChest.ready', { tier: t(`chests.tiers.${state.last_tier}`) })}</span>
-            <span className="block text-xs text-muted">{t('teamChest.lastWeek', { xp: state.last_total.toLocaleString() })}</span>
+            <span className="block text-xs text-muted">{t('teamChest.lastWeek', { xp: formatNumber(state.last_total) })}</span>
           </span>
           <span className="btn btn-primary h-9 px-3 text-sm">{t('teamChest.open')}</span>
         </button>
@@ -93,7 +94,7 @@ export function TeamChestCard() {
       <div>
         <div className="flex items-baseline justify-between gap-3 text-sm">
           <span className="font-semibold">{t('teamChest.thisWeek')}</span>
-          <span className="font-display font-semibold tabular-nums">{state.total.toLocaleString()} XP</span>
+          <span className="font-display font-semibold tabular-nums">{formatNumber(state.total)} XP</span>
         </div>
         <div className="relative mt-2 h-2.5 rounded-full bg-line">
           <div className="bg-gradient-accent h-full rounded-full transition-[width] duration-(--dur-screen)" style={{ width: `${Math.min(100, (state.total / top) * 100)}%` }} />
@@ -108,7 +109,7 @@ export function TeamChestCard() {
         </div>
         <p className="mt-2 text-xs text-muted">
           {now ? t('teamChest.reached', { tier: t(`chests.tiers.${now}`) }) : t('teamChest.none')}
-          {nextStep && ` · ${t('teamChest.next', { xp: (nextStep.xp - state.total).toLocaleString(), tier: t(`chests.tiers.${nextStep.tier}`) })}`}
+          {nextStep && ` · ${t('teamChest.next', { xp: formatNumber(nextStep.xp - state.total), tier: t(`chests.tiers.${nextStep.tier}`) })}`}
         </p>
       </div>
 
@@ -118,7 +119,7 @@ export function TeamChestCard() {
             <li key={m.user.id} className="flex items-center gap-2.5 text-sm">
               <PersonAvatar user={m.user} size={24} />
               <span className="min-w-0 flex-1 truncate">{m.user.display_name}</span>
-              <span className="font-semibold tabular-nums text-muted">{m.xp.toLocaleString()} XP</span>
+              <span className="font-semibold tabular-nums text-muted">{formatNumber(m.xp)} XP</span>
             </li>
           ))}
         </ul>

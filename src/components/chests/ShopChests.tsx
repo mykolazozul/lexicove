@@ -17,6 +17,7 @@ import { useEconomy, useEquipped, type ShopItem } from '../../stores/economy'
 import { useProfile } from '../../stores/profile'
 import { toast } from '../../stores/toast'
 import { Emoji } from '../Emoji'
+import { formatNumber } from '../charts'
 
 export type ChestKind = { id: string; tier: ChestTier; price: number }
 export type Prize = { prize: 'coins' | 'item' | 'freeze' | 'boost'; coins: number; rarity: string | null; item: ShopItem | null }
@@ -85,7 +86,7 @@ export function ShopChests() {
                 title={short ? t('chests.short') : undefined}
               >
                 <CoinIcon amount={chest.price} className="size-4.5 text-coin" />
-                {chest.price.toLocaleString()}
+                {formatNumber(chest.price)}
               </button>
             </Card>
           )
@@ -300,7 +301,7 @@ function TileFace({ tile }: { tile: Tile }) {
     return (
       <span className="flex flex-col items-center gap-1 font-display font-semibold text-coin tabular-nums">
         <CoinIcon amount={tile.coins ?? 0} className="size-8" />
-        {tile.coins?.toLocaleString()}
+        {(tile.coins !== undefined ? formatNumber(tile.coins) : null)}
       </span>
     )
   if (tile.kind === 'freeze') return <span className="text-4xl"><Emoji e="🧊" /></span>

@@ -1,6 +1,7 @@
 import { useEffect, useId, useMemo, useState } from 'react'
 import { motion, useReducedMotion } from 'motion/react'
 import { cx } from '../../lib/cx'
+import { formatNumber } from '../charts'
 
 // Drawn chests (one shape, four finishes), coins that burst out of them and a counting number.
 // Shared by the daily chest on the home page and the chests in the shop.
@@ -288,5 +289,5 @@ export function CountUp({ to, className }: { to: number; className?: string }) {
     frame = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(frame)
   }, [to, reduce])
-  return <span className={cx('tabular-nums', className)}>{shown.toLocaleString()}</span>
+  return <span className={cx('tabular-nums', className)}>{formatNumber(shown)}</span>
 }

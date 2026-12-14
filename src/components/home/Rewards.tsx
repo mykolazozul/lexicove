@@ -119,7 +119,7 @@ function QuestList({ quests, busy, onClaim }: { quests: Quest[]; busy: string | 
             <Icon className={cx('size-5 shrink-0', done ? 'text-success' : 'text-accent')} />
             <div className="min-w-0 flex-1">
               <div className="flex items-baseline justify-between gap-2 text-sm">
-                <span className="truncate font-medium">{t(`quests.kinds.${quest.kind.replace(':', '_')}`, { count: quest.target })}</span>
+                <span className="min-w-0 leading-snug font-medium">{t(`quests.kinds.${quest.kind.replace(':', '_')}`, { count: quest.target })}</span>
                 <span className="shrink-0 text-xs text-muted tabular-nums">{Math.min(quest.progress, quest.target)}/{quest.target}</span>
               </div>
               <ProgressBar value={quest.progress} max={quest.target} className="mt-1.5 h-1.5" />
