@@ -158,7 +158,7 @@ export function ChameleonView({ state, seat, names, avatars, mine, canMove, onMo
           buttons on the right. */}
       <div className="flex flex-col gap-3 land:grid land:grid-cols-[auto_minmax(0,1fr)] land:grid-rows-[1fr_auto] land:items-center land:gap-x-3 land:gap-y-1">
         {/* The table. */}
-        <div className="relative mx-auto aspect-[5/4] land:col-start-1 land:row-span-2 land:row-start-1 land:w-[calc((100dvh-4.5rem)*1.6)] land:max-w-[calc(100vw-19rem)] land:min-w-0 w-full max-w-[min(52rem,calc((100dvh-22rem)*1.25))] sm:aspect-[16/10] sm:max-w-[min(52rem,calc((100dvh-22rem)*1.6))] min-w-[min(100%,20rem)] overflow-hidden rounded-[2rem] border-4 border-[#3b2414] shadow-[inset_0_0_60px_rgb(0_0_0/0.55),0_20px_50px_-12px_rgb(0_0_0/0.6)]" style={{ background: 'radial-gradient(120% 90% at 50% 40%, #2f8a5b, #1b5e3c 55%, #0f3d27)' }}>
+        <div className="relative mx-auto aspect-[5/4] max-[380px]:aspect-square land:col-start-1 land:row-span-2 land:row-start-1 land:w-[calc((100dvh-4.5rem)*1.6)] land:max-w-[calc(100vw-19rem)] land:min-w-0 w-full max-w-[min(52rem,calc((100dvh-22rem)*1.25))] sm:aspect-[16/10] sm:max-w-[min(52rem,calc((100dvh-22rem)*1.6))] min-w-[min(100%,20rem)] overflow-hidden rounded-[2rem] border-4 border-[#3b2414] shadow-[inset_0_0_60px_rgb(0_0_0/0.55),0_20px_50px_-12px_rgb(0_0_0/0.6)]" style={{ background: 'radial-gradient(120% 90% at 50% 40%, #2f8a5b, #1b5e3c 55%, #0f3d27)' }}>
           {/* Felt grain. */}
           <div className="pointer-events-none absolute inset-0 opacity-30" style={{ background: 'radial-gradient(rgb(255 255 255 / 0.08) 1px, transparent 1px) 0 0 / 5px 5px' }} />
 
@@ -180,7 +180,8 @@ export function ChameleonView({ state, seat, names, avatars, mine, canMove, onMo
           </motion.svg>
 
           {/* The deck and the pile. */}
-          <div className="absolute top-[60%] left-1/2 flex w-[40%] -translate-x-1/2 -translate-y-1/2 items-center gap-[6%] sm:top-1/2 sm:w-[46%] land:top-[60%] land:w-[32%]">
+          {/* Low on the table and not too big, so it never comes near the others' hands and names. */}
+          <div className="absolute top-[63%] left-1/2 flex w-[38%] -translate-x-1/2 -translate-y-1/2 items-center gap-[6%] sm:w-[34%] land:top-[62%] land:w-[30%]">
             <button
               type="button"
               disabled={!canMove || state.drew}
@@ -243,7 +244,7 @@ export function ChameleonView({ state, seat, names, avatars, mine, canMove, onMo
           <div className="pointer-events-none absolute inset-x-0 bottom-[5%] flex justify-center px-4">
             <AnimatePresence mode="wait">
               {lines.length > 0 && (
-                <motion.p key={state.moves} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="rounded-full bg-black/45 px-3 py-1 text-center text-xs font-semibold text-white backdrop-blur sm:text-sm">
+                <motion.p key={state.moves} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="max-w-full truncate rounded-full bg-black/45 px-3 py-1 text-center text-[0.68rem] font-semibold whitespace-nowrap text-white backdrop-blur sm:text-sm">
                   {lines.slice(-2).join(' · ')}
                 </motion.p>
               )}
@@ -371,19 +372,19 @@ export function ChameleonView({ state, seat, names, avatars, mine, canMove, onMo
 function Opponent({ place, name, avatar, count, active, unsafe, called, took, tookKey }: { place: 'top' | 'left' | 'right'; name: string; avatar: ReactNode; count: number; active: boolean; unsafe: boolean; called: boolean; took: number; tookKey: number }) {
   const { t } = useTranslation()
   const shown = Math.min(count, 12)
-  const step = shown > 1 ? Math.min(10, 70 / (shown - 1)) : 0
+  // A gentle fan (at most 24° each way): the end cards dip less, so they stay clear of the name.
+  const step = shown > 1 ? Math.min(8, 48 / (shown - 1)) : 0
   // The side hands sit in from the edge, so their fans stay on the cloth.
-  const pos = place === 'top' ? 'top-[3%] left-1/2 -translate-x-1/2' : place === 'left' ? 'top-[31%] left-[5%] -translate-y-1/2' : 'top-[31%] right-[5%] -translate-y-1/2'
-  const turn = place === 'top' ? 180 : place === 'left' ? 90 : -90
+  const pos = place === 'top' ? 'top-[6%] left-1/2 -translate-x-1/2' : place === 'left' ? 'top-[34%] left-[4%] -translate-y-1/2' : 'top-[34%] right-[4%] -translate-y-1/2'
   return (
-    <div className={cx('absolute z-[1] flex flex-col items-center', place === 'top' ? 'gap-1' : 'gap-2.5', pos)}>
+    <div className={cx('absolute z-[1] flex flex-col items-center gap-1.5', pos)}>
       {took > 0 && <TookBadge key={tookKey} count={took} className="top-[18%]" />}
-      <motion.div className={cx('relative', place === 'top' ? 'h-[clamp(2.6rem,9vw,4.4rem)] w-[clamp(5rem,18vw,8.5rem)]' : 'h-[clamp(2.2rem,7vw,3.6rem)] w-[clamp(4rem,13vw,6.5rem)]')} style={{ rotate: place === 'top' ? 0 : turn / 4 }} animate={active ? { y: [0, -3, 0] } : { y: 0 }} transition={{ duration: 1.4, repeat: active ? Infinity : 0 }}>
+      <motion.div className={cx('relative', place === 'top' ? 'h-[clamp(2.6rem,9vw,4.4rem)] w-[clamp(5rem,18vw,8.5rem)]' : 'h-[clamp(2.2rem,7vw,3.6rem)] w-[clamp(4rem,13vw,6.5rem)]')} animate={active ? { y: [0, -3, 0] } : { y: 0 }} transition={{ duration: 1.4, repeat: active ? Infinity : 0 }}>
         <AnimatePresence initial={false}>
           {Array.from({ length: shown }, (_, k) => (
             <motion.span
               key={k}
-              className="absolute bottom-0 left-1/2 w-[34%]"
+              className="absolute bottom-[30%] left-1/2 w-[34%]"
               style={{ transformOrigin: '50% 260%' }}
               initial={{ opacity: 0, y: -30, x: '-50%' }}
               animate={{ opacity: 1, y: 0, x: '-50%', rotate: (k - (shown - 1) / 2) * step }}
@@ -397,7 +398,8 @@ function Opponent({ place, name, avatar, count, active, unsafe, called, took, to
       </motion.div>
       <span className={cx('inline-flex max-w-[9.5rem] items-center gap-1.5 rounded-full py-0.5 pr-2.5 pl-0.5 text-xs font-semibold backdrop-blur', active ? 'bg-white text-[#1b5e3c]' : 'bg-black/40 text-white')}>
         {avatar && <span className="grid shrink-0 place-items-center [&>*]:size-5! [&_img]:size-5! [&_svg]:size-5!">{avatar}</span>}
-        <span className="truncate">{name}</span>
+        {/* With the face showing who it is, "(bot)" isn't needed: the tag stays short. */}
+        <span className="truncate">{avatar ? name.replace(/\s*\(.*\)\s*$/, '') : name}</span>
         <span className="tabular-nums opacity-80">{count}</span>
       </span>
       {(unsafe || called) && count === 1 && (
