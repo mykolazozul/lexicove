@@ -16,22 +16,53 @@ const PIPS: Record<number, Array<[number, number]>> = {
 }
 
 /** Where each face sits on the cube, and how the cube turns to show it to the player (rotateX, rotateY). */
-const FACES: Record<number, { place: string; show: [number, number] }> = {
-  1: { place: 'rotateY(0deg)', show: [0, 0] },
-  6: { place: 'rotateY(180deg)', show: [0, 180] },
-  2: { place: 'rotateY(90deg)', show: [0, -90] },
-  5: { place: 'rotateY(-90deg)', show: [0, 90] },
-  3: { place: 'rotateX(90deg)', show: [-90, 0] },
-  4: { place: 'rotateX(-90deg)', show: [90, 0] },
+const FACES: Record<number, { place: string; turn: ['x' | 'y', number]; show: [number, number] }> = {
+  1: { place: 'rotateY(0deg)', turn: ['y', 0], show: [0, 0] },
+  6: { place: 'rotateY(180deg)', turn: ['y', 180], show: [0, 180] },
+  2: { place: 'rotateY(90deg)', turn: ['y', 90], show: [0, -90] },
+  5: { place: 'rotateY(-90deg)', turn: ['y', -90], show: [0, 90] },
+  3: { place: 'rotateX(90deg)', turn: ['x', 90], show: [-90, 0] },
+  4: { place: 'rotateX(-90deg)', turn: ['x', -90], show: [90, 0] },
+}
+
+type V = [number, number, number]
+const rad = (d: number) => (d * Math.PI) / 180
+// CSS rotations (y points down, z at the viewer).
+const turnX = (d: number, [x, y, z]: V): V => [x, y * Math.cos(rad(d)) - z * Math.sin(rad(d)), y * Math.sin(rad(d)) + z * Math.cos(rad(d))]
+const turnY = (d: number, [x, y, z]: V): V => [x * Math.cos(rad(d)) + z * Math.sin(rad(d)), y, -x * Math.sin(rad(d)) + z * Math.cos(rad(d))]
+// The light comes from above, a little to the left and in front.
+const LIGHT: V = (() => {
+  const v: V = [-0.35, -0.75, 0.56]
+  const l = Math.hypot(...v)
+  return [v[0] / l, v[1] / l, v[2] / l]
+})()
+
+/** How the die rests: a little turned, so its top and left side show too. */
+const REST = { x: -16, y: 20 }
+
+/**
+ * How much light a face catches once the die rests showing `value`: 0 in shadow to 1 full on.
+ * The die is turned to show the value, then the whole thing by REST.
+ */
+function lightOn(n: number, value: number): number {
+  const [axis, d] = FACES[n]!.turn
+  const [sx, sy] = FACES[value]!.show
+  let v: V = [0, 0, 1]
+  v = axis === 'x' ? turnX(d, v) : turnY(d, v)
+  v = turnX(sx, turnY(sy, v))
+  v = turnX(REST.x, turnY(REST.y, v))
+  return Math.max(0, v[0] * LIGHT[0] + v[1] * LIGHT[1] + v[2] * LIGHT[2])
 }
 
 export type DiceSkin = 'ivory' | 'wood' | 'marble' | 'neon' | 'obsidian' | 'gold'
 
 /** Each set of dice: the face, its edge, the pips (the one in its own colour), and a glow for neon. */
-export const DICE_SKINS: Record<DiceSkin, { face: string; edge: string; pip: string; one: string; glow?: boolean; shine: number }> = {
-  ivory: { face: 'linear-gradient(140deg, #ffffff, #ece8f8 70%, #dcd6ef)', edge: '#d6d0ea', pip: '#2a2540', one: '#d8453a', shine: 0.35 },
+/** `body` is the solid colour inside, seen at the rounded edges. */
+export const DICE_SKINS: Record<DiceSkin, { face: string; body: string; edge: string; pip: string; one: string; glow?: boolean; shine: number }> = {
+  ivory: { face: 'linear-gradient(140deg, #ffffff, #f1eef9 60%, #e4e0f2)', body: '#d9d4ea', edge: '#d6d0ea', pip: '#2a2540', one: '#d8453a', shine: 0.35 },
   wood: {
     face: 'repeating-linear-gradient(100deg, rgb(90 50 20 / 0) 0 5px, rgb(90 50 20 / 0.16) 5px 6px, rgb(90 50 20 / 0) 6px 11px), radial-gradient(ellipse at 30% 40%, rgb(255 230 180 / 0.35), transparent 60%), linear-gradient(140deg, #dcab6e, #b97a3f 60%, #8f5a2b)',
+    body: '#a86d36',
     edge: '#7a4b22',
     pip: '#3b2412',
     one: '#7a1f12',
@@ -39,14 +70,15 @@ export const DICE_SKINS: Record<DiceSkin, { face: string; edge: string; pip: str
   },
   marble: {
     face: 'linear-gradient(118deg, transparent 38%, rgb(110 110 135 / 0.28) 40%, transparent 43%), linear-gradient(32deg, transparent 58%, rgb(110 110 135 / 0.2) 60%, transparent 62%), linear-gradient(160deg, transparent 20%, rgb(160 140 110 / 0.18) 22%, transparent 25%), linear-gradient(150deg, #ffffff, #e6e6ee 65%, #d2d2dc)',
+    body: '#cfcfd9',
     edge: '#c9c9d4',
     pip: '#1f2a44',
     one: '#b8860b',
     shine: 0.45,
   },
-  neon: { face: 'radial-gradient(circle at 30% 25%, #2a1a5e, #120b2a 70%)', edge: '#22d3ee', pip: '#22d3ee', one: '#f472b6', glow: true, shine: 0.12 },
-  obsidian: { face: 'linear-gradient(140deg, #3a3a44, #121216 55%, #000)', edge: '#4a4a55', pip: '#f5c451', one: '#ef4444', shine: 0.25 },
-  gold: { face: 'linear-gradient(135deg, #fff3b0, #f6c343 35%, #d69e2e 60%, #fbe08a 80%, #b7791f)', edge: '#a06a10', pip: '#5a3d00', one: '#9b1c1c', shine: 0.5 },
+  neon: { face: 'radial-gradient(circle at 30% 25%, #2a1a5e, #120b2a 70%)', body: '#0d0820', edge: '#22d3ee', pip: '#22d3ee', one: '#f472b6', glow: true, shine: 0.12 },
+  obsidian: { face: 'linear-gradient(140deg, #3a3a44, #121216 55%, #000)', body: '#08080a', edge: '#4a4a55', pip: '#f5c451', one: '#ef4444', shine: 0.25 },
+  gold: { face: 'linear-gradient(135deg, #fff3b0, #f6c343 35%, #d69e2e 60%, #fbe08a 80%, #b7791f)', body: '#c0861c', edge: '#a06a10', pip: '#5a3d00', one: '#9b1c1c', shine: 0.5 },
 }
 
 /** The dice skin the signed-in person has on (the plain ivory set otherwise). */
@@ -56,34 +88,67 @@ export function useDiceSkin(): DiceSkin {
   return style && style in DICE_SKINS ? style : 'ivory'
 }
 
-/** One face of a die: its colour and shine, its pips (the single one in its own colour). */
-function Face({ n, place, shade, skin }: { n: number; place: string; shade: number; skin: DiceSkin }) {
+/**
+ * One face of a die: its colour, lit by how it faces the light, with a soft bevel round its rim,
+ * and its pips sunk into it (the single one in its own colour).
+ */
+function Face({ n, place, light, skin }: { n: number; place: string; light: number; skin: DiceSkin }) {
   const s = DICE_SKINS[skin]
+  const dark = Math.max(0, 0.9 - light) * 0.55
+  const bright = Math.max(0, light - 0.8) * 1.4
+  const id = `die-${skin}`
   return (
     <div
-      className="absolute inset-0 overflow-hidden rounded-[22%] border"
+      className="absolute inset-0 overflow-hidden rounded-[18%]"
       style={{
         transform: `${place} translateZ(50cqw)`,
         background: s.face,
-        borderColor: s.edge,
-        boxShadow: `inset 0 0 0 1px rgb(255 255 255 / ${s.shine}), inset 0 -6px 10px rgb(0 0 0 / ${0.08 + shade})${s.glow ? `, 0 0 8px ${s.edge}` : ''}`,
+        // The bevel: light along the rim, a little shade just inside it.
+        boxShadow: `inset 0 0 0 1.5px rgb(255 255 255 / ${s.shine}), inset 0 0 0 2.5px ${s.edge}55, inset 0 0 12cqw rgb(0 0 0 / 0.14)${s.glow ? `, inset 0 0 6cqw ${s.edge}88` : ''}`,
         backfaceVisibility: 'hidden',
       }}
     >
-      <svg viewBox="0 0 100 100" className="size-full" aria-hidden="true">
+      <svg viewBox="0 0 100 100" className="absolute inset-0 size-full" aria-hidden="true">
+        <defs>
+          {/* A pip is a little cup: dark at its upper rim, lighter at the bottom where the light gets in. */}
+          <radialGradient id={`${id}-cup`} cx="0.6" cy="0.68" r="0.75">
+            <stop offset="0" stopColor="#fff" stopOpacity={s.glow ? 0.55 : 0.3} />
+            <stop offset="0.55" stopColor="#fff" stopOpacity="0" />
+            <stop offset="1" stopColor="#000" stopOpacity="0.35" />
+          </radialGradient>
+        </defs>
         {PIPS[n]!.map(([x, y], i) => {
           const color = n === 1 ? s.one : s.pip
+          const r = n === 1 ? 11 : 8
           return (
             <g key={i}>
-              {s.glow ? <circle cx={x} cy={y} r="13" fill={color} opacity="0.35" /> : <circle cx={x} cy={y + 1.2} r="9" fill="#fff" opacity={s.shine} />}
-              <circle cx={x} cy={y} r="8.5" fill={color} />
-              <circle cx={x - 2.5} cy={y - 2.8} r="2.4" fill="#fff" opacity={s.glow ? 0.6 : 0.35} />
+              {s.glow && <circle cx={x} cy={y} r={r + 5} fill={color} opacity="0.3" />}
+              {/* The lit lower edge of the hole in the face. */}
+              <circle cx={x + 0.8} cy={y + 1.1} r={r + 0.9} fill="#fff" opacity={s.glow ? 0 : s.shine * 0.9} />
+              <circle cx={x} cy={y} r={r} fill={color} />
+              <circle cx={x} cy={y} r={r} fill={`url(#${id}-cup)`} />
             </g>
           )
         })}
       </svg>
-      <div className="absolute inset-0" style={{ background: `rgb(20 10 40 / ${shade})` }} />
+      {/* Light and shade from where the face looks. */}
+      <div className="absolute inset-0" style={{ background: `linear-gradient(150deg, rgb(255 255 255 / ${bright}), rgb(0 0 0 / ${dark}))` }} />
     </div>
+  )
+}
+
+/**
+ * The solid inside of the die, a little smaller than its faces: it fills their rounded corners,
+ * so the cube reads as one block with rounded edges rather than six cards.
+ */
+function Core({ skin }: { skin: DiceSkin }) {
+  const body = DICE_SKINS[skin].body
+  return (
+    <>
+      {['rotateY(0deg)', 'rotateY(180deg)', 'rotateY(90deg)', 'rotateY(-90deg)', 'rotateX(90deg)', 'rotateX(-90deg)'].map((place) => (
+        <div key={place} className="absolute inset-[3%] rounded-[8%]" style={{ transform: `${place} translateZ(46cqw)`, background: body }} />
+      ))}
+    </>
   )
 }
 
@@ -95,7 +160,6 @@ function Face({ n, place, shade, skin }: { n: number; place: string; shade: numb
 export function Die3D({ value, rolling, delay = 0, skin = 'ivory', className, dim = false }: { value: number; rolling: boolean; delay?: number; skin?: DiceSkin; className?: string; dim?: boolean }) {
   const reduce = useReducedMotion()
   const [rx, ry] = FACES[value]!.show
-  const tilt = { x: rx - 14, y: ry + 18 }
   // Whole turns on the way, so it ends on the right face, thrown from a random side.
   const spin = useMemo(() => ({ x: 360 * (2 + Math.floor(Math.random() * 2)), y: 360 * (1 + Math.floor(Math.random() * 2)), side: Math.random() < 0.5 ? -1 : 1 }), [])
   const throwing = rolling && !reduce
@@ -117,16 +181,20 @@ export function Die3D({ value, rolling, delay = 0, skin = 'ivory', className, di
         animate={throwing ? { x: [`${spin.side * 170}%`, `${spin.side * 60}%`, '0%', '0%', '0%', '0%', '0%'], y: ['-90%', '-140%', '0%', '-38%', '0%', '-10%', '0%'] } : { x: '0%', y: '0%' }}
         transition={{ duration: T, delay, times, ease: 'easeOut' }}
       >
-        <motion.div
-          className="absolute inset-0 [transform-style:preserve-3d]"
-          initial={throwing ? { rotateX: tilt.x - spin.x, rotateY: tilt.y - spin.y, rotateZ: spin.side * -90 } : false}
-          animate={{ rotateX: tilt.x, rotateY: tilt.y, rotateZ: 0 }}
-          transition={{ duration: throwing ? T * 0.9 : 0, delay, ease: [0.16, 0.9, 0.3, 1] }}
-        >
-          {[1, 2, 3, 4, 5, 6].map((n) => (
-            <Face key={n} n={n} place={FACES[n]!.place} skin={skin} shade={n === value ? 0 : n === 6 || n === 4 ? 0.22 : 0.1} />
-          ))}
-        </motion.div>
+        {/* The resting turn, the same for every die, around the cube turned to show its number. */}
+        <div className="absolute inset-0 [transform-style:preserve-3d]" style={{ transform: `rotateX(${REST.x}deg) rotateY(${REST.y}deg)` }}>
+          <motion.div
+            className="absolute inset-0 [transform-style:preserve-3d]"
+            initial={throwing ? { rotateX: rx - spin.x, rotateY: ry - spin.y, rotateZ: spin.side * -90 } : false}
+            animate={{ rotateX: rx, rotateY: ry, rotateZ: 0 }}
+            transition={{ duration: throwing ? T * 0.9 : 0, delay, ease: [0.16, 0.9, 0.3, 1] }}
+          >
+            <Core skin={skin} />
+            {[1, 2, 3, 4, 5, 6].map((n) => (
+              <Face key={n} n={n} place={FACES[n]!.place} skin={skin} light={lightOn(n, value)} />
+            ))}
+          </motion.div>
+        </div>
       </motion.div>
     </div>
   )
