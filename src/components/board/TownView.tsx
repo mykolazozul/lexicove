@@ -130,11 +130,14 @@ function CellIcon({ cell, className }: { cell: Cell; className?: string }) {
 }
 
 /**
- * Building, in the middle of the town: a crane rises and swings its arm in, the new building grows
+ * Building, right on the plot's square (small, over the tile): a crane rises and swings its arm in, the new building grows
  * out of the ground floor by floor in the quarter's colour (a kiosk with an awning, a café whose
  * chimney smokes, a shop with a sign, a mall), then it all settles and fades.
  */
-function BuildScene({ level, color }: { level: number; color: string }) {
+function BuildScene({ level, color, cell }: { level: number; color: string; cell: number }) {
+  const { r, c, side } = spot(cell)
+  // It leans into the town, away from the board's outer edge (which clips).
+  const place = side === 't' ? 'top-[10%] left-1/2 -translate-x-1/2' : side === 'l' ? 'bottom-[-40%] left-[5%]' : side === 'r' ? 'bottom-[-40%] right-[5%]' : 'bottom-[15%] left-1/2 -translate-x-1/2'
   const floors = level === 1 ? 1 : level === 2 ? 2 : level === 3 ? 3 : 4
   const w = level === 4 ? 92 : level === 3 ? 60 : level === 2 ? 54 : 40
   const fh = level === 4 ? 17 : 18
@@ -152,13 +155,14 @@ function BuildScene({ level, color }: { level: number; color: string }) {
   const done = 0.55 + floors * 0.32
   return (
     <motion.div
-      className="pointer-events-none absolute inset-0 z-10 grid place-items-center"
+      className="pointer-events-none relative z-20 rounded-[3px] ring-2 ring-white/90"
+      style={{ gridRow: r + 1, gridColumn: c + 1, boxShadow: `0 0 14px ${color}` }}
       initial={{ opacity: 0 }}
       animate={{ opacity: [0, 1, 1, 0] }}
       transition={{ duration: done + 1.9, times: [0, 0.08, 0.8, 1] }}
     >
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_60%,rgb(0_0_0/0.45),transparent_70%)]" />
-      <svg viewBox="0 0 200 140" className="relative w-[78%]" aria-hidden="true">
+      {/* A little larger than the tile and standing on it, so it can be seen without hiding the board. */}
+      <svg viewBox="0 0 200 140" className={cx('absolute w-[230%] max-w-none drop-shadow-[0_2px_3px_rgb(0_0_0/0.45)]', place)} aria-hidden="true">
         {/* Ground and its shadow. */}
         <ellipse cx="96" cy={ground + 4} rx="80" ry="7" fill="#000" opacity="0.3" />
         <rect x="14" y={ground} width="172" height="5" rx="2.5" fill="#6b5a45" />
@@ -541,14 +545,14 @@ export function TownView({ state: saved, names, avatars, mine, canMove, onMove, 
           {CELLS.map((cell, i) => (
             <Square key={i} i={i} cell={cell} state={state} name={cellName(i)} square={look.square} onOpen={() => setDetail(i)} />
           ))}
+          {(() => {
+            const built = !reduce && feed?.events.find((e): e is Extract<TownEvent, { kind: 'build' }> => e.kind === 'build')
+            return built ? <BuildScene key={feed!.moves} level={built.level} color={GROUPS[CELLS[built.cell]!.group!]!.color} cell={built.cell} /> : null
+          })()}
           {/* The town in the middle. */}
           <div className="relative col-start-2 col-end-8 row-start-2 row-end-8 overflow-hidden rounded-md [container-type:size]">
             <Skyline theme={theme} />
             <Drift theme={theme} />
-            {(() => {
-              const built = !reduce && feed?.events.find((e): e is Extract<TownEvent, { kind: 'build' }> => e.kind === 'build')
-              return built ? <BuildScene key={feed!.moves} level={built.level} color={GROUPS[CELLS[built.cell]!.group!]!.color} /> : null
-            })()}
             <div className="relative flex h-full flex-col items-center justify-center gap-[3%] p-[4%] text-center land:gap-[2%]">
               <div ref={pot} className="flex items-center gap-2 rounded-full bg-black/35 px-3 py-1 text-[0.7rem] font-semibold text-white backdrop-blur sm:text-xs">
                 <CellIcon cell={CELLS[14]!} className="size-3.5" />
