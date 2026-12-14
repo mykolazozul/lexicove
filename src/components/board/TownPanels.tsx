@@ -108,19 +108,22 @@ function DealSide({ title, deal, color }: { title: string; deal: Deal; color: st
 }
 
 /** A trade waiting for an answer: what each side gives, and the answer buttons for the one asked. */
-export function OfferPanel({ state, names, canMove, canCancel, onMove }: { state: TownState; names: string[]; canMove: boolean; canCancel?: boolean; onMove: (m: TownMove) => void }) {
+export function OfferPanel({ state, names, canMove, canCancel, onMove, mine = [] }: { state: TownState; names: string[]; canMove: boolean; canCancel?: boolean; onMove: (m: TownMove) => void; /** The players this screen speaks to as "you". */ mine?: number[] }) {
   const { t } = useTranslation()
   const o = state.offer!
+  // Said to me: "Nova offers you a deal", "You offer Nova a deal".
+  const me = (p: number) => mine.length === 1 && mine[0] === p
+  const heading = me(o.to) ? t('tabletop.town.offersYou', { from: names[o.from] }) : me(o.from) ? t('tabletop.town.offersMe', { to: names[o.to] }) : t('tabletop.town.offers', { from: names[o.from], to: names[o.to] })
   return (
     <motion.div initial={{ scale: 0.85, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="absolute inset-x-[3%] top-1/2 z-10 max-h-[96%] -translate-y-1/2 overflow-y-auto rounded-2xl border-2 border-white/70 bg-gradient-to-br from-[#fffaf0] to-[#ffe9c7] p-2 text-[#2a2540] shadow-[0_18px_40px_rgb(0_0_0/0.45)] sm:p-4">
       <p className="text-center text-[0.6rem] font-bold tracking-[0.18em] text-[#b0661a] uppercase sm:text-xs">{t('tabletop.town.trade')}</p>
-      <p className="mt-1 text-center text-sm font-semibold">{t('tabletop.town.offers', { from: names[o.from], to: names[o.to] })}</p>
+      <p className="mt-0.5 text-center text-[0.8rem] leading-snug font-semibold sm:mt-1 sm:text-sm">{heading}</p>
       {o.partner !== undefined ? (
-        <div className="mt-2 flex items-center gap-2 rounded-control bg-white/60 p-2">
+        <div className="mt-1.5 flex items-center gap-2 rounded-control bg-white/60 p-1.5 sm:mt-2 sm:p-2">
           <span className="grid size-10 shrink-0 place-items-center rounded-md bg-white" style={{ boxShadow: `inset 0 -3px 0 ${GROUPS[o.partner]!.color}` }}>
             <TownArt id={CELLS[groupCellsOf(o.partner)[0]!]!.id} className="size-8" />
           </span>
-          <p className="text-xs leading-snug">{t('tabletop.town.partnerOffer', { group: t(`tabletop.town.groups.${GROUPS[o.partner]!.id}`) })}</p>
+          <p className="text-[0.7rem] leading-snug sm:text-xs">{t('tabletop.town.partnerOffer', { group: t(`tabletop.town.groups.${GROUPS[o.partner]!.id}`) })}</p>
         </div>
       ) : (
       <div className="mt-2 flex gap-2">
@@ -129,7 +132,7 @@ export function OfferPanel({ state, names, canMove, canCancel, onMove }: { state
       </div>
       )}
       {canMove ? (
-        <div className="mt-2.5 flex justify-center gap-2">
+        <div className="mt-2 flex justify-center gap-2 sm:mt-2.5">
           <button type="button" className="btn btn-primary h-9 px-4 text-sm" onClick={() => onMove({ kind: 'accept' })}>
             {t('tabletop.town.accept')}
           </button>

@@ -8,7 +8,10 @@ import { RotateCw, Shuffle, Target, Trash2, Zap } from '../icons'
 
 const LETTERS = 'ABCDEFGHIJ'
 
-type Drawn = { cells: number[]; sunk?: boolean; ghost?: 'ok' | 'bad'; faint?: boolean }
+type Drawn = { cells: number[]; sunk?: boolean; ghost?: 'ok' | 'bad'; faint?: boolean; /** Just sunk: it heels over and goes down. */ sinking?: boolean }
+
+/** How long the shell flies before it lands (s); the mark on the square waits for it. */
+const FLIGHT = 0.55
 
 /** A ship drawn over its squares: a hull with a pointed bow, a deck line and a turret per square. */
 function Hull({ ship, size, colors }: { ship: Drawn; size: number; colors: { ship: string; hit: string; water: string } }) {
@@ -23,14 +26,41 @@ function Hull({ ship, size, colors }: { ship: Drawn; size: number; colors: { shi
   const hull = `M${x0 + 0.12} 0.17 L${x1 - 0.45} 0.17 Q${x1 - 0.02} 0.5 ${x1 - 0.45} 0.83 L${x0 + 0.12} 0.83 Q${x0 + 0.02} 0.5 ${x0 + 0.12} 0.17 Z`
   const fill = ship.ghost === 'bad' ? '#e5484d' : ship.sunk ? '#2b2f38' : colors.ship
   const transform = across ? `translate(${c0} ${r0})` : `translate(${c0 + 1} ${r0}) rotate(90)`
+  const reduce = useReducedMotion()
+  const sinking = ship.sinking && !reduce
   return (
     <g transform={transform} opacity={ship.ghost ? 0.5 : ship.faint ? 0.45 : 1}>
+      {sinking && (
+        <motion.g initial={{ opacity: 0 }} animate={{ opacity: [0, 1, 0] }} transition={{ duration: 1.8, delay: FLIGHT + 0.5 }}>
+          {Array.from({ length: Math.max(3, len * 2) }, (_, i) => (
+            <motion.circle
+              key={i}
+              cx={0.3 + (i * (len - 0.5)) / Math.max(3, len * 2)}
+              r={0.06 + (i % 3) * 0.025}
+              fill="none"
+              stroke="rgb(255 255 255 / 0.8)"
+              strokeWidth={0.025}
+              initial={{ cy: 0.6 }}
+              animate={{ cy: [0.6, -0.1 - (i % 2) * 0.2] }}
+              transition={{ duration: 1.2, delay: FLIGHT + 0.6 + (i % 4) * 0.15 }}
+            />
+          ))}
+        </motion.g>
+      )}
+      <motion.g
+        style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
+        // A sunk ship lies low and heeled over; the one just hit goes there slowly.
+        initial={sinking ? { rotate: 0, scale: 1, opacity: 1 } : false}
+        animate={sinking ? { rotate: [0, -5, -9], scale: [1, 0.95, 0.88], opacity: [1, 0.95, 0.6] } : ship.sunk ? { rotate: -9, scale: 0.88, opacity: 0.6 } : { rotate: 0, scale: 1, opacity: 1 }}
+        transition={{ duration: 1.6, delay: FLIGHT + 0.35, ease: 'easeIn' }}
+      >
       <path d={hull} fill={fill} stroke={ship.sunk ? colors.hit : 'rgb(0 0 0 / 0.35)'} strokeWidth={ship.sunk ? 0.07 : 0.04} />
       <line x1={x0 + 0.22} y1={0.5} x2={x1 - 0.5} y2={0.5} stroke="rgb(255 255 255 / 0.22)" strokeWidth={0.04} />
       {Array.from({ length: len }, (_, i) => (
         <circle key={i} cx={x0 + i + 0.48} cy={0.5} r={len === 1 ? 0.15 : 0.13} fill="rgb(255 255 255 / 0.55)" />
       ))}
       {len >= 3 && <rect x={x0 + len / 2 - 0.35} y={0.32} width={0.5} height={0.36} rx={0.06} fill="rgb(255 255 255 / 0.35)" />}
+      </motion.g>
     </g>
   )
 }
@@ -48,6 +78,7 @@ function Sea({
   onHover,
   active,
   small,
+  shot,
 }: {
   size: number
   label: string
@@ -57,6 +88,8 @@ function Sea({
   onHover?: (cell: number | null) => void
   active?: boolean
   small?: boolean
+  /** The shot just fired at this sea: a shell flies in from the shooter's side and lands. */
+  shot?: { cell: number; result: 'm' | 'h' | 's'; key: string; from: 'below' | 'above' }
 }) {
   const look = useBoardLook()
   const sea = SEAS[look.sea]
@@ -91,6 +124,7 @@ function Sea({
             </span>
           ))}
         </div>
+        {shot && <Shot key={shot.key} size={size} cell={shot.cell} result={shot.result} from={shot.from} />}
       </div>
     </div>
   )
@@ -98,12 +132,94 @@ function Sea({
 
 const WOUND = '#f59e0b'
 
+/**
+ * A shell's flight and what it does: it arcs in from the shooter's side (its shadow running
+ * straight across the water), then rings spread on the water for a miss, or fire and smoke rise
+ * from a hit (bigger when the ship goes down).
+ */
+function Shot({ size, cell, result, from }: { size: number; cell: number; result: 'm' | 'h' | 's'; from: 'below' | 'above' }) {
+  const reduce = useReducedMotion()
+  if (reduce) return null
+  const x = ((cell % size) + 0.5) * (100 / size)
+  const y = (Math.floor(cell / size) + 0.5) * (100 / size)
+  const startX = 50
+  const startY = from === 'below' ? 112 : -12
+  const peak = Math.min(startY, y) - 22
+  const c = 100 / size
+  return (
+    <div className="pointer-events-none absolute inset-0 overflow-hidden">
+      {/* The shadow on the water, straight to the square, growing as the shell comes down. */}
+      <motion.span
+        className="absolute -translate-1/2 rounded-full bg-black/35 blur-[1px]"
+        style={{ width: `${c * 0.5}%`, height: `${c * 0.28}%` }}
+        initial={{ left: `${startX}%`, top: `${startY}%`, opacity: 0, scale: 0.4 }}
+        animate={{ left: `${x}%`, top: `${y + c * 0.2}%`, opacity: [0, 0.6, 0.8, 0], scale: [0.4, 0.7, 1, 1] }}
+        transition={{ duration: FLIGHT, ease: 'linear', opacity: { duration: FLIGHT + 0.05, times: [0, 0.3, 0.95, 1] } }}
+      />
+      {/* The shell, on an arc. */}
+      <motion.span
+        className="absolute -translate-1/2 rounded-full"
+        style={{ width: `${c * 0.34}%`, aspectRatio: '1', background: 'radial-gradient(circle at 35% 30%, #9aa3ad, #2b3038 70%)', boxShadow: '0 0 0 1px rgb(0 0 0 / 0.4)' }}
+        initial={{ left: `${startX}%`, top: `${startY}%`, scale: 1.1, opacity: 1 }}
+        animate={{ left: [`${startX}%`, `${(startX + x) / 2}%`, `${x}%`], top: [`${startY}%`, `${peak}%`, `${y}%`], scale: [1.1, 1.6, 0.8], opacity: [1, 1, 1, 0] }}
+        transition={{ duration: FLIGHT, ease: 'easeIn', opacity: { duration: FLIGHT + 0.05, times: [0, 0.5, 0.95, 1] } }}
+      />
+      {result === 'm' &&
+        [0, 1, 2].map((k) => (
+          <motion.span
+            key={k}
+            className="absolute -translate-1/2 rounded-full border-2 border-white/80"
+            style={{ left: `${x}%`, top: `${y}%`, width: `${c}%`, aspectRatio: '1' }}
+            initial={{ scale: 0.2, opacity: 0 }}
+            animate={{ scale: [0.2, 1.6 + k * 0.5], opacity: [0.9, 0] }}
+            transition={{ duration: 0.9, delay: FLIGHT + k * 0.18, ease: 'easeOut' }}
+          />
+        ))}
+      {result === 'm' &&
+        Array.from({ length: 6 }, (_, k) => {
+          const a = (k / 6) * Math.PI * 2
+          return (
+            <motion.span
+              key={'d' + k}
+              className="absolute size-[1.4%] rounded-full bg-white/90"
+              style={{ left: `${x}%`, top: `${y}%` }}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: [0, 1, 0], x: [0, Math.cos(a) * 14], y: [0, Math.sin(a) * 14 - 12, Math.sin(a) * 14] }}
+              transition={{ duration: 0.6, delay: FLIGHT, ease: 'easeOut' }}
+            />
+          )
+        })}
+      {result !== 'm' && (
+        <>
+          <motion.span
+            className="absolute -translate-1/2 rounded-full"
+            style={{ left: `${x}%`, top: `${y}%`, width: `${c * (result === 's' ? 2.2 : 1.5)}%`, aspectRatio: '1', background: 'radial-gradient(circle, #fff7c2 0%, #ffb020 30%, #ff5a1f 55%, transparent 72%)' }}
+            initial={{ scale: 0.2, opacity: 0 }}
+            animate={{ scale: [0.2, 1.2, 0.9, 0.3], opacity: [0, 1, 0.9, 0] }}
+            transition={{ duration: 0.9, delay: FLIGHT, times: [0, 0.2, 0.55, 1] }}
+          />
+          {Array.from({ length: result === 's' ? 6 : 4 }, (_, k) => (
+            <motion.span
+              key={k}
+              className="absolute -translate-1/2 rounded-full bg-[#3a3f47]/70 blur-[2px]"
+              style={{ left: `${x + (k - 1.5) * c * 0.18}%`, top: `${y}%`, width: `${c * (0.5 + (k % 3) * 0.18)}%`, aspectRatio: '1' }}
+              initial={{ opacity: 0, y: 0, scale: 0.4 }}
+              animate={{ opacity: [0, 0.85, 0], y: [0, -26 - k * 7], scale: [0.4, 1.4] }}
+              transition={{ duration: 1.5, delay: FLIGHT + 0.2 + k * 0.12, ease: 'easeOut' }}
+            />
+          ))}
+        </>
+      )}
+    </div>
+  )
+}
+
 /** The mark of a shot: a splash for a miss, an orange cross for a wounded ship, a red one for a sunk ship. */
 function Marker({ kind, fresh }: { kind: 'm' | 'h' | 's' | 'a'; fresh: boolean }) {
   const look = useBoardLook()
   const sea = SEAS[look.sea]
   const reduce = useReducedMotion()
-  const pop = fresh && !reduce ? { initial: { scale: 0.2, opacity: 0 }, animate: { scale: 1, opacity: 1 }, transition: { type: 'spring' as const, stiffness: 500, damping: 18 } } : {}
+  const pop = fresh && !reduce ? { initial: { scale: 0.2, opacity: 0 }, animate: { scale: 1, opacity: 1 }, transition: { type: 'spring' as const, stiffness: 500, damping: 18, delay: FLIGHT } } : {}
   if (kind === 'm') return <motion.span {...pop} className="size-[24%] rounded-full" style={{ background: sea.miss }} />
   // Around a sunk ship: no shot was fired, the square is only crossed off, lightly.
   if (kind === 'a')
@@ -122,7 +238,7 @@ function Marker({ kind, fresh }: { kind: 'm' | 'h' | 's' | 'a'; fresh: boolean }
       <motion.svg {...pop} viewBox="0 0 100 100" className="absolute size-[72%]" aria-hidden="true">
         <path d="M22 22 L78 78 M78 22 L22 78" stroke={color} strokeWidth={kind === 's' ? 18 : 14} strokeLinecap="round" />
       </motion.svg>
-      {fresh && !reduce && <motion.span initial={{ scale: 0.4, opacity: 0.8 }} animate={{ scale: 2.2, opacity: 0 }} transition={{ duration: 0.6 }} className="absolute inset-0 rounded-full" style={{ background: color }} />}
+      {fresh && !reduce && <motion.span initial={{ scale: 0.4, opacity: 0 }} animate={{ scale: [0.4, 2.2], opacity: [0.8, 0] }} transition={{ duration: 0.6, delay: FLIGHT }} className="absolute inset-0 rounded-full" style={{ background: color }} />}
     </>
   )
 }
@@ -284,8 +400,9 @@ export function BattleshipView({ state, seat, fleet, canMove, onMove }: { state:
           size={state.size}
           label={t('tabletop.sea.enemySea')}
           active={canMove}
+          shot={last && last.side === seat && last.result !== 'scan' ? { cell: last.cell, result: last.result, key: `${state.moves}`, from: 'below' } : undefined}
           ships={[
-            ...state.sunk[seat].map((cells) => ({ cells, sunk: true })),
+            ...state.sunk[seat].map((cells) => ({ cells, sunk: true, sinking: last?.side === seat && last.result === 's' && cells.includes(last.cell) })),
             // Once it's over, the ships still afloat are shown too.
             ...(state.winner !== null && state.fleets[enemy] ? state.fleets[enemy]!.filter((cells) => !state.sunk[seat].some((s) => s.join() === cells.join())).map((cells) => ({ cells, faint: true })) : []),
           ]}
@@ -306,7 +423,8 @@ export function BattleshipView({ state, seat, fleet, canMove, onMove }: { state:
           small
           size={state.size}
           label={t('tabletop.sea.mySea')}
-          ships={(fleet ?? []).map((cells) => ({ cells, sunk: cells.every((c) => theirs[c] === 's') }))}
+          shot={last && last.side === enemy && last.result !== 'scan' ? { cell: last.cell, result: last.result, key: `${state.moves}`, from: 'above' } : undefined}
+          ships={(fleet ?? []).map((cells) => ({ cells, sunk: cells.every((c) => theirs[c] === 's'), sinking: last?.side === enemy && last.result === 's' && cells.includes(last.cell) }))}
           render={(cell) => {
             const v = theirs[cell]
             const fresh = last?.side === enemy && last.cell === cell

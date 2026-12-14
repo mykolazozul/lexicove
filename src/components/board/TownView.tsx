@@ -129,6 +129,107 @@ function CellIcon({ cell, className }: { cell: Cell; className?: string }) {
   )
 }
 
+/**
+ * Building, in the middle of the town: a crane rises and swings its arm in, the new building grows
+ * out of the ground floor by floor in the quarter's colour (a kiosk with an awning, a café whose
+ * chimney smokes, a shop with a sign, a mall), then it all settles and fades.
+ */
+function BuildScene({ level, color }: { level: number; color: string }) {
+  const floors = level === 1 ? 1 : level === 2 ? 2 : level === 3 ? 3 : 4
+  const w = level === 4 ? 92 : level === 3 ? 60 : level === 2 ? 54 : 40
+  const fh = level === 4 ? 17 : 18
+  const x = 92 - w / 2
+  const ground = 118
+  const floor = (k: number) => (
+    <motion.g key={k} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.28, delay: 0.55 + k * 0.32 }}>
+      <rect x={x} y={ground - (k + 1) * fh} width={w} height={fh + 0.5} fill={color} stroke="#0006" strokeWidth="1" />
+      {Array.from({ length: Math.max(1, Math.floor(w / 16)) }, (_, j) => (
+        <rect key={j} x={x + 6 + j * 16} y={ground - (k + 1) * fh + 5} width="8" height="8" rx="1" fill="#fff6c9" stroke="#0003" strokeWidth="0.6" />
+      ))}
+    </motion.g>
+  )
+  const top = ground - floors * fh
+  const done = 0.55 + floors * 0.32
+  return (
+    <motion.div
+      className="pointer-events-none absolute inset-0 z-10 grid place-items-center"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: [0, 1, 1, 0] }}
+      transition={{ duration: done + 1.9, times: [0, 0.08, 0.8, 1] }}
+    >
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_60%,rgb(0_0_0/0.45),transparent_70%)]" />
+      <svg viewBox="0 0 200 140" className="relative w-[78%]" aria-hidden="true">
+        {/* Ground and its shadow. */}
+        <ellipse cx="96" cy={ground + 4} rx="80" ry="7" fill="#000" opacity="0.3" />
+        <rect x="14" y={ground} width="172" height="5" rx="2.5" fill="#6b5a45" />
+        {/* The crane: the mast rises, the arm swings in, the hook comes down and goes up again. */}
+        <motion.g style={{ transformBox: 'fill-box', transformOrigin: 'bottom' }} initial={{ scaleY: 0 }} animate={{ scaleY: 1 }} transition={{ duration: 0.4, ease: 'easeOut' }}>
+          <rect x="160" y="22" width="6" height={ground - 22} fill="#f5b301" stroke="#7a5600" strokeWidth="0.8" />
+          {Array.from({ length: Math.floor((ground - 26) / 10) }, (_, k) => (
+            <path key={k} d={`M160 ${26 + k * 10} L166 ${32 + k * 10}`} stroke="#7a5600" strokeWidth="0.8" />
+          ))}
+        </motion.g>
+        <motion.g style={{ transformOrigin: '163px 24px' }} initial={{ rotate: -70, opacity: 0 }} animate={{ rotate: [-70, 4, 0], opacity: 1 }} transition={{ duration: 0.6, delay: 0.3 }}>
+          <rect x="70" y="20" width="100" height="5" fill="#f5b301" stroke="#7a5600" strokeWidth="0.8" />
+          <rect x="166" y="18" width="12" height="9" fill="#7a5600" />
+          <motion.g initial={{ y: 0 }} animate={{ y: [0, top - 44, top - 44, 0] }} transition={{ duration: floors * 0.32 + 0.6, delay: 0.55, times: [0, 0.35, 0.7, 1] }}>
+            <line x1="96" y1="25" x2="96" y2="40" stroke="#333" strokeWidth="1" />
+            <path d="M93 40 h6 v3 q-3 4 -6 0 z" fill="#555" />
+          </motion.g>
+        </motion.g>
+        {/* The building, floor by floor. */}
+        {Array.from({ length: floors }, (_, k) => floor(k))}
+        <motion.g initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} transition={{ type: 'spring', stiffness: 380, damping: 14, delay: done }}>
+          {level === 1 && (
+            <>
+              <path d={`M${x - 6} ${top} L${x + w + 6} ${top} L${x + w} ${top - 8} L${x} ${top - 8} Z`} fill="#fff" />
+              {[0, 1, 2, 3, 4].map((k) => (
+                <path key={k} d={`M${x - 6 + k * ((w + 12) / 5)} ${top} h${(w + 12) / 10} l-1.5 -8 h-${(w + 12) / 10 - 3} z`} fill={color} />
+              ))}
+            </>
+          )}
+          {level === 2 && (
+            <>
+              <path d={`M${x - 4} ${top} L${x + w / 2} ${top - 18} L${x + w + 4} ${top} Z`} fill="#8a3b2e" stroke="#0006" strokeWidth="1" />
+              <rect x={x + w - 14} y={top - 20} width="7" height="12" fill="#6b3a2e" />
+            </>
+          )}
+          {level === 3 && (
+            <>
+              <rect x={x - 2} y={top - 5} width={w + 4} height="5" fill="#fff" />
+              <rect x={x + w / 2 - 16} y={top - 15} width="32" height="10" rx="2" fill="#fff" stroke={color} strokeWidth="1.5" />
+            </>
+          )}
+          {level === 4 && (
+            <>
+              <rect x={x + w / 2 - 14} y={top - 9} width="28" height="9" rx="2" fill="#fff" stroke={color} strokeWidth="1.5" />
+              <path d={`M${x + w / 2} ${top - 9} V${top - 22}`} stroke="#fff" strokeWidth="1.5" />
+              <motion.path d={`M${x + w / 2} ${top - 22} l10 3 l-10 3 z`} fill="#ef4444" animate={{ skewY: [0, 6, -4, 0] }} transition={{ duration: 1, repeat: 2, delay: done }} />
+            </>
+          )}
+        </motion.g>
+        {/* Chimney smoke over the café. */}
+        {level === 2 &&
+          [0, 1, 2, 3].map((k) => (
+            <motion.circle
+              key={k}
+              cx={x + w - 10.5}
+              r={3 + k}
+              fill="#d1d5db"
+              initial={{ cy: top - 22, opacity: 0 }}
+              animate={{ cy: [top - 22, top - 48 - k * 4], cx: [x + w - 10.5, x + w - 4 + k * 3], opacity: [0, 0.75, 0] }}
+              transition={{ duration: 1.4, delay: done + 0.2 + k * 0.3, ease: 'easeOut' }}
+            />
+          ))}
+        {/* Dust when it's done. */}
+        {[-1, 1].map((d) => (
+          <motion.ellipse key={d} cy={ground - 2} rx="8" ry="4" fill="#cbb89a" initial={{ cx: 92, opacity: 0 }} animate={{ cx: [92, 92 + d * 60], opacity: [0, 0.7, 0] }} transition={{ duration: 0.8, delay: done }} />
+        ))}
+      </svg>
+    </motion.div>
+  )
+}
+
 /** What's built on a plot: one to three little houses, or a mall. */
 function Buildings({ level, color }: { level: number; color: string }) {
   if (level === 0) return null
@@ -155,55 +256,85 @@ function Buildings({ level, color }: { level: number; color: string }) {
   )
 }
 
-/** A die: a rounded white cube face with its pips, tumbling when rolled. */
+const DIE_PIPS: Record<number, Array<[number, number]>> = {
+  1: [[50, 50]],
+  2: [[28, 28], [72, 72]],
+  3: [[26, 26], [50, 50], [74, 74]],
+  4: [[28, 28], [72, 28], [28, 72], [72, 72]],
+  5: [[26, 26], [74, 26], [50, 50], [26, 74], [74, 74]],
+  6: [[28, 24], [72, 24], [28, 50], [72, 50], [28, 76], [72, 76]],
+}
+
+/** Where each face sits on the cube, and how the cube turns to show it on top (rotateX, rotateY). */
+const DIE_FACES: Record<number, { place: string; show: [number, number] }> = {
+  1: { place: 'rotateY(0deg)', show: [0, 0] },
+  6: { place: 'rotateY(180deg)', show: [0, 180] },
+  2: { place: 'rotateY(90deg)', show: [0, -90] },
+  5: { place: 'rotateY(-90deg)', show: [0, 90] },
+  3: { place: 'rotateX(90deg)', show: [-90, 0] },
+  4: { place: 'rotateX(-90deg)', show: [90, 0] },
+}
+
+/** One face of the die: ivory with a soft shine, its pips sunk in (the one in red). */
+function DieFace({ n, place, shade }: { n: number; place: string; shade: number }) {
+  return (
+    <div className="absolute inset-0 overflow-hidden rounded-[22%] border border-[#d6d0ea]" style={{ transform: `${place} translateZ(50cqw)`, background: `linear-gradient(140deg, #ffffff, #ece8f8 70%, #dcd6ef)`, boxShadow: `inset 0 0 0 1px #fff, inset 0 -6px 10px rgb(0 0 0 / ${0.08 + shade})`, backfaceVisibility: 'hidden' }}>
+      <svg viewBox="0 0 100 100" className="size-full" aria-hidden="true">
+        {DIE_PIPS[n]!.map(([x, y], i) => (
+          <g key={i}>
+            <circle cx={x} cy={y + 1.2} r="9" fill="#fff" opacity="0.8" />
+            <circle cx={x} cy={y} r="8.5" fill={n === 1 ? '#d8453a' : '#2a2540'} />
+            <circle cx={x - 2.5} cy={y - 2.8} r="2.4" fill="#fff" opacity="0.35" />
+          </g>
+        ))}
+      </svg>
+      <div className="absolute inset-0" style={{ background: `rgb(20 10 40 / ${shade})` }} />
+    </div>
+  )
+}
+
+/**
+ * A die, a real cube: thrown in from the side, it tumbles through the air, bounces twice and
+ * settles showing `value` on top, its shadow growing and shrinking under it. At rest it sits a
+ * little turned, so two of its sides show.
+ */
 function Die({ value, rolling, delay = 0 }: { value: number; rolling: boolean; delay?: number }) {
   const reduce = useReducedMotion()
-  const [face, setFace] = useState(value)
-  useEffect(() => {
-    if (!rolling || reduce) {
-      setFace(value)
-      return
-    }
-    let n = 0
-    const id = window.setInterval(() => {
-      n++
-      setFace(1 + Math.floor(Math.random() * 6))
-      if (n > 14) {
-        window.clearInterval(id)
-        setFace(value)
-      }
-    }, 70)
-    return () => window.clearInterval(id)
-  }, [value, rolling, reduce])
-  const PIPS: Record<number, Array<[number, number]>> = {
-    1: [[50, 50]],
-    2: [[28, 28], [72, 72]],
-    3: [[26, 26], [50, 50], [74, 74]],
-    4: [[28, 28], [72, 28], [28, 72], [72, 72]],
-    5: [[26, 26], [74, 26], [50, 50], [26, 74], [74, 74]],
-    6: [[28, 24], [72, 24], [28, 50], [72, 50], [28, 76], [72, 76]],
-  }
+  const [rx, ry] = DIE_FACES[value]!.show
+  // Rest a little turned, so the cube reads as a cube.
+  const tilt = { x: rx - 14, y: ry + 18 }
+  // Spins on the way: whole turns, so it ends on the right face (from a random start).
+  const spin = useMemo(() => ({ x: 360 * (2 + Math.floor(Math.random() * 2)), y: 360 * (1 + Math.floor(Math.random() * 2)), side: Math.random() < 0.5 ? -1 : 1 }), [])
+  const throwing = rolling && !reduce
+  const T = DICE_MS / 1000 - 0.1
   return (
-    <motion.svg
-      viewBox="0 0 100 100"
-      className="size-11 drop-shadow-[0_6px_10px_rgb(0_0_0/0.35)] sm:size-14 land:size-10"
-      animate={rolling && !reduce ? { rotate: [0, 210, 420, 600, 700, 720], y: [0, -46, -8, -22, 3, 0], scale: [1, 1.18, 1.04, 1.1, 0.96, 1] } : { rotate: 0, y: 0, scale: 1 }}
-      transition={{ duration: DICE_MS / 1000 - 0.1, delay, ease: 'easeOut', times: [0, 0.25, 0.5, 0.7, 0.88, 1] }}
-      aria-label={String(value)}
-      role="img"
-    >
-      <defs>
-        <linearGradient id="town-die" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#ffffff" />
-          <stop offset="1" stopColor="#e3e0f2" />
-        </linearGradient>
-      </defs>
-      <rect x="4" y="4" width="92" height="92" rx="20" fill="url(#town-die)" stroke="#cfc9e8" strokeWidth="3" />
-      <rect x="10" y="8" width="80" height="26" rx="13" fill="#fff" opacity="0.6" />
-      {PIPS[face]!.map(([x, y], i) => (
-        <circle key={i} cx={x} cy={y} r="8.5" fill={face === 1 ? '#e2574c' : '#2a2540'} />
-      ))}
-    </motion.svg>
+    <div className="relative size-11 [perspective:420px] [container-type:size] sm:size-14 land:size-10" role="img" aria-label={String(value)}>
+      {/* The shadow on the table: small while the die is high, full as it lands. */}
+      <motion.span
+        className="absolute -bottom-[14%] left-1/2 h-[18%] w-[86%] -translate-x-1/2 rounded-[50%] bg-black/40 blur-[3px]"
+        initial={throwing ? { scale: 0.3, opacity: 0, x: `${spin.side * 90}%` } : false}
+        animate={{ scale: throwing ? [0.3, 0.45, 1, 0.7, 1, 0.9, 1] : 1, opacity: throwing ? [0, 0.4, 0.9, 0.6, 0.9, 0.8, 0.9] : 0.9, x: '0%' }}
+        transition={{ duration: T, delay, times: [0, 0.2, 0.42, 0.56, 0.72, 0.86, 1], ease: 'easeOut', x: { duration: T * 0.42, delay, ease: 'easeOut' } }}
+      />
+      {/* The flight: in from the side on an arc, then two bounces. */}
+      <motion.div
+        className="absolute inset-0"
+        initial={throwing ? { x: `${spin.side * 170}%`, y: '-90%' } : false}
+        animate={throwing ? { x: [`${spin.side * 170}%`, `${spin.side * 60}%`, '0%', '0%', '0%', '0%', '0%'], y: ['-90%', '-140%', '0%', '-38%', '0%', '-10%', '0%'] } : { x: '0%', y: '0%' }}
+        transition={{ duration: T, delay, times: [0, 0.2, 0.42, 0.56, 0.72, 0.86, 1], ease: 'easeOut' }}
+      >
+        <motion.div
+          className="absolute inset-0 [transform-style:preserve-3d]"
+          initial={throwing ? { rotateX: tilt.x - spin.x, rotateY: tilt.y - spin.y, rotateZ: spin.side * -90 } : false}
+          animate={{ rotateX: tilt.x, rotateY: tilt.y, rotateZ: 0 }}
+          transition={{ duration: throwing ? T * 0.9 : 0, delay, ease: [0.16, 0.9, 0.3, 1] }}
+        >
+          {[1, 2, 3, 4, 5, 6].map((n) => (
+            <DieFace key={n} n={n} place={DIE_FACES[n]!.place} shade={n === value ? 0 : n === 6 || n === 4 ? 0.22 : 0.1} />
+          ))}
+        </motion.div>
+      </motion.div>
+    </div>
   )
 }
 
@@ -488,6 +619,10 @@ export function TownView({ state: saved, names, avatars, mine, canMove, onMove, 
           <div className="relative col-start-2 col-end-8 row-start-2 row-end-8 overflow-hidden rounded-md [container-type:size]">
             <Skyline theme={theme} />
             <Drift theme={theme} />
+            {(() => {
+              const built = !reduce && feed?.events.find((e): e is Extract<TownEvent, { kind: 'build' }> => e.kind === 'build')
+              return built ? <BuildScene key={feed!.moves} level={built.level} color={GROUPS[CELLS[built.cell]!.group!]!.color} /> : null
+            })()}
             <div className="relative flex h-full flex-col items-center justify-center gap-[3%] p-[4%] text-center land:gap-[2%]">
               <div ref={pot} className="flex items-center gap-2 rounded-full bg-black/35 px-3 py-1 text-[0.7rem] font-semibold text-white backdrop-blur sm:text-xs">
                 <CellIcon cell={CELLS[14]!} className="size-3.5" />
@@ -555,7 +690,7 @@ export function TownView({ state: saved, names, avatars, mine, canMove, onMove, 
             </div>
 
             {state.auction && settled && <AuctionPanel state={state} names={names} canMove={canMove} onMove={onMove} />}
-            {state.offer && settled && <OfferPanel state={state} names={names} canMove={canMove} canCancel={!canMove && (controls ?? mine).includes(state.offer.from)} onMove={onMove} />}
+            {state.offer && settled && <OfferPanel state={state} names={names} mine={mine} canMove={canMove} canCancel={!canMove && (controls ?? mine).includes(state.offer.from)} onMove={onMove} />}
             <AnimatePresence>
               {bankrupt && (
                 <motion.div

@@ -436,11 +436,39 @@ function BoostPill({ until }: { until: Date }) {
 }
 
 /** One number in the top bar's capsule; a link when it leads somewhere (coins: the shop). */
+/** A number that rolls up to its new value when it grows (coins coming in), and jumps when it falls. */
+function useRolling(value: number): [number, boolean] {
+  const [shown, setShown] = useState(value)
+  const [rolling, setRolling] = useState(false)
+  const from = useRef(value)
+  useEffect(() => {
+    const start = from.current
+    from.current = value
+    if (value <= start || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setShown(value)
+      return
+    }
+    let raf = 0
+    const t0 = performance.now()
+    setRolling(true)
+    const tick = (now: number) => {
+      const k = Math.min(1, (now - t0) / 900)
+      setShown(Math.round(start + (value - start) * (1 - Math.pow(1 - k, 3))))
+      if (k < 1) raf = requestAnimationFrame(tick)
+      else setRolling(false)
+    }
+    raf = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf)
+  }, [value])
+  return [shown, rolling]
+}
+
 function Stat({ icon: Icon, value, label, tone, to, className }: { icon: LucideIcon; value: number; label: string; tone: string; to?: string; className?: string }) {
+  const [shown, rolling] = useRolling(value)
   const inner = (
     <>
-      <Icon className={cx('size-[1.1rem]', tone)} strokeWidth={2.4} aria-hidden="true" />
-      <span>{value.toLocaleString()}</span>
+      <Icon className={cx('size-[1.1rem] transition-transform duration-300', tone, rolling && 'scale-125 rotate-12')} strokeWidth={2.4} aria-hidden="true" />
+      <span className={cx('tabular-nums transition-colors duration-300', rolling && tone)}>{shown.toLocaleString()}</span>
     </>
   )
   const look = cx('inline-flex h-full items-center gap-1.5 px-2.5 sm:px-3', className)

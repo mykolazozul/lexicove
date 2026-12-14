@@ -2280,3 +2280,34 @@ html.game-fullscreen body {
 @media (prefers-reduced-motion: reduce) {
   .town-fall, .town-float, .town-bird, .town-clouds { animation: none; }
 }
+
+/* Board games: a pawn promoted turns as it unfolds into the new piece, bright at first. */
+@keyframes board-promote {
+  0% { transform: rotateY(0deg) scale(0.6); filter: brightness(2.2); }
+  55% { transform: rotateY(400deg) scale(1.28); filter: brightness(1.6); }
+  100% { transform: rotateY(540deg) scale(1); filter: brightness(1); }
+}
+
+/* A man crowned: the second disc drops onto it and bounces once. */
+@keyframes board-crown-drop {
+  0% { transform: translateY(-150%); opacity: 0; }
+  20% { opacity: 1; }
+  55% { transform: translateY(0); }
+  78% { transform: translateY(-14%); }
+  100% { transform: translateY(0); opacity: 1; }
+}
+
+/* The glint running across the crown. */
+@keyframes board-glint {
+  0% { transform: translateX(-280%) rotate(20deg); opacity: 0; }
+  40% { opacity: 1; }
+  100% { transform: translateX(160%) rotate(20deg); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [style*='board-promote'],
+  [style*='board-crown-drop'],
+  [style*='board-glint'] {
+    animation: none !important;
+  }
+}

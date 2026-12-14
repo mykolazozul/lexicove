@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { AnimatePresence, motion } from 'motion/react'
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { ArrowLeft, Bot, Clock, Flag, Info, Palette, RotateCcw } from '../icons'
 import { Modal } from '../Modal'
 import { FULLSCREEN_BOX, FullscreenButton, useFullscreen } from '../Fullscreen'
@@ -38,6 +38,9 @@ import { LOOKS as TOWN_LOOKS, TOWN_THEMES } from './TownThemes'
 import { townCompat, worth, type TownMove, type TownState } from '../../lib/board/town'
 import { recordTown } from './TownLeaderboard'
 import { useBotTalk } from './useBotTalk'
+import { boardReward, type BoardReward } from '../../lib/board/reward'
+import { CoinFlight } from '../CoinFlight'
+import { useProfile } from '../../stores/profile'
 import { ChessPiece, Disc, DominoTile } from './Pieces'
 
 export type Seat = { name: string; card?: PublicCard | null; bot?: boolean; /** The bot persona (BOT_PERSONAS), for its face. */ botId?: string; avatarUrl?: string | null }
@@ -73,6 +76,7 @@ export function BoardPlay({
   remote,
   myFleet,
   leaveLoses = false,
+  rewardable = false,
 }: {
   session: Session
   seats: Seat[]
@@ -94,6 +98,8 @@ export function BoardPlay({
   myFleet?: Fleet | null
   /** Online: leaving a game in progress (and saying yes) is a resignation, a loss. */
   leaveLoses?: boolean
+  /** A game against bots on this device: winning it earns a few coins. */
+  rewardable?: boolean
 }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
@@ -246,7 +252,21 @@ export function BoardPlay({
     recordTown(worth(g, me[0]!), end.winners.includes(me[0]!), session.variant, g.players, g.round)
   }, [end]) // eslint-disable-line react-hooks/exhaustive-deps
   const iLost = end ? end.winners.length > 0 && !iWon && me.length > 0 : false
+  // Coins for a win over the bots: asked once per game, then they fly into the purse.
+  const [reward, setReward] = useState<BoardReward | null>(null)
+  const [flight, setFlight] = useState(0)
+  const claimed = useRef<unknown>(null)
+  useEffect(() => {
+    if (!end || !iWon || !rewardable || claimed.current === session.g) return
+    claimed.current = session.g
+    void boardReward(session.game, session.level).then((r) => {
+      if (!r) return
+      setReward(r)
+      if (r.coins > 0) window.setTimeout(() => setFlight(Date.now()), 900)
+    })
+  }, [end, iWon, rewardable, session.g, session.game, session.level])
   const hotSeat = localHumans.length > 1 && !domino && !cards
+  const endDelay = !end ? 0 : domino && end.reason === 'blocked' ? 0.9 + (session.g as DominoState).players * 0.35 + 1.2 : sea ? 2.1 : 0
   // Why it ended, said to me: "you resigned" when I gave up, not "the other side resigned".
   const losers = end ? seats.map((_, i) => i).filter((i) => !end.winners.includes(i)) : []
   const reasonKey = !end
@@ -295,8 +315,8 @@ export function BoardPlay({
     if (seat?.card) return <PersonAvatar key={slot} user={seat.card} size={size} />
     if (seat?.botId)
       return (
-        <span key={slot} className="rounded-full ring-2 ring-surface">
-          <BotAvatar id={seat.botId} size={size} />
+        <span key={slot} className="relative rounded-full ring-2 ring-surface">
+          {thinking && turnSlot === slot ? <ThinkingBot id={seat.botId} size={size} hard={session.level === 'hard'} /> : <BotAvatar id={seat.botId} size={size} />}
         </span>
       )
     if (seat && !seat.bot)
@@ -347,7 +367,7 @@ export function BoardPlay({
   let board: ReactNode
   if (session.game === 'chess')
     board = <ChessView state={session.g as ChessState} prev={prev.current && prev.current.game === 'chess' ? (prev.current.g as ChessState) : null} flipped={flipped} canMove={myTurn} onMove={play} />
-  else if (session.game === 'checkers') board = <CheckersView state={session.g as CheckersState} flipped={flipped} canMove={myTurn} onMove={play} />
+  else if (session.game === 'checkers') board = <CheckersView state={session.g as CheckersState} prev={prev.current && prev.current.game === 'checkers' ? (prev.current.g as CheckersState) : null} flipped={flipped} canMove={myTurn} onMove={play} />
   else if (session.game === 'tictactoe') board = <TttView state={session.g as TttState} canMove={myTurn} onMove={play} />
   else if (session.game === 'backgammon') board = <BackgammonView state={session.g as BgState} canMove={myTurn} onMove={(m: BgMove) => play(m)} />
   else if (sea) {
@@ -466,7 +486,7 @@ export function BoardPlay({
         )}
       </div>
 
-      <div className={cx('grid gap-4', session.game === 'chess' && 'lg:grid-cols-[minmax(0,40rem)_minmax(16rem,1fr)] lg:items-start')}>
+      <div className={cx('grid grid-cols-1 gap-4 [&>*]:min-w-0', session.game === 'chess' && 'lg:grid-cols-[minmax(0,40rem)_minmax(16rem,1fr)] lg:items-start')}>
         {/* The board fits the screen's height too, with the two player bars above and below it. */}
         <div
           className={cx(
@@ -514,13 +534,16 @@ export function BoardPlay({
                 <motion.div
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
+                  // Let the last moment play first: the hands turning up in a "fish", the last ship going down.
+                  transition={{ delay: endDelay }}
                   className="fixed inset-0 z-50 grid place-items-center bg-black/70 p-4 backdrop-blur-sm"
                 >
                   {iWon && <Confetti />}
+                  <CoinFlight count={reward?.coins ?? 0} run={flight} onLanded={() => void useProfile.getState().refresh()} />
                   <motion.div
                     initial={{ scale: 0.85, y: 12 }}
                     animate={{ scale: 1, y: 0 }}
-                    transition={{ type: 'spring', stiffness: 380, damping: 26, delay: 0.25 }}
+                    transition={{ type: 'spring', stiffness: 380, damping: 26, delay: endDelay + 0.25 }}
                     // Solid, not see-through, so it reads over any board; the frame says how it went.
                     className={cx(
                       'flex w-full flex-col items-center gap-3 rounded-card border-2 bg-elevated px-6 py-7 text-center shadow-[0_20px_60px_rgb(0_0_0/0.6)]',
@@ -535,6 +558,16 @@ export function BoardPlay({
                     <p className="max-w-[22rem] text-base leading-snug text-fg/85">
                       {t(`tabletop.reasons.${reasonKey}`, { defaultValue: '', name: end.winners.map((s) => seats[s]?.name).join(' + '), loser: losers.map((s) => seats[s]?.name).join(' + ') })}
                     </p>
+                    {iWon && reward && (
+                      <motion.p
+                        initial={{ scale: 0.6, opacity: 0 }}
+                        animate={{ scale: [0.6, 1.15, 1], opacity: 1 }}
+                        transition={{ delay: endDelay + 0.6 }}
+                        className={cx('rounded-full px-3 py-1 text-sm font-semibold', reward.coins > 0 ? 'bg-coin/15 text-coin' : 'bg-surface text-muted')}
+                      >
+                        {reward.coins > 0 ? t('tabletop.reward.win', { count: reward.coins }) : t(`tabletop.reward.${reward.reason}`)}
+                      </motion.p>
+                    )}
                     {/* A blocked domino game: everyone's pips left in hand, so the result is plain. */}
                     {domino && end.reason === 'blocked' && (
                       <ul className="flex flex-wrap justify-center gap-1.5 text-sm">
@@ -952,5 +985,47 @@ function TalkBubble({ text, below }: { text: string; below: boolean }) {
       <span className={cx('absolute size-3 rotate-45 bg-fg', below ? '-top-1.5' : '-bottom-1.5')} style={{ left: tail }} />
       <span className="relative">{text}</span>
     </motion.div>
+  )
+}
+
+/**
+ * A bot thinking: three dots bob in a little bubble by its head; a strong bot, on a long think,
+ * also tilts its head and scratches it.
+ */
+function ThinkingBot({ id, size, hard }: { id: string; size: number; hard: boolean }) {
+  const reduce = useReducedMotion()
+  if (reduce) return <BotAvatar id={id} size={size} />
+  return (
+    <>
+      <motion.span className="block rounded-full" animate={hard ? { rotate: [0, 0, -10, -6, -10, 0] } : undefined} transition={{ duration: 2.4, repeat: Infinity, times: [0, 0.35, 0.5, 0.65, 0.8, 1] }}>
+        <BotAvatar id={id} size={size} />
+      </motion.span>
+      <motion.span
+        className="absolute -top-2 -right-3 z-10 flex items-center gap-[2px] rounded-full bg-fg px-1.5 py-1 shadow-md"
+        initial={{ scale: 0, opacity: 0 }}
+        animate={{ scale: 1, opacity: 1 }}
+        transition={{ type: 'spring', stiffness: 500, damping: 20 }}
+      >
+        {[0, 1, 2].map((k) => (
+          <motion.span key={k} className="size-1 rounded-full bg-bg" animate={{ y: [0, -2.5, 0], opacity: [0.5, 1, 0.5] }} transition={{ duration: 0.8, repeat: Infinity, delay: k * 0.15 }} />
+        ))}
+      </motion.span>
+      {hard && (
+        // A little robot hand rubbing the top of its head.
+        <motion.svg
+          viewBox="0 0 20 20"
+          className="absolute -top-1.5 -left-1.5 z-10 size-[55%]"
+          style={{ transformOrigin: '80% 80%' }}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: [0, 0, 1, 1, 1, 0], rotate: [0, 0, -18, 12, -18, 0], x: [0, 0, -1, 1, -1, 0] }}
+          transition={{ duration: 2.4, repeat: Infinity, times: [0, 0.35, 0.5, 0.65, 0.8, 1] }}
+          aria-hidden="true"
+        >
+          <rect x="11" y="10" width="4" height="9" rx="2" fill="#c9ccd8" stroke="#555" strokeWidth="0.8" />
+          <rect x="6" y="5" width="10" height="7" rx="3" fill="#e5e7ef" stroke="#555" strokeWidth="0.8" />
+          <path d="M7 5 V2.5 M9.5 5 V2 M12 5 V2.3 M14.5 5.5 V3" stroke="#555" strokeWidth="1.6" strokeLinecap="round" />
+        </motion.svg>
+      )}
+    </>
   )
 }

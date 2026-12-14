@@ -35,7 +35,22 @@ export function ChessView({ state, prev, flipped, canMove, onMove }: { state: Ch
 
   const { moved, taken } = changes(prev?.board ?? state.board, prev ? state.last : null)
   const ids = useIds(state.board, moved, taken, state)
-  const pieces: BoardPiece[] = state.board.flatMap((p, sq) => (p ? [{ id: ids[sq]!, sq, node: <ChessPiece piece={p} set={look.chessSet} />, path: moved.find(([, to]) => to === sq) ? [moved.find(([, to]) => to === sq)![0], sq] : undefined }] : []))
+  // A pawn just promoted: the new piece arrives with a beam of light (once per move).
+  const promoted = prev && state.last?.promo ? state.last.to : -1
+  const promoKey = `promo-${state.history.length}-${state.last?.from}-${state.last?.to}`
+  const pieces: BoardPiece[] = state.board.flatMap((p, sq) =>
+    p
+      ? [
+          {
+            id: ids[sq]!,
+            sq,
+            node: <ChessPiece piece={p} set={look.chessSet} />,
+            path: moved.find(([, to]) => to === sq) ? [moved.find(([, to]) => to === sq)![0], sq] : undefined,
+            flourish: sq === promoted ? { kind: 'promote' as const, key: promoKey } : undefined,
+          },
+        ]
+      : [],
+  )
 
   const fromHere = selected === null ? [] : legal.filter((m) => m.from === selected)
   const targets = look.hints ? [...new Set(fromHere.map((m) => m.to))] : []

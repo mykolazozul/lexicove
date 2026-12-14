@@ -8,6 +8,39 @@ import { DominoTile } from './Pieces'
 
 type Play = Extract<DominoMove, { kind: 'play' }>
 
+/** A number that counts up to `to` after `delay` seconds. */
+function CountUp({ to, delay }: { to: number; delay: number }) {
+  const [shown, setShown] = useState(0)
+  useEffect(() => {
+    let raf = 0
+    const start = performance.now() + delay * 1000
+    const tick = (now: number) => {
+      const k = Math.min(1, Math.max(0, (now - start) / 700))
+      setShown(Math.round(to * k))
+      if (k < 1) raf = requestAnimationFrame(tick)
+    }
+    raf = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf)
+  }, [to, delay])
+  return <>{shown}</>
+}
+
+/** A tile turning face up: the back first, then (after `delay`) the face, as a card turns. */
+function FlipTile({ tile, skin, size, delay }: { tile: Tile; skin: Parameters<typeof DominoTile>[0]['skin']; size: number; delay: number }) {
+  return (
+    <span className="relative inline-grid [perspective:300px]">
+      <motion.span className="grid [transform-style:preserve-3d]" initial={{ rotateY: 180 }} animate={{ rotateY: 0 }} transition={{ duration: 0.45, delay, ease: [0.22, 1, 0.36, 1] }}>
+        <span className="[backface-visibility:hidden]">
+          <DominoTile a={tile[0]} b={tile[1]} vertical skin={skin} size={size} />
+        </span>
+        <span className="absolute inset-0 [backface-visibility:hidden] [transform:rotateY(180deg)]">
+          <DominoTile a={0} b={0} vertical skin={skin} size={size} back />
+        </span>
+      </motion.span>
+    </span>
+  )
+}
+
 /**
  * The domino table: the line of tiles on the cloth, the others' hands face down, and the hand of
  * `seat` face up. Tap a tile that fits to play it; one that fits both ends asks which end.
@@ -56,6 +89,11 @@ export function DominoView({
   }
 
   const others = names.map((_, i) => i).filter((i) => i !== seat)
+  const fish = state.over?.reason === 'blocked'
+  const pipsOf = (i: number) => (state.hands[i] ?? []).reduce((sum, [x, y]) => sum + x + y, 0)
+  // The wave goes round the table starting after me; my own hand is counted last.
+  const order = (i: number) => (i === seat ? names.length - 1 : others.indexOf(i))
+  const fishWinner = (i: number) => state.over?.winner !== null && state.over?.winner !== undefined && (state.pairs ? i % 2 === state.over.winner : i === state.over.winner)
   const fives = state.variant === 'fives'
   const sides = teamPoints(state)
   const scored = state.last?.scored
@@ -89,6 +127,24 @@ export function DominoView({
           // they can be counted; wider for more tiles, never past 100 degrees.
           const step = shown > 1 ? Math.min(11, 100 / (shown - 1)) : 0
           const turn = state.turn === i && !state.over
+          // "Fish": nobody can play, so every hand turns face up, player after player, and its
+          // pips are counted.
+          if (fish && !reduce)
+            return (
+              <li key={i} className="flex flex-col items-center gap-1">
+                <div className="flex flex-wrap justify-center gap-0.5">
+                  {state.hands[i]!.map((tile, k) => (
+                    <FlipTile key={k} tile={tile} skin={look.tiles} size={wide ? 20 : 15} delay={0.5 + order(i) * 0.35 + k * 0.08} />
+                  ))}
+                </div>
+                <span className={cx('flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm', fishWinner(i) ? 'border-coin bg-coin/15' : 'border-line bg-surface')}>
+                  <span className="max-w-32 truncate font-semibold">{names[i]}</span>
+                  <span className="text-xs font-bold text-coin tabular-nums">
+                    <CountUp to={pipsOf(i)} delay={0.6 + order(i) * 0.35} />
+                  </span>
+                </span>
+              </li>
+            )
           return (
             <li key={i} className="flex flex-col items-center gap-1">
               <motion.div
@@ -149,6 +205,29 @@ export function DominoView({
           {pickedEnds.includes('R') && endButton('R')}
         </div>
         {!state.chain.length && <p className="absolute inset-0 grid place-items-center text-sm font-semibold text-white/70">{t('tabletop.domino.empty')}</p>}
+        <AnimatePresence>
+          {fish && !reduce && (
+            <motion.div
+              key="fish"
+              className="pointer-events-none absolute inset-0 grid place-items-center"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: [0, 1, 1, 0.9] }}
+              transition={{ duration: 1.2 }}
+            >
+              <motion.p
+                className="flex items-center gap-2 rounded-full bg-black/55 px-5 py-2 font-display text-2xl font-bold text-white shadow-lg backdrop-blur sm:text-3xl"
+                initial={{ scale: 0.4, rotate: -8 }}
+                animate={{ scale: [0.4, 1.15, 1], rotate: [-8, 3, 0] }}
+                transition={{ duration: 0.6 }}
+              >
+                <motion.span animate={{ rotate: [0, -12, 12, -8, 0] }} transition={{ duration: 1.2, delay: 0.4 }} aria-hidden="true">
+                  🐟
+                </motion.span>
+                {t('tabletop.domino.fish')}
+              </motion.p>
+            </motion.div>
+          )}
+        </AnimatePresence>
         <div className="absolute bottom-2 left-3 flex items-center gap-3 text-xs font-semibold text-white/80">
           {state.variant !== 'block' && <span>{t('tabletop.domino.stock', { count: state.stock.length })}</span>}
           {fives && state.chain.length > 0 && <span>{t('tabletop.domino.ends', { sum: endSum(state.chain) })}</span>}
@@ -203,6 +282,11 @@ export function DominoView({
             })}
           </AnimatePresence>
         </div>
+        {fish && !reduce && (
+          <motion.span initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6 + order(seat) * 0.35 }} className={cx('rounded-full border px-3 py-1 text-sm font-semibold', fishWinner(seat) ? 'border-coin bg-coin/15 text-coin' : 'border-line bg-surface')}>
+            {t('tabletop.pipsLeft', { count: pipsOf(seat) })}
+          </motion.span>
+        )}
         {canMove && legal[0]?.kind === 'draw' && (
           <button type="button" className="btn btn-primary" onClick={() => onMove({ kind: 'draw' })}>
             {t('tabletop.domino.draw')}

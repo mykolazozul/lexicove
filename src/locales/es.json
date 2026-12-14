@@ -4288,7 +4288,8 @@
       "myPoints": "Tus puntos: {{points}}",
       "hand": "Mis fichas",
       "draw": "Robar del pozo",
-      "pass": "Pasar"
+      "pass": "Pasar",
+      "fish": "¡Cierre!"
     },
     "look": {
       "title": "Aspecto del juego",
@@ -4744,7 +4745,9 @@
       "brokeTo": "{{name}} se queda con lo que quedaba. Las parcelas vuelven al pueblo.",
       "brokeTown": "Las parcelas vuelven al pueblo.",
       "sharedWithLabel": "Barrio compartido con",
-      "noRivalHoldings": "Aún no ha comprado nada."
+      "noRivalHoldings": "Aún no ha comprado nada.",
+      "offersYou": "{{from}} te propone un trato",
+      "offersMe": "Propones un trato a {{to}}"
     },
     "elsewhere": "La partida continuó en otro dispositivo.",
     "cham": {
@@ -4805,6 +4808,12 @@
         "miss": "Falta: fallo",
         "wrongFirst": "Falta: primero la bola equivocada"
       }
+    },
+    "reward": {
+      "win_one": "+{{count}} moneda por la victoria",
+      "win_other": "+{{count}} monedas por la victoria",
+      "limit": "Monedas por victorias: hoy ya están",
+      "soon": "Monedas con la próxima victoria"
     }
   },
   "guestGate": {

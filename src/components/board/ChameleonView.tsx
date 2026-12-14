@@ -30,6 +30,48 @@ const FROM: Record<'top' | 'left' | 'right' | 'me', { x: number; y: number }> = 
 const tilt = (id: number) => ((id * 37) % 25) - 12
 
 const ORDER: Record<string, number> = { r: 0, y: 1, g: 2, b: 3, w: 4 }
+/**
+ * A chameleon card just set the colour: a big chameleon over the table takes the new colour from
+ * the tip of its tail to its nose, and the colour spreads across the cloth in a wave.
+ */
+function ColorWave({ color }: { color: Color }) {
+  const c = CHAM_COLORS[color]
+  return (
+    <div className="pointer-events-none absolute inset-0 z-[5] overflow-hidden">
+      {/* The wave on the cloth, from the pile outwards. */}
+      {[0, 1].map((k) => (
+        <motion.span
+          key={k}
+          className="absolute top-1/2 left-1/2 aspect-square w-[30%] -translate-1/2 rounded-full"
+          style={{ background: `radial-gradient(circle, ${c.main}00 35%, ${c.main}99 55%, ${c.main}00 72%)` }}
+          initial={{ scale: 0.2, opacity: 0 }}
+          animate={{ scale: [0.2, 5], opacity: [0, 0.9, 0] }}
+          transition={{ duration: 1.4, delay: 0.55 + k * 0.25, ease: 'easeOut' }}
+        />
+      ))}
+      <motion.span
+        className="absolute inset-0"
+        style={{ background: c.main, mixBlendMode: 'soft-light' }}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: [0, 0.7, 0] }}
+        transition={{ duration: 1.8, delay: 0.6 }}
+      />
+      {/* The chameleon changing colour from its tail. */}
+      <motion.div
+        className="absolute top-[38%] left-1/2 w-[34%] -translate-1/2"
+        initial={{ opacity: 0, scale: 0.5, y: 10 }}
+        animate={{ opacity: [0, 1, 1, 0], scale: [0.5, 1.05, 1, 0.9], y: [10, 0, 0, -6] }}
+        transition={{ duration: 1.9, times: [0, 0.15, 0.8, 1] }}
+      >
+        <ChameleonMark className="block w-full drop-shadow-[0_6px_12px_rgb(0_0_0/0.45)]" gid="cham-wave-from" />
+        <motion.div className="absolute inset-0" initial={{ clipPath: 'inset(0 100% 0 0)' }} animate={{ clipPath: 'inset(0 0% 0 0)' }} transition={{ duration: 0.7, delay: 0.3, ease: 'easeInOut' }}>
+          <ChameleonMark className="block w-full" colors={[c.light, c.main, c.main, c.dark]} gid="cham-wave-to" />
+        </motion.div>
+      </motion.div>
+    </div>
+  )
+}
+
 const sortHand = (hand: number[]) => [...hand].sort((a, b) => ORDER[cardOf(a).color]! - ORDER[cardOf(b).color]! || cardOf(a).sign.localeCompare(cardOf(b).sign))
 
 /**
@@ -88,6 +130,8 @@ export function ChameleonView({ state, seat, names, avatars, mine, canMove, onMo
     }
   }
   const lines = state.events.map(line).filter((x): x is string => Boolean(x))
+  // This move put down a chameleon: the colour was just chosen.
+  const wild = state.events.some((e) => e.kind === 'play' && cardOf(e.card).color === 'w')
   const lastPlay = [...state.events].reverse().find((e) => e.kind === 'play') as Extract<ChamEvent, { kind: 'play' }> | undefined
   const playedFrom = lastPlay ? (lastPlay.player === seat ? 'me' : where[others.indexOf(lastPlay.player)] ?? 'top') : 'me'
 
@@ -115,6 +159,8 @@ export function ChameleonView({ state, seat, names, avatars, mine, canMove, onMo
         <div className="relative mx-auto aspect-[5/4] land:col-start-1 land:row-span-2 land:row-start-1 land:w-[calc((100dvh-4.5rem)*1.6)] land:max-w-[calc(100vw-19rem)] land:min-w-0 w-full max-w-[min(52rem,calc((100dvh-22rem)*1.25))] sm:aspect-[16/10] sm:max-w-[min(52rem,calc((100dvh-22rem)*1.6))] min-w-[min(100%,20rem)] overflow-hidden rounded-[2rem] border-4 border-[#3b2414] shadow-[inset_0_0_60px_rgb(0_0_0/0.55),0_20px_50px_-12px_rgb(0_0_0/0.6)]" style={{ background: 'radial-gradient(120% 90% at 50% 40%, #2f8a5b, #1b5e3c 55%, #0f3d27)' }}>
           {/* Felt grain. */}
           <div className="pointer-events-none absolute inset-0 opacity-30" style={{ background: 'radial-gradient(rgb(255 255 255 / 0.08) 1px, transparent 1px) 0 0 / 5px 5px' }} />
+
+          {wild && !reduce && <ColorWave key={state.moves} color={state.color} />}
 
           {/* The others' hands. */}
           {others.map((p, k) => (

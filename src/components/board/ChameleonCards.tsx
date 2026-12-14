@@ -11,12 +11,12 @@ export const CHAM_COLORS: Record<Color | 'w', { main: string; dark: string; ligh
 }
 
 /** The chameleon itself: a curled tail, a crest, a big eye — the game's own mark. */
-export function ChameleonMark({ className, colors = ['#ef4444', '#f5b301', '#16a34a', '#2563eb'], x, y, width, height }: { className?: string; colors?: string[]; x?: number; y?: number; width?: number; height?: number }) {
+export function ChameleonMark({ className, colors = ['#ef4444', '#f5b301', '#16a34a', '#2563eb'], x, y, width, height, gid = 'cham-body' }: { className?: string; colors?: string[]; x?: number; y?: number; width?: number; height?: number; /** Its gradient's id: one of its own when two in other colours show at once. */ gid?: string }) {
   // Inside another picture (a card) it takes a place and size there; alone, its class sizes it.
   return (
     <svg viewBox="0 0 64 48" x={x} y={y} width={width} height={height} className={className} aria-hidden="true">
       <defs>
-        <linearGradient id="cham-body" x1="0" y1="0" x2="1" y2="1">
+        <linearGradient id={gid} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor={colors[0]} />
           <stop offset="0.35" stopColor={colors[1]} />
           <stop offset="0.65" stopColor={colors[2]} />
@@ -24,8 +24,8 @@ export function ChameleonMark({ className, colors = ['#ef4444', '#f5b301', '#16a
         </linearGradient>
       </defs>
       {/* Tail curling under, body, head with a crest. */}
-      <path d="M14 30 Q4 30 5 22 Q6 14 14 15 Q20 16 19 22 Q18 26 14 25 Q11 24 12 21" fill="none" stroke="url(#cham-body)" strokeWidth="4.5" strokeLinecap="round" />
-      <path d="M14 26 Q20 16 34 15 Q44 14 50 18 L58 22 Q60 25 56 27 L50 28 Q44 36 32 36 Q20 36 14 26 Z" fill="url(#cham-body)" stroke="#1d1830" strokeWidth="1.6" strokeLinejoin="round" />
+      <path d="M14 30 Q4 30 5 22 Q6 14 14 15 Q20 16 19 22 Q18 26 14 25 Q11 24 12 21" fill="none" stroke={`url(#${gid})`} strokeWidth="4.5" strokeLinecap="round" />
+      <path d="M14 26 Q20 16 34 15 Q44 14 50 18 L58 22 Q60 25 56 27 L50 28 Q44 36 32 36 Q20 36 14 26 Z" fill={`url(#${gid})`} stroke="#1d1830" strokeWidth="1.6" strokeLinejoin="round" />
       <path d="M36 15 Q40 9 46 12" fill="none" stroke="#1d1830" strokeWidth="1.6" strokeLinecap="round" />
       <circle cx="45" cy="21" r="5" fill="#fff" stroke="#1d1830" strokeWidth="1.4" />
       <circle cx="46.5" cy="21" r="2.2" fill="#1d1830" />

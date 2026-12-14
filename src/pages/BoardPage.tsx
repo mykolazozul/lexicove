@@ -187,6 +187,7 @@ export function BoardPage() {
         me={me}
         title={title}
         onChange={(next) => setPlaying({ ...playing, session: next })}
+        rewardable={!hotSeat && me.length === 1 && bots.length > 0}
         onResign={() => setPlaying({ ...playing, session: { ...s, end: endBy(s, hotSeat ? slotToMove(s) : (me[0] ?? 0), 'resigned') } })}
         onAgain={() => {
           const again = newSession({ game: s.game, variant: s.variant, level: s.level, slots: s.slots, sides: s.sides, clock: s.clock ? { base: s.clock.base / 60_000, inc: s.clock.inc / 1000 } : null, pairs: game === 'dominoes' && (s.g as { pairs?: boolean }).pairs })

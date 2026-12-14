@@ -38,5 +38,6 @@ describe('town fuzz', () => {
     problems = [...new Set(problems)]
     expect(problems.slice(0, 5)).toEqual([])
     expect(finished).toBeGreaterThan(200)
-  })
+    // 300 games take a few seconds, more on a busy machine running the other tests alongside.
+  }, 120_000)
 })

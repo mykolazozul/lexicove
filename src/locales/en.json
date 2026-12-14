@@ -4269,7 +4269,8 @@
       "myPoints": "Your points: {{points}}",
       "hand": "My tiles",
       "draw": "Take from the stock",
-      "pass": "Pass"
+      "pass": "Pass",
+      "fish": "Blocked!"
     },
     "look": {
       "title": "Game look",
@@ -4720,7 +4721,9 @@
       "brokeTo": "{{name}} takes whatever was left. The plots go back to the town.",
       "brokeTown": "The plots go back to the town.",
       "sharedWithLabel": "Shared quarter with",
-      "noRivalHoldings": "Hasn’t bought anything yet."
+      "noRivalHoldings": "Hasn’t bought anything yet.",
+      "offersYou": "{{from}} offers you a deal",
+      "offersMe": "You offer {{to}} a deal"
     },
     "elsewhere": "The game went on on another device.",
     "cham": {
@@ -4781,6 +4784,12 @@
         "miss": "Foul: a miss",
         "wrongFirst": "Foul: the wrong ball first"
       }
+    },
+    "reward": {
+      "win_one": "+{{count}} coin for the win",
+      "win_other": "+{{count}} coins for the win",
+      "limit": "Coins for wins: done for today",
+      "soon": "Coins come with the next win"
     }
   },
   "guestGate": {
