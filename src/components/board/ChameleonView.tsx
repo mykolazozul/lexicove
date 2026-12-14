@@ -8,6 +8,8 @@ import { COLORS, cardOf, legalCards, type ChamEvent, type ChamMove, type ChamSta
 import { CHAM_COLORS, ChamCard, ChameleonMark } from './ChameleonCards'
 
 type Props = {
+  /** A bot's line, shown by that bot's seat. */
+  talk?: { player: number; node: (align: 'left' | 'center' | 'right') => ReactNode }
   state: ChamState
   /** Whose hand this screen shows. */
   seat: number
@@ -96,7 +98,7 @@ const sortHand = (hand: number[]) => [...hand].sort((a, b) => ORDER[cardOf(a).co
  * middle with the colour in play glowing round it and arrows showing the direction, my hand along
  * the bottom. A card played flies to the pile; cards taken fly in from the deck.
  */
-export function ChameleonView({ state, seat, names, avatars, mine, canMove, onMove }: Props) {
+export function ChameleonView({ state, seat, names, avatars, mine, canMove, onMove, talk }: Props) {
   const { t } = useTranslation()
   const reduce = useReducedMotion()
   const [picking, setPicking] = useState<number | null>(null)
@@ -178,7 +180,7 @@ export function ChameleonView({ state, seat, names, avatars, mine, canMove, onMo
           buttons on the right. */}
       <div className="flex flex-col gap-3 land:grid land:grid-cols-[auto_minmax(0,1fr)] land:grid-rows-[1fr_auto] land:items-center land:gap-x-3 land:gap-y-1">
         {/* The table. */}
-        <div className="relative mx-auto aspect-[5/4] max-[380px]:aspect-square land:col-start-1 land:row-span-2 land:row-start-1 land:w-[calc((100dvh-4.5rem)*1.6)] land:max-w-[calc(100vw-19rem)] land:min-w-0 w-full max-w-[min(52rem,calc((100dvh-22rem)*1.25))] sm:aspect-[16/10] sm:max-w-[min(52rem,calc((100dvh-22rem)*1.6))] min-w-[min(100%,20rem)] overflow-hidden rounded-[2rem] border-4 border-[#3b2414] shadow-[inset_0_0_60px_rgb(0_0_0/0.55),0_20px_50px_-12px_rgb(0_0_0/0.6)]" style={{ background: 'radial-gradient(120% 90% at 50% 40%, #2f8a5b, #1b5e3c 55%, #0f3d27)' }}>
+        <div data-talk-bounds className="relative mx-auto aspect-[5/4] max-[380px]:aspect-square land:col-start-1 land:row-span-2 land:row-start-1 land:w-[calc((100dvh-4.5rem)*1.6)] land:max-w-[calc(100vw-19rem)] land:min-w-0 w-full max-w-[min(52rem,calc((100dvh-22rem)*1.25))] sm:aspect-[16/10] sm:max-w-[min(52rem,calc((100dvh-22rem)*1.6))] min-w-[min(100%,20rem)] overflow-hidden rounded-[2rem] border-4 border-[#3b2414] shadow-[inset_0_0_60px_rgb(0_0_0/0.55),0_20px_50px_-12px_rgb(0_0_0/0.6)]" style={{ background: 'radial-gradient(120% 90% at 50% 40%, #2f8a5b, #1b5e3c 55%, #0f3d27)' }}>
           {/* Felt grain. */}
           <div className="pointer-events-none absolute inset-0 opacity-30" style={{ background: 'radial-gradient(rgb(255 255 255 / 0.08) 1px, transparent 1px) 0 0 / 5px 5px' }} />
 
@@ -186,7 +188,7 @@ export function ChameleonView({ state, seat, names, avatars, mine, canMove, onMo
 
           {/* The others' hands. */}
           {others.map((p, k) => (
-            <Opponent key={p} place={where[k]!} name={names[p] ?? ''} avatar={avatars[p]} count={state.hands[p]!.length} active={state.turn === p && state.winner === null} unsafe={state.unsafe === p} called={state.called[p]!} took={reduce ? 0 : took.get(p) ?? 0} tookKey={state.moves} skipped={!reduce && skipped.has(p)} />
+            <Opponent key={p} place={where[k]!} name={names[p] ?? ''} avatar={avatars[p]} count={state.hands[p]!.length} active={state.turn === p && state.winner === null} unsafe={state.unsafe === p} called={state.called[p]!} took={reduce ? 0 : took.get(p) ?? 0} tookKey={state.moves} skipped={!reduce && skipped.has(p)} talk={talk?.player === p ? talk.node(where[k] === 'top' ? 'center' : where[k]!) : null} />
           ))}
 
           {/* Direction of play: arrows going round. */}
@@ -390,7 +392,7 @@ export function ChameleonView({ state, seat, names, avatars, mine, canMove, onMo
 }
 
 /** Another player: their cards face down in a fan, their name, and how many they hold. */
-function Opponent({ place, name, avatar, count, active, unsafe, called, took, tookKey, skipped }: { place: 'top' | 'left' | 'right'; name: string; avatar: ReactNode; count: number; active: boolean; unsafe: boolean; called: boolean; took: number; tookKey: number; skipped: boolean }) {
+function Opponent({ place, name, avatar, count, active, unsafe, called, took, tookKey, skipped, talk }: { place: 'top' | 'left' | 'right'; name: string; avatar: ReactNode; count: number; active: boolean; unsafe: boolean; called: boolean; took: number; tookKey: number; skipped: boolean; talk: ReactNode }) {
   const { t } = useTranslation()
   const shown = Math.min(count, 12)
   // A gentle fan (at most 24° each way): the end cards dip less, so they stay clear of the name.
@@ -400,7 +402,9 @@ function Opponent({ place, name, avatar, count, active, unsafe, called, took, to
   const pos = place === 'top' ? 'top-[2%] left-1/2 -translate-x-1/2' : place === 'left' ? 'top-[42%] left-[3%] -translate-y-1/2' : 'top-[42%] right-[3%] -translate-y-1/2'
   const side = place !== 'top'
   return (
-    <div className={cx('absolute z-[1] flex items-center gap-1.5', side ? 'flex-row' : 'flex-col', pos)}>
+    <div className={cx('absolute flex items-center gap-1.5', talk ? 'z-[6]' : 'z-[1]', side ? 'flex-row' : 'flex-col', pos)}>
+      {/* What the bot says, by its seat (the bubble keeps itself on the screen). */}
+      {talk}
       {/* Badges over the hand: at the sides kept on the table's side of the player, never past the rail. */}
       {took > 0 && <TookBadge key={tookKey} count={took} className={cx(place === 'top' ? (skipped ? 'top-full mt-1 -translate-x-[110%]!' : 'top-full mt-1') : 'top-[12%]', place === 'left' && 'left-0! translate-x-0!', place === 'right' && 'right-0 left-auto! translate-x-0!')} />}
       {skipped && <SkipBadge key={`s${tookKey}`} label={t('tabletop.cham.signs.skip')} className={cx(place === 'top' ? (took > 0 ? 'top-full mt-2 translate-x-[6%]!' : 'top-full mt-1') : took > 0 ? 'top-[48%]' : 'top-[22%]', place === 'left' && 'left-0! translate-x-0!', place === 'right' && 'right-0 left-auto! translate-x-0!')} />}

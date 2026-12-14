@@ -127,9 +127,9 @@ export function BoardPlay({
   const talker = me.length > 0 && (rivalBots[0] ?? bots[0]) !== undefined ? (rivalBots[0] ?? bots[0])! : null
   const { talk, talkerSide } = useBotTalk(session, end, talker, talker !== null ? seats[talker]?.botId : undefined, myTurn, me.length === 1 && seats[me[0]!]?.name !== t('tabletop.you') ? seats[me[0]!]?.name : undefined)
   /** The bot's line in a bubble, under the bar at the top or over the one at the bottom. */
-  const bubble = (below: boolean) => (
+  const bubble = (below: boolean, align?: 'left' | 'center' | 'right') => (
     <AnimatePresence>
-      {talk && <TalkBubble key={talk.key} text={talk.text} below={below} />}
+      {talk && <TalkBubble key={talk.key} text={talk.text} below={below} align={align} />}
     </AnimatePresence>
   )
   const thinking = !end && bots.includes(turnSlot)
@@ -395,7 +395,7 @@ export function BoardPlay({
   else if (cards)
     board = (
       <div className="relative">
-        <ChameleonView state={session.g as ChamState} seat={handSeat} names={seats.map((x) => x.name)} avatars={seats.map((_, i) => seatAvatar(i, 26))} mine={me} canMove={myTurn && !curtain} onMove={(m: ChamMove) => play(m)} />
+        <ChameleonView talk={talkerSide >= 0 ? { player: talkerSide, node: (align) => bubble(true, align) } : undefined} state={session.g as ChamState} seat={handSeat} names={seats.map((x) => x.name)} avatars={seats.map((_, i) => seatAvatar(i, 26))} mine={me} canMove={myTurn && !curtain} onMove={(m: ChamMove) => play(m)} />
         {curtain && (
           <div className="absolute inset-0 z-10 grid place-items-center rounded-card bg-bg/95 backdrop-blur">
             <div className="flex flex-col items-center gap-3 text-center">
@@ -409,11 +409,11 @@ export function BoardPlay({
       </div>
     )
   else if (town)
-    board = <TownView state={session.g as TownState} names={seats.map((x) => x.name)} avatars={seats.map((_, i) => seatAvatar(i, 30))} mine={me} controls={localHumans} canMove={myTurn} onMove={(m: TownMove) => play(m)} talk={talkerSide >= 0 ? { player: talkerSide, node: bubble(true) } : undefined} />
+    board = <TownView state={session.g as TownState} names={seats.map((x) => x.name)} avatars={seats.map((_, i) => seatAvatar(i, 30))} mine={me} controls={localHumans} canMove={myTurn} onMove={(m: TownMove) => play(m)} talk={talkerSide >= 0 ? { player: talkerSide, node: bubble(true, 'center') } : undefined} />
   else
     board = (
       <div className="relative">
-        <DominoView state={session.g as DominoState} seat={handSeat} names={seats.map((s) => s.name)} avatars={seats.map((_, i) => seatAvatar(i, 20))} canMove={myTurn && !curtain} onMove={(m: DominoMove) => play(m)} />
+        <DominoView state={session.g as DominoState} seat={handSeat} names={seats.map((s) => s.name)} avatars={seats.map((_, i) => seatAvatar(i, 20))} talk={talkerSide >= 0 ? { player: talkerSide, node: (align) => bubble(true, align) } : undefined} canMove={myTurn && !curtain} onMove={(m: DominoMove) => play(m)} />
         {curtain && (
           <div className="absolute inset-0 z-10 grid place-items-center rounded-card bg-bg/90 backdrop-blur">
             <div className="flex flex-col items-center gap-3 text-center">
@@ -508,7 +508,6 @@ export function BoardPlay({
               {playerBar(bottom)}
             </div>
           )}
-          {(domino || cards) && talkerSide >= 0 && <div className="relative mx-auto h-0 w-full max-w-md">{bubble(true)}</div>}
           {domino && session.clock && (
             <div className="flex flex-wrap justify-center gap-2">
               {session.sides.map((_, s) => (
@@ -948,10 +947,16 @@ function PoolTray({ g, side }: { g: PoolState; side: number }) {
  * left, it moves left as far as it must when the bar is near the right edge (a narrow phone, the
  * last player in a row), and its tail stays pointing at the bar.
  */
-function TalkBubble({ text, below }: { text: string; below: boolean }) {
+/**
+ * What a bot says, in a bubble by its seat. `align` puts it under the seat's left edge, middle or
+ * right edge; it then slides to stay inside the nearest `data-talk-bounds` box (a table that
+ * clips what spills over) or the screen, and its tail keeps pointing at the seat.
+ */
+export function TalkBubble({ text, below, align = 'left' }: { text: string; below: boolean; align?: 'left' | 'center' | 'right' }) {
   const box = useRef<HTMLDivElement>(null)
-  // How far it moved left to fit (never right), and its width, for the tail.
-  const [place, setPlace] = useState({ shift: 0, width: 0 })
+  // Its margin from where the class puts it, its width, and the point (in the seat's box) the tail aims at.
+  const [place, setPlace] = useState({ shift: 0, width: 0, aim: 46 })
+  const from = align === 'left' ? 24 : 0
   useLayoutEffect(() => {
     const el = box.current
     if (!el) return
@@ -959,18 +964,24 @@ function TalkBubble({ text, below }: { text: string; below: boolean }) {
       el.style.marginLeft = '0px'
       // Its own width, not the box on screen (it is still scaling in).
       const width = el.offsetWidth
+      const seat = (el.offsetParent as HTMLElement | null)?.clientWidth ?? width
+      let shift = align === 'center' ? seat / 2 - width / 2 : align === 'right' ? seat - 24 - width : 0
+      const aim = align === 'center' ? seat / 2 : align === 'right' ? seat - 46 : 46
       const r = el.getBoundingClientRect()
-      const left = r.left + (r.width - width) / 2
-      const room = document.documentElement.clientWidth - 8
-      const shift = Math.max(Math.min(0, room - (left + width)), 8 - left)
+      const base = r.left + (r.width - width) / 2
+      const bounds = el.closest('[data-talk-bounds]')?.getBoundingClientRect()
+      const lo = (bounds?.left ?? 0) + 8
+      const hi = (bounds?.right ?? document.documentElement.clientWidth) - 8
+      if (base + shift + width > hi) shift = hi - width - base
+      if (base + shift < lo) shift = lo - base
       el.style.marginLeft = `${shift}px`
-      setPlace({ shift, width })
+      setPlace({ shift, width, aim })
     }
     fit()
     window.addEventListener('resize', fit)
     return () => window.removeEventListener('resize', fit)
-  }, [text])
-  const tail = Math.max(10, Math.min(16 - place.shift, place.width - 22))
+  }, [text, align, from])
+  const tail = Math.max(10, Math.min(place.aim - from - place.shift - 6, place.width - 22))
   return (
     <motion.div
       ref={box}
@@ -980,7 +991,7 @@ function TalkBubble({ text, below }: { text: string; below: boolean }) {
       exit={{ opacity: 0, scale: 0.9 }}
       transition={{ type: 'spring', stiffness: 400, damping: 26 }}
       style={{ marginLeft: place.shift }}
-      className={cx('pointer-events-none absolute left-6 z-30 w-max max-w-[min(18rem,calc(100vw-2rem))] rounded-2xl bg-fg px-3 py-2 text-left text-sm leading-snug font-medium break-words text-bg shadow-[0_8px_24px_rgb(0_0_0/0.4)]', below ? 'top-full mt-2' : 'bottom-full mb-2')}
+      className={cx('pointer-events-none absolute z-30 w-max max-w-[min(18rem,calc(100vw-2rem))] rounded-2xl bg-fg px-3 py-2 text-left text-sm leading-snug font-medium break-words text-bg shadow-[0_8px_24px_rgb(0_0_0/0.4)]', align === 'left' ? 'left-6' : 'left-0', below ? 'top-full mt-2' : 'bottom-full mb-2')}
     >
       <span className={cx('absolute size-3 rotate-45 bg-fg', below ? '-top-1.5' : '-bottom-1.5')} style={{ left: tail }} />
       <span className="relative">{text}</span>

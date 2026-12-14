@@ -52,12 +52,15 @@ export function DominoView({
   avatars,
   canMove,
   onMove,
+  talk,
 }: {
   state: DominoState
   seat: number
   names: string[]
   /** Each player's face, by their name. */
   avatars?: ReactNode[]
+  /** A bot's line, shown under that bot's name. */
+  talk?: { player: number; node: (align: 'left' | 'center' | 'right') => ReactNode }
   canMove: boolean
   onMove: (m: DominoMove) => void
 }) {
@@ -136,7 +139,8 @@ export function DominoView({
           // pips are counted.
           if (fish && !reduce)
             return (
-              <li key={i} className="flex flex-col items-center gap-1">
+              <li key={i} className="relative flex min-w-0 flex-col items-center gap-1">
+                {talk?.player === i && talk.node('center')}
                 <div className="flex flex-wrap justify-center gap-0.5">
                   {state.hands[i]!.map((tile, k) => (
                     <FlipTile key={k} tile={tile} skin={look.tiles} size={wide ? 20 : 15} delay={0.5 + order(i) * 0.35 + k * 0.08} />
@@ -152,7 +156,8 @@ export function DominoView({
               </li>
             )
           return (
-            <li key={i} className="flex flex-col items-center gap-1">
+            <li key={i} className="relative flex min-w-0 flex-col items-center gap-1">
+                {talk?.player === i && talk.node('center')}
               <motion.div
                 className={cx("relative sm:h-24 sm:w-72 land:h-12 land:w-36", crowd ? "h-12 w-[6.5rem]" : "h-20 w-56")}
                 animate={reduce ? undefined : { rotate: turn ? [0, -2, 2, 0] : [0, 0.8, -0.8, 0] }}
