@@ -19,6 +19,7 @@ import type { TttState } from '../../lib/board/tictactoe'
 import type { BgMove, BgState } from '../../lib/board/backgammon'
 import type { Fleet, ShipMove, ShipState } from '../../lib/board/battleship'
 import { BOARD_THEMES, squareBg, CHESS_SETS, DISC_COLORS, MARKS, PAPERS, SEAS, TABLES, TILE_SKINS, knock, useBoardLook, type BoardTheme, type DiscColor, type Marks, type Paper, type Sea, type TableTheme, type TileSkin } from '../../lib/board/look'
+import { jot, snap } from '../../lib/board/journal'
 import { apply, botMove, endBy, sideToMove, slotToMove, timeLeft, type AnyMove, type End, type Session } from '../../lib/board/session'
 import { ChessView } from './ChessView'
 import { CheckersView } from './CheckersView'
@@ -77,6 +78,7 @@ export function BoardPlay({
   myFleet,
   leaveLoses = false,
   rewardable = false,
+  journal,
 }: {
   session: Session
   seats: Seat[]
@@ -100,6 +102,8 @@ export function BoardPlay({
   leaveLoses?: boolean
   /** A game against bots on this device: winning it earns a few coins. */
   rewardable?: boolean
+  /** The online match's id, for the bug journal (a game on this device writes 'local'). */
+  journal?: string
 }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
@@ -164,22 +168,30 @@ export function BoardPlay({
     latest.current = session
   }
 
-  function play(move: AnyMove) {
+  function play(move: AnyMove, by: 'me' | 'bot' = 'me') {
+    const jid = journal ?? 'local'
+    const was = latest.current
+    const seat = slotToMove(was)
+    // A move for a seat this screen doesn't play, or a bot's move on a seat that isn't a bot's.
+    if (!controls.includes(seat) || (by === 'bot') !== bots.includes(seat)) jot(jid, session.game, 'warn', { why: 'move for a seat not ours', by, seat, controls, bots, move: move as unknown, before: snap(was) })
     // This screen's own move: its sound plays here; any other change is heard below.
     selfMoved.current = true
     if (remote) {
       // Sea battle makes its own sounds when the shot's answer comes back.
       if (session.game !== 'battleship') knock('move')
+      jot(jid, session.game, 'move', { by, seat, move: move as unknown, before: snap(was), remote: true })
       return remote(move)
     }
     const base = latest.current
     let next: Session
     try {
       next = apply(base, move, nowOf())
-    } catch {
+    } catch (error) {
       // A move that no longer fits (a double click on a button just gone): nothing happens.
+      jot(jid, session.game, 'rejected', { by, seat, move: move as unknown, error: String(error), before: snap(base) })
       return
     }
+    jot(jid, session.game, 'move', { by, seat, move: move as unknown, before: snap(base), after: snap(next), stale: base !== session })
     latest.current = next
     const takes =
       session.game === 'chess'
@@ -225,7 +237,7 @@ export function BoardPlay({
   // The bot's move, after a short pause so it can be followed.
   useEffect(() => {
     if (!thinking) return
-    const timer = setTimeout(() => play(botMove(session)), town ? townPause(session.g as TownState) : pool ? poolPause(session.g as PoolState) : domino || sea || cards ? 900 : session.game === 'backgammon' ? 650 : 450)
+    const timer = setTimeout(() => play(botMove(session), 'bot'), town ? townPause(session.g as TownState) : pool ? poolPause(session.g as PoolState) : domino || sea || cards ? 900 : session.game === 'backgammon' ? 650 : 450)
     return () => clearTimeout(timer)
   }, [session, thinking]) // eslint-disable-line react-hooks/exhaustive-deps
 

@@ -14,6 +14,7 @@ import { GameSocial, type Flash } from '../components/board/GameSocial'
 import { seriesAfter, startRematch } from '../lib/board/rematch'
 import type { ShipMove } from '../lib/board/battleship'
 import { botPersona } from '../lib/board/bots'
+import { jot, snap } from '../lib/board/journal'
 import { toast } from '../stores/toast'
 
 /** Seconds without a sign from the other player before the game is won for being left. */
@@ -46,6 +47,8 @@ export function BoardMatchPage() {
   }, [])
 
   const pending = useRef(0)
+  // The bug journal: the last version this screen saw.
+  const seen = useRef<number | null>(null)
   const sentVersion = useRef(0)
   const queue = useRef<Promise<void>>(Promise.resolve())
   const load = useCallback(async () => {
@@ -54,6 +57,12 @@ export function BoardMatchPage() {
     try {
       const next = await matches.state(id)
       if (next) offset.current = Date.parse(next.now) - Date.now()
+      if (next) {
+        const was = seen.current
+        if (was !== null && next.version < was) jot(id, next.game, 'warn', { why: 'server version went back', was, now: next.version, pending: pending.current })
+        else if (was === null || next.version > was) jot(id, next.game, 'incoming', { was, now: next.version, pending: pending.current, kept: pending.current > 0, host: next.host === next.me, state: snap(next.state) })
+        seen.current = Math.max(was ?? 0, next.version)
+      }
       // An unchanged match keeps its state object, so the board doesn't play the last move again.
       // While my own moves are still on their way, what's on screen is newer than the server's copy.
       setMatch((prev) => (pending.current > 0 && prev ? prev : prev && next && prev.id === next.id && prev.version === next.version ? { ...next, state: prev.state } : next))
@@ -219,6 +228,7 @@ export function BoardMatchPage() {
     const version = sentVersion.current
     sentVersion.current = version + 1
     pending.current += 1
+    jot(id, next.game, 'send', { version, pending: pending.current, after: snap(next) })
     setMatch((m) => (m ? { ...m, state: next, version: version + 1 } : m))
     const side = sideToMove(next)
     const left = next.clock && !next.end ? timeLeft(next, side, now()) : null
@@ -227,6 +237,7 @@ export function BoardMatchPage() {
         await matches.move(id, version, next, slotToMove(next), Boolean(next.end), left)
         nudge.current()
       } catch (error) {
+        jot(id, next.game, 'warn', { why: 'move refused by the server', version, error: error instanceof BoardError ? error.code : String(error), after: snap(next) })
         toast(errorText(error), 'error')
       } finally {
         pending.current -= 1
@@ -343,6 +354,7 @@ export function BoardMatchPage() {
       )}
     <BoardPlay
       key={match.id}
+      journal={match.id}
       score={seriesText ? t('tabletop.social.series') + ' ' + seriesText + (series && series.draws > 0 ? ' (' + t('tabletop.social.draws', { count: series.draws }) + ')' : '') : undefined}
       session={session}
       seats={seats}
