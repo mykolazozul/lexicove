@@ -123,13 +123,14 @@ export function ProfilePage() {
           </Banner>
           <div className="px-5 pb-6 sm:px-8 sm:pb-8">
             {/* relative z-10: the banner above is positioned and would otherwise paint over the avatar */}
-            <div className="relative z-10 -mt-14 flex flex-col gap-5 sm:flex-row sm:items-end">
+            {/* Face, name and buttons side by side when there is room; the buttons go on a line of their own before the name gets squeezed. */}
+            <div className="relative z-10 -mt-14 flex flex-col gap-5 sm:flex-row sm:flex-wrap sm:items-end">
               <span className="w-fit rounded-full bg-elevated p-1.5 shadow-[var(--shadow-card)]">
                 <LevelRing value={viewer.intoLevel} max={viewer.needed} size={128}>
                   <UserAvatar name={viewer.name} url={viewer.avatarUrl} size={110} avatar={equipped.avatar} frame={equipped.frame} />
                 </LevelRing>
               </span>
-              <div className="min-w-0 flex-1 sm:pb-1">
+              <div className="min-w-0 sm:min-w-[16rem] sm:flex-1 sm:pb-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <h1 className="type-title flex min-w-0 items-center gap-2">
                     <DisplayName name={viewer.name} color={equipped.nameColor} className="truncate" />
@@ -155,7 +156,7 @@ export function ProfilePage() {
                 </div>
               </div>
               {!viewer.isGuest && (
-                <div className="flex shrink-0 flex-wrap gap-2 sm:pb-1">
+                <div className="flex shrink-0 flex-wrap gap-2 sm:ml-auto sm:pb-1">
                   <Link to="/stats" className="btn btn-secondary">
                     <ChartLine className="size-4" />
                     {t('stats.title')}
@@ -173,7 +174,7 @@ export function ProfilePage() {
             {figures.map(({ label, value }, index) => (
               <div key={label} className={cx('px-5 py-4 sm:px-8 sm:py-5', index % 2 === 0 && 'border-r border-line', index < 2 && 'border-b border-line sm:border-b-0', index === 1 && 'sm:border-r')}>
                 <dd className="font-display text-2xl font-semibold tracking-tight tabular-nums">{value}</dd>
-                <dt className="type-caption mt-0.5 truncate">{label}</dt>
+                <dt className="type-caption mt-0.5 leading-snug">{label}</dt>
               </div>
             ))}
           </dl>
