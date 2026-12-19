@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { bestKey, buildCrossword, rewardedAnswers, fromBestKey, GAMES, gameVariant, variantLabel, buildWordSearch, letterWords, lineBetween, scramble, snapLine, wordleMarks, type GameWord } from './games'
+import { useGames, gameMeta, playable, bestKey, buildCrossword, rewardedAnswers, fromBestKey, GAMES, gameVariant, variantLabel, buildWordSearch, letterWords, lineBetween, scramble, snapLine, wordleMarks, type GameWord } from './games'
 
 /** A repeatable random source, so failures can be replayed. */
 function seeded(seed: number) {
@@ -170,5 +170,24 @@ describe('difficulty', () => {
     expect(gameVariant(memory, { level: 'hard' })).toBe('hard')
     // A game without levels ignores one.
     expect(gameVariant(speed, { level: 'hard' })).toBe('')
+  })
+})
+
+describe('games skip words that share a translation', () => {
+  it('keeps the first of two words with one translation, so pairs stay tellable apart', () => {
+    const w = (id: string, word: string, translation: string) => ({ id, word, translation, pronunciation: '', examples: '', explanation: '', category: '' })
+    const pairs = gameMeta('pairs')!
+    const list = playable(pairs, [w('1', 'itinerant', 'мандрівний'), w('2', 'peripatetic', 'Мандрівний '), w('3', 'maze', 'лабіринт')])
+    expect(list.map((x) => x.id)).toEqual(['1', '3'])
+  })
+  it('Wordle needs at least three words, so one word is not a game', () => {
+    expect(gameMeta('wordle')!.needs).toBeGreaterThanOrEqual(3)
+  })
+})
+
+describe('records', () => {
+  it('a game with nothing scored is not a record', () => {
+    expect(useGames.getState().record('speed', 0, 'zero-test')).toBe(false)
+    expect(useGames.getState().record('speed', 3, 'zero-test')).toBe(true)
   })
 })

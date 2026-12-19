@@ -124,6 +124,8 @@ export function FocusPage() {
   }
 
   const shown = panels.filter((p) => p.on)
+  // A guest sees one sign-in invitation, in the first panel that needs an account.
+  const firstLocked = viewer.isGuest ? shown.find((p) => ACCOUNT_PANELS.includes(p.kind))?.kind : undefined
   const covered = arranging || drawer || confirmOpen || menu !== null
   const bar = look.toolbar === 'show' || (look.toolbar === 'hover' && barShown)
 
@@ -163,7 +165,7 @@ export function FocusPage() {
         <Grid panels={shown} arranging={arranging} gap={look.gap} top={look.toolbar === 'show' ? 0 : 12}>
           {(panel, dragHandle) => (
             <PanelFrame panel={panel} arranging={arranging} titles={look.titles} dragHandle={dragHandle} scale={look.scale}>
-              <PanelBody kind={panel.kind} guest={viewer.isGuest} covered={covered} />
+              <PanelBody kind={panel.kind} guest={viewer.isGuest} wall={panel.kind === firstLocked} covered={covered} />
             </PanelFrame>
           )}
         </Grid>
@@ -174,7 +176,7 @@ export function FocusPage() {
             // and the timer size their numbers by it).
             <div key={panel.kind} data-panel={panel.kind} className={`shrink-0 ${PHONE_HEIGHTS[panel.kind] ?? ''}`}>
               <PanelFrame panel={panel} arranging={false} titles dragHandle={null} scale={look.scale}>
-                <PanelBody kind={panel.kind} guest={viewer.isGuest} covered={covered} />
+                <PanelBody kind={panel.kind} guest={viewer.isGuest} wall={panel.kind === firstLocked} covered={covered} />
               </PanelFrame>
             </div>
           ))}
@@ -577,9 +579,13 @@ function PanelFrame({ panel, arranging, titles, dragHandle, scale, children }: {
   )
 }
 
-function PanelBody({ kind, guest, covered }: { kind: PanelKind; guest: boolean; covered: boolean }) {
+const ACCOUNT_PANELS: PanelKind[] = ['entry', 'table', 'book']
+
+function PanelBody({ kind, guest, wall, covered }: { kind: PanelKind; guest: boolean; wall: boolean; covered: boolean }) {
   const { t } = useTranslation()
-  if (guest && (kind === 'entry' || kind === 'table' || kind === 'book')) {
+  if (guest && ACCOUNT_PANELS.includes(kind)) {
+    // One invitation to sign in is enough: the other account panels just say they need it.
+    if (!wall) return <div className="grid h-full place-items-center p-6 text-center text-sm text-subtle">{t('focus.needsAccount')}</div>
     return (
       <div className="grid h-full place-items-center p-6 text-center">
         <div className="flex max-w-xs flex-col items-center gap-3">

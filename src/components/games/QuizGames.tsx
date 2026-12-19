@@ -147,9 +147,9 @@ export function MatchPairs({ words, onFinish, options }: GameProps) {
         <span>{t('games.round', { n: round + 1, total: PAIR_ROUNDS })}</span>
         <span className="inline-flex items-center gap-1">
           <Clock className="size-4" />
-          {t('games.seconds', { count: seconds })}
+          {t('games.seconds', { count: seconds + mistakes * 3 })}
         </span>
-        {mistakes > 0 && <span className="text-danger">{t('games.mistakes', { count: mistakes })}</span>}
+        {mistakes > 0 && <span className="text-danger">{t('games.mistakes', { count: mistakes })} · {t('games.penalty', { count: mistakes * 3 })}</span>}
       </GameBar>
       <Card className="grid grid-cols-2 gap-2.5">
         <div className="flex flex-col gap-2.5">{board.left.map((word) => tile('left', word))}</div>

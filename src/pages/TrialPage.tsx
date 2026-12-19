@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { ArrowRight, Check, Eye, Gamepad2, Loader2, RotateCcw, Sparkles, UserPlus } from '../components/icons'
+import { ArrowRight, Check, Eye, Gamepad2, Loader2, RotateCcw, Sparkles, UserPlus, X } from '../components/icons'
 import { Confetti } from '../components/Confetti'
 import { SpeakButtons } from '../components/learn/parts'
 import { ChoiceQuestion, type QuestionResult } from '../components/learn/questions'
@@ -164,6 +164,10 @@ export function TrialPage() {
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-4">
       <div className="flex items-center gap-3">
+        {/* A way out of the trial at any step: back to lessons. */}
+        <Link to="/learn" className="btn btn-ghost size-8 shrink-0 p-0" aria-label={t('trial.leave')} title={t('trial.leave')}>
+          <X className="size-4" />
+        </Link>
         <span className="inline-flex items-center gap-1.5 rounded-full bg-accent/12 px-3 py-1 text-xs font-semibold text-accent">
           <Sparkles className="size-3.5" />
           {t('trial.badge')}

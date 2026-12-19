@@ -656,7 +656,9 @@
     "secondsLeft": "s",
     "idiompairs": {
       "hint": "Toca una frase y luego su significado"
-    }
+    },
+    "notEnoughDeck": "El mazo inicial {{level}} tiene pocas palabras para este juego. Elige otro nivel arriba.",
+    "penalty": "+{{count}} s de penalización"
   },
   "crash": {
     "title": "Algo salió mal",
@@ -732,7 +734,8 @@
     "local": "La prueba funciona solo en este dispositivo: no se envió ni se guardó nada en una cuenta.",
     "toRepeat": "Conviene repasar: {{words}}",
     "againBadge": "Otra vez",
-    "askAgain": "Otra vez: ¿qué significa?"
+    "askAgain": "Otra vez: ¿qué significa?",
+    "leave": "Salir de la lección de prueba"
   },
   "quest": {
     "button": "Misión",
@@ -1695,6 +1698,17 @@
           "Nombrar admins"
         ]
       }
+    },
+    "hello": {
+      "morning": "Buenos días, {{name}}",
+      "day": "Buenas tardes, {{name}}",
+      "evening": "Buenas noches, {{name}}"
+    },
+    "today": {
+      "title": "Hoy",
+      "live": "En vivo",
+      "active": "activos hoy · {{pct}}% del mejor día del mes",
+      "hours": "Por hora (este día de la semana, 30 días)"
     }
   },
   "share": {
@@ -2284,7 +2298,8 @@
     "fullscreenPhone": "En iPhone un sitio no puede ir a pantalla completa. Añade Lexicove a la pantalla de inicio (Compartir → Añadir a pantalla de inicio): así se abre sin la barra del navegador.",
     "askTitle": "¿Abrir el modo Enfoque?",
     "askText": "Se abre en toda la pantalla. Puedes volver cuando quieras.",
-    "askGo": "Abrir"
+    "askGo": "Abrir",
+    "needsAccount": "🔒 Al iniciar sesión"
   },
   "reader": {
     "textLang": "Idioma del texto",

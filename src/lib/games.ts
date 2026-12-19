@@ -248,6 +248,8 @@ export const useGames = create<GamesState>()(
         const meta = gameMeta(game)
         const key = bestKey(game, variant)
         const previous = get().best[key]
+        // Nothing scored is not a record, even as the first game.
+        if (meta?.better !== 'lower' && score <= 0) return false
         const better = previous === undefined || (meta?.better === 'lower' ? score < previous : score > previous)
         if (better) set({ best: { ...get().best, [key]: score } })
         return better

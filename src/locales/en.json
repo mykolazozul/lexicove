@@ -655,7 +655,9 @@
     "secondsLeft": "s",
     "idiompairs": {
       "hint": "Tap a phrase, then its meaning"
-    }
+    },
+    "notEnoughDeck": "The {{level}} starter deck has too few words for this game. Pick another level above.",
+    "penalty": "+{{count}} s penalty"
   },
   "crash": {
     "title": "Something went wrong",
@@ -731,7 +733,8 @@
     "local": "The trial runs on this device only: nothing was sent or saved to an account.",
     "toRepeat": "Worth another look: {{words}}",
     "againBadge": "Again",
-    "askAgain": "Once more: what does it mean?"
+    "askAgain": "Once more: what does it mean?",
+    "leave": "Leave the trial lesson"
   },
   "quest": {
     "button": "Book Quest",
@@ -1694,6 +1697,17 @@
           "Make admins"
         ]
       }
+    },
+    "hello": {
+      "morning": "Good morning, {{name}}",
+      "day": "Good afternoon, {{name}}",
+      "evening": "Good evening, {{name}}"
+    },
+    "today": {
+      "title": "Today",
+      "live": "Live",
+      "active": "active today · {{pct}}% of the month’s best day",
+      "hours": "By hour (this weekday, 30 days)"
     }
   },
   "share": {
@@ -2274,7 +2288,8 @@
     "fullscreenPhone": "On iPhone a site can't go full screen. Add Lexicove to the home screen (Share → Add to Home Screen): it opens without the browser bar there.",
     "askTitle": "Open Focus mode?",
     "askText": "It opens on the whole screen. You can come back any time.",
-    "askGo": "Open"
+    "askGo": "Open",
+    "needsAccount": "🔒 After signing in"
   },
   "reader": {
     "textLang": "Language of the text",

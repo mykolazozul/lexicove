@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
+import { AnimatePresence, motion } from 'motion/react'
 import { cx } from '../lib/cx'
 import { useTranslation } from 'react-i18next'
 import {
@@ -57,8 +58,20 @@ const LINKS = [
   { key: 'notion', url: 'https://www.notion.so/profile/integrations' },
 ] as const
 
+const TAB_ICONS: Record<Tab, typeof Activity> = {
+  overview: Activity,
+  economy: Coins,
+  moderation: Flag,
+  users: Users,
+  roles: KeyRound,
+  storage: BookText,
+  notion: BookOpen,
+  system: Sparkles,
+  audit: ShieldAlert,
+}
+
 export function AdminPage() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const viewer = useViewer()
   const [tab, setTab] = useState<Tab>('overview')
   // Where a tab puts its Refresh button: to the right of the tabs, on the same line.
@@ -74,32 +87,55 @@ export function AdminPage() {
     )
   }
 
+  const hour = new Date().getHours()
+  const tabs = ['overview', 'economy', 'moderation', 'users', 'roles', 'storage', 'notion', 'system', 'audit'] as const
   return (
-    <div className="admin-glass flex flex-col gap-6">
+    <div className="admin-glass flex flex-col gap-6 lg:flex-row lg:items-start">
       <AdminActions.Provider value={actions}>
+      {/* A glass column of sections on a wide screen; a row of tabs on a phone. */}
+      <nav aria-label={t('admin.title')} className="glass hidden w-56 shrink-0 flex-col gap-1 rounded-card p-3 lg:sticky lg:top-24 lg:flex">
+        {tabs.map((value) => {
+          const Icon = TAB_ICONS[value]
+          return (
+            <button
+              key={value}
+              type="button"
+              aria-current={tab === value ? 'page' : undefined}
+              onClick={() => setTab(value)}
+              className={cx('flex items-center gap-3 rounded-control px-3 py-2 text-left text-sm font-medium transition-colors', tab === value ? 'bg-accent/18 text-fg shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--accent)_40%,transparent)]' : 'text-muted hover:bg-surface hover:text-fg')}
+            >
+              <Icon className="size-4 shrink-0" />
+              {t(`admin.tabs.${value}`)}
+            </button>
+          )
+        })}
+      </nav>
+      <div className="flex min-w-0 flex-1 flex-col gap-5">
       <div className="flex flex-wrap items-center gap-3">
-      <Reveal className="min-w-0 max-w-full overflow-x-auto">
-        <Segmented
-          label={t('admin.title')}
-          value={tab}
-          onChange={setTab}
-          options={(['overview', 'economy', 'moderation', 'users', 'roles', 'storage', 'notion', 'system', 'audit'] as const).map((value) => ({
-            value,
-            label: t(`admin.tabs.${value}`),
-          }))}
-        />
-      </Reveal>
-      <div ref={setActions} className="ml-auto flex items-center" />
+        <div className="min-w-0">
+          <h1 className="font-display text-2xl font-semibold">{t(hour < 12 ? 'admin.hello.morning' : hour < 18 ? 'admin.hello.day' : 'admin.hello.evening', { name: viewer.name })}</h1>
+          <p className="text-sm text-muted">{new Date().toLocaleDateString(i18n.language, { weekday: 'long', day: 'numeric', month: 'long' })} · {t(`admin.tabs.${tab}`)}</p>
+        </div>
+        <div ref={setActions} className="ml-auto flex items-center" />
       </div>
-      {tab === 'overview' && <OverviewTab />}
-      {tab === 'economy' && <EconomyTab />}
-      {tab === 'moderation' && <ModerationView />}
-      {tab === 'users' && <UsersTab viewerRole={viewer.role} />}
-      {tab === 'roles' && <RolesTab />}
-      {tab === 'storage' && <StorageTab />}
-      {tab === 'notion' && <NotionTab />}
-      {tab === 'system' && <SystemTab />}
-      {tab === 'audit' && <AuditTab />}
+      <Reveal className="min-w-0 max-w-full overflow-x-auto lg:hidden">
+        <Segmented label={t('admin.title')} value={tab} onChange={setTab} options={tabs.map((value) => ({ value, label: t(`admin.tabs.${value}`) }))} />
+      </Reveal>
+      {/* Switching sections: the old panes fade, the new ones rise in one after another. */}
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div key={tab} className="admin-panes flex flex-col gap-4" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.22 }}>
+          {tab === 'overview' && <OverviewTab />}
+          {tab === 'economy' && <EconomyTab />}
+          {tab === 'moderation' && <ModerationView />}
+          {tab === 'users' && <UsersTab viewerRole={viewer.role} />}
+          {tab === 'roles' && <RolesTab />}
+          {tab === 'storage' && <StorageTab />}
+          {tab === 'notion' && <NotionTab />}
+          {tab === 'system' && <SystemTab />}
+          {tab === 'audit' && <AuditTab />}
+        </motion.div>
+      </AnimatePresence>
+      </div>
       </AdminActions.Provider>
     </div>
   )
@@ -180,10 +216,109 @@ function Kpi({ icon, tone, label, value, delta, trend, change }: { icon: ReactNo
           </span>
         )}
       </div>
-      <div className="mt-4 font-display text-2xl font-semibold">{typeof value === 'number' ? formatNumber(value) : value}</div>
+      <div className="mt-4 font-display text-2xl font-semibold tabular-nums">{typeof value === 'number' ? <CountUp value={value} /> : value}</div>
       <div className="mt-0.5 text-sm text-muted">{label}</div>
       {delta && <div className="mt-1 text-xs font-semibold text-success">{delta}</div>}
       {trend && trend.length > 1 && <Sparkline values={trend} />}
+    </Card>
+  )
+}
+
+/** A number that runs up from 0 when it first shows (as it is, for reduced motion). */
+function CountUp({ value }: { value: number }) {
+  const [shown, setShown] = useState(() => (window.matchMedia('(prefers-reduced-motion: reduce)').matches ? value : 0))
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return setShown(value)
+    let raf = 0
+    const t0 = performance.now()
+    const tick = (now: number) => {
+      const k = Math.min(1, (now - t0) / 900)
+      setShown(Math.round(value * (1 - Math.pow(1 - k, 3))))
+      if (k < 1) raf = requestAnimationFrame(tick)
+    }
+    raf = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf)
+  }, [value])
+  return <>{formatNumber(shown)}</>
+}
+
+/** A smooth line of days with a soft fill and the peak marked, as the big chart of a section. */
+function AreaChart({ points, caption }: { points: Point[]; caption: string }) {
+  const [hover, setHover] = useState<number | null>(null)
+  if (points.length < 2) return null
+  const w = 600
+  const h = 180
+  const max = Math.max(1, ...points.map((p) => p.value))
+  const xy = points.map((p, i) => [(i / (points.length - 1)) * w, h - 14 - (p.value / max) * (h - 34)] as const)
+  // A soft curve through the days (Catmull-Rom as cubic Béziers).
+  let d = `M${xy[0]![0]},${xy[0]![1]}`
+  for (let i = 0; i < xy.length - 1; i++) {
+    const [x0, y0] = xy[Math.max(0, i - 1)]!
+    const [x1, y1] = xy[i]!
+    const [x2, y2] = xy[i + 1]!
+    const [x3, y3] = xy[Math.min(xy.length - 1, i + 2)]!
+    d += ` C${x1 + (x2 - x0) / 6},${y1 + (y2 - y0) / 6} ${x2 - (x3 - x1) / 6},${y2 - (y3 - y1) / 6} ${x2},${y2}`
+  }
+  const peak = points.reduce((best, p, i) => (p.value > points[best]!.value ? i : best), 0)
+  const at = hover ?? peak
+  return (
+    <figure className="relative">
+      <svg viewBox={`0 0 ${w} ${h}`} className="h-44 w-full overflow-visible" role="img" aria-label={caption} onPointerLeave={() => setHover(null)} onPointerMove={(e) => { const box = e.currentTarget.getBoundingClientRect(); setHover(Math.round(((e.clientX - box.left) / box.width) * (points.length - 1))) }}>
+        <defs>
+          <linearGradient id="admin-area" x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0%" stopColor="var(--accent)" stopOpacity="0.45" />
+            <stop offset="100%" stopColor="var(--accent)" stopOpacity="0" />
+          </linearGradient>
+        </defs>
+        <motion.path d={`${d} L${w},${h} L0,${h} Z`} fill="url(#admin-area)" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.8 }} />
+        <motion.path d={d} fill="none" stroke="var(--accent)" strokeWidth="2.2" strokeLinecap="round" vectorEffect="non-scaling-stroke" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1.1, ease: 'easeOut' }} />
+        <line x1={xy[at]![0]} x2={xy[at]![0]} y1={xy[at]![1]} y2={h} stroke="var(--accent)" strokeOpacity="0.35" strokeDasharray="3 3" />
+        <circle cx={xy[at]![0]} cy={xy[at]![1]} r="4" fill="var(--accent)" stroke="white" strokeWidth="1.5" />
+      </svg>
+      <figcaption className="pointer-events-none absolute top-0 rounded-full bg-fg/90 px-2 py-0.5 text-xs font-semibold text-bg" style={{ left: `clamp(0px, calc(${(at / (points.length - 1)) * 100}% - 40px), calc(100% - 90px))` }}>
+        {points[at]!.label}: {formatNumber(points[at]!.value)}
+      </figcaption>
+      <div className="mt-1 flex justify-between text-[0.7rem] text-subtle">
+        <span>{points[0]!.label}</span>
+        <span>{points[Math.floor(points.length / 2)]!.label}</span>
+        <span>{points.at(-1)!.label}</span>
+      </div>
+    </figure>
+  )
+}
+
+/** Today at a glance: a ring of today against the best day of the month, and the hours. */
+function TodayPanel({ active, best, hours }: { active: number; best: number; hours: number[] }) {
+  const { t } = useTranslation()
+  const pct = best > 0 ? Math.min(100, Math.round((active / best) * 100)) : 0
+  const r = 34
+  const c = 2 * Math.PI * r
+  const top = Math.max(1, ...hours)
+  return (
+    <Card>
+      <div className="flex items-center justify-between">
+        <h3 className="font-display font-semibold">{t('admin.today.title')}</h3>
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-success/15 px-2 py-0.5 text-xs font-semibold text-success">
+          <span className="size-1.5 animate-pulse rounded-full bg-success" />
+          {t('admin.today.live')}
+        </span>
+      </div>
+      <div className="mt-4 flex items-center gap-5">
+        <svg viewBox="0 0 84 84" className="size-24 shrink-0 -rotate-90" aria-hidden="true">
+          <circle cx="42" cy="42" r={r} fill="none" stroke="color-mix(in oklab, var(--fg) 10%, transparent)" strokeWidth="8" />
+          <motion.circle cx="42" cy="42" r={r} fill="none" stroke="var(--accent)" strokeWidth="8" strokeLinecap="round" strokeDasharray={c} initial={{ strokeDashoffset: c }} animate={{ strokeDashoffset: c * (1 - pct / 100) }} transition={{ duration: 1, ease: 'easeOut' }} />
+        </svg>
+        <div>
+          <div className="font-display text-3xl font-semibold tabular-nums"><CountUp value={active} /></div>
+          <div className="text-sm text-muted">{t('admin.today.active', { pct })}</div>
+        </div>
+      </div>
+      <p className="mt-4 text-xs text-subtle">{t('admin.today.hours')}</p>
+      <div className="mt-2 flex h-14 items-end gap-[3px]" aria-hidden="true">
+        {hours.map((n, i) => (
+          <motion.span key={i} className="flex-1 rounded-sm bg-accent/70" initial={{ height: 0 }} animate={{ height: `${Math.max(6, (n / top) * 100)}%` }} transition={{ duration: 0.5, delay: i * 0.015 }} />
+        ))}
+      </div>
     </Card>
   )
 }
@@ -384,14 +519,19 @@ function OverviewTab() {
         />
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Panel title={t('admin.charts.active')} hint={t('admin.charts.last30')}>
-          <ColumnChart points={daily(data.active_by_day)} caption={t('admin.charts.active')} />
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-3 [&>*]:min-w-0">
+        <Panel title={t('admin.charts.active')} hint={t('admin.charts.last30')} className="xl:col-span-2">
+          <AreaChart points={daily(data.active_by_day)} caption={t('admin.charts.active')} />
         </Panel>
-        <Panel title={t('admin.charts.signups')} hint={t('admin.charts.last30')}>
-          <ColumnChart points={daily(data.signups_by_day)} caption={t('admin.charts.signups')} />
-        </Panel>
+        <TodayPanel
+          active={data.dau}
+          best={Math.max(0, ...data.active_by_day.map((r) => r.count))}
+          hours={Array.from({ length: 24 }, (_, hour) => data.heatmap.filter((c) => c.dow === (new Date().getDay() + 6) % 7 && c.hour === hour).reduce((a, c) => a + c.count, 0))}
+        />
       </div>
+      <Panel title={t('admin.charts.signups')} hint={t('admin.charts.last30')}>
+        <ColumnChart points={daily(data.signups_by_day)} caption={t('admin.charts.signups')} />
+      </Panel>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3 [&>*]:min-w-0">
         <Panel title={t('admin.charts.heatmap')} hint={t('admin.charts.heatmapHint')} className="lg:col-span-2">

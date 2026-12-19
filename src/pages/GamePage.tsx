@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useMemo, useState, type ComponentType, useRef } from 'react'
+import { motion } from 'motion/react'
 import { Link, Navigate, useParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { ArrowLeft, Loader2, Play, RotateCcw, Target, Trophy } from '../components/icons'
@@ -214,7 +215,11 @@ export function GameShell({ meta, embedded = false }: { meta: GameMeta; embedded
               {!meta.ownList && <p className="text-xs text-subtle">{fromDeck ? t('games.fromDeck', { count: words.length }) : t('games.fromMine', { count: words.length })}</p>}
             </>
           ) : (
-            <p className="max-w-sm text-sm text-muted">{t('games.notEnough')}</p>
+            <>
+            {/* Still let them switch to a level or their own words that has enough. */}
+            <GameSetup meta={meta} guest={viewer.isGuest} pool={all} options={options} onOptions={setOptions} picked={picked} onPicked={setPicked} />
+            <p className="max-w-sm text-sm text-muted">{fromDeck ? t('games.notEnoughDeck', { level: deckLevel === 'mix' ? '' : deckLevel.toUpperCase() }) : t('games.notEnough')}</p>
+            </>
           )}
         </Card>
       )}
@@ -227,7 +232,7 @@ export function GameShell({ meta, embedded = false }: { meta: GameMeta; embedded
             </div>
           }
         >
-          <div className={cx('flex flex-col', !embedded && 'min-h-[calc(100dvh-13rem)] justify-center')}>
+          <div className="flex flex-col">
             <Game key={round} words={frozen ?? playing!} onFinish={finish} options={options} />
           </div>
         </Suspense>
@@ -243,16 +248,18 @@ export function GameShell({ meta, embedded = false }: { meta: GameMeta; embedded
           <p className="text-muted">
             {result.newBest ? t('games.newBest') : best !== undefined && best > 0 ? t('games.best', { score: formatScore(meta, best, t) }) : ''}
           </p>
+          {/* Room is kept for the reward while the server works it out, so nothing jumps when it lands. */}
+          {!viewer.isGuest && !reward && <div className="h-14" aria-hidden="true"><Loader2 className="mx-auto size-5 animate-spin text-subtle" /></div>}
           {reward && (reward.xp > 0 || reward.coins > 0) && (
-            <div className="flex flex-col items-center gap-1.5">
+            <motion.div initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ type: 'spring', stiffness: 300, damping: 18 }} className="flex min-h-14 flex-col items-center gap-1.5">
               <div className="flex items-center gap-2 font-display text-lg font-semibold tabular-nums">
-                {reward.xp > 0 && <span className="rounded-full bg-accent/12 px-3 py-1 text-accent">+{reward.xp} XP</span>}
+                {reward.xp > 0 && <span className="rounded-full bg-accent px-3 py-1 text-white shadow-[0_6px_20px_-6px_var(--accent)]">+{reward.xp} XP</span>}
                 {reward.coins > 0 && <span className="inline-flex items-center gap-1 rounded-full bg-coin/15 px-3 py-1 text-coin">+{reward.coins} <Emoji e="🪙" /></span>}
               </div>
               <p className="text-xs text-subtle">
                 {[reward.first && t('games.reward.first'), reward.best && reward.coins > 0 && t('games.reward.best'), reward.all && t('games.reward.all'), reward.tired && t('games.reward.tired')].filter(Boolean).join(' · ')}
               </p>
-            </div>
+            </motion.div>
           )}
           {reward && reward.xp === 0 && reward.coins === 0 && <p className="text-xs text-subtle">{t('games.reward.none')}</p>}
           {misses.length > 0 && (
