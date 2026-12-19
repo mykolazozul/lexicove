@@ -100,7 +100,7 @@ export function CommunityPage() {
             </span>
             <span className="min-w-0 flex-1">
               <span className="block font-semibold">{t('chats.title')}</span>
-              <span className="block truncate text-xs text-muted">{unread ? t('chats.unread', { count: unread }) : t('chats.open')}</span>
+              <span className="block text-xs leading-snug text-muted">{unread ? t('chats.unread', { count: unread }) : t('chats.open')}</span>
             </span>
             {unread > 0 ? (
               <span className="grid h-6 min-w-6 place-items-center rounded-full bg-accent px-1.5 text-xs font-bold text-on-accent tabular-nums">{unread > 99 ? '99+' : unread}</span>
