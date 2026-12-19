@@ -123,7 +123,7 @@ export function HomePage() {
                 <div className="min-w-0 flex-1 text-center sm:text-left">
                   <p className="type-overline text-accent">{t('home.next.label')}</p>
                   <h2 className="type-heading mt-1.5 text-xl text-balance sm:text-2xl">{next.title}</h2>
-                  <p className="mt-1.5 line-clamp-2 text-sm text-muted">{next.text}</p>
+                  <p className="mt-1.5 text-sm text-muted">{next.text}</p>
                   <Link to={next.to} className="btn btn-primary mt-5">
                     {next.cta}
                     <ArrowRight className="size-4" />

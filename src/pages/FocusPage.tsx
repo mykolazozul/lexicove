@@ -130,6 +130,7 @@ export function FocusPage() {
   return (
     <div
       className="fixed inset-x-0 top-(--titlebar) bottom-0 z-40 flex flex-col overflow-hidden text-fg"
+      aria-labelledby="focus-heading"
       style={rootStyle(look)}
       onContextMenu={(event) => {
         // Our own menu everywhere except inside text fields, where the usual copy and paste stay.
@@ -139,6 +140,7 @@ export function FocusPage() {
         setMenu({ x: event.clientX, y: event.clientY, panel: panel ?? null })
       }}
     >
+      <h1 id="focus-heading" className="sr-only">{t('nav.focus')}</h1>
       <Backdrop look={look} />
 
       <AnimatePresence initial={false}>

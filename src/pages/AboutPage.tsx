@@ -31,6 +31,7 @@ import {
 } from '../components/icons'
 import { Logo } from '../components/Logo'
 import { ReaderDemo } from '../components/about/ReaderDemo'
+import { tabTitle } from '../lib/tabTitle'
 import { useAuth } from '../stores/auth'
 
 const EASE = [0.22, 1, 0.36, 1] as const
@@ -68,10 +69,10 @@ export function AboutPage() {
   const start = signedIn ? { to: '/', label: t('about.nav.open') } : { to: '/welcome', label: t('about.nav.start') }
 
   useEffect(() => {
-    const before = document.title
     document.title = t('about.title')
+    // Leaving: the tab takes the next page's own name (not the one before /about).
     return () => {
-      document.title = before
+      document.title = tabTitle(window.location.pathname)
     }
   }, [t])
 

@@ -59,13 +59,13 @@ export function AchievementTile({ achievement, unlockedAt, current }: { achievem
       </span>
       <div className="min-w-0 flex-1">
         <div className="flex items-baseline gap-2">
-          <span className="min-w-0 flex-1 truncate text-sm font-semibold">{secret ? t('achievements.secret') : t(`achievements.items.${achievement.id}.title`)}</span>
+          <span className="min-w-0 flex-1 text-sm leading-snug font-semibold">{secret ? t('achievements.secret') : t(`achievements.items.${achievement.id}.title`)}</span>
           <span className="inline-flex shrink-0 items-center gap-0.5 text-xs font-semibold text-coin">
             <CoinIcon amount={achievement.reward} className="size-3.5" />
             {achievement.reward}
           </span>
         </div>
-        <p className="truncate text-xs text-muted" title={secret ? undefined : t(`achievements.items.${achievement.id}.text`, { count: achievement.threshold })}>
+        <p className="text-xs leading-snug text-muted" title={secret ? undefined : t(`achievements.items.${achievement.id}.text`, { count: achievement.threshold })}>
           {secret ? t('achievements.secretHint') : t(`achievements.items.${achievement.id}.text`, { count: achievement.threshold })}
         </p>
         <div className="mt-1 flex items-center gap-2 text-[0.6875rem] text-subtle">

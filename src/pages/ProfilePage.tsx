@@ -212,7 +212,7 @@ export function ProfilePage() {
                     <Emoji e={a.icon} />
                   </span>
                   <div className="min-w-0">
-                    <div className="truncate text-sm font-semibold">{t(`achievements.items.${a.id}.title`)}</div>
+                    <div className="text-sm leading-snug font-semibold">{t(`achievements.items.${a.id}.title`)}</div>
                     <div className="type-overline mt-0.5" style={{ color: 'var(--rarity)' }}>
                       {t(`shop.rarity.${a.rarity}`, { defaultValue: a.rarity })}
                     </div>
