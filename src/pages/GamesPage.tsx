@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useMemo } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { Pin, Trophy } from '../components/icons'
@@ -9,6 +9,9 @@ import { useTargetLang } from '../lib/target'
 import { useViewer } from '../lib/viewer'
 import { useLibrary } from '../stores/library'
 import { Emoji } from '../components/Emoji'
+import { useWordGroups } from '../components/words/ScopeChips'
+import { groupScope, inScope } from '../lib/wordScope'
+import { CEFR } from '../lib/cefr'
 import { BoardHub } from '../components/board/BoardHub'
 
 /** Nine word games, on the player's own words or a starter deck. */
@@ -16,7 +19,18 @@ export function GamesPage() {
   const { t } = useTranslation()
   const viewer = useViewer()
   const { loaded, load, words } = useLibrary()
-  const { source, setSource, level, setLevel, best, pinned, togglePin } = useGames()
+  const { source, setSource, level, setLevel, mineLevel, setMineLevel, best, pinned, togglePin } = useGames()
+  const groups = useWordGroups()
+  // My words: all, each level they have, and my groups, with how many words each holds.
+  const mineScopes = useMemo(() => {
+    const options = [{ value: 'all', label: t('games.mine', { count: words.length }) }]
+    for (const value of CEFR) {
+      const count = inScope(words, value).length
+      if (count) options.push({ value, label: `${value} · ${count}` })
+    }
+    for (const group of groups) options.push({ value: groupScope(group.id), label: `📁 ${group.name} · ${inScope(words, groupScope(group.id), groups).length}` })
+    return options
+  }, [words, groups, t])
   // Pinned games first, in the order they were pinned.
   // English-only games stay out of the list for Spanish or German.
   const english = useTargetLang() === 'en'
@@ -56,23 +70,31 @@ export function GamesPage() {
     <div className="flex flex-col gap-6">
       {tabs}
       <Reveal>
-        <Card className="flex flex-col gap-4 sm:flex-row sm:items-center">
+        {/* The text above the choices until there's room beside them (it was squeezed to a word a line). */}
+        <Card className="flex flex-col gap-4 lg:flex-row lg:items-center">
           <div className="min-w-0 flex-1">
             <h2 className="font-display text-xl font-semibold">{t('games.title')}</h2>
             <p className="mt-1 text-sm text-muted">{t('games.subtitle')}</p>
           </div>
           {/* On the right: the level (kept in place, only hidden, when not used) and then the
               words to play with, so the switch always sits at the right edge. */}
-          <div className="flex flex-wrap items-center gap-2 sm:shrink-0 sm:flex-nowrap sm:justify-end [&_[role=radio]]:whitespace-nowrap [&_button]:whitespace-nowrap">
-            {/* Kept in place (only hidden) when not used, so nothing beside it moves. */}
-            {(usesDeck || !viewer.isGuest) && (
+          <div className="flex flex-wrap items-center gap-2 lg:shrink-0 lg:flex-nowrap lg:justify-end [&_[role=radio]]:whitespace-nowrap [&_button]:whitespace-nowrap">
+            {/* The starter decks' level, or which of my words: a level or one of my groups. */}
+            {usesDeck ? (
               <Select
                 label={t('games.level')}
                 value={level}
                 onChange={setLevel}
-                disabled={!usesDeck}
-                className={cx('w-full sm:w-64', !usesDeck && 'max-sm:hidden sm:invisible')}
+                className="w-full sm:w-64"
                 options={DECK_LEVELS.map((value) => ({ value, label: t(`duels.levels.${value}`) }))}
+              />
+            ) : (
+              <Select
+                label={t('games.setup.mineLevel')}
+                value={mineScopes.some((o) => o.value === mineLevel) ? mineLevel : 'all'}
+                onChange={setMineLevel}
+                className="w-full sm:w-64"
+                options={mineScopes}
               />
             )}
             {!viewer.isGuest && (

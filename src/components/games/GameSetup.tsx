@@ -1,12 +1,15 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Check, ListChecks, Search } from '../icons'
+import { Check, Folder, ListChecks, Search, X } from '../icons'
 import { Modal } from '../Modal'
 import { cx } from '../../lib/cx'
 import { DECK_LEVELS, playable, useGames, type GameMeta, type GameWord } from '../../lib/games'
 import type { GameOptions } from '../../pages/GamePage'
 import { useLibrary } from '../../stores/library'
-import { CEFR } from '../../lib/wordLevels'
+import { ScopeChips, useWordGroups } from '../words/ScopeChips'
+import { useGroups, type WordGroup } from '../../stores/groups'
+import { toast } from '../../stores/toast'
+import { confirmDialog } from '../Confirm'
 import { speechReady } from '../../lib/speech'
 
 /** The time choices offered around a game's own length. */
@@ -56,13 +59,9 @@ export function GameSetup({
 }) {
   const { t } = useTranslation()
   const { source, setSource, level, setLevel, mineLevel, setMineLevel } = useGames()
-  // How many of my words each level has (only for the games that can use them).
+  // My words the game can use, for the level and group chips.
   const library = useLibrary((s) => s.words)
-  const perLevel = useMemo(() => {
-    const counts = new Map<string, number>()
-    for (const w of playable(meta, library)) counts.set(w.level || '', (counts.get(w.level || '') ?? 0) + 1)
-    return counts
-  }, [library, meta])
+  const playableMine = useMemo(() => playable(meta, library), [library, meta])
   const [choosing, setChoosing] = useState(false)
   const words = source === 'mine' && !guest ? 'mine' : level
 
@@ -92,21 +91,8 @@ export function GameSetup({
             </Chip>
           ))}
           {words === 'mine' && (
-            // My words by language level (from my Notion table or set by Gemini).
-            <div role="radiogroup" aria-label={t('games.setup.mineLevel')} className="mt-1 flex w-full flex-wrap items-center gap-1.5">
-              <span className="text-xs text-subtle">{t('games.setup.mineLevel')}:</span>
-              <Chip on={mineLevel === 'all'} onClick={() => { onPicked(null); setMineLevel('all') }}>
-                {t('games.setup.mineAll')}
-              </Chip>
-              {CEFR.map((value) => {
-                const count = perLevel.get(value) ?? 0
-                return (
-                  <Chip key={value} on={mineLevel === value} disabled={count < meta.needs} onClick={() => { onPicked(null); setMineLevel(value) }}>
-                    {value} <span className="text-xs opacity-70">{count}</span>
-                  </Chip>
-                )
-              })}
-            </div>
+            // My words by language level (from Notion, the reader or Gemini) or one of my groups.
+            <ScopeChips label={t('games.setup.mineLevel')} allLabel={t('games.setup.mineAll')} value={mineLevel} onChange={(scope) => { onPicked(null); setMineLevel(scope) }} words={playableMine} min={meta.needs} className="mt-1 w-full" />
           )}
           <button
             type="button"
@@ -215,6 +201,29 @@ function WordPicker({
     return list.slice(0, 300)
   }, [pool, query])
 
+  // My groups: one tap loads a group's words; the words picked here can be kept as a new group.
+  const groups = useWordGroups()
+  const { create, remove } = useGroups()
+  const [name, setName] = useState('')
+  const [saving, setSaving] = useState(false)
+  async function saveGroup() {
+    if (!name.trim() || chosen.size === 0) return
+    setSaving(true)
+    try {
+      await create(name, [...chosen])
+      setName('')
+      toast(t('words.groups.saved'), 'ok', '📁')
+    } catch (error) {
+      toast(String(error).includes('too_many_groups') ? t('words.groups.tooMany') : t('errors.generic'), 'error')
+    } finally {
+      setSaving(false)
+    }
+  }
+  async function dropGroup(group: WordGroup) {
+    if (!(await confirmDialog({ title: t('words.groups.deleteTitle', { name: group.name }), text: t('words.groups.deleteText'), confirm: t('words.groups.delete'), tone: 'danger' }))) return
+    await remove(group.id).catch(() => toast(t('errors.generic'), 'error'))
+  }
+
   function toggle(id: string) {
     setChosen((set) => {
       const next = new Set(set)
@@ -242,6 +251,22 @@ function WordPicker({
       }
     >
       <p className="type-caption mb-3">{t('games.setup.pickHint', { count: needs })}</p>
+      {groups.length > 0 && (
+        <div className="mb-3 flex flex-wrap items-center gap-1.5">
+          <span className="text-xs text-subtle">{t('words.groups.mine')}:</span>
+          {groups.map((group) => (
+            <span key={group.id} className="inline-flex items-center overflow-hidden rounded-full border border-line text-xs font-semibold">
+              <button type="button" className="inline-flex items-center gap-1 px-2.5 py-1 text-muted hover:text-fg" onClick={() => setChosen(new Set(group.word_ids.filter((id) => pool.some((w) => w.id === id))))} title={t('words.groups.load')}>
+                <Folder className="size-3.5" aria-hidden="true" />
+                {group.name}
+              </button>
+              <button type="button" className="border-l border-line px-1.5 py-1 text-subtle hover:text-danger" onClick={() => void dropGroup(group)} aria-label={t('words.groups.deleteTitle', { name: group.name })}>
+                <X className="size-3" />
+              </button>
+            </span>
+          ))}
+        </div>
+      )}
       <label className="relative mb-3 block">
         <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-subtle" />
         <input className="input h-10 w-full pl-9" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('games.setup.search')} />
@@ -268,6 +293,20 @@ function WordPicker({
           )
         })}
       </ul>
+      {/* The picked words kept as a group of my own, shown beside the levels from then on. */}
+      <form
+        className="mt-3 flex flex-wrap items-center gap-2 border-t border-line pt-3"
+        onSubmit={(event) => {
+          event.preventDefault()
+          void saveGroup()
+        }}
+      >
+        <input className="input h-10 min-w-0 flex-1" value={name} maxLength={40} onChange={(e) => setName(e.target.value)} placeholder={t('words.groups.namePlaceholder')} aria-label={t('words.groups.name')} />
+        <button type="submit" className="btn btn-secondary h-10" disabled={saving || !name.trim() || chosen.size === 0}>
+          <Folder className="size-4" />
+          {t('words.groups.save', { count: chosen.size })}
+        </button>
+      </form>
     </Modal>
   )
 }

@@ -23,6 +23,7 @@ import { useProfile } from '../stores/profile'
 import { useSettings } from '../stores/settings'
 import { toast } from '../stores/toast'
 import { Confetti } from './Confetti'
+import { useGroups } from '../stores/groups'
 import { DisplayName, UserAvatar, VerifiedBadge } from './cosmetics'
 import { Logo, LogoMark } from './Logo'
 import { AppBanner } from './AppBanner'
@@ -80,6 +81,7 @@ export function AppShell() {
       resetLibrary()
       resetStudy()
       resetEconomy()
+      useGroups.getState().reset()
     }
     firstUser.current = false
     if (!userId) {

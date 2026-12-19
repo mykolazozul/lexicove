@@ -41,6 +41,7 @@ import { EmojiText } from '../components/Emoji'
 import { confirmDialog } from '../components/Confirm'
 import { useSettings } from '../stores/settings'
 import { lessonWords } from '../lib/study'
+import { useGroups } from '../stores/groups'
 import { CoinIcon } from '../components/CoinIcon'
 
 /** XP and achievements before the session, to show what it earned at the end. */
@@ -208,7 +209,7 @@ export function SessionPage() {
   const start = useCallback(() => {
     if (!mode) return
     // A lesson on one language level (chosen on the Learn page) uses only those words, when there are enough.
-    setSteps(buildSteps(mode, lessonWords(words, useSettings.getState().lessonLevel), rules, useStudy.getState().progress, quick))
+    setSteps(buildSteps(mode, lessonWords(words, useSettings.getState().lessonLevel, useGroups.getState().groups), rules, useStudy.getState().progress, quick))
     setIndex(0)
     answeredAt.current = -1
     setResult(null)

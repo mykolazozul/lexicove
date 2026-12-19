@@ -410,9 +410,10 @@
       "guestRecord": "Sin cuenta tu récord se guarda en este dispositivo. La tabla de récords necesita una cuenta.",
       "wordsLevel": "Palabras {{level}}",
       "wordsMix": "Palabras de todos los niveles",
-      "mineLevel": "Nivel de mis palabras",
+      "mineLevel": "Mis palabras",
       "mineAll": "Todos",
-      "mineLevelRecord": "Mis palabras {{level}}"
+      "mineLevelRecord": "Mis palabras {{level}}",
+      "groupRecord": "Mi grupo"
     },
     "noVoice": "Este juego necesita la voz del dispositivo y este navegador no tiene ninguna. Abre Lexicove en Chrome, Edge o Safari para jugar.",
     "replayMisses": "Repetir errores · {{count}}",
@@ -1312,6 +1313,23 @@
       "done_other": "Importadas {{count}} palabras",
       "noWordColumn": "No se encontró ninguna columna con palabras. La primera fila debe llevar los nombres de las columnas.",
       "tooBig": "El archivo es demasiado grande: hasta 5 MB."
+    },
+    "scope": {
+      "all": "Todas",
+      "group": "Mi grupo"
+    },
+    "groups": {
+      "mine": "Mis grupos",
+      "load": "Tomar las palabras del grupo",
+      "name": "Nombre del grupo",
+      "namePlaceholder": "Nombre del nuevo grupo: «Viajes», «Examen»…",
+      "save_one": "Guardar como grupo ({{count}} palabra)",
+      "save_other": "Guardar como grupo ({{count}} palabras)",
+      "saved": "Grupo guardado. Ahora aparece junto a los niveles.",
+      "tooMany": "Puedes tener hasta 50 grupos.",
+      "deleteTitle": "¿Eliminar el grupo «{{name}}»?",
+      "deleteText": "Las palabras siguen en tu lista; solo se va el grupo.",
+      "delete": "Eliminar"
     }
   },
   "notion": {

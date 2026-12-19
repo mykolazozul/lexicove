@@ -6,6 +6,7 @@ import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { makeCloze, shuffle, type StudyWord } from './study'
 import { supabase } from './supabase'
+import { inScope } from './wordScope'
 import { deckTranslation, LANG_INFO, lettersOnly, targetLang } from './target'
 
 export type GameId = 'pairs' | 'speed' | 'rain' | 'balloons' | 'wordle' | 'crossword' | 'search' | 'anagrams' | 'truefalse' | 'memory' | 'listen' | 'context' | 'gaps' | 'translate' | 'sentence' | 'odd' | 'family' | 'verbs' | 'idioms' | 'idiompairs'
@@ -100,6 +101,7 @@ export function variantLabel(variant: string, t: (key: string, options?: Record<
         return seconds >= 60 && seconds % 60 === 0 ? t('games.setup.minutes', { count: seconds / 60 }) : t('games.setup.seconds', { count: seconds })
       }
       if (part === 'easy' || part === 'hard' || part === 'all') return t(`games.setup.levels.${part}`)
+      if (part.startsWith('wmyg')) return t('games.setup.groupRecord')
       if (part.startsWith('wmy')) return t('games.setup.mineLevelRecord', { level: part.slice(3).toUpperCase() })
       if (part.startsWith('w')) return part === 'wmix' ? t('games.setup.wordsMix') : t('games.setup.wordsLevel', { level: part.slice(1).toUpperCase() })
       if (part.startsWith('m')) return t(`games.setup.modes.${part.slice(1)}`)
@@ -154,11 +156,12 @@ export function playable(game: GameMeta, words: readonly GameWord[]): GameWord[]
 // ---------- the word pool ----------
 
 export type DeckLevel = 'mix' | 'a1' | 'a2' | 'b1' | 'b2' | 'c1' | 'c2'
-export type MineLevel = 'all' | 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2'
+/** My words: 'all', a level ("B1") or one of my groups ("g:<id>"); see wordScope. */
+export type MineLevel = string
 
 /** My words of one level ('all': all of them); words without a level only count for 'all'. */
-export function mineOfLevel<T extends { level?: string }>(words: T[], level: MineLevel): T[] {
-  return level === 'all' ? words : words.filter((word) => word.level === level)
+export function mineOfLevel<T extends { id: string; level?: string }>(words: T[], level: MineLevel, groups: ReadonlyArray<{ id: string; word_ids: string[] }> = []): T[] {
+  return inScope(words, level, groups)
 }
 export const DECK_LEVELS: DeckLevel[] = ['mix', 'a1', 'a2', 'b1', 'b2', 'c1', 'c2']
 

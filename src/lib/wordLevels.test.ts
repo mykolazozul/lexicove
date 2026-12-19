@@ -12,9 +12,9 @@ describe('word levels', () => {
   })
 
   it('picks my words of one level, all of them for "all"', () => {
-    const words = [{ level: 'A1' }, { level: 'B1' }, { level: '' }, {}]
+    const words = [{ id: '1', level: 'A1' }, { id: '2', level: 'B1' }, { id: '3', level: '' }, { id: '4' }]
     expect(mineOfLevel(words, 'all')).toHaveLength(4)
-    expect(mineOfLevel(words, 'B1')).toEqual([{ level: 'B1' }])
+    expect(mineOfLevel(words, 'B1')).toEqual([{ id: '2', level: 'B1' }])
   })
 
   it('keeps records per word level, for the decks and for my own words', () => {
@@ -44,5 +44,22 @@ describe('lesson on one level', () => {
     expect(lessonWords(words, 'all')).toHaveLength(7)
     expect(lessonWords(words, 'B1').map((w) => w.id)).toEqual(['b0', 'b1', 'b2', 'b3', 'b4'])
     expect(lessonWords(words, 'A1')).toHaveLength(7)
+  })
+})
+
+describe('my word groups', () => {
+  it('picks a group’s words, keeps a record table of its own, and falls back for small lessons', async () => {
+    const { inScope, groupScope, scopeVariant } = await import('./wordScope')
+    const { lessonWords } = await import('./study')
+    const words = [...Array(6)].map((_, i) => ({ id: `w${i}`, level: i < 3 ? 'A1' : 'B2' }))
+    const groups = [{ id: '1234abcd-0000-0000-0000-000000000000', word_ids: ['w0', 'w4', 'gone'] }]
+    const scope = groupScope(groups[0]!.id)
+    expect(inScope(words, scope, groups).map((w) => w.id)).toEqual(['w0', 'w4'])
+    expect(inScope(words, 'B2').map((w) => w.id)).toEqual(['w3', 'w4', 'w5'])
+    expect(scopeVariant(scope)).toBe('myg1234abcd0000')
+    expect(scopeVariant('B1')).toBe('myb1')
+    expect(scopeVariant('all')).toBeUndefined()
+    expect(/^[a-z0-9-]{0,24}$/.test(`w${scopeVariant(scope)}`)).toBe(true)
+    expect(lessonWords(words, scope, groups)).toHaveLength(6)
   })
 })

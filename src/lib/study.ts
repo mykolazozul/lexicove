@@ -1,4 +1,5 @@
 import { Rating, type Grade, type ProgressRow } from './srs'
+import { inScope } from './wordScope'
 
 // Pure helpers behind the learning modes: answer checking, question building and the
 // order in which words come up. Kept free of React and I/O so they are easy to test.
@@ -308,8 +309,8 @@ export function lessonMakeup(
 }
 
 /** The words of a lesson on one language level ('all': every word); too few of a level (under 4) fall back to all. */
-export function lessonWords<T extends { level?: string }>(words: T[], level: string): T[] {
+export function lessonWords<T extends { id: string; level?: string }>(words: T[], level: string, groups: ReadonlyArray<{ id: string; word_ids: string[] }> = []): T[] {
   if (level === 'all') return words
-  const ofLevel = words.filter((w) => w.level === level)
+  const ofLevel = inScope(words, level, groups)
   return ofLevel.length >= 4 ? ofLevel : words
 }

@@ -19,6 +19,8 @@ import { useProfile } from '../stores/profile'
 import { gameReward, type GameReward } from '../lib/gameBests'
 import { PlayWithFriends } from '../components/games/PlayWithFriends'
 import { FULLSCREEN_BOX, FullscreenButton, useFullscreen } from '../components/Fullscreen'
+import { useWordGroups } from '../components/words/ScopeChips'
+import { scopeVariant } from '../lib/wordScope'
 import { Emoji } from '../components/Emoji'
 
 /** Set before a game starts: its length for timed games, and the crossword's size. */
@@ -71,6 +73,7 @@ function useGameWords(meta: GameMeta): { words: GameWord[] | null; fromDeck: boo
   const viewer = useViewer()
   const { loaded, load, words: library } = useLibrary()
   const { source, level, mineLevel } = useGames()
+  const groups = useWordGroups()
   const target = useTargetLang()
   const [deck, setDeck] = useState<GameWord[] | null>(null)
 
@@ -86,7 +89,7 @@ function useGameWords(meta: GameMeta): { words: GameWord[] | null; fromDeck: boo
   }, [viewer.isGuest, progressLoaded, loadProgress])
 
   // The player's own words, leaning on the ones they keep forgetting.
-  const allMine = useMemo(() => (!viewer.isGuest && source === 'mine' ? playable(meta, mineOfLevel(library, mineLevel)) : []), [viewer.isGuest, source, meta, library, mineLevel])
+  const allMine = useMemo(() => (!viewer.isGuest && source === 'mine' ? playable(meta, mineOfLevel(library, mineLevel, groups)) : []), [viewer.isGuest, source, meta, library, mineLevel, groups])
   const mine = useMemo(() => favourWeak(allMine, progress, Math.max(30, meta.needs * 3)), [allMine, progress, meta.needs])
   const useMine = mine.length >= meta.needs
   const waitingForLibrary = !viewer.isGuest && source === 'mine' && !loaded
@@ -132,7 +135,7 @@ export function GameShell({ meta, embedded = false }: { meta: GameMeta; embedded
   const deckLevel = useGames((s) => s.level)
   const mineLevel = useGames((s) => s.mineLevel)
   // My own words of one level keep a table of their own too ("my B1 words").
-  const variant = gameVariant(meta, options, fromDeck ? deckLevel : mineLevel !== 'all' ? `my${mineLevel.toLowerCase()}` : undefined)
+  const variant = gameVariant(meta, options, fromDeck ? deckLevel : scopeVariant(mineLevel))
   const best = useGames((s) => s.best[bestKey(meta.id, variant)])
   const ranked = !replay && !picked
 

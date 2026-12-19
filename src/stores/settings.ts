@@ -38,7 +38,7 @@ type SettingsState = {
   /** Which way lessons ask: the word to its translation, back, or both by turns. */
   direction: 'mix' | 'forward' | 'back'
   /** Lessons on words of one language level only ('all': every word). */
-  lessonLevel: 'all' | 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2'
+  lessonLevel: string
   /** Which translation the Spanish and German starter decks come with (auto: the usual one). */
   deckTr: 'auto' | 'uk' | 'en' | 'es'
   /** Creaks, ticks and coin jingles when a chest opens (src/lib/chestSounds.ts). */
@@ -76,7 +76,7 @@ type SettingsState = {
   setTarget: (target: 'en' | 'es' | 'de') => void
   setDeckTr: (deckTr: 'auto' | 'uk' | 'en' | 'es') => void
   setDirection: (direction: 'mix' | 'forward' | 'back') => void
-  setLessonLevel: (lessonLevel: 'all' | 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2') => void
+  setLessonLevel: (lessonLevel: string) => void
   setChestSounds: (chestSounds: boolean) => void
   setVoice: (lang: string, name: string | null) => void
   setFriendAlerts: (friendAlerts: boolean) => void

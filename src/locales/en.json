@@ -409,9 +409,10 @@
       "guestRecord": "Without an account your best is kept on this device. The leaderboard needs an account.",
       "wordsLevel": "{{level}} words",
       "wordsMix": "Words of all levels",
-      "mineLevel": "My words’ level",
+      "mineLevel": "My words",
       "mineAll": "All",
-      "mineLevelRecord": "My {{level}} words"
+      "mineLevelRecord": "My {{level}} words",
+      "groupRecord": "My group"
     },
     "noVoice": "This game needs your device’s voice, and this browser has none. Open Lexicove in Chrome, Edge or Safari to play it.",
     "replayMisses": "Replay mistakes · {{count}}",
@@ -1311,6 +1312,23 @@
       "done_other": "Imported {{count}} words",
       "noWordColumn": "Couldn't find a column with words. The first row must hold column names.",
       "tooBig": "The file is too large: up to 5 MB."
+    },
+    "scope": {
+      "all": "All",
+      "group": "My group"
+    },
+    "groups": {
+      "mine": "My groups",
+      "load": "Take this group’s words",
+      "name": "Group name",
+      "namePlaceholder": "Name a new group: “Travel”, “Exam”…",
+      "save_one": "Save as a group ({{count}} word)",
+      "save_other": "Save as a group ({{count}} words)",
+      "saved": "Group saved. It now shows beside the word levels.",
+      "tooMany": "You can have up to 50 groups.",
+      "deleteTitle": "Delete the group “{{name}}”?",
+      "deleteText": "The words stay in your list; only the group goes.",
+      "delete": "Delete"
     }
   },
   "notion": {

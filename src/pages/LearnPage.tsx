@@ -16,6 +16,7 @@ import { useViewer } from '../lib/viewer'
 import { useLibrary } from '../stores/library'
 import { useSettings } from '../stores/settings'
 import { useStudy } from '../stores/study'
+import { ScopeChips, useWordGroups } from '../components/words/ScopeChips'
 import { Emoji } from '../components/Emoji'
 
 export function LearnPage() {
@@ -37,13 +38,8 @@ export function LearnPage() {
 
   const direction = useSettings((st) => st.direction)
   const lessonLevel = useSettings((st) => st.lessonLevel)
+  const groups = useWordGroups()
   const setLessonLevel = useSettings((st) => st.setLessonLevel)
-  // How many words each level has, for the lesson's level picker.
-  const perLevel = useMemo(() => {
-    const counts = new Map<string, number>()
-    for (const w of words) if (w.level) counts.set(w.level, (counts.get(w.level) ?? 0) + 1)
-    return counts
-  }, [words])
   const setDirection = useSettings((st) => st.setDirection)
   const stats = useMemo(() => {
     const now = new Date()
@@ -62,9 +58,9 @@ export function LearnPage() {
     counts.set('rules', rules.filter((r) => r.explanation.trim()).length >= 4 ? rules.length : 0)
     // The lesson's own makeup (the same count SessionPage's queue uses).
     // The lesson card counts the words of the lesson's level when one is chosen (as the lesson does).
-    const lesson = lessonMakeup(lessonWords(words, lessonLevel), progress, { size: SESSION_SIZE, newLimit: NEW_PER_LESSON, now })
+    const lesson = lessonMakeup(lessonWords(words, lessonLevel, groups), progress, { size: SESSION_SIZE, newLimit: NEW_PER_LESSON, now })
     return { due, fresh, counts, lesson }
-  }, [words, rules, progress, lessonLevel])
+  }, [words, rules, progress, lessonLevel, groups])
 
   // Guests can't keep a review schedule (it lives in an account), but can try a lesson here.
   if (viewer.isGuest)
@@ -132,29 +128,8 @@ export function LearnPage() {
                   <Timer className="size-4" />
                   {t('learn.lesson.quick')}
                 </Link>
-                {perLevel.size > 0 && (
-                  // The lesson on one language level: "review my B1 words".
-                  <div role="radiogroup" aria-label={t('learn.lessonLevel')} className="flex w-full flex-wrap items-center justify-center gap-1.5 sm:justify-start">
-                    <span className="text-xs text-subtle">{t('learn.lessonLevel')}:</span>
-                    {(['all', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2'] as const).map((value) => {
-                      const count = value === 'all' ? words.length : perLevel.get(value) ?? 0
-                      return (
-                        <button
-                          key={value}
-                          type="button"
-                          role="radio"
-                          aria-checked={lessonLevel === value}
-                          disabled={value !== 'all' && count < 4}
-                          onClick={() => setLessonLevel(value)}
-                          className={cx('rounded-full border px-2.5 py-1 text-xs font-semibold transition-colors disabled:opacity-40', lessonLevel === value ? 'border-accent bg-accent/12 text-fg' : 'border-line text-muted hover:text-fg')}
-                        >
-                          {value === 'all' ? t('learn.lessonLevelAll') : value}
-                          {value !== 'all' && <span className="ml-1 opacity-60">{count}</span>}
-                        </button>
-                      )
-                    })}
-                  </div>
-                )}
+                {/* The lesson on one language level or one of my groups: "review my B1 words". */}
+                <ScopeChips label={t('learn.lessonLevel')} allLabel={t('learn.lessonLevelAll')} value={lessonLevel} onChange={setLessonLevel} words={words} min={4} className="w-full justify-center sm:justify-start" />
                 <span className="inline-flex items-center gap-1.5 text-sm text-muted">
                   <Flame className="size-4 text-fire" />
                   {t('common.days', { count: streak })}
