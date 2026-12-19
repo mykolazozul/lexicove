@@ -32,7 +32,12 @@ export async function fillLevels(): Promise<void> {
         const levels = answer.levels ?? {}
         const rows = words.flatMap((w) => (cefrOf(levels[w.word.trim().replace(/\s+/g, ' ')]) ? [{ id: w.id, level: cefrOf(levels[w.word.trim().replace(/\s+/g, ' ')]) }] : []))
         if (rows.length) {
-          const { data: count } = await supabase.rpc('words_set_levels', { p_levels: rows })
+          const { data: count, error: saveError } = await supabase.rpc('words_set_levels', { p_levels: rows })
+          // Refused by the database: nothing is shown as saved, and the next session tries again.
+          if (saveError) {
+            rows.forEach((r) => tried.delete(r.id))
+            return
+          }
           saved += Number(count) || 0
           const map = new Map(rows.map((r) => [r.id, r.level]))
           useLibrary.setState((s) => ({ words: s.words.map((w) => (map.has(w.id) ? { ...w, level: map.get(w.id)! } : w)) }))
