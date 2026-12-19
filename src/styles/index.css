@@ -841,17 +841,17 @@
   }
 
   /* Slow-moving colour glow behind the whole app */
+  /* The soft glows behind every page: the theme's accent, teal and pink, as in the admin. Still
+     (no drift), so a phone doesn't repaint a full-screen layer all the time. */
   .aurora {
-    display: none;
     position: fixed;
-    inset: -20%;
+    inset: 0;
     z-index: -1;
     pointer-events: none;
     background:
-      radial-gradient(40% 35% at 15% 10%, var(--aurora-1), transparent 70%),
-      radial-gradient(35% 30% at 85% 15%, var(--aurora-2), transparent 70%),
-      radial-gradient(40% 40% at 60% 95%, var(--aurora-3), transparent 70%);
-    animation: aurora-drift 24s ease-in-out infinite alternate;
+      radial-gradient(40rem 28rem at 12% 8%, color-mix(in oklab, var(--accent) 30%, transparent), transparent 70%),
+      radial-gradient(36rem 26rem at 88% 30%, color-mix(in oklab, #14b8a6 22%, transparent), transparent 70%),
+      radial-gradient(30rem 22rem at 50% 100%, color-mix(in oklab, #ec4899 16%, transparent), transparent 70%);
   }
 
   .pb-safe {
@@ -2313,22 +2313,8 @@ html.game-fullscreen body {
 }
 
 /* Admin: panes of frosted glass over soft violet and teal light. */
-.admin-glass {
-  position: relative;
-  isolation: isolate;
-}
-.admin-glass::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    radial-gradient(40rem 28rem at 12% 8%, color-mix(in oklab, var(--accent) 26%, transparent), transparent 70%),
-    radial-gradient(36rem 26rem at 88% 30%, color-mix(in oklab, #14b8a6 20%, transparent), transparent 70%),
-    radial-gradient(30rem 22rem at 50% 100%, color-mix(in oklab, #ec4899 14%, transparent), transparent 70%);
-}
-.admin-glass .glass {
+.admin-glass .glass,
+.stats-glass .glass {
   background: linear-gradient(140deg, color-mix(in oklab, var(--fg) 8%, transparent), color-mix(in oklab, var(--fg) 2%, transparent));
   border: 1px solid color-mix(in oklab, var(--fg) 12%, transparent);
   box-shadow:
@@ -2357,4 +2343,9 @@ html.game-fullscreen body {
   .app-sidebar nav {
     mask-image: linear-gradient(to bottom, black calc(100% - 1.25rem), transparent);
   }
+}
+
+/* Mono stays plain: no coloured glows behind the pages. */
+[data-theme="mono"] .aurora {
+  display: none;
 }

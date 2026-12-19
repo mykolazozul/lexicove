@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { AnimatePresence, motion } from 'motion/react'
 import { cx } from '../lib/cx'
@@ -27,10 +27,11 @@ import {
 } from '../components/icons'
 import { BarList, ColumnChart, formatNumber, Heatmap, Meter, type Point } from '../components/charts'
 import { BrandIcon } from '../components/BrandIcon'
+import { AreaChart, CountUp, Kpi, Panel } from '../components/glass'
 import { ModerationView } from '../components/community/ModerationView'
 import { relativeTime } from '../components/words/NotionPanel'
 import { confirmDialog } from '../components/Confirm'
-import { Badge, Card, IconChip, Reveal, Segmented, Select, Switch, type ChipTone } from '../components/ui'
+import { Badge, Card, Reveal, Segmented, Select, Switch } from '../components/ui'
 import {
   admin,
   FREE_LIMITS,
@@ -58,18 +59,6 @@ const LINKS = [
   { key: 'notion', url: 'https://www.notion.so/profile/integrations' },
 ] as const
 
-const TAB_ICONS: Record<Tab, typeof Activity> = {
-  overview: Activity,
-  economy: Coins,
-  moderation: Flag,
-  users: Users,
-  roles: KeyRound,
-  storage: BookText,
-  notion: BookOpen,
-  system: Sparkles,
-  audit: ShieldAlert,
-}
-
 export function AdminPage() {
   const { t, i18n } = useTranslation()
   const viewer = useViewer()
@@ -90,26 +79,8 @@ export function AdminPage() {
   const hour = new Date().getHours()
   const tabs = ['overview', 'economy', 'moderation', 'users', 'roles', 'storage', 'notion', 'system', 'audit'] as const
   return (
-    <div className="admin-glass flex flex-col gap-6 lg:flex-row lg:items-start">
+    <div className="admin-glass flex flex-col">
       <AdminActions.Provider value={actions}>
-      {/* A glass column of sections on a wide screen; a row of tabs on a phone. */}
-      <nav aria-label={t('admin.title')} className="glass hidden w-56 shrink-0 flex-col gap-1 rounded-card p-3 lg:sticky lg:top-24 lg:flex">
-        {tabs.map((value) => {
-          const Icon = TAB_ICONS[value]
-          return (
-            <button
-              key={value}
-              type="button"
-              aria-current={tab === value ? 'page' : undefined}
-              onClick={() => setTab(value)}
-              className={cx('flex items-center gap-3 rounded-control px-3 py-2 text-left text-sm font-medium transition-colors', tab === value ? 'bg-accent/18 text-fg shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--accent)_40%,transparent)]' : 'text-muted hover:bg-surface hover:text-fg')}
-            >
-              <Icon className="size-4 shrink-0" />
-              {t(`admin.tabs.${value}`)}
-            </button>
-          )
-        })}
-      </nav>
       <div className="flex min-w-0 flex-1 flex-col gap-5">
       <div className="flex flex-wrap items-center gap-3">
         <div className="min-w-0">
@@ -118,7 +89,7 @@ export function AdminPage() {
         </div>
         <div ref={setActions} className="ml-auto flex items-center" />
       </div>
-      <Reveal className="min-w-0 max-w-full overflow-x-auto lg:hidden">
+      <Reveal className="min-w-0 max-w-full overflow-x-auto">
         <Segmented label={t('admin.title')} value={tab} onChange={setTab} options={tabs.map((value) => ({ value, label: t(`admin.tabs.${value}`) }))} />
       </Reveal>
       {/* Switching sections: the old panes fade, the new ones rise in one after another. */}
@@ -195,98 +166,6 @@ function ErrorBox({ message }: { message: string }) {
   )
 }
 
-function Panel({ title, hint, children, className }: { title: string; hint?: string; children: ReactNode; className?: string }) {
-  return (
-    <Card className={className}>
-      <h3 className="font-display font-semibold">{title}</h3>
-      {hint && <p className="mt-0.5 text-sm text-muted">{hint}</p>}
-      <div className="mt-5">{children}</div>
-    </Card>
-  )
-}
-
-function Kpi({ icon, tone, label, value, delta, trend, change }: { icon: ReactNode; tone: ChipTone; label: string; value: number | string; delta?: string; /** The last days, drawn as a small line. */ trend?: number[]; /** Change against the week before, in %. */ change?: number | null }) {
-  return (
-    <Card padding="p-4 sm:p-5">
-      <div className="flex items-start justify-between gap-2">
-        <IconChip tone={tone}>{icon}</IconChip>
-        {change !== undefined && change !== null && (
-          <span className={cx('rounded-full px-2 py-0.5 text-xs font-bold tabular-nums', change >= 0 ? 'bg-success/15 text-success' : 'bg-danger/15 text-danger')}>
-            {change >= 0 ? '▲' : '▼'} {Math.abs(change)}%
-          </span>
-        )}
-      </div>
-      <div className="mt-4 font-display text-2xl font-semibold tabular-nums">{typeof value === 'number' ? <CountUp value={value} /> : value}</div>
-      <div className="mt-0.5 text-sm text-muted">{label}</div>
-      {delta && <div className="mt-1 text-xs font-semibold text-success">{delta}</div>}
-      {trend && trend.length > 1 && <Sparkline values={trend} />}
-    </Card>
-  )
-}
-
-/** A number that runs up from 0 when it first shows (as it is, for reduced motion). */
-function CountUp({ value }: { value: number }) {
-  const [shown, setShown] = useState(() => (window.matchMedia('(prefers-reduced-motion: reduce)').matches ? value : 0))
-  useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return setShown(value)
-    let raf = 0
-    const t0 = performance.now()
-    const tick = (now: number) => {
-      const k = Math.min(1, (now - t0) / 900)
-      setShown(Math.round(value * (1 - Math.pow(1 - k, 3))))
-      if (k < 1) raf = requestAnimationFrame(tick)
-    }
-    raf = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(raf)
-  }, [value])
-  return <>{formatNumber(shown)}</>
-}
-
-/** A smooth line of days with a soft fill and the peak marked, as the big chart of a section. */
-function AreaChart({ points, caption }: { points: Point[]; caption: string }) {
-  const [hover, setHover] = useState<number | null>(null)
-  if (points.length < 2) return null
-  const w = 600
-  const h = 180
-  const max = Math.max(1, ...points.map((p) => p.value))
-  const xy = points.map((p, i) => [(i / (points.length - 1)) * w, h - 14 - (p.value / max) * (h - 34)] as const)
-  // A soft curve through the days (Catmull-Rom as cubic Béziers).
-  let d = `M${xy[0]![0]},${xy[0]![1]}`
-  for (let i = 0; i < xy.length - 1; i++) {
-    const [x0, y0] = xy[Math.max(0, i - 1)]!
-    const [x1, y1] = xy[i]!
-    const [x2, y2] = xy[i + 1]!
-    const [x3, y3] = xy[Math.min(xy.length - 1, i + 2)]!
-    d += ` C${x1 + (x2 - x0) / 6},${y1 + (y2 - y0) / 6} ${x2 - (x3 - x1) / 6},${y2 - (y3 - y1) / 6} ${x2},${y2}`
-  }
-  const peak = points.reduce((best, p, i) => (p.value > points[best]!.value ? i : best), 0)
-  const at = hover ?? peak
-  return (
-    <figure className="relative">
-      <svg viewBox={`0 0 ${w} ${h}`} className="h-44 w-full overflow-visible" role="img" aria-label={caption} onPointerLeave={() => setHover(null)} onPointerMove={(e) => { const box = e.currentTarget.getBoundingClientRect(); setHover(Math.round(((e.clientX - box.left) / box.width) * (points.length - 1))) }}>
-        <defs>
-          <linearGradient id="admin-area" x1="0" x2="0" y1="0" y2="1">
-            <stop offset="0%" stopColor="var(--accent)" stopOpacity="0.45" />
-            <stop offset="100%" stopColor="var(--accent)" stopOpacity="0" />
-          </linearGradient>
-        </defs>
-        <motion.path d={`${d} L${w},${h} L0,${h} Z`} fill="url(#admin-area)" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.8 }} />
-        <motion.path d={d} fill="none" stroke="var(--accent)" strokeWidth="2.2" strokeLinecap="round" vectorEffect="non-scaling-stroke" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1.1, ease: 'easeOut' }} />
-        <line x1={xy[at]![0]} x2={xy[at]![0]} y1={xy[at]![1]} y2={h} stroke="var(--accent)" strokeOpacity="0.35" strokeDasharray="3 3" />
-        <circle cx={xy[at]![0]} cy={xy[at]![1]} r="4" fill="var(--accent)" stroke="white" strokeWidth="1.5" />
-      </svg>
-      <figcaption className="pointer-events-none absolute top-0 rounded-full bg-fg/90 px-2 py-0.5 text-xs font-semibold text-bg" style={{ left: `clamp(0px, calc(${(at / (points.length - 1)) * 100}% - 40px), calc(100% - 90px))` }}>
-        {points[at]!.label}: {formatNumber(points[at]!.value)}
-      </figcaption>
-      <div className="mt-1 flex justify-between text-[0.7rem] text-subtle">
-        <span>{points[0]!.label}</span>
-        <span>{points[Math.floor(points.length / 2)]!.label}</span>
-        <span>{points.at(-1)!.label}</span>
-      </div>
-    </figure>
-  )
-}
-
 /** Today at a glance: a ring of today against the best day of the month, and the hours. */
 function TodayPanel({ active, best, hours }: { active: number; best: number; hours: number[] }) {
   const { t } = useTranslation()
@@ -320,27 +199,6 @@ function TodayPanel({ active, best, hours }: { active: number; best: number; hou
         ))}
       </div>
     </Card>
-  )
-}
-
-/** A small line of the last days under a figure, filled softly below. */
-function Sparkline({ values }: { values: number[] }) {
-  const max = Math.max(1, ...values)
-  const w = 120
-  const h = 30
-  const step = w / (values.length - 1)
-  const pts = values.map((v, i) => `${(i * step).toFixed(1)},${(h - (v / max) * (h - 3) - 1.5).toFixed(1)}`)
-  return (
-    <svg viewBox={`0 0 ${w} ${h}`} className="mt-3 h-8 w-full" preserveAspectRatio="none" aria-hidden="true">
-      <defs>
-        <linearGradient id="spark-fill" x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0%" stopColor="var(--accent)" stopOpacity="0.35" />
-          <stop offset="100%" stopColor="var(--accent)" stopOpacity="0" />
-        </linearGradient>
-      </defs>
-      <polygon points={`0,${h} ${pts.join(' ')} ${w},${h}`} fill="url(#spark-fill)" />
-      <polyline points={pts.join(' ')} fill="none" stroke="var(--accent)" strokeWidth="1.6" vectorEffect="non-scaling-stroke" strokeLinejoin="round" strokeLinecap="round" />
-    </svg>
   )
 }
 

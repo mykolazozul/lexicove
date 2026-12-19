@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { ArrowDownRight, ArrowUpRight } from '../components/icons'
+import { motion } from 'motion/react'
+import { BookOpen, CalendarDays, CheckCircle, Clock, Target } from '../components/icons'
 import { ActivityCalendar, BarList, ColumnChart, formatNumber } from '../components/charts'
+import { AreaChart, CountUp, Kpi } from '../components/glass'
 import { GuestNotice } from '../components/GuestNotice'
 import { Card, Reveal, SectionTitle, Segmented } from '../components/ui'
 import { cx } from '../lib/cx'
@@ -58,13 +60,15 @@ export function StatsPage() {
 
   const totals = stats?.totals
   const previous = stats?.previous
-  const ledger: Array<{ label: string; value: string; now: number; before: number | undefined; unit?: string }> = totals
+  const series = stats?.series ?? []
+  const accuracy = totals ? percent(totals.correct, totals.answers) : 0
+  const tiles = totals
     ? [
-        { label: t('stats.answers'), value: formatNumber(totals.answers), now: totals.answers, before: previous?.answers },
-        { label: t('stats.accuracy'), value: `${percent(totals.correct, totals.answers)}%`, now: percent(totals.correct, totals.answers), before: previous && previous.answers > 0 ? percent(previous.correct, previous.answers) : undefined, unit: 'pt' },
-        { label: t('stats.minutes'), value: formatNumber(totals.minutes), now: totals.minutes, before: previous?.minutes },
-        { label: t('stats.activeDays'), value: `${totals.active_days}/${span}`, now: totals.active_days, before: previous?.active_days },
-        { label: t('stats.newWords'), value: formatNumber(totals.new_words), now: totals.new_words, before: previous?.new_words },
+        { key: 'answers', icon: <Target className="size-5" />, tone: 'accent' as const, label: t('stats.answers'), value: totals.answers, change: change(totals.answers, previous?.answers), trend: series.map((d) => d.answers) },
+        { key: 'accuracy', icon: <CheckCircle className="size-5" />, tone: 'success' as const, label: t('stats.accuracy'), value: accuracy, suffix: '%', change: previous && previous.answers > 0 && totals.answers > 0 ? accuracy - percent(previous.correct, previous.answers) : null, unit: ` ${t('stats.pointsShort')}`, trend: series.map((d) => percent(d.correct, d.answers)) },
+        { key: 'minutes', icon: <Clock className="size-5" />, tone: 'xp' as const, label: t('stats.minutes'), value: totals.minutes, change: change(totals.minutes, previous?.minutes), trend: series.map((d) => d.minutes) },
+        { key: 'days', icon: <CalendarDays className="size-5" />, tone: 'fire' as const, label: t('stats.activeDays'), value: `${totals.active_days}/${span}`, change: change(totals.active_days, previous?.active_days), trend: series.map((d) => (d.answers > 0 ? 1 : 0)) },
+        { key: 'words', icon: <BookOpen className="size-5" />, tone: 'coin' as const, label: t('stats.newWords'), value: totals.new_words, change: change(totals.new_words, previous?.new_words) },
       ]
     : []
 
@@ -89,7 +93,7 @@ export function StatsPage() {
     : []
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="stats-glass flex flex-col gap-8">
       <Reveal>
         <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
@@ -109,26 +113,16 @@ export function StatsPage() {
         </header>
       </Reveal>
 
-      {/* The ledger: the period's numbers in one row, each with how it moved since the period before. */}
-      <Reveal delay={0.04}>
-        <Card padding="p-0">
-          <dl className="grid grid-cols-2 divide-line sm:grid-cols-3 lg:grid-cols-5 lg:divide-x">
-            {(ledger.length ? ledger : Array.from({ length: 5 }, () => null)).map((item, index) => (
-              <div key={item?.label ?? index} className={cx('flex flex-col gap-1 p-4 sm:p-5', index < 4 && 'border-b border-line lg:border-b-0')}>
-                {item ? (
-                  <>
-                    <dt className="type-caption">{item.label}</dt>
-                    <dd className="font-display text-2xl font-semibold tracking-tight tabular-nums sm:text-3xl">{item.value}</dd>
-                    <Delta now={item.now} before={item.before} unit={item.unit} />
-                  </>
-                ) : (
-                  <div className="h-16 animate-pulse rounded-control bg-surface" />
-                )}
-              </div>
-            ))}
-          </dl>
-        </Card>
-      </Reveal>
+      {/* The period's figures, each with how it moved since the period before and its line of days. */}
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-5 [&>*]:min-w-0">
+        {tiles.length
+          ? tiles.map((tile, index) => (
+              <motion.div key={`${tile.key}-${span}`} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: index * 0.06, ease: [0.22, 1, 0.36, 1] }} className={cx(index === 0 && 'col-span-2 sm:col-span-1')}>
+                <Kpi icon={tile.icon} tone={tile.tone} label={tile.label} value={tile.value} suffix={tile.suffix} change={tile.change} changeUnit={tile.unit ?? '%'} changeTitle={t('stats.vsPrevious')} trend={tile.trend} />
+              </motion.div>
+            ))
+          : Array.from({ length: 5 }, (_, index) => <div key={index} className={cx('glass h-40 animate-pulse rounded-card', index === 0 && 'col-span-2 sm:col-span-1')} />)}
+      </div>
 
       <Reveal delay={0.08}>
         <section>
@@ -150,7 +144,7 @@ export function StatsPage() {
           </SectionTitle>
           <Card>
             {stats ? (
-              <ColumnChart caption={t(`stats.${measure === 'minutes' ? 'minutes' : measure}`)} points={points} height={200} />
+              <AreaChart key={`${span}-${measure}`} caption={t(`stats.${measure === 'minutes' ? 'minutes' : measure}`)} points={points} format={(v) => (measure === 'accuracy' ? `${v}%` : formatNumber(v))} />
             ) : (
               <div className="h-52 animate-pulse rounded-control bg-surface" />
             )}
@@ -184,18 +178,9 @@ export function StatsPage() {
           <section className="h-full">
             <SectionTitle>{t('stats.vocabulary')}</SectionTitle>
             <Card className="flex h-full flex-col gap-5">
-              <div>
-                <div className="font-display text-4xl font-semibold tracking-tight tabular-nums">{formatNumber(vocab?.total ?? 0)}</div>
-                <p className="type-caption mt-1">{t('stats.vocabularyText')}</p>
-              </div>
-              <div className="flex h-3 overflow-hidden rounded-full bg-line/60" role="img" aria-label={vocabParts.map((p) => `${t(`stats.vocab.${p.key}`)}: ${p.value}`).join(', ')}>
-                {vocabParts.map((part) => (
-                  <span
-                    key={part.key}
-                    className="h-full transition-[width] duration-(--dur-screen) ease-(--ease-emphasized)"
-                    style={{ width: `${vocab && vocab.total > 0 ? (part.value / vocab.total) * 100 : 0}%`, background: part.tone }}
-                  />
-                ))}
+              <div className="flex items-center gap-5">
+                <VocabRing parts={vocabParts} total={vocab?.total ?? 0} label={vocabParts.map((p) => `${t(`stats.vocab.${p.key}`)}: ${p.value}`).join(', ')} />
+                <p className="type-caption min-w-0">{t('stats.vocabularyText')}</p>
               </div>
               <ul className="flex flex-col gap-2.5 text-sm">
                 {vocabParts.map((part) => (
@@ -298,22 +283,49 @@ export function StatsPage() {
   )
 }
 
-/** How a number moved since the period before: up, down or the same, in plain words. */
-function Delta({ now, before, unit }: { now: number; before: number | undefined; unit?: string }) {
-  const { t } = useTranslation()
-  if (before === undefined) return <span className="text-xs text-subtle">—</span>
-  if (before === 0 && now === 0) return <span className="text-xs text-subtle">{t('stats.same')}</span>
-  const diff = now - before
-  if (diff === 0) return <span className="text-xs text-subtle">{t('stats.same')}</span>
-  const up = diff > 0
-  // Accuracy moves in percentage points; from nothing before, it's simply new.
-  const text = before === 0 ? t('stats.new') : unit === 'pt' ? `${up ? '+' : '−'}${Math.abs(diff)} ${t('stats.pointsShort')}` : before === 0 ? t('stats.new') : `${up ? '+' : '−'}${Math.round((Math.abs(diff) / before) * 100)}%`
-  const Icon = up ? ArrowUpRight : ArrowDownRight
+/** The change against the period before, in % (null when there was nothing before). */
+function change(now: number, before: number | undefined): number | null {
+  if (before === undefined || before === 0) return null
+  return Math.round(((now - before) / before) * 100)
+}
+
+/** How settled the words are, as a ring: well known, young and still learning, with the total inside. */
+function VocabRing({ parts, total, label }: { parts: Array<{ key: string; value: number; tone: string }>; total: number; label: string }) {
+  const r = 40
+  const c = 2 * Math.PI * r
+  let offset = 0
   return (
-    <span className={cx('inline-flex items-center gap-0.5 text-xs font-semibold', up ? 'text-success' : 'text-muted')} title={t('stats.vsPrevious')}>
-      <Icon className="size-3.5" />
-      {text}
-      <span className="ml-1 font-normal text-subtle">{t('stats.vsShort')}</span>
-    </span>
+    <div className="relative size-32 shrink-0" role="img" aria-label={label}>
+      <svg viewBox="0 0 100 100" className="size-full -rotate-90">
+        <circle cx="50" cy="50" r={r} fill="none" stroke="color-mix(in oklab, var(--fg) 10%, transparent)" strokeWidth="11" />
+        {parts.map((part, index) => {
+          const length = total > 0 ? (part.value / total) * c : 0
+          const dash = Math.max(0, length - (length > 4 ? 2 : 0))
+          const start = offset
+          offset += length
+          return (
+            <motion.circle
+              key={part.key}
+              cx="50"
+              cy="50"
+              r={r}
+              fill="none"
+              stroke={part.tone}
+              strokeWidth="11"
+              strokeLinecap="butt"
+              initial={{ strokeDasharray: `0 ${c}` }}
+              animate={{ strokeDasharray: `${dash} ${c}` }}
+              transition={{ duration: 0.9, delay: 0.15 + index * 0.12, ease: 'easeOut' }}
+              strokeDashoffset={-start}
+            />
+          )
+        })}
+      </svg>
+      <div className="absolute inset-0 grid place-items-center">
+        <span className="font-display text-2xl font-semibold tabular-nums">
+          <CountUp value={total} />
+        </span>
+      </div>
+    </div>
   )
 }

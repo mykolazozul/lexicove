@@ -7,6 +7,29 @@ export type Release = { id: string; items: Record<'uk' | 'en' | 'es', string[]> 
 
 export const RELEASES: Release[] = [
   {
+    id: '2026-12-19-stats',
+    items: {
+      uk: [
+        'Нова статистика: скляні картки з тим, як змінився кожен показник, плавний графік днів і кільце твого словника.',
+        'М’які кольорові відсвіти на фоні всіх сторінок.',
+        'У «Збери пари» штраф +3 с за помилку видно одразу на таймері.',
+        'З пробного уроку можна вийти на будь-якому кроці.',
+      ],
+      en: [
+        'New statistics: glass cards that show how each figure moved, a smooth line of your days and a ring of your vocabulary.',
+        'Soft coloured glows behind every page.',
+        'In Match the pairs the +3 s penalty for a mistake shows on the timer right away.',
+        'You can leave the trial lesson at any step.',
+      ],
+      es: [
+        'Nuevas estadísticas: tarjetas de cristal con cómo cambió cada cifra, una línea suave de tus días y un anillo de tu vocabulario.',
+        'Suaves destellos de color detrás de todas las páginas.',
+        'En Empareja, la penalización de +3 s por error se ve en el temporizador al instante.',
+        'Puedes salir de la lección de prueba en cualquier paso.',
+      ],
+    },
+  },
+  {
     id: '2026-12-19',
     items: {
       uk: [

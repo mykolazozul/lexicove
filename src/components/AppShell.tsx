@@ -437,7 +437,7 @@ function TopBar() {
 
   return (
     <header className="pt-safe sticky top-0 z-20 border-b border-line/60 bg-bg/60 backdrop-blur-2xl backdrop-saturate-150">
-      <div className="flex h-16 w-full items-center justify-between gap-2 px-4 sm:gap-3 sm:px-6 lg:h-20 lg:px-10">
+      <div className="flex h-16 w-full items-center justify-between gap-2 px-3 min-[360px]:px-4 sm:gap-3 sm:px-6 lg:h-20 lg:px-10">
         <Link to="/" className="lg:hidden">
           <Logo compact />
         </Link>
@@ -460,7 +460,7 @@ function TopBar() {
             to="/settings"
             aria-label={t('nav.settings')}
             title={t('nav.settings')}
-            className="grid size-9 place-items-center rounded-full text-fg/85 transition-colors duration-300 hover:bg-surface hover:text-fg sm:size-10 lg:hidden"
+            className="grid size-9 place-items-center rounded-full text-fg/85 transition-colors duration-300 hover:bg-surface hover:text-fg sm:size-10 max-[359px]:hidden lg:hidden"
           >
             <Settings className="size-5" />
           </Link>
