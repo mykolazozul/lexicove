@@ -47,7 +47,7 @@ export const GAMES: GameMeta[] = [
   { id: 'speed', emoji: '⚡', better: 'higher', needs: 4, seconds: 60 },
   { id: 'rain', emoji: '🌧️', better: 'higher', needs: 6, levels: true },
   { id: 'balloons', emoji: '🎈', better: 'higher', needs: 3, letters: [3, 12] },
-  { id: 'wordle', emoji: '🟩', better: 'higher', needs: 1, letters: [5, 5] },
+  { id: 'wordle', emoji: '🟩', better: 'higher', needs: 3, letters: [5, 5] },
   { id: 'crossword', emoji: '✏️', better: 'lower', needs: 6, letters: [3, 10], sizes: true },
   { id: 'search', emoji: '🔎', better: 'lower', needs: 6, letters: [3, 9], levels: true },
   { id: 'anagrams', emoji: '🔤', better: 'higher', needs: 5, letters: [3, 10], levels: true },
@@ -144,7 +144,14 @@ export function letterWords(words: readonly GameWord[], [min, max]: [number, num
 
 /** The words a game can use from a pool. */
 export function playable(game: GameMeta, words: readonly GameWord[]): GameWord[] {
-  const withTranslation = words.filter((word) => word.word.trim() && word.translation.trim())
+  // Two words with one translation can't be told apart in a pair or in the rain: the first stays.
+  const seenTr = new Set<string>()
+  const withTranslation = words.filter((word) => {
+    const tr = word.translation.trim().toLowerCase()
+    if (!word.word.trim() || !tr || seenTr.has(tr)) return false
+    seenTr.add(tr)
+    return true
+  })
   if (game.examples) return withTranslation.filter((word) => makeCloze(word) !== null)
   if (game.topics) {
     const sorted = withTranslation.filter((word) => (word.category ?? '').trim())

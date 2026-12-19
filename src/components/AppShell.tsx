@@ -515,7 +515,8 @@ function useRolling(value: number): [number, boolean, { n: number; key: number }
   useEffect(() => {
     const start = shownFrom.current
     shownFrom.current = value
-    if (value <= start || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    // The count loading in (from 0, or in the first seconds) is shown as it is, not rolled up to.
+    if (value <= start || start === 0 || performance.now() - born.current < 4000 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       setShown(value)
       return
     }

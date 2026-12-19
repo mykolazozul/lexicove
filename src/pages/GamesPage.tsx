@@ -3,14 +3,14 @@ import { Link, useSearchParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { Pin, Trophy } from '../components/icons'
 import { Card, Reveal, Segmented, Select } from '../components/ui'
-import { DECK_LEVELS, formatScore, GAMES, playable, useGames, type GameMeta } from '../lib/games'
+import { bestKey, DECK_LEVELS, formatScore, GAMES, gameVariant, playable, useGames, type GameMeta } from '../lib/games'
 import { cx } from '../lib/cx'
 import { useTargetLang } from '../lib/target'
 import { useViewer } from '../lib/viewer'
 import { useLibrary } from '../stores/library'
 import { Emoji } from '../components/Emoji'
 import { useWordGroups } from '../components/words/ScopeChips'
-import { groupScope, inScope } from '../lib/wordScope'
+import { groupScope, inScope, scopeVariant } from '../lib/wordScope'
 import { CEFR } from '../lib/cefr'
 import { BoardHub } from '../components/board/BoardHub'
 
@@ -117,7 +117,8 @@ export function GamesPage() {
           <Reveal key={game.id} delay={0.03 * index}>
             <GameCard
               game={game}
-              best={best[game.id]}
+              // The record of the words chosen above (a deck level, my level or group), as the game shows it.
+              best={best[bestKey(game.id, gameVariant(game, {}, usesDeck ? level : scopeVariant(mineLevel)))]}
               pinned={pinned.includes(game.id)}
               onPin={() => togglePin(game.id)}
               tooFew={!usesDeck && loaded && playable(game, words).length < game.needs}

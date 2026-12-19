@@ -424,6 +424,27 @@ export function Wordle({ words, onFinish }: GameProps) {
   )
 }
 
+/** Guesses already checked against the dictionary: a real word or not. */
+const realWords = new Map<string, boolean>()
+
+/** Whether a guess is an English word (dictionaryapi.dev); without the network it is let through. */
+async function isRealWord(guess: string): Promise<boolean> {
+  const key = guess.toLowerCase()
+  const known = realWords.get(key)
+  if (known !== undefined) return known
+  try {
+    const response = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(key)}`)
+    if (response.status === 404) {
+      realWords.set(key, false)
+      return false
+    }
+    if (response.ok) realWords.set(key, true)
+    return true
+  } catch {
+    return true
+  }
+}
+
 function WordleRound({ word, onWin, onLose, onHint }: { word: GameWord; onWin: () => void; onLose: () => void; onHint: () => void }) {
   const { t } = useTranslation()
   const sound = useSound()
@@ -432,6 +453,9 @@ function WordleRound({ word, onWin, onLose, onHint }: { word: GameWord; onWin: (
   const [current, setCurrent] = useState('')
   const [hint, setHint] = useState(false)
   const [shake, setShake] = useState(false)
+  // "QQQQQ" isn't a guess: only real words count.
+  const [checking, setChecking] = useState(false)
+  const [notWord, setNotWord] = useState(false)
   const won = rows.at(-1) === answer
   const lost = !won && rows.length >= TRIES
   useEffect(() => {
@@ -451,18 +475,33 @@ function WordleRound({ word, onWin, onLose, onHint }: { word: GameWord; onWin: (
     }
   }, [won, lost])
 
+  function nudge() {
+    setShake(true)
+    setTimeout(() => setShake(false), 350)
+  }
+
   function press(key: string) {
-    if (won || lost) return
+    if (won || lost || checking) return
+    setNotWord(false)
     if (key === 'BACK') setCurrent((c) => c.slice(0, -1))
     else if (key === 'ENTER') {
-      if (current.length !== answer.length) {
-        setShake(true)
-        setTimeout(() => setShake(false), 350)
-        return
+      if (current.length !== answer.length) return nudge()
+      const guess = current
+      const accept = () => {
+        sound(guess === answer ? 'correct' : 'wrong')
+        setRows((list) => [...list, guess])
+        setCurrent('')
       }
-      sound(current === answer ? 'correct' : 'wrong')
-      setRows([...rows, current])
-      setCurrent('')
+      if (guess === answer) return accept()
+      setChecking(true)
+      void isRealWord(guess).then((real) => {
+        setChecking(false)
+        if (real) accept()
+        else {
+          setNotWord(true)
+          nudge()
+        }
+      })
     } else if (key.length === 1 && current.length < answer.length) setCurrent(current + key)
   }
 
@@ -481,6 +520,7 @@ function WordleRound({ word, onWin, onLose, onHint }: { word: GameWord; onWin: (
 
   return (
     <Card glow className="flex flex-col items-center gap-5">
+      <p role="status" className={cx('h-4 text-sm font-semibold text-danger', !notWord && 'invisible')}>{t('games.wordle.notWord')}</p>
       <div className="grid gap-1.5">
         {Array.from({ length: TRIES }, (_, r) => {
           const text = rows[r] ?? (r === rows.length ? current : '')

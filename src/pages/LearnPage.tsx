@@ -24,7 +24,8 @@ export function LearnPage() {
   const viewer = useViewer()
   const { loaded, load, words, rules } = useLibrary()
   const { progress, progressLoaded, loadProgress, summary, streak, refreshSummary } = useStudy()
-  const dailyGoal = useSettings((s) => s.dailyGoal)
+  // The goal kept with the account (the same one Home and Settings show).
+  const dailyGoal = viewer.dailyGoal
   const target = useTargetLang()
   const confused = confusionsToStudy(useConfusions((s) => s.pairs), target)
   const articles = target === 'de' && words.some((w) => / · (der|die|das)/.test(w.translation))

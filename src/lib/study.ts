@@ -205,7 +205,14 @@ export function makeBuilder(word: StudyWord, random = Math.random): Builder | nu
     return n >= 3 && n <= 12 && makeCloze({ ...word, examples: s }) !== null
   })
   if (!sentence) return null
-  const tokens = sentence.split(/\s+/)
+  // The pieces give nothing away: the first word without its capital ("I" keeps it) and the
+  // last without its full stop; the whole sentence is shown with them after the answer.
+  const tokens = sentence.split(/\s+/).map((token, i, all) => {
+    let t = token
+    if (i === 0 && !/^I($|['’])/.test(t) && !/^[A-Z]{2,}/.test(t)) t = t.charAt(0).toLowerCase() + t.slice(1)
+    if (i === all.length - 1) t = t.replace(/[.!?…]+$/, '')
+    return t
+  }).filter(Boolean)
   let shuffled = shuffle(tokens, random)
   // Never hand out the answer already in order.
   for (let attempt = 0; attempt < 5 && shuffled.join(' ') === tokens.join(' '); attempt++) shuffled = shuffle(tokens, random)

@@ -41,12 +41,12 @@ export function ConfirmHost() {
       footer={
         request && (
           <>
-            <button type="button" className="btn btn-ghost" onClick={() => finish(false)}>
+            {/* The safe choice has the focus, so Enter never leaves or deletes by accident. */}
+            <button type="button" autoFocus className="btn btn-ghost" onClick={() => finish(false)}>
               {t('common.cancel')}
             </button>
             <button
               type="button"
-              autoFocus
               className={request.tone === 'danger' ? 'btn border border-danger/40 bg-danger/12 text-danger hover:bg-danger/20' : 'btn btn-primary'}
               onClick={() => finish(true)}
             >

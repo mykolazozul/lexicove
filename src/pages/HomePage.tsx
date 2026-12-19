@@ -47,7 +47,8 @@ export function HomePage() {
   useEffect(() => {
     if (!viewer.isGuest && !libraryLoaded) void loadLibrary().catch(() => {})
   }, [viewer.isGuest, libraryLoaded, loadLibrary])
-  const showNotion = viewer.isGuest || (libraryLoaded && !notionLinked)
+  // A guest has no account to link Notion to: the invitation waits until they sign in.
+  const showNotion = !viewer.isGuest && libraryLoaded && !notionLinked
   const wordCount = useLibrary((s) => s.words.length)
   // The book read last, to go on with it from here.
   const docs = useReader((s) => s.docs)

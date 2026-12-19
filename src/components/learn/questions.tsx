@@ -5,7 +5,7 @@ import { Eye, Lightbulb, Loader2, Mic, RotateCcw } from '../icons'
 import { cx } from '../../lib/cx'
 import { listen, SpeechError, type ListenPhase } from '../../lib/speech'
 import { formatInterval, previewDue, Rating, type Grade, type ProgressRow } from '../../lib/srs'
-import { checkTyped, gradeFor, normalize, similarity, type Builder, type StudyWord } from '../../lib/study'
+import { checkTyped, gradeFor, similarity, type Builder, type StudyWord } from '../../lib/study'
 import { Badge } from '../ui'
 import { OptionButton, Prompt, SpeakButtons, type OptionState } from './parts'
 import { Linked } from '../Linked'
@@ -92,9 +92,14 @@ export function Flashcard({
   // The sentence the word was met in, in a book: shown on the front, as the memory to recall it by.
   const fromBook = useMemo(() => bookLineOf(word.examples ?? '', word.word), [word.examples, word.word])
 
+  // One rating per card: a card on its way out keeps listening for a moment.
+  const rated = useRef(false)
   useKeys((key) => {
     if (!flipped && (key === ' ' || key === 'Enter')) setFlipped(true)
-    else if (flipped && ['1', '2', '3', '4'].includes(key)) onRate(GRADES[Number(key) - 1]!.grade)
+    else if (flipped && !rated.current && ['1', '2', '3', '4'].includes(key)) {
+      rated.current = true
+      onRate(GRADES[Number(key) - 1]!.grade)
+    }
   })
 
   // One card, two faces: the word on the front, the answer on the back, turned in
@@ -365,8 +370,9 @@ export function BuilderQuestion({
   function check() {
     if (sent.current) return
     sent.current = true
+    // Word for word, capitals included: "The" in the middle is not "the" at the start.
     const answer = chosen.map((i) => builder.shuffled[i]).join(' ')
-    const correct = normalize(answer) === normalize(builder.sentence)
+    const correct = answer === builder.tokens.join(' ')
     setChecked(correct)
     onResult({ correct, grade: gradeFor({ correct }), expected: builder.sentence })
   }

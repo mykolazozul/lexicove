@@ -576,7 +576,8 @@
         "hit": "in place",
         "near": "elsewhere",
         "miss": "not in the word"
-      }
+      },
+      "notWord": "That’s not in the dictionary"
     },
     "rain": {
       "lives_one": "{{count}} life",
@@ -1321,7 +1322,7 @@
       "mine": "My groups",
       "load": "Take this group’s words",
       "name": "Group name",
-      "namePlaceholder": "Name a new group: “Travel”, “Exam”…",
+      "namePlaceholder": "Group name, e.g. “Travel”",
       "save_one": "Save as a group ({{count}} word)",
       "save_other": "Save as a group ({{count}} words)",
       "saved": "Group saved. It now shows beside the word levels.",

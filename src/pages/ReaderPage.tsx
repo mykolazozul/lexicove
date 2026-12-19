@@ -599,7 +599,8 @@ export function ReadPage() {
         </button>
       </header>
       <div className="relative min-h-0 flex-1">
-        {!loaded ? (
+        {/* The demo story lives in the app: it opens at once, without waiting for the shelf (a guest has none). */}
+        {!loaded && id !== DEMO_ID ? (
           <div className="grid h-full place-items-center">
             <Loader2 className="size-7 animate-spin text-accent" />
           </div>

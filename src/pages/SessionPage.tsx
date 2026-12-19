@@ -263,7 +263,9 @@ export function SessionPage() {
   }
 
   function onRate(grade: Grade) {
-    if (!step) return
+    // A quick second key must not rate the next card (still unseen) as well.
+    if (!step || answeredAt.current === index) return
+    answeredAt.current = index
     record(step, grade, grade !== Rating.Again)
     next()
   }

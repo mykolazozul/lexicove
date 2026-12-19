@@ -89,7 +89,7 @@ describe('sentence builder', () => {
   it('shuffles the words of a short example but never keeps them in order', () => {
     const fixed = () => 0.99 // a "random" that would keep the order
     const builder = makeBuilder(WEAR, fixed)!
-    expect(builder.tokens).toEqual(['I', 'am', 'wearing', 'a', 'black', 'T-shirt.'])
+    expect(builder.tokens).toEqual(['I', 'am', 'wearing', 'a', 'black', 'T-shirt'])
     expect(builder.shuffled.join(' ')).not.toBe(builder.tokens.join(' '))
     expect([...builder.shuffled].sort()).toEqual([...builder.tokens].sort())
   })
@@ -201,5 +201,14 @@ describe('examples with a source in brackets', () => {
   it('builds only from a sentence that has the word in it', () => {
     const word = { id: 'w', word: 'maze', translation: 'лабіринт', examples: 'Who moved my cheese today?' } as Parameters<typeof makeBuilder>[0]
     expect(makeBuilder(word)).toBeNull()
+  })
+})
+
+describe('sentence builder gives nothing away', () => {
+  it('takes the capital off the first word and the stop off the last, and keeps "The" apart from "the"', () => {
+    const word = { id: 'q', word: 'palace', translation: 'палац', pronunciation: '', examples: 'The queen lives in the palace.', explanation: '', category: '' }
+    const b = makeBuilder(word, () => 0.3)!
+    expect(b.tokens).toEqual(['the', 'queen', 'lives', 'in', 'the', 'palace'])
+    expect(b.sentence).toBe('The queen lives in the palace.')
   })
 })
