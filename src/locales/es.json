@@ -2874,7 +2874,7 @@
       },
       "board": {
         "title": "Juegos de mesa",
-        "text": "Pueblito (nuestro juego de comercio para 2–4 jugadores), Camaleón (un juego de cartas), billar con física real, ajedrez, damas, backgammon, batalla naval, tres en raya y dominó con varias reglas: contra el bot, dos en un dispositivo, con un amigo en línea o juntos contra el bot. Con reloj y temas."
+        "text": "Pueblito (nuestro juego de comercio para 2–4 jugadores), Camaleón (un juego de cartas), billar con física real, ajedrez, damas, backgammon, batalla naval, tres en raya y dominó con varias reglas: contra el bot, dos en un dispositivo, con un amigo en línea o juntos contra el bot. Con reloj y temas. Cada juego tiene su clasificación, para comparar tus victorias contra bots y amigos."
       },
       "vocab": {
         "title": "Vocabulario del libro",
@@ -2978,11 +2978,11 @@
       },
       "table": {
         "title": "Tu tabla de palabras: en Lexicove o en Notion",
-        "text": "Lleva tu tabla en Lexicove: palabras, traducciones, ejemplos, categorías y una tabla de reglas de gramática. Los cambios aparecen al instante en todos tus dispositivos. O conecta una tabla de Notion, sincronizada en ambos sentidos. También puedes importar un CSV o empezar con un mazo listo."
+        "text": "Lleva tu tabla en Lexicove: palabras, traducciones, ejemplos, categorías y una tabla de reglas de gramática. Los cambios aparecen al instante en todos tus dispositivos. O conecta una tabla de Notion, sincronizada en ambos sentidos. También puedes importar un CSV o empezar con un mazo listo. Cada palabra tiene un nivel, A1–C2: lo pone Gemini, y en Notion va a una columna Level. Crea también tus propios grupos de palabras («Viajes», «Examen»)."
       },
       "learn": {
         "title": "Repetición espaciada y juegos",
-        "text": "Lecciones cortas: tarjetas que se giran, tests, escritura, escucha y pronunciación en voz alta. Una palabra vuelve justo cuando empieza a olvidarse, y su tarjeta muestra la oración del libro donde la encontraste. Y 20 juegos de palabras, de Verdadero o falso al crucigrama y Arma la frase."
+        "text": "Lecciones cortas: tarjetas que se giran, tests, escritura, escucha y pronunciación en voz alta. Una palabra vuelve justo cuando empieza a olvidarse, y su tarjeta muestra la oración del libro donde la encontraste. Y 20 juegos de palabras, de Verdadero o falso al crucigrama y Arma la frase. Una lección puede centrarse en un nivel o en uno de tus grupos, y preguntar palabra → traducción, al revés o alternando."
       },
       "play": {
         "title": "Rachas, ligas y duelos",

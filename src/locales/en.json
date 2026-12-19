@@ -2864,7 +2864,7 @@
       },
       "board": {
         "title": "Board games",
-        "text": "Town (our own trading game for 2–4 players), Chameleon (a card game), billiards with real physics, chess, draughts, backgammon, sea battle, noughts and crosses and dominoes with several rule sets: against the bot, two on one device, with a friend online, or together against the bot. With clocks and themes."
+        "text": "Town (our own trading game for 2–4 players), Chameleon (a card game), billiards with real physics, chess, draughts, backgammon, sea battle, noughts and crosses and dominoes with several rule sets: against the bot, two on one device, with a friend online, or together against the bot. With clocks and themes. Each game has standings, to compare your wins over bots and friends."
       },
       "vocab": {
         "title": "Book vocabulary",
@@ -2968,11 +2968,11 @@
       },
       "table": {
         "title": "Your word table: in Lexicove or in Notion",
-        "text": "Keep your table right in Lexicove: words, translations, examples, categories and a table of grammar rules. Changes show up on all your devices at once. Or connect a Notion table, synced both ways. You can also import a CSV or start from a ready deck."
+        "text": "Keep your table right in Lexicove: words, translations, examples, categories and a table of grammar rules. Changes show up on all your devices at once. Or connect a Notion table, synced both ways. You can also import a CSV or start from a ready deck. Every word has a level, A1–C2: Gemini sets it, and in Notion it goes to a Level column. Make your own groups of words too (“Travel”, “Exam”)."
       },
       "learn": {
         "title": "Spaced repetition and games",
-        "text": "Short lessons: flashcards that turn, quizzes, typing, listening and speaking aloud. A word comes back just as it starts to fade, and its card shows the sentence from the book you met it in. And 20 word games, from True or false to a crossword and Build the sentence."
+        "text": "Short lessons: flashcards that turn, quizzes, typing, listening and speaking aloud. A word comes back just as it starts to fade, and its card shows the sentence from the book you met it in. And 20 word games, from True or false to a crossword and Build the sentence. A lesson can keep to one level or one of your groups, and ask word → translation, the other way, or both by turns."
       },
       "play": {
         "title": "Streaks, leagues and duels",
