@@ -36,3 +36,13 @@ describe('word levels', () => {
     expect(none.Level).toEqual({ select: null })
   })
 })
+
+describe('lesson on one level', () => {
+  it('takes only the words of the level, or all of them when that level has fewer than 4', async () => {
+    const { lessonWords } = await import('./study')
+    const words = [...Array(5)].map((_, i) => ({ id: `b${i}`, level: 'B1' })).concat([{ id: 'a', level: 'A1' }, { id: 'n', level: '' }])
+    expect(lessonWords(words, 'all')).toHaveLength(7)
+    expect(lessonWords(words, 'B1').map((w) => w.id)).toEqual(['b0', 'b1', 'b2', 'b3', 'b4'])
+    expect(lessonWords(words, 'A1')).toHaveLength(7)
+  })
+})

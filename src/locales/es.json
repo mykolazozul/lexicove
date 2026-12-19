@@ -1198,7 +1198,9 @@
       "forward": "Palabra → traducción",
       "back": "Traducción → palabra",
       "mix": "Alternando"
-    }
+    },
+    "lessonLevel": "Nivel de la lección",
+    "lessonLevelAll": "Todas las palabras"
   },
   "words": {
     "tabs": {

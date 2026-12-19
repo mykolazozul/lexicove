@@ -306,3 +306,10 @@ export function lessonMakeup(
   const ahead = Math.min(seen - dueAll, options.size - due - fresh)
   return { due, fresh, ahead: Math.max(0, ahead), total: due + fresh + Math.max(0, ahead) }
 }
+
+/** The words of a lesson on one language level ('all': every word); too few of a level (under 4) fall back to all. */
+export function lessonWords<T extends { level?: string }>(words: T[], level: string): T[] {
+  if (level === 'all') return words
+  const ofLevel = words.filter((w) => w.level === level)
+  return ofLevel.length >= 4 ? ofLevel : words
+}

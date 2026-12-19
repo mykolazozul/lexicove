@@ -1197,7 +1197,9 @@
       "forward": "Word → translation",
       "back": "Translation → word",
       "mix": "Both, by turns"
-    }
+    },
+    "lessonLevel": "Lesson level",
+    "lessonLevelAll": "All words"
   },
   "words": {
     "tabs": {
