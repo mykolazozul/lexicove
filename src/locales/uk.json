@@ -1445,9 +1445,12 @@
       "bad_state": "Посилання для підключення застаріло. Спробуй ще раз.",
       "account_required": "Щоб підключити Notion, потрібен акаунт.",
       "unauthorized": "Увійди в акаунт.",
-      "too_many_sources": "Можна підключити до 10 таблиць."
+      "too_many_sources": "Можна підключити до 10 таблиць.",
+      "no_page": "Дай Lexicove доступ хоча б до однієї сторінки в Notion, потім спробуй ще раз."
     },
-    "openInNotion": "Відкрити в Notion"
+    "openInNotion": "Відкрити в Notion",
+    "createTable": "Створити таблицю слів",
+    "tableCreated": "Таблицю «Lexicove words» створено у твоєму Notion і підключено. Заповнюй її там, а рівень слова (A1–C2) обирай у колонці Level."
   },
   "admin": {
     "storage": {

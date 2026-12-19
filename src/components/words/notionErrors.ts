@@ -11,6 +11,7 @@ const KNOWN = new Set([
   'account_required',
   'unauthorized',
   'too_many_sources',
+  'no_page',
 ])
 
 /** A translated message for known server errors, or the server's own text otherwise. */

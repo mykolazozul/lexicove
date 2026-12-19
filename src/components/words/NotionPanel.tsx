@@ -82,6 +82,22 @@ export function NotionPanel({
     }
   }
 
+  // A ready words table made in my Notion (every column, Level included), linked and synced.
+  const [creating, setCreating] = useState(false)
+  async function createTable() {
+    setCreating(true)
+    try {
+      const { url } = await notionCall<{ url: string | null }>('create_table')
+      await useLibrary.getState().load()
+      onMessage(t('notion.tableCreated'))
+      if (url) window.open(url, '_blank', 'noopener')
+    } catch (error) {
+      onMessage(notionErrorText(t, error), 'error')
+    } finally {
+      setCreating(false)
+    }
+  }
+
   async function runSync() {
     try {
       const results = await sync()
@@ -172,6 +188,12 @@ export function NotionPanel({
             <button type="button" className="btn btn-primary" onClick={runSync} disabled={syncing}>
               <RefreshCw className={syncing ? 'size-4 animate-spin' : 'size-4'} />
               {syncing ? t('notion.syncing') : t('notion.sync')}
+            </button>
+          )}
+          {manage && !sources.some((source) => source.kind === 'words') && (
+            <button type="button" className="btn btn-secondary" onClick={() => void createTable()} disabled={creating}>
+              {creating ? <Loader2 className="size-4 animate-spin" /> : <Plus className="size-4" />}
+              {t('notion.createTable')}
             </button>
           )}
           {onAddSource && (

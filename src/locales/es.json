@@ -1370,9 +1370,12 @@
       "bad_state": "El enlace de conexión ha caducado. Inténtalo de nuevo.",
       "account_required": "Necesitas una cuenta para conectar Notion.",
       "unauthorized": "Inicia sesión.",
-      "too_many_sources": "Se pueden vincular hasta 10 tablas."
+      "too_many_sources": "Se pueden vincular hasta 10 tablas.",
+      "no_page": "Da a Lexicove acceso al menos a una página de Notion y vuelve a intentarlo."
     },
-    "openInNotion": "Abrir en Notion"
+    "openInNotion": "Abrir en Notion",
+    "createTable": "Crear una tabla de palabras",
+    "tableCreated": "La tabla «Lexicove words» está en tu Notion y vinculada. Rellénala allí y elige el nivel de cada palabra (A1–C2) en la columna Level."
   },
   "admin": {
     "storage": {

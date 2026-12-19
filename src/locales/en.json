@@ -1369,9 +1369,12 @@
       "bad_state": "The connection link has expired. Please try again.",
       "account_required": "You need an account to connect Notion.",
       "unauthorized": "Please sign in.",
-      "too_many_sources": "Up to 10 tables can be linked."
+      "too_many_sources": "Up to 10 tables can be linked.",
+      "no_page": "Give Lexicove access to at least one Notion page, then try again."
     },
-    "openInNotion": "Open in Notion"
+    "openInNotion": "Open in Notion",
+    "createTable": "Create a words table",
+    "tableCreated": "The “Lexicove words” table is in your Notion and linked. Fill it in there and pick each word’s level (A1–C2) in the Level column."
   },
   "admin": {
     "storage": {
