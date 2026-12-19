@@ -30,8 +30,33 @@ export function voicesFor(lang: TargetLang): SpeechSynthesisVoice[] {
 function chosenVoice(lang: TargetLang): SpeechSynthesisVoice | null {
   const name = useSettings.getState().voices[lang]
   const list = voicesFor(lang)
-  return (name && list.find((v) => v.name === name)) || list[0] || null
+  // Unless one was chosen in Settings, a voice on the device itself: the online ones (Google's in
+  // Chrome, "Natural" in Edge) fetch every phrase and start a second or two late.
+  return (name && list.find((v) => v.name === name)) || list.find((v) => v.localService) || list[0] || null
 }
+
+/**
+ * The speech engine starts slowly the first time it is used; a silent word on the first tap
+ * anywhere wakes it, so the first real word is heard at once.
+ */
+if (canSpeak && typeof window !== 'undefined') {
+  const wake = () => {
+    window.removeEventListener('pointerdown', wake, true)
+    window.removeEventListener('keydown', wake, true)
+    try {
+      const silent = new SpeechSynthesisUtterance(' ')
+      silent.volume = 0
+      window.speechSynthesis.speak(silent)
+    } catch {
+      // No engine: nothing to wake.
+    }
+  }
+  window.addEventListener('pointerdown', wake, true)
+  window.addEventListener('keydown', wake, true)
+}
+
+/** Recordings loaded ahead, so a tap plays them without waiting for the network. */
+const preloaded = new Map<string, HTMLAudioElement>()
 
 function pickVoice() {
   voice = chosenVoice('en')
@@ -76,7 +101,12 @@ export async function prepareSpeech(text: string): Promise<void> {
     const entries = (await response.json()) as Array<{ phonetics?: Array<{ audio?: string }> }>
     const audios = entries.flatMap((e) => e.phonetics ?? []).map((p) => p.audio ?? '').filter(Boolean)
     const url = audios.find((a) => /-us\.mp3$/.test(a)) ?? audios.find((a) => /-uk\.mp3$/.test(a)) ?? audios[0]
-    if (url) rememberAudio(word, url)
+    if (url) {
+      rememberAudio(word, url)
+      const audio = new Audio(url)
+      audio.preload = 'auto'
+      preloaded.set(word, audio)
+    }
   } catch {
     // No recording: the device's voice will do.
   }
@@ -97,7 +127,9 @@ export function speak(
   const url = recorded.get(text.trim().toLowerCase())
   if (url) {
     playing?.pause()
-    const audio = new Audio(url)
+    const ready = preloaded.get(text.trim().toLowerCase())
+    if (ready) ready.currentTime = 0
+    const audio = ready ?? new Audio(url)
     // A slower ask slows the recording too, keeping the voice's pitch (rate 0.95 is normal speed).
     audio.playbackRate = Math.min(1, Math.max(0.5, rate / 0.95))
     audio.preservesPitch = true

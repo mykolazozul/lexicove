@@ -129,6 +129,9 @@ export function GameShell({ meta, embedded = false }: { meta: GameMeta; embedded
   const [picked, setPicked] = useState<Set<string> | null>(null)
   const chosenWords = useMemo(() => (picked && all ? all.filter((w) => picked.has(w.id)) : words), [picked, all, words])
   const playing = replay ?? chosenWords
+  // The words a game started with stay its words: the list behind them changes as levels fill in,
+  // Notion syncs or answers are saved, and a new list would restart the game mid-play.
+  const [frozen, setFrozen] = useState<GameWord[] | null>(null)
   // Each setup (time, crossword size) keeps records of its own, compared only with the same
   // setup; words picked by hand or a replay of the missed ones are practice (they still pay XP).
   // Starter-deck words keep a table per language level (A1 against A1); my own words, the usual one.
@@ -141,6 +144,7 @@ export function GameShell({ meta, embedded = false }: { meta: GameMeta; embedded
 
   function start(only: GameWord[] | null = null) {
     setReplay(only)
+    setFrozen(only ?? chosenWords)
     clearMisses()
     setResult(null)
     setRound((n) => n + 1)
@@ -215,7 +219,7 @@ export function GameShell({ meta, embedded = false }: { meta: GameMeta; embedded
         </Card>
       )}
 
-      {phase === 'play' && playing && (
+      {phase === 'play' && (frozen ?? playing) && (
         <Suspense
           fallback={
             <div className="grid min-h-60 place-items-center">
@@ -224,7 +228,7 @@ export function GameShell({ meta, embedded = false }: { meta: GameMeta; embedded
           }
         >
           <div className={cx('flex flex-col', !embedded && 'min-h-[calc(100dvh-13rem)] justify-center')}>
-            <Game key={round} words={playing} onFinish={finish} options={options} />
+            <Game key={round} words={frozen ?? playing!} onFinish={finish} options={options} />
           </div>
         </Suspense>
       )}

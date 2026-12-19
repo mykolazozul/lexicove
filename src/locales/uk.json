@@ -5073,5 +5073,9 @@
   "guestGate": {
     "signIn": "Увійти",
     "free": "Акаунт безкоштовний: пошта або Google."
+  },
+  "whatsNew": {
+    "title": "Що нового в Lexicove",
+    "ok": "Супер"
   }
 }

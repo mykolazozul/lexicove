@@ -4901,5 +4901,9 @@
   "guestGate": {
     "signIn": "Entrar",
     "free": "La cuenta es gratis: correo o Google."
+  },
+  "whatsNew": {
+    "title": "Novedades en Lexicove",
+    "ok": "Genial"
   }
 }

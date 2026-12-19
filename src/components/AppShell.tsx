@@ -23,6 +23,7 @@ import { useProfile } from '../stores/profile'
 import { useSettings } from '../stores/settings'
 import { toast } from '../stores/toast'
 import { Confetti } from './Confetti'
+import { WhatsNew } from './WhatsNew'
 import { useGroups } from '../stores/groups'
 import { DisplayName, UserAvatar, VerifiedBadge } from './cosmetics'
 import { Logo, LogoMark } from './Logo'
@@ -207,6 +208,7 @@ export function AppShell() {
         </motion.div>
         <PageHeading pathname={pathname} />
         <LevelUp />
+        <WhatsNew />
       </main>
       <BottomBar />
       {/* Not over the trial lesson a guest is sent straight into: the tour waits for the next page. */}

@@ -4877,5 +4877,9 @@
   "guestGate": {
     "signIn": "Sign in",
     "free": "An account is free: email or Google."
+  },
+  "whatsNew": {
+    "title": "What’s new in Lexicove",
+    "ok": "Great"
   }
 }
