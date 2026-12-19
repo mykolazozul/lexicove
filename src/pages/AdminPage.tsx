@@ -75,7 +75,7 @@ export function AdminPage() {
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="admin-glass flex flex-col gap-6">
       <AdminActions.Provider value={actions}>
       <div className="flex flex-wrap items-center gap-3">
       <Reveal className="min-w-0 max-w-full overflow-x-auto">
@@ -169,15 +169,51 @@ function Panel({ title, hint, children, className }: { title: string; hint?: str
   )
 }
 
-function Kpi({ icon, tone, label, value, delta }: { icon: ReactNode; tone: ChipTone; label: string; value: number | string; delta?: string }) {
+function Kpi({ icon, tone, label, value, delta, trend, change }: { icon: ReactNode; tone: ChipTone; label: string; value: number | string; delta?: string; /** The last days, drawn as a small line. */ trend?: number[]; /** Change against the week before, in %. */ change?: number | null }) {
   return (
     <Card padding="p-4 sm:p-5">
-      <IconChip tone={tone}>{icon}</IconChip>
+      <div className="flex items-start justify-between gap-2">
+        <IconChip tone={tone}>{icon}</IconChip>
+        {change !== undefined && change !== null && (
+          <span className={cx('rounded-full px-2 py-0.5 text-xs font-bold tabular-nums', change >= 0 ? 'bg-success/15 text-success' : 'bg-danger/15 text-danger')}>
+            {change >= 0 ? '▲' : '▼'} {Math.abs(change)}%
+          </span>
+        )}
+      </div>
       <div className="mt-4 font-display text-2xl font-semibold">{typeof value === 'number' ? formatNumber(value) : value}</div>
       <div className="mt-0.5 text-sm text-muted">{label}</div>
       {delta && <div className="mt-1 text-xs font-semibold text-success">{delta}</div>}
+      {trend && trend.length > 1 && <Sparkline values={trend} />}
     </Card>
   )
+}
+
+/** A small line of the last days under a figure, filled softly below. */
+function Sparkline({ values }: { values: number[] }) {
+  const max = Math.max(1, ...values)
+  const w = 120
+  const h = 30
+  const step = w / (values.length - 1)
+  const pts = values.map((v, i) => `${(i * step).toFixed(1)},${(h - (v / max) * (h - 3) - 1.5).toFixed(1)}`)
+  return (
+    <svg viewBox={`0 0 ${w} ${h}`} className="mt-3 h-8 w-full" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="spark-fill" x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0%" stopColor="var(--accent)" stopOpacity="0.35" />
+          <stop offset="100%" stopColor="var(--accent)" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <polygon points={`0,${h} ${pts.join(' ')} ${w},${h}`} fill="url(#spark-fill)" />
+      <polyline points={pts.join(' ')} fill="none" stroke="var(--accent)" strokeWidth="1.6" vectorEffect="non-scaling-stroke" strokeLinejoin="round" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+/** The last 7 days against the 7 before, in % (null when the week before had nothing). */
+function weekChange(rows: Array<{ count: number }>): number | null {
+  const last = rows.slice(-7).reduce((a, r) => a + r.count, 0)
+  const before = rows.slice(-14, -7).reduce((a, r) => a + r.count, 0)
+  return before > 0 ? Math.round(((last - before) / before) * 100) : null
 }
 
 const toPoints = (record: Record<string, number>, rename?: (key: string) => string): Point[] =>
@@ -326,6 +362,7 @@ function OverviewTab() {
       />
       {error && <ErrorBox message={error} />}
 
+      {/* The pulse first: who comes and how it changed against last week. */}
       <Group title={t('admin.groups.audience')} />
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <Kpi
@@ -334,8 +371,10 @@ function OverviewTab() {
           label={t('admin.kpi.users')}
           value={data.users_total}
           delta={data.users_7d > 0 ? t('admin.kpi.newThisWeek', { n: data.users_7d }) : undefined}
+          trend={data.signups_by_day.slice(-14).map((r) => r.count)}
+          change={weekChange(data.signups_by_day)}
         />
-        <Kpi icon={<Activity className="size-5" />} tone="success" label={t('admin.kpi.dau')} value={data.dau} />
+        <Kpi icon={<Activity className="size-5" />} tone="success" label={t('admin.kpi.dau')} value={data.dau} trend={data.active_by_day.slice(-14).map((r) => r.count)} change={weekChange(data.active_by_day)} />
         <Kpi icon={<Activity className="size-5" />} tone="accent-2" label={t('admin.kpi.wau')} value={data.wau} />
         <Kpi
           icon={<UserPlus className="size-5" />}
@@ -389,7 +428,7 @@ function OverviewTab() {
           <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
             <Kpi icon={<BookText className="size-5" />} tone="accent" label={t('admin.reader.docs')} value={reader.docs} delta={t('admin.reader.readers', { n: reader.readers })} />
             <Kpi icon={<BookOpen className="size-5" />} tone="success" label={t('admin.reader.wordsFromBooks')} value={reader.words_from_books} />
-            <Kpi icon={<Sparkles className="size-5" />} tone="xp" label={t('admin.reader.lookupsToday')} value={reader.lookups_today} delta={t('admin.reader.lookups7d', { n: reader.lookups_7d })} />
+            <Kpi icon={<Sparkles className="size-5" />} tone="xp" label={t('admin.reader.lookupsToday')} value={reader.lookups_today} delta={t('admin.reader.lookups7d', { n: reader.lookups_7d })} trend={reader.lookups_by_day.slice(-14).map((r) => r.count)} change={weekChange(reader.lookups_by_day)} />
             <Kpi icon={<KeyRound className="size-5" />} tone="coin" label={t('admin.reader.ownKeys')} value={reader.own_keys} delta={t('admin.reader.ownerKey', { n: reader.owner_key })} />
           </div>
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-3 [&>*]:min-w-0">
