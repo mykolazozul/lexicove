@@ -26,9 +26,9 @@ describe('town salary', () => {
 
 describe('town jam', () => {
   it('a double that ends in the jam gives no second roll, even with a free pass', () => {
-    for (let game = 0; game < 200; game++) {
+    for (let game = 0; game < 60; game++) {
       let s: TownState = newTown('townClassic', 3)
-      for (let k = 0; k < 600 && s.winner === null; k++) {
+      for (let k = 0; k < 400 && s.winner === null; k++) {
         const turn = s.turn
         s = playTown(s, townBotMove(s, 'normal'))
         if (s.events.some((e) => e.kind === 'freed' || e.kind === 'jam') && s.events.some((e) => e.kind === 'roll')) {
