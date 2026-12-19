@@ -23,7 +23,7 @@ export function GamesPage() {
   const groups = useWordGroups()
   // My words: all, each level they have, and my groups, with how many words each holds.
   const mineScopes = useMemo(() => {
-    const options = [{ value: 'all', label: t('games.mine', { count: words.length }) }]
+    const options = [{ value: 'all', label: `${t('games.setup.mineAll')} · ${words.length}` }]
     for (const value of CEFR) {
       const count = inScope(words, value).length
       if (count) options.push({ value, label: `${value} · ${count}` })
@@ -71,14 +71,14 @@ export function GamesPage() {
       {tabs}
       <Reveal>
         {/* The text above the choices until there's room beside them (it was squeezed to a word a line). */}
-        <Card className="flex flex-col gap-4 lg:flex-row lg:items-center">
+        <Card className="flex flex-col gap-4 xl:flex-row xl:items-center">
           <div className="min-w-0 flex-1">
             <h2 className="font-display text-xl font-semibold">{t('games.title')}</h2>
             <p className="mt-1 text-sm text-muted">{t('games.subtitle')}</p>
           </div>
           {/* On the right: the level (kept in place, only hidden, when not used) and then the
               words to play with, so the switch always sits at the right edge. */}
-          <div className="flex flex-wrap items-center gap-2 lg:shrink-0 lg:flex-nowrap lg:justify-end [&_[role=radio]]:whitespace-nowrap [&_button]:whitespace-nowrap">
+          <div className="flex flex-wrap items-center gap-2 xl:shrink-0 xl:flex-nowrap xl:justify-end [&_[role=radio]]:whitespace-nowrap [&_button]:whitespace-nowrap">
             {/* The starter decks' level, or which of my words: a level or one of my groups. */}
             {usesDeck ? (
               <Select
