@@ -147,7 +147,7 @@ export const useSettings = create<SettingsState>()(
     }),
     {
       name: 'lexicove-settings',
-      partialize: ({ theme, uiStyle, appleStyle, analytics, sounds, target, deckTr, chestSounds, voices, vibration, timeFormat, locale, translateTo, dailyGoal, onboarded, cardEvery, quiet, quietHours, hotkey }) => ({
+      partialize: ({ theme, uiStyle, appleStyle, analytics, sounds, target, deckTr, direction, lessonLevel, chestSounds, voices, vibration, timeFormat, locale, translateTo, dailyGoal, onboarded, cardEvery, quiet, quietHours, hotkey }) => ({
         theme,
         uiStyle,
         appleStyle,
@@ -155,6 +155,9 @@ export const useSettings = create<SettingsState>()(
         sounds,
         target,
         deckTr,
+        // Which way lessons ask and the lesson's level stay as chosen.
+        direction,
+        lessonLevel,
         chestSounds,
         voices,
         vibration,
