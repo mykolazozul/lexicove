@@ -128,6 +128,21 @@ export type AdminStorage = {
   docs: number
 }
 
+/** One "Report a problem" note (admin_feedback); the picture comes separately. */
+export type FeedbackItem = {
+  id: number
+  kind: 'bug' | 'idea' | 'other'
+  message: string
+  url: string
+  has_screenshot: boolean
+  meta: Record<string, string | number>
+  created_at: string
+  resolved_at: string | null
+  author: string | null
+  author_name: string | null
+  is_guest: boolean
+}
+
 export const admin = {
   overview: () => rpc<Overview>('admin_overview'),
   readerStats: () => rpc<ReaderStats>('admin_reader_stats'),
@@ -139,6 +154,10 @@ export const admin = {
   setOwnerKey: (userId: string, on: boolean) => rpc<void>('admin_set_owner_key', { p_user: userId, p_on: on }),
   audit: () => rpc<AuditEntry[]>('admin_audit', { p_limit: 100 }),
   economy: () => rpc<Economy>('admin_economy'),
+  feedback: (openOnly: boolean) => rpc<FeedbackItem[]>('admin_feedback', { p_open_only: openOnly, p_limit: 200 }),
+  feedbackShot: (id: number) => rpc<string | null>('admin_feedback_screenshot', { p_id: id }),
+  resolveFeedback: (id: number, resolved: boolean) => rpc<void>('admin_resolve_feedback', { p_id: id, p_resolved: resolved }),
+  deleteFeedback: (id: number) => rpc<void>('admin_delete_feedback', { p_id: id }),
   setVerified: (userId: string, verified: boolean) => rpc<void>('admin_set_verified', { p_user: userId, p_verified: verified }),
 }
 

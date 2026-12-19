@@ -1424,6 +1424,7 @@
       "audit": "Audit log",
       "economy": "Economy",
       "moderation": "Moderation",
+      "feedback": "Feedback",
       "storage": "Storage",
       "roles": "Roles"
     },
@@ -1708,6 +1709,22 @@
       "live": "Live",
       "active": "active today · {{pct}}% of the month’s best day",
       "hours": "By hour (this weekday, 30 days)"
+    },
+    "feedback": {
+      "open": "Open",
+      "all": "All",
+      "count_one": "{{count}} report",
+      "count_other": "{{count}} reports",
+      "noneOpen": "No new feedback. All caught up!",
+      "none": "No feedback yet.",
+      "guest": "Guest",
+      "resolved": "Resolved",
+      "resolve": "Resolve",
+      "reopen": "Reopen",
+      "delete": "Delete",
+      "deleteTitle": "Delete this feedback?",
+      "deleteText": "The note and its screenshot will be gone for good.",
+      "showShot": "Show screenshot"
     }
   },
   "share": {
@@ -4897,5 +4914,34 @@
   "whatsNew": {
     "title": "What’s new in Lexicove",
     "ok": "Great"
+  },
+  "feedback": {
+    "title": "Report a problem",
+    "short": "Feedback",
+    "kind": "What kind",
+    "kinds": {
+      "bug": "Bug",
+      "idea": "Idea",
+      "other": "Other"
+    },
+    "prompt": {
+      "bug": "What went wrong?",
+      "idea": "What should we add or change?",
+      "other": "What would you like to say?"
+    },
+    "placeholder": {
+      "bug": "E.g. I pressed “Check” and the button did nothing",
+      "idea": "E.g. a dark theme for the reader",
+      "other": "Write it any way you like"
+    },
+    "attach": "Attach a screenshot",
+    "attachHint": "Only this picture is sent. Passwords never appear in it.",
+    "preview": "Screenshot",
+    "noShot": "Couldn’t take a screenshot, but your text will still be sent.",
+    "page": "Page",
+    "send": "Send",
+    "thanks": "Thank you! We got your feedback.",
+    "tooMany": "Too many reports in a short time. Please try again a bit later.",
+    "failed": "Couldn’t send it. Check your connection and try again."
   }
 }

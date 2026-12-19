@@ -7,6 +7,14 @@ export type Release = { id: string; items: Record<'uk' | 'en' | 'es', string[]> 
 
 export const RELEASES: Release[] = [
   {
+    id: '2026-12-19-feedback',
+    items: {
+      uk: ['Нова кнопка «Повідомити про проблему» в бічному меню та в «Ще». Опишіть помилку чи ідею, і скріншот екрана додасться сам, якщо захочете.'],
+      en: ['New “Report a problem” button in the sidebar and under More: describe a bug or an idea, and a screenshot of the screen is attached if you want.'],
+      es: ['Nuevo botón «Informar de un problema» en el menú lateral y en «Más»: describe un error o una idea y, si quieres, se adjunta una captura de la pantalla.'],
+    },
+  },
+  {
     id: '2026-12-19-stats',
     items: {
       uk: [

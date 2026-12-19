@@ -6,6 +6,12 @@ import { useTranslation } from 'react-i18next'
 import {
   Activity,
   AlertTriangle,
+  Bug,
+  CircleCheck,
+  ImagePlus,
+  Lightbulb,
+  RotateCcw,
+  Trash2,
   BookOpen,
   BookText,
   Coins,
@@ -41,14 +47,16 @@ import {
   type AdminSource,
   type AdminUser,
   type AuditEntry,
+  type FeedbackItem,
 } from '../lib/admin'
+import { Link } from 'react-router'
 import { TIERS } from '../lib/community'
 import { LOCALE_NAMES, type Locale } from '../lib/locale'
 import { REPO_URL } from '../lib/platform'
 import { useViewer } from '../lib/viewer'
 import type { Role } from '../stores/profile'
 
-type Tab = 'overview' | 'economy' | 'moderation' | 'users' | 'roles' | 'storage' | 'notion' | 'system' | 'audit'
+type Tab = 'overview' | 'economy' | 'moderation' | 'feedback' | 'users' | 'roles' | 'storage' | 'notion' | 'system' | 'audit'
 
 const ROLES: Role[] = ['user', 'tester', 'moderator', 'admin', 'owner']
 
@@ -77,7 +85,7 @@ export function AdminPage() {
   }
 
   const hour = new Date().getHours()
-  const tabs = ['overview', 'economy', 'moderation', 'users', 'roles', 'storage', 'notion', 'system', 'audit'] as const
+  const tabs = ['overview', 'economy', 'moderation', 'feedback', 'users', 'roles', 'storage', 'notion', 'system', 'audit'] as const
   return (
     <div className="admin-glass flex flex-col">
       <AdminActions.Provider value={actions}>
@@ -98,6 +106,7 @@ export function AdminPage() {
           {tab === 'overview' && <OverviewTab />}
           {tab === 'economy' && <EconomyTab />}
           {tab === 'moderation' && <ModerationView />}
+          {tab === 'feedback' && <FeedbackTab />}
           {tab === 'users' && <UsersTab viewerRole={viewer.role} />}
           {tab === 'roles' && <RolesTab />}
           {tab === 'storage' && <StorageTab />}
@@ -902,5 +911,168 @@ function RolesTab() {
         </Card>
       ))}
     </div>
+  )
+}
+
+/** Short "Chrome · Android" from a browser's user agent. */
+function browserName(agent: string) {
+  const browser = /Edg\//.test(agent) ? 'Edge' : /OPR\//.test(agent) ? 'Opera' : /Firefox\//.test(agent) ? 'Firefox' : /Chrome\//.test(agent) ? 'Chrome' : /Safari\//.test(agent) ? 'Safari' : ''
+  const os = /Android/.test(agent) ? 'Android' : /iPhone|iPad/.test(agent) ? 'iOS' : /Windows/.test(agent) ? 'Windows' : /Mac OS X/.test(agent) ? 'macOS' : /Linux/.test(agent) ? 'Linux' : ''
+  return [browser, os].filter(Boolean).join(' · ')
+}
+
+const FEEDBACK_TONES = {
+  bug: { Icon: Bug, chip: 'bg-danger/12 text-danger' },
+  idea: { Icon: Lightbulb, chip: 'bg-coin/15 text-coin' },
+  other: { Icon: MessageCircle, chip: 'bg-accent/12 text-accent' },
+} as const
+
+/** "Report a problem" notes from every page: open ones first, each with its page, screen and picture. */
+function FeedbackTab() {
+  const { t } = useTranslation()
+  const [show, setShow] = useState<'open' | 'all'>('open')
+  const loader = useCallback(() => admin.feedback(show === 'open'), [show])
+  const { data, error, loading, reload, loadedAt } = useLoad(loader)
+  const [items, setItems] = useState<FeedbackItem[]>([])
+  useEffect(() => setItems(data ?? []), [data])
+
+  const resolve = async (item: FeedbackItem, resolved: boolean) => {
+    await admin.resolveFeedback(item.id, resolved)
+    setItems((current) =>
+      show === 'open' && resolved
+        ? current.filter((x) => x.id !== item.id)
+        : current.map((x) => (x.id === item.id ? { ...x, resolved_at: resolved ? new Date().toISOString() : null, has_screenshot: resolved ? false : x.has_screenshot } : x)),
+    )
+  }
+  const remove = async (item: FeedbackItem) => {
+    if (!(await confirmDialog({ title: t('admin.feedback.deleteTitle'), text: t('admin.feedback.deleteText'), confirm: t('admin.feedback.delete'), tone: 'danger' }))) return
+    await admin.deleteFeedback(item.id)
+    setItems((current) => current.filter((x) => x.id !== item.id))
+  }
+
+  return (
+    <div className="flex flex-col gap-4">
+      <TabHeader loading={loading} loadedAt={loadedAt} onReload={reload} />
+      <div className="flex flex-wrap items-center gap-3">
+        <Segmented
+          label={t('admin.tabs.feedback')}
+          value={show}
+          onChange={setShow}
+          options={[
+            { value: 'open', label: t('admin.feedback.open') },
+            { value: 'all', label: t('admin.feedback.all') },
+          ]}
+        />
+        {data && <span className="text-sm text-muted">{t('admin.feedback.count', { count: items.length })}</span>}
+      </div>
+      {error && <ErrorBox message={error} />}
+      {data && items.length === 0 ? (
+        <Card className="flex flex-col items-center gap-2 py-10 text-center">
+          <CircleCheck className="size-9 text-success" />
+          <p className="text-sm text-muted">{t(show === 'open' ? 'admin.feedback.noneOpen' : 'admin.feedback.none')}</p>
+        </Card>
+      ) : (
+        <ul className="grid gap-3 xl:grid-cols-2">
+          {items.map((item) => (
+            <FeedbackCard key={item.id} item={item} onResolve={(resolved) => resolve(item, resolved)} onDelete={() => remove(item)} />
+          ))}
+        </ul>
+      )}
+    </div>
+  )
+}
+
+function FeedbackCard({ item, onResolve, onDelete }: { item: FeedbackItem; onResolve: (resolved: boolean) => Promise<void>; onDelete: () => Promise<void> }) {
+  const { t, i18n } = useTranslation()
+  const [shot, setShot] = useState<string | null>(null)
+  const [loadingShot, setLoadingShot] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [big, setBig] = useState(false)
+  const tone = FEEDBACK_TONES[item.kind]
+  const meta = item.meta ?? {}
+  const facts = [meta.viewport, meta.language, meta.theme && meta.theme !== 'default' ? meta.theme : null, meta.mode, meta.agent ? browserName(String(meta.agent)) : null].filter(Boolean) as Array<string | number>
+
+  const loadShot = async () => {
+    setLoadingShot(true)
+    try {
+      setShot(await admin.feedbackShot(item.id))
+    } finally {
+      setLoadingShot(false)
+    }
+  }
+  const act = async (fn: () => Promise<void>) => {
+    setBusy(true)
+    try {
+      await fn()
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <li>
+      <Card className={cx('flex h-full flex-col gap-3', item.resolved_at && 'opacity-70')}>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className={cx('inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold', tone.chip)}>
+            <tone.Icon className="size-3.5" />
+            {t(`feedback.kinds.${item.kind}`)}
+          </span>
+          {item.resolved_at && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-success/15 px-2.5 py-0.5 text-xs font-semibold text-success">
+              <CircleCheck className="size-3.5" />
+              {t('admin.feedback.resolved')}
+            </span>
+          )}
+          <span className="ml-auto text-xs text-subtle">{relativeTime(item.created_at, i18n.language)}</span>
+        </div>
+        <p className="text-sm break-words whitespace-pre-wrap">{item.message}</p>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
+          <span className="font-medium text-fg">{item.is_guest ? t('admin.feedback.guest') : (item.author_name || item.author || '—')}</span>
+          {!item.is_guest && item.author && item.author_name && <span className="truncate">{item.author}</span>}
+          <Link to={item.url} className="inline-flex min-w-0 items-center gap-1 font-mono text-accent hover:underline">
+            <ExternalLink className="size-3.5 shrink-0" />
+            <span className="truncate">{item.url}</span>
+          </Link>
+        </div>
+        {facts.length > 0 && (
+          <div className="flex flex-wrap gap-1.5">
+            {facts.map((fact) => (
+              <span key={String(fact)} className="rounded-full border border-line bg-surface px-2 py-0.5 text-[11px] text-muted">
+                {fact}
+              </span>
+            ))}
+          </div>
+        )}
+        {shot ? (
+          <button type="button" onClick={() => setBig(!big)} className={cx('overflow-hidden rounded-control border border-line', big ? 'w-full' : 'w-40')} aria-label={t('feedback.preview')}>
+            <img src={shot} alt={t('feedback.preview')} className="block w-full" />
+          </button>
+        ) : (
+          item.has_screenshot && (
+            <button type="button" className="btn btn-secondary h-9 self-start px-3 text-xs" onClick={loadShot} disabled={loadingShot}>
+              {loadingShot ? <Loader2 className="size-4 animate-spin" /> : <ImagePlus className="size-4" />}
+              {t('admin.feedback.showShot')}
+            </button>
+          )
+        )}
+        <div className="mt-auto flex flex-wrap justify-end gap-2 pt-1">
+          <button type="button" className="btn btn-secondary h-9 px-3 text-xs text-danger" onClick={() => act(onDelete)} disabled={busy}>
+            <Trash2 className="size-4" />
+            {t('admin.feedback.delete')}
+          </button>
+          {item.resolved_at ? (
+            <button type="button" className="btn btn-secondary h-9 px-3 text-xs" onClick={() => act(() => onResolve(false))} disabled={busy}>
+              <RotateCcw className="size-4" />
+              {t('admin.feedback.reopen')}
+            </button>
+          ) : (
+            <button type="button" className="btn btn-primary h-9 px-3 text-xs" onClick={() => act(() => onResolve(true))} disabled={busy}>
+              <CircleCheck className="size-4" />
+              {t('admin.feedback.resolve')}
+            </button>
+          )}
+        </div>
+      </Card>
+    </li>
   )
 }

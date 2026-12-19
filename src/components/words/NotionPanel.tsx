@@ -39,6 +39,7 @@ export function NotionPanel({
   const { t, i18n } = useTranslation()
   const { notion, sources, words, rules, syncing, sync, load, refreshNotion, removeSource } = useLibrary()
   const [connecting, setConnecting] = useState(false)
+  const [creating, setCreating] = useState(false)
   // Each linked table's page in Notion (supabase/functions/notion-links).
   const [links, setLinks] = useState<Record<string, string>>({})
   const sourceIds = sources.map((source) => source.id).join(',')
@@ -83,7 +84,6 @@ export function NotionPanel({
   }
 
   // A ready words table made in my Notion (every column, Level included), linked and synced.
-  const [creating, setCreating] = useState(false)
   async function createTable() {
     setCreating(true)
     try {

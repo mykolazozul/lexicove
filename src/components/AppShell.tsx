@@ -24,6 +24,7 @@ import { useSettings } from '../stores/settings'
 import { toast } from '../stores/toast'
 import { Confetti } from './Confetti'
 import { WhatsNew } from './WhatsNew'
+import { FeedbackButton, FeedbackDialog } from './Feedback'
 import { useGroups } from '../stores/groups'
 import { DisplayName, UserAvatar, VerifiedBadge } from './cosmetics'
 import { Logo, LogoMark } from './Logo'
@@ -209,6 +210,7 @@ export function AppShell() {
         <PageHeading pathname={pathname} />
         <LevelUp />
         <WhatsNew />
+        <FeedbackDialog />
       </main>
       <BottomBar />
       {/* Not over the trial lesson a guest is sent straight into: the tour waits for the next page. */}
@@ -305,6 +307,7 @@ function Sidebar() {
 
       <div className="flex flex-col gap-1">
         {isAdmin(viewer.role) && <SidebarLink to="/admin" icon={Shield} label={t('nav.admin')} />}
+        <FeedbackButton variant="sidebar" folded={folded} />
         <SidebarLink to="/settings" icon={Settings} label={t('nav.settings')} />
         <button
           type="button"
@@ -650,6 +653,9 @@ function BottomBar() {
               </li>
             )
           })}
+          <li>
+            <FeedbackButton variant="tile" onBefore={() => setMore(false)} />
+          </li>
         </ul>
       </Modal>
     </nav>

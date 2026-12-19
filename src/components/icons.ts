@@ -136,3 +136,5 @@ export { CheckCircleIcon as CheckCircle } from '@phosphor-icons/react/dist/csr/C
 export { SubtitlesIcon as Captions } from '@phosphor-icons/react/dist/csr/Subtitles'
 export { MinusIcon as Minus } from '@phosphor-icons/react/dist/csr/Minus'
 export { FolderIcon as Folder } from '@phosphor-icons/react/dist/csr/Folder'
+export { BugIcon as Bug } from '@phosphor-icons/react/dist/csr/Bug'
+export { MegaphoneIcon as Megaphone } from '@phosphor-icons/react/dist/csr/Megaphone'

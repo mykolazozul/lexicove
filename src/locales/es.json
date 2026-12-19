@@ -1425,6 +1425,7 @@
       "audit": "Registro",
       "economy": "Economía",
       "moderation": "Moderación",
+      "feedback": "Comentarios",
       "storage": "Almacenamiento",
       "roles": "Roles"
     },
@@ -1709,6 +1710,23 @@
       "live": "En vivo",
       "active": "activos hoy · {{pct}}% del mejor día del mes",
       "hours": "Por hora (este día de la semana, 30 días)"
+    },
+    "feedback": {
+      "open": "Abiertos",
+      "all": "Todos",
+      "count_one": "{{count}} comentario",
+      "count_many": "{{count}} comentarios",
+      "count_other": "{{count}} comentarios",
+      "noneOpen": "No hay comentarios nuevos. ¡Todo al día!",
+      "none": "Aún no hay comentarios.",
+      "guest": "Invitado",
+      "resolved": "Resuelto",
+      "resolve": "Resuelto",
+      "reopen": "Reabrir",
+      "delete": "Eliminar",
+      "deleteTitle": "¿Eliminar este comentario?",
+      "deleteText": "El texto y la captura se borrarán para siempre.",
+      "showShot": "Ver captura"
     }
   },
   "share": {
@@ -4921,5 +4939,34 @@
   "whatsNew": {
     "title": "Novedades en Lexicove",
     "ok": "Genial"
+  },
+  "feedback": {
+    "title": "Informar de un problema",
+    "short": "Comentario",
+    "kind": "Tipo",
+    "kinds": {
+      "bug": "Error",
+      "idea": "Idea",
+      "other": "Otro"
+    },
+    "prompt": {
+      "bug": "¿Qué salió mal?",
+      "idea": "¿Qué deberíamos añadir o cambiar?",
+      "other": "¿Qué nos quieres decir?"
+    },
+    "placeholder": {
+      "bug": "P. ej.: pulsé «Comprobar» y el botón no hizo nada",
+      "idea": "P. ej.: un tema oscuro para el lector",
+      "other": "Escríbelo como prefieras"
+    },
+    "attach": "Adjuntar captura de pantalla",
+    "attachHint": "Solo se envía esta imagen. Las contraseñas nunca aparecen.",
+    "preview": "Captura",
+    "noShot": "No se pudo hacer la captura, pero el texto se enviará.",
+    "page": "Página",
+    "send": "Enviar",
+    "thanks": "¡Gracias! Hemos recibido tu comentario.",
+    "tooMany": "Demasiados envíos en poco tiempo. Inténtalo un poco más tarde.",
+    "failed": "No se pudo enviar. Revisa la conexión e inténtalo de nuevo."
   }
 }

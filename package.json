@@ -29,6 +29,7 @@
     "i18next": "^26.5.10",
     "idb-keyval": "^6.3.0",
     "mammoth": "^1.13.0",
+    "modern-screenshot": "^4.7.0",
     "motion": "^14.6.0",
     "pdfjs-dist": "^6.5.438",
     "react": "^19.3.1",
