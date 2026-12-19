@@ -14,7 +14,7 @@ import { LogoMark } from './components/Logo'
 import { syncAccountLocale } from './lib/accountLocale'
 import { pageOf, track, watchLocaleUse } from './lib/analytics'
 import { knownPath, tabTitle } from './lib/tabTitle'
-import i18n from './lib/i18n'
+import i18n, { setLanguage } from './lib/i18n'
 import { completeDesktopSignIn, onDesktopOpenLink, onDesktopSignInLink, startDesktopSignIn } from './lib/desktopSignIn'
 import { importFresh } from './lib/reload'
 import { onFocusKey, setFocusKey } from './lib/desktop'
@@ -447,7 +447,7 @@ function useThemeAndLanguage() {
 
   useEffect(() => {
     document.documentElement.lang = locale
-    void i18n.changeLanguage(locale)
+    void setLanguage(locale)
   }, [locale])
 }
 

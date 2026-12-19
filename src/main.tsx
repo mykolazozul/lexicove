@@ -2,7 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import '@fontsource-variable/manrope'
 import './styles/index.css'
-import './lib/i18n'
+import { initI18n } from './lib/i18n'
 import { installFormHints } from './lib/formHints'
 import { App } from './App'
 import { isTauri } from './lib/platform'
@@ -15,10 +15,13 @@ window.addEventListener('vite:preloadError', (event) => {
 
 installFormHints()
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
+// The chosen language is fetched first (a few KB gzipped), so no screen ever shows raw keys.
+void initI18n().then(() =>
+  createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+      <App />
+    </StrictMode>,
+  ),
 )
 
 // The installed web app works offline thanks to the service worker; the desktop app doesn't need one.

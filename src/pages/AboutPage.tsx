@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { LOCALES, LOCALE_NAMES } from '../lib/locale'
 import { useSettings } from '../stores/settings'
 import { useTranslation } from 'react-i18next'
+import { setLanguage } from '../lib/i18n'
 import { Link } from 'react-router'
 import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform, type MotionValue } from 'motion/react'
 import {
@@ -51,10 +52,10 @@ export function AboutPage() {
     const lang = new URLSearchParams(window.location.search).get('lang')
     if (!lang || !['uk', 'en', 'es', 'es-419'].includes(lang) || lang === i18n.language) return
     const before = i18n.language
-    void i18n.changeLanguage(lang)
+    void setLanguage(lang)
     document.documentElement.lang = lang
     return () => {
-      void i18n.changeLanguage(before)
+      void setLanguage(before)
       document.documentElement.lang = before
     }
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
