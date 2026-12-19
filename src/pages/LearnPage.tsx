@@ -7,7 +7,7 @@ import { confusionsToStudy, useConfusions } from '../lib/confusions'
 import { useTargetLang } from '../lib/target'
 import { GamesCard } from '../components/GamesCard'
 import { GuestNotice } from '../components/GuestNotice'
-import { Card, IconChip, ProgressRing, Reveal } from '../components/ui'
+import { Card, IconChip, ProgressRing, Reveal, Segmented } from '../components/ui'
 import { cx } from '../lib/cx'
 import { canRecognize, speechReady } from '../lib/speech'
 import { lessonMakeup, modesFor, type Mode } from '../lib/study'
@@ -34,6 +34,8 @@ export function LearnPage() {
     void refreshSummary()
   }, [viewer.isGuest, loaded, load, progressLoaded, loadProgress, refreshSummary])
 
+  const direction = useSettings((st) => st.direction)
+  const setDirection = useSettings((st) => st.setDirection)
   const stats = useMemo(() => {
     const now = new Date()
     const categories = new Set(words.map((w) => w.category).filter(Boolean)).size
@@ -162,7 +164,16 @@ export function LearnPage() {
       )}
 
       <Reveal delay={0.1}>
-        <h2 className="mb-3 font-display text-sm font-semibold tracking-wide text-muted uppercase">{t('learn.modesTitle')}</h2>
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+          <h2 className="font-display text-sm font-semibold tracking-wide text-muted uppercase">{t('learn.modesTitle')}</h2>
+          {/* Which way the Test and the Cards ask: the word, its translation, or both by turns. */}
+          <Segmented
+            label={t('learn.direction.label')}
+            value={direction}
+            onChange={setDirection}
+            options={(['forward', 'back', 'mix'] as const).map((value) => ({ value, label: t(`learn.direction.${value}`) }))}
+          />
+        </div>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {MODES.filter((m) => m.mode !== 'mix').map(({ mode, icon: Icon, tone }) => {
             const count = stats.counts.get(mode) ?? 0

@@ -68,8 +68,9 @@ export const GAMES: GameMeta[] = [
  * Which setup a round was played in, for its records: '' the usual one, otherwise its time and
  * crossword size ("t30", "big", "t120"). A record counts only against the same setup.
  */
-export function gameVariant(meta: GameMeta, options: { seconds?: number; size?: 'small' | 'normal' | 'big'; level?: 'easy' | 'normal' | 'hard' | 'all'; mode?: string } = {}): string {
+export function gameVariant(meta: GameMeta, options: { seconds?: number; size?: 'small' | 'normal' | 'big'; level?: 'easy' | 'normal' | 'hard' | 'all'; mode?: string } = {}, /** Starter-deck words of one level (a1…c2, mix): a table of their own; my own words: none. */ words?: string): string {
   const parts: string[] = []
+  if (words) parts.push(`w${words}`)
   if (meta.modes && options.mode && options.mode !== meta.modes[0] && meta.modes.includes(options.mode)) parts.push(`m${options.mode}`)
   if (meta.levels && options.level && options.level !== 'normal') parts.push(options.level)
   if (meta.seconds && options.seconds && options.seconds !== meta.seconds) parts.push(`t${options.seconds}`)
@@ -99,6 +100,7 @@ export function variantLabel(variant: string, t: (key: string, options?: Record<
         return seconds >= 60 && seconds % 60 === 0 ? t('games.setup.minutes', { count: seconds / 60 }) : t('games.setup.seconds', { count: seconds })
       }
       if (part === 'easy' || part === 'hard' || part === 'all') return t(`games.setup.levels.${part}`)
+      if (part.startsWith('w')) return part === 'wmix' ? t('games.setup.wordsMix') : t('games.setup.wordsLevel', { level: part.slice(1).toUpperCase() })
       if (part.startsWith('m')) return t(`games.setup.modes.${part.slice(1)}`)
       return t(`games.setup.sizes.${part}`)
     })

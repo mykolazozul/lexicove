@@ -5,6 +5,7 @@ import { ArrowLeft, Bot, Loader2, Play, RotateCcw, Users } from '../components/i
 import { BoardPlay, type Seat } from '../components/board/BoardPlay'
 import { GameArt } from '../components/board/GameArt'
 import { TownLeaderboard } from '../components/board/TownLeaderboard'
+import { BoardLeaderboard } from '../components/board/BoardLeaderboard'
 import { FriendPicker } from '../components/games/PlayWithFriends'
 import { Card, Segmented, Switch } from '../components/ui'
 import { cx } from '../lib/cx'
@@ -351,6 +352,7 @@ export function BoardPage() {
 
       {/* Town's richest games, among friends or everyone. */}
       {game === 'town' && !viewer.isGuest && <TownLeaderboard />}
+      {game !== 'town' && !viewer.isGuest && <BoardLeaderboard game={game} />}
     </div>
   )
 }

@@ -38,6 +38,7 @@ import { TownGuide } from './TownGuide'
 import { LOOKS as TOWN_LOOKS, TOWN_THEMES } from './TownThemes'
 import { townCompat, worth, type TownMove, type TownState } from '../../lib/board/town'
 import { recordTown } from './TownLeaderboard'
+import { recordBotGame, recordMatch } from './BoardLeaderboard'
 import { useBotTalk } from './useBotTalk'
 import { boardReward, type BoardReward } from '../../lib/board/reward'
 import { CoinFlight } from '../CoinFlight'
@@ -264,6 +265,14 @@ export function BoardPlay({
     recordTown(worth(g, me[0]!), end.winners.includes(me[0]!), session.variant, g.players, g.round)
   }, [end]) // eslint-disable-line react-hooks/exhaustive-deps
   const iLost = end ? end.winners.length > 0 && !iWon && me.length > 0 : false
+  // The game's standings: an online game is counted by the server, a game against the bots here.
+  const counted = useRef(Boolean(session.end))
+  useEffect(() => {
+    if (!end || counted.current || town) return
+    counted.current = true
+    if (journal) recordMatch(journal)
+    else if (rewardable) recordBotGame(session.game, session.level, iWon ? 'win' : end.winners.length === 0 ? 'draw' : 'loss')
+  }, [end]) // eslint-disable-line react-hooks/exhaustive-deps
   // Coins for a win over the bots: asked once per game, then they fly into the purse.
   const [reward, setReward] = useState<BoardReward | null>(null)
   const [flight, setFlight] = useState(0)

@@ -15,6 +15,7 @@ import { seriesAfter, startRematch } from '../lib/board/rematch'
 import type { ShipMove } from '../lib/board/battleship'
 import { botPersona } from '../lib/board/bots'
 import { jot, snap } from '../lib/board/journal'
+import { recordMatch } from '../components/board/BoardLeaderboard'
 import { toast } from '../stores/toast'
 
 /** Seconds without a sign from the other player before the game is won for being left. */
@@ -96,6 +97,12 @@ export function BoardMatchPage() {
   }, [id, load, flash])
 
   const now = useCallback(() => Date.now() + offset.current, [])
+
+  // A finished game goes into my standings once (the server checks it ended and counts it once).
+  const done = match?.status === 'done' && !match.watching
+  useEffect(() => {
+    if (done) recordMatch(id)
+  }, [done, id])
 
   // Leaving a game nobody has moved in yet (by any way out of this page): it isn't kept as one
   // to finish, and once everyone has left it's called off.

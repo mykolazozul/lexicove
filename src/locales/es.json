@@ -407,7 +407,9 @@
         "idioms": "Modismos",
         "abbr": "Abreviaturas"
       },
-      "guestRecord": "Sin cuenta tu récord se guarda en este dispositivo. La tabla de récords necesita una cuenta."
+      "guestRecord": "Sin cuenta tu récord se guarda en este dispositivo. La tabla de récords necesita una cuenta.",
+      "wordsLevel": "Palabras {{level}}",
+      "wordsMix": "Palabras de todos los niveles"
     },
     "noVoice": "Este juego necesita la voz del dispositivo y este navegador no tiene ninguna. Abre Lexicove en Chrome, Edge o Safari para jugar.",
     "replayMisses": "Repetir errores · {{count}}",
@@ -1187,6 +1189,12 @@
       "text": "Hechas {{done}} de {{total}}. Esas respuestas se guardaron; las demás palabras esperarán a la próxima vez.",
       "confirm": "Salir",
       "stay": "Seguir"
+    },
+    "direction": {
+      "label": "En qué sentido",
+      "forward": "Palabra → traducción",
+      "back": "Traducción → palabra",
+      "mix": "Alternando"
     }
   },
   "words": {
@@ -4851,6 +4859,16 @@
       "lobbyTitle": "¿Cancelar {{name}}?",
       "lobbyText": "La partida aún no ha empezado: se cancelará la invitación.",
       "lobbyConfirm": "Cancelar partida"
+    },
+    "table": {
+      "title": "Clasificación",
+      "empty": "Nadie ha jugado todavía. Aquí aparecerán las victorias contra bots y amigos.",
+      "people": "contra personas {{wins}} de {{games}}",
+      "bots": "contra bots {{wins}} de {{games}}",
+      "points_one": "{{n}} punto",
+      "points_other": "{{n}} puntos",
+      "pointsHint": "Puntos: ganar a una persona 3, a un bot 1, a un bot difícil 2.",
+      "mine": "Tu puesto: {{place}} de {{of}}"
     }
   },
   "guestGate": {

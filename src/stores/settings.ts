@@ -35,6 +35,8 @@ type SettingsState = {
   sounds: boolean
   /** The language being learnt (src/lib/target.ts): en, es or de. */
   target: 'en' | 'es' | 'de'
+  /** Which way lessons ask: the word to its translation, back, or both by turns. */
+  direction: 'mix' | 'forward' | 'back'
   /** Which translation the Spanish and German starter decks come with (auto: the usual one). */
   deckTr: 'auto' | 'uk' | 'en' | 'es'
   /** Creaks, ticks and coin jingles when a chest opens (src/lib/chestSounds.ts). */
@@ -71,6 +73,7 @@ type SettingsState = {
   setSounds: (sounds: boolean) => void
   setTarget: (target: 'en' | 'es' | 'de') => void
   setDeckTr: (deckTr: 'auto' | 'uk' | 'en' | 'es') => void
+  setDirection: (direction: 'mix' | 'forward' | 'back') => void
   setChestSounds: (chestSounds: boolean) => void
   setVoice: (lang: string, name: string | null) => void
   setFriendAlerts: (friendAlerts: boolean) => void
@@ -99,6 +102,7 @@ export const useSettings = create<SettingsState>()(
       sounds: true,
       target: 'en',
       deckTr: 'auto',
+      direction: 'mix',
       chestSounds: true,
       voices: {},
       friendAlerts: true,
@@ -120,6 +124,7 @@ export const useSettings = create<SettingsState>()(
       setSounds: (sounds) => set({ sounds }),
       setTarget: (target) => set({ target }),
       setDeckTr: (deckTr) => set({ deckTr }),
+      setDirection: (direction) => set({ direction }),
       setChestSounds: (chestSounds) => set({ chestSounds }),
       setVoice: (lang, name) => set((state) => ({ voices: { ...state.voices, [lang]: name ?? undefined } })),
       setFriendAlerts: (friendAlerts) => set({ friendAlerts }),

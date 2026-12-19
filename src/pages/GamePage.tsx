@@ -128,7 +128,9 @@ export function GameShell({ meta, embedded = false }: { meta: GameMeta; embedded
   const playing = replay ?? chosenWords
   // Each setup (time, crossword size) keeps records of its own, compared only with the same
   // setup; words picked by hand or a replay of the missed ones are practice (they still pay XP).
-  const variant = gameVariant(meta, options)
+  // Starter-deck words keep a table per language level (A1 against A1); my own words, the usual one.
+  const deckLevel = useGames((s) => s.level)
+  const variant = gameVariant(meta, options, fromDeck ? deckLevel : undefined)
   const best = useGames((s) => s.best[bestKey(meta.id, variant)])
   const ranked = !replay && !picked
 

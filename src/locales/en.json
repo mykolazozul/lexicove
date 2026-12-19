@@ -406,7 +406,9 @@
         "idioms": "Idioms",
         "abbr": "Abbreviations"
       },
-      "guestRecord": "Without an account your best is kept on this device. The leaderboard needs an account."
+      "guestRecord": "Without an account your best is kept on this device. The leaderboard needs an account.",
+      "wordsLevel": "{{level}} words",
+      "wordsMix": "Words of all levels"
     },
     "noVoice": "This game needs your device’s voice, and this browser has none. Open Lexicove in Chrome, Edge or Safari to play it.",
     "replayMisses": "Replay mistakes · {{count}}",
@@ -1186,6 +1188,12 @@
       "text": "{{done}} of {{total}} done. Those answers are saved; the other words will wait for next time.",
       "confirm": "Leave",
       "stay": "Keep going"
+    },
+    "direction": {
+      "label": "Which way",
+      "forward": "Word → translation",
+      "back": "Translation → word",
+      "mix": "Both, by turns"
     }
   },
   "words": {
@@ -4827,6 +4835,16 @@
       "lobbyTitle": "Call off {{name}}?",
       "lobbyText": "The game hasn’t started yet: the invitation will be cancelled.",
       "lobbyConfirm": "Call off"
+    },
+    "table": {
+      "title": "Standings",
+      "empty": "Nobody has played yet. Wins over bots and friends will show here.",
+      "people": "vs people {{wins}} of {{games}}",
+      "bots": "vs bots {{wins}} of {{games}}",
+      "points_one": "{{n}} point",
+      "points_other": "{{n}} points",
+      "pointsHint": "Points: a win over a person 3, over a bot 1, over a hard bot 2.",
+      "mine": "Your place: {{place}} of {{of}}"
     }
   },
   "guestGate": {

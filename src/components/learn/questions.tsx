@@ -58,12 +58,15 @@ const GRADES: Array<{ grade: Grade; key: 'again' | 'hard' | 'good' | 'easy'; cla
 export function Flashcard({
   word,
   isNew,
+  reverse = false,
   progress,
   onRate,
   skin,
 }: {
   word: StudyWord
   isNew: boolean
+  /** The translation on the front: recall the word itself. */
+  reverse?: boolean
   progress: ProgressRow | undefined
   onRate: (grade: Grade) => void
   /** A card back from the shop, worn by both faces. */
@@ -105,10 +108,16 @@ export function Flashcard({
             aria-hidden={flipped}
           >
             {isNew && <Badge tone="accent">{t('learn.newWord')}</Badge>}
-            <h2 lang="en" className="type-word">{word.word}</h2>
-            {word.pronunciation && <p className="type-phonetic">{word.pronunciation}</p>}
-            <SpeakButtons text={word.word} auto />
-            {fromBook && (
+            {reverse ? (
+              <h2 className="type-word">{word.translation}</h2>
+            ) : (
+              <>
+                <h2 lang="en" className="type-word">{word.word}</h2>
+                {word.pronunciation && <p className="type-phonetic">{word.pronunciation}</p>}
+                <SpeakButtons text={word.word} auto />
+              </>
+            )}
+            {fromBook && !reverse && (
               <figure className="mt-2 flex max-w-[52ch] flex-col gap-1">
                 <blockquote lang="en" className="type-example text-muted">“{marked(fromBook.sentence, word.word)}”</blockquote>
                 <figcaption className="text-xs text-subtle">{t('learn.fromBook', { title: fromBook.source })}</figcaption>
@@ -125,11 +134,22 @@ export function Flashcard({
             aria-hidden={!flipped}
             aria-live="polite"
           >
-            <p className="type-overline" lang="en">
-              {word.word}
-              {word.pronunciation ? <span className="type-phonetic ml-2 normal-case tracking-normal">{word.pronunciation}</span> : null}
-            </p>
-            <p className="type-translation">{word.translation || '—'}</p>
+            {reverse ? (
+              <>
+                <p className="type-overline">{word.translation}</p>
+                <p lang="en" className="type-translation">{word.word}</p>
+                {word.pronunciation && <p className="type-phonetic">{word.pronunciation}</p>}
+                {flipped && <SpeakButtons text={word.word} auto />}
+              </>
+            ) : (
+              <>
+                <p className="type-overline" lang="en">
+                  {word.word}
+                  {word.pronunciation ? <span className="type-phonetic ml-2 normal-case tracking-normal">{word.pronunciation}</span> : null}
+                </p>
+                <p className="type-translation">{word.translation || '—'}</p>
+              </>
+            )}
             {word.category && <Badge><EmojiText text={word.category} /></Badge>}
             {word.examples && (
               <p lang="en" className="type-example mt-1 whitespace-pre-line">

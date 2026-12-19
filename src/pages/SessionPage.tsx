@@ -39,6 +39,7 @@ import { useStudy } from '../stores/study'
 import { Emoji } from '../components/Emoji'
 import { EmojiText } from '../components/Emoji'
 import { confirmDialog } from '../components/Confirm'
+import { useSettings } from '../stores/settings'
 import { CoinIcon } from '../components/CoinIcon'
 
 /** XP and achievements before the session, to show what it earned at the end. */
@@ -56,7 +57,7 @@ function snapshot(): Snapshot {
 }
 
 type Step =
-  | { id: string; mode: 'cards'; word: StudyWord; isNew: boolean }
+  | { id: string; mode: 'cards'; word: StudyWord; isNew: boolean; /** The translation on the front, the word to recall. */ reverse?: boolean }
   | { id: string; mode: 'choice'; word: StudyWord; direction: 'en-uk' | 'uk-en'; options: string[]; answer: string }
   | { id: string; mode: 'typing' | 'dictation'; word: StudyWord }
   | { id: string; mode: 'cloze'; word: StudyWord; cloze: Cloze; options: string[] }
@@ -120,10 +121,16 @@ function buildSteps(
 
     const id = `${word.id}-${stepMode}`
     switch (stepMode) {
-      case 'cards':
-        return [{ id, mode: 'cards', word, isNew }]
+      case 'cards': {
+        const way = useSettings.getState().direction
+        // A brand-new word is first met as itself; after that the chosen way.
+        const reverse = !isNew && word.translation !== '' && (way === 'back' || (way === 'mix' && Math.random() < 0.5))
+        return [{ id, mode: 'cards', word, isNew, reverse }]
+      }
       case 'choice': {
-        const direction = Math.random() < 0.5 ? 'en-uk' : 'uk-en'
+        // The way chosen on the Learn page; "by turns" picks at random.
+        const way = useSettings.getState().direction
+        const direction = way === 'forward' ? 'en-uk' : way === 'back' ? 'uk-en' : Math.random() < 0.5 ? 'en-uk' : 'uk-en'
         const value = direction === 'en-uk' ? (w: StudyWord) => w.translation : (w: StudyWord) => w.word
         const answer = value(word)
         const distractors = pickDistractors(word, words, 3, value)
@@ -364,6 +371,7 @@ export function SessionPage() {
             <Flashcard
               word={step.word}
               isNew={step.isNew}
+              reverse={step.reverse}
               progress={progress.get(step.word.id)}
               onRate={onRate}
               skin={cardBack ? `card-back-${cardBack.data.style}` : undefined}
@@ -400,7 +408,7 @@ function StepView({
   const { t } = useTranslation()
   switch (step.mode) {
     case 'cards':
-      return <Flashcard word={step.word} isNew={step.isNew} progress={progress.get(step.word.id)} onRate={onRate} />
+      return <Flashcard word={step.word} isNew={step.isNew} reverse={step.reverse} progress={progress.get(step.word.id)} onRate={onRate} />
     case 'choice':
       return step.direction === 'en-uk' ? (
         <ChoiceQuestion
