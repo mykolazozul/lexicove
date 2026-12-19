@@ -180,3 +180,15 @@ describe('rowToProperties', () => {
     expect(properties.Added).toEqual({ date: null })
   })
 })
+
+describe('word levels', () => {
+  it('reads a CEFR level from a Level column and leaves it out without one', async () => {
+    const { cefrOf } = await import('./mapping')
+    expect(cefrOf('b2')).toBe('B2')
+    expect(cefrOf('B1 – intermediate')).toBe('B1')
+    expect(cefrOf('easy')).toBe('')
+    const page = { id: 'p', properties: { Word: { type: 'title', title: [{ plain_text: 'maze' }] }, Level: { type: 'select', select: { name: 'b1' } } } }
+    expect(pageToRow('words', page as never, { word: 'Word', level: 'Level' })?.level).toBe('B1')
+    expect(pageToRow('words', page as never, { word: 'Word' })).not.toHaveProperty('level')
+  })
+})

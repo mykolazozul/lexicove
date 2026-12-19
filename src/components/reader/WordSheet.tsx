@@ -22,6 +22,7 @@ import { translationTarget } from '../../lib/locale'
 import { toast } from '../../stores/toast'
 import { readTarget, type TargetLang } from '../../lib/target'
 import { Emoji } from '../Emoji'
+import { cefrOf } from '../../lib/wordLevels'
 import { DEMO_ID } from '../../lib/reader/demo'
 
 /**
@@ -237,6 +238,8 @@ export function WordSheet({
         examples: chosen.join('\n').slice(0, 2000),
         explanation: explanation.slice(0, 2000),
         category: existing ?? wanted,
+        // Gemini's level for this word in its sentence, kept with it (and in Notion).
+        level: cefrOf(smartResult?.level),
       })
       countAdded()
       if (doc) countWord(doc)

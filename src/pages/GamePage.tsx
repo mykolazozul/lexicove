@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { ArrowLeft, Loader2, Play, RotateCcw, Target, Trophy } from '../components/icons'
 import { Confetti } from '../components/Confetti'
 import { Card } from '../components/ui'
-import { bestKey, favourWeak, rewardedAnswers, formatScore, gameMeta, gameVariant, variantLabel, loadDeckWords, playable, useGames, type GameId, type GameMeta, type GameWord } from '../lib/games'
+import { mineOfLevel, bestKey, favourWeak, rewardedAnswers, formatScore, gameMeta, gameVariant, variantLabel, loadDeckWords, playable, useGames, type GameId, type GameMeta, type GameWord } from '../lib/games'
 import { clearMisses, takeMisses } from '../lib/gameMisses'
 import { importFresh } from '../lib/reload'
 import { useSpeechReady } from '../lib/speech'
@@ -70,7 +70,7 @@ export function GamePage() {
 function useGameWords(meta: GameMeta): { words: GameWord[] | null; fromDeck: boolean; all: GameWord[] | null } {
   const viewer = useViewer()
   const { loaded, load, words: library } = useLibrary()
-  const { source, level } = useGames()
+  const { source, level, mineLevel } = useGames()
   const target = useTargetLang()
   const [deck, setDeck] = useState<GameWord[] | null>(null)
 
@@ -86,7 +86,7 @@ function useGameWords(meta: GameMeta): { words: GameWord[] | null; fromDeck: boo
   }, [viewer.isGuest, progressLoaded, loadProgress])
 
   // The player's own words, leaning on the ones they keep forgetting.
-  const allMine = useMemo(() => (!viewer.isGuest && source === 'mine' ? playable(meta, library) : []), [viewer.isGuest, source, meta, library])
+  const allMine = useMemo(() => (!viewer.isGuest && source === 'mine' ? playable(meta, mineOfLevel(library, mineLevel)) : []), [viewer.isGuest, source, meta, library, mineLevel])
   const mine = useMemo(() => favourWeak(allMine, progress, Math.max(30, meta.needs * 3)), [allMine, progress, meta.needs])
   const useMine = mine.length >= meta.needs
   const waitingForLibrary = !viewer.isGuest && source === 'mine' && !loaded
@@ -130,7 +130,9 @@ export function GameShell({ meta, embedded = false }: { meta: GameMeta; embedded
   // setup; words picked by hand or a replay of the missed ones are practice (they still pay XP).
   // Starter-deck words keep a table per language level (A1 against A1); my own words, the usual one.
   const deckLevel = useGames((s) => s.level)
-  const variant = gameVariant(meta, options, fromDeck ? deckLevel : undefined)
+  const mineLevel = useGames((s) => s.mineLevel)
+  // My own words of one level keep a table of their own too ("my B1 words").
+  const variant = gameVariant(meta, options, fromDeck ? deckLevel : mineLevel !== 'all' ? `my${mineLevel.toLowerCase()}` : undefined)
   const best = useGames((s) => s.best[bestKey(meta.id, variant)])
   const ranked = !replay && !picked
 

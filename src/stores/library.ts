@@ -14,6 +14,8 @@ export type Word = {
   examples: string
   explanation: string
   category: string
+  /** CEFR level (A1…C2) from Notion, the reader or Gemini; '' while unknown. */
+  level?: string
   added_on: string | null
   needs_push: boolean
   created_at: string
@@ -42,7 +44,7 @@ export type Source = {
   last_error: string | null
 }
 
-export type WordInput = Pick<Word, 'word' | 'translation' | 'pronunciation' | 'examples' | 'explanation' | 'category'> & {
+export type WordInput = Pick<Word, 'word' | 'translation' | 'pronunciation' | 'examples' | 'explanation' | 'category' | 'level'> & {
   added_on?: string | null
   /** The word's language; the one being learnt when left out (the reader always saves English). */
   lang?: TargetLang
@@ -50,7 +52,7 @@ export type WordInput = Pick<Word, 'word' | 'translation' | 'pronunciation' | 'e
 export type RuleInput = Pick<Rule, 'rule' | 'topic' | 'explanation' | 'examples'> & { added_on?: string | null }
 
 const WORD_COLUMNS =
-  'id, source_id, notion_page_id, word, translation, pronunciation, examples, explanation, category, added_on, needs_push, created_at, lang'
+  'id, source_id, notion_page_id, word, translation, pronunciation, examples, explanation, category, level, added_on, needs_push, created_at, lang'
 const RULE_COLUMNS = 'id, source_id, notion_page_id, rule, topic, explanation, examples, added_on, needs_push, created_at'
 
 type LibraryState = {
@@ -134,6 +136,8 @@ export const useLibrary = create<LibraryState>()((set, get) => ({
         loaded: true,
       })
       void goLive()
+      // Words without a language level get one from Gemini, in the background.
+      void import('../lib/wordLevels').then((m) => m.fillLevels()).catch(() => {})
     } catch (error) {
       set({ error: error instanceof Error ? error.message : String(error) })
     } finally {

@@ -11,6 +11,8 @@ export type StudyWord = {
   examples: string
   explanation: string
   category: string
+  /** CEFR level (A1…C2) when known. */
+  level?: string
 }
 
 export type WordMode = 'cards' | 'choice' | 'typing' | 'cloze' | 'builder' | 'listening' | 'dictation' | 'speaking' | 'sorting'

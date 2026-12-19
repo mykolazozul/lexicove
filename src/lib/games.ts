@@ -100,6 +100,7 @@ export function variantLabel(variant: string, t: (key: string, options?: Record<
         return seconds >= 60 && seconds % 60 === 0 ? t('games.setup.minutes', { count: seconds / 60 }) : t('games.setup.seconds', { count: seconds })
       }
       if (part === 'easy' || part === 'hard' || part === 'all') return t(`games.setup.levels.${part}`)
+      if (part.startsWith('wmy')) return t('games.setup.mineLevelRecord', { level: part.slice(3).toUpperCase() })
       if (part.startsWith('w')) return part === 'wmix' ? t('games.setup.wordsMix') : t('games.setup.wordsLevel', { level: part.slice(1).toUpperCase() })
       if (part.startsWith('m')) return t(`games.setup.modes.${part.slice(1)}`)
       return t(`games.setup.sizes.${part}`)
@@ -153,6 +154,12 @@ export function playable(game: GameMeta, words: readonly GameWord[]): GameWord[]
 // ---------- the word pool ----------
 
 export type DeckLevel = 'mix' | 'a1' | 'a2' | 'b1' | 'b2' | 'c1' | 'c2'
+export type MineLevel = 'all' | 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2'
+
+/** My words of one level ('all': all of them); words without a level only count for 'all'. */
+export function mineOfLevel<T extends { level?: string }>(words: T[], level: MineLevel): T[] {
+  return level === 'all' ? words : words.filter((word) => word.level === level)
+}
 export const DECK_LEVELS: DeckLevel[] = ['mix', 'a1', 'a2', 'b1', 'b2', 'c1', 'c2']
 
 let deckCache: GameWord[] | null = null
@@ -195,6 +202,9 @@ export async function loadDeckWords(level: DeckLevel): Promise<GameWord[]> {
 type GamesState = {
   source: 'mine' | 'deck'
   level: DeckLevel
+  /** My own words of one language level only (from Notion, the reader or Gemini); 'all': every one. */
+  mineLevel: MineLevel
+  setMineLevel: (level: MineLevel) => void
   /** Best scores by game, and by game and setup ("speed:t30"); see bestKey. */
   best: Partial<Record<string, number>>
   /** The account these bests belong to (unset: played signed out on this device). */
@@ -214,6 +224,8 @@ export const useGames = create<GamesState>()(
       source: 'mine',
       // A first game uses everyday words; "all levels" (up to C2) is one tap away.
       level: 'a2',
+      mineLevel: 'all',
+      setMineLevel: (mineLevel) => set({ mineLevel }),
       best: {},
       pinned: [],
       togglePin: (game) => {

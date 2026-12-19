@@ -3,8 +3,10 @@ import { useTranslation } from 'react-i18next'
 import { Check, ListChecks, Search } from '../icons'
 import { Modal } from '../Modal'
 import { cx } from '../../lib/cx'
-import { DECK_LEVELS, useGames, type GameMeta, type GameWord } from '../../lib/games'
+import { DECK_LEVELS, playable, useGames, type GameMeta, type GameWord } from '../../lib/games'
 import type { GameOptions } from '../../pages/GamePage'
+import { useLibrary } from '../../stores/library'
+import { CEFR } from '../../lib/wordLevels'
 import { speechReady } from '../../lib/speech'
 
 /** The time choices offered around a game's own length. */
@@ -53,7 +55,14 @@ export function GameSetup({
   onPicked: (picked: Set<string> | null) => void
 }) {
   const { t } = useTranslation()
-  const { source, setSource, level, setLevel } = useGames()
+  const { source, setSource, level, setLevel, mineLevel, setMineLevel } = useGames()
+  // How many of my words each level has (only for the games that can use them).
+  const library = useLibrary((s) => s.words)
+  const perLevel = useMemo(() => {
+    const counts = new Map<string, number>()
+    for (const w of playable(meta, library)) counts.set(w.level || '', (counts.get(w.level || '') ?? 0) + 1)
+    return counts
+  }, [library, meta])
   const [choosing, setChoosing] = useState(false)
   const words = source === 'mine' && !guest ? 'mine' : level
 
@@ -82,6 +91,23 @@ export function GameSetup({
               {value === 'mix' ? t('games.setup.allLevels') : value.toUpperCase()}
             </Chip>
           ))}
+          {words === 'mine' && (
+            // My words by language level (from my Notion table or set by Gemini).
+            <div role="radiogroup" aria-label={t('games.setup.mineLevel')} className="mt-1 flex w-full flex-wrap items-center gap-1.5">
+              <span className="text-xs text-subtle">{t('games.setup.mineLevel')}:</span>
+              <Chip on={mineLevel === 'all'} onClick={() => { onPicked(null); setMineLevel('all') }}>
+                {t('games.setup.mineAll')}
+              </Chip>
+              {CEFR.map((value) => {
+                const count = perLevel.get(value) ?? 0
+                return (
+                  <Chip key={value} on={mineLevel === value} disabled={count < meta.needs} onClick={() => { onPicked(null); setMineLevel(value) }}>
+                    {value} <span className="text-xs opacity-70">{count}</span>
+                  </Chip>
+                )
+              })}
+            </div>
+          )}
           <button
             type="button"
             onClick={() => setChoosing(true)}

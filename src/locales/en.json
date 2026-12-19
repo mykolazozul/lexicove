@@ -408,7 +408,10 @@
       },
       "guestRecord": "Without an account your best is kept on this device. The leaderboard needs an account.",
       "wordsLevel": "{{level}} words",
-      "wordsMix": "Words of all levels"
+      "wordsMix": "Words of all levels",
+      "mineLevel": "My words’ level",
+      "mineAll": "All",
+      "mineLevelRecord": "My {{level}} words"
     },
     "noVoice": "This game needs your device’s voice, and this browser has none. Open Lexicove in Chrome, Edge or Safari to play it.",
     "replayMisses": "Replay mistakes · {{count}}",
@@ -1225,7 +1228,8 @@
       "category": "Category",
       "added": "Date added",
       "rule": "Rule",
-      "topic": "Topic"
+      "topic": "Topic",
+      "level": "Level"
     },
     "save": "Save",
     "cancel": "Cancel",

@@ -409,7 +409,10 @@
       },
       "guestRecord": "Sin cuenta tu récord se guarda en este dispositivo. La tabla de récords necesita una cuenta.",
       "wordsLevel": "Palabras {{level}}",
-      "wordsMix": "Palabras de todos los niveles"
+      "wordsMix": "Palabras de todos los niveles",
+      "mineLevel": "Nivel de mis palabras",
+      "mineAll": "Todos",
+      "mineLevelRecord": "Mis palabras {{level}}"
     },
     "noVoice": "Este juego necesita la voz del dispositivo y este navegador no tiene ninguna. Abre Lexicove en Chrome, Edge o Safari para jugar.",
     "replayMisses": "Repetir errores · {{count}}",
@@ -1226,7 +1229,8 @@
       "category": "Categoría",
       "added": "Fecha de alta",
       "rule": "Regla",
-      "topic": "Tema"
+      "topic": "Tema",
+      "level": "Nivel"
     },
     "save": "Guardar",
     "cancel": "Cancelar",

@@ -130,6 +130,8 @@ function dispatch(userId: string, body: Record<string, unknown>) {
       return addSource(userId, body)
     case 'sync':
       return sync(userId, body.source_id)
+    case 'create_table':
+      return createTable(userId)
     default:
       throw new HttpError(400, 'unknown_action')
   }
@@ -485,6 +487,7 @@ async function sync(userId: string, sourceId: unknown) {
 /** Push local edits to Notion, then pull the whole table back. */
 async function syncSource(notion: Notion, userId: string, source: Source) {
   const table = source.kind
+  if (table === 'words' && !source.mapping.level) source = await withLevelColumn(notion, source)
   const pushed = await pushPending(notion, userId, source)
 
   const pages: NotionPage[] = []
@@ -606,6 +609,69 @@ async function pushPending(notion: Notion, userId: string, source: Source) {
   }
 
   return counts
+}
+
+const LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2']
+const LEVEL_COLORS = ['green', 'green', 'blue', 'blue', 'purple', 'purple']
+const levelSelect = () => ({ select: { options: LEVELS.map((name, i) => ({ name, color: LEVEL_COLORS[i] })) } })
+
+/**
+ * A words table without a level column: one of the same name is taken (Level, Рівень, CEFR…), or
+ * a "Level" select (A1…C2) is added to the table, so levels go both ways from now on.
+ */
+async function withLevelColumn(notion: Notion, source: Source): Promise<Source> {
+  try {
+    const dataSource = await notion('GET', `/data_sources/${source.data_source_id}`)
+    let types = propertyTypesOf(dataSource.properties)
+    let property = suggestMapping('words', types).level
+    if (property && Object.values(source.mapping).includes(property)) property = undefined
+    if (!property) {
+      property = types.Level ? 'Рівень' : 'Level'
+      const updated = await notion('PATCH', `/data_sources/${source.data_source_id}`, { properties: { [property]: levelSelect() } })
+      types = propertyTypesOf(updated.properties)
+      if (!types[property]) return source
+    }
+    const mapping = { ...source.mapping, level: property }
+    await admin.from('notion_sources').update({ mapping, property_types: types }).eq('id', source.id)
+    return { ...source, mapping, property_types: types }
+  } catch (error) {
+    // No right to change the table (or Notion busy): the sync goes on without levels.
+    console.error('level column', String(error).slice(0, 200))
+    return source
+  }
+}
+
+/**
+ * A ready words table made in the person's Notion: under the first page Lexicove may use, with
+ * every column the app knows (Level included), then linked and synced.
+ */
+async function createTable(userId: string) {
+  const { count } = await admin.from('notion_sources').select('id', { count: 'exact', head: true }).eq('user_id', userId)
+  if ((count ?? 0) >= MAX_SOURCES) throw new HttpError(400, 'too_many_sources', `Up to ${MAX_SOURCES} tables can be linked`)
+  const notion = await notionFor(userId)
+  const found = await notion('POST', '/search', { filter: { property: 'object', value: 'page' }, page_size: 10 })
+  const parent = ((found.results ?? []) as Array<{ id: string; parent?: { type?: string } }>).find((page) => page.parent?.type === 'workspace') ?? found.results?.[0]
+  if (!parent) throw new HttpError(409, 'no_page', 'Share a Notion page with Lexicove first, then try again')
+  const created = await notion('POST', '/databases', {
+    parent: { type: 'page_id', page_id: parent.id },
+    title: [{ type: 'text', text: { content: 'Lexicove words' } }],
+    initial_data_source: {
+      properties: {
+        Word: { title: {} },
+        Translation: { rich_text: {} },
+        Pronunciation: { rich_text: {} },
+        Examples: { rich_text: {} },
+        Explanation: { rich_text: {} },
+        Category: { select: { options: [] } },
+        Level: levelSelect(),
+        Added: { date: {} },
+      },
+    },
+  })
+  const dataSourceId = (created.data_sources as Array<{ id: string }> | undefined)?.[0]?.id
+  if (!dataSourceId) throw new HttpError(502, 'notion_failed', 'Notion did not make the table')
+  const summary = await linkSource(notion, userId, dataSourceId, 'words', undefined)
+  return { url: created.url ?? null, ...summary }
 }
 
 function randomToken(): string {

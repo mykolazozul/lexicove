@@ -4,7 +4,7 @@
 export type Kind = 'words' | 'rules'
 
 export const FIELDS = {
-  words: ['word', 'translation', 'pronunciation', 'examples', 'explanation', 'category', 'added'],
+  words: ['word', 'translation', 'pronunciation', 'examples', 'explanation', 'category', 'level', 'added'],
   rules: ['rule', 'topic', 'explanation', 'examples', 'added'],
 } as const satisfies Record<Kind, readonly string[]>
 
@@ -62,6 +62,13 @@ const ALIASES: Record<Field, string[]> = {
   category: ['category', 'категорія', 'group', 'група', 'tag', 'tags', 'теги'],
   topic: ['topic', 'тема', 'category', 'категорія', 'section', 'розділ'],
   added: ['added', 'додано', 'date', 'дата', 'created', 'створено'],
+  level: ['level', 'рівень', 'cefr', 'nivel', 'niveau', 'stufe', 'рівень мови'],
+}
+
+/** A CEFR level written in a cell ("B2", "b2", "B2 upper-intermediate"), or '' when there is none. */
+export function cefrOf(text: string): string {
+  const match = /\b([ABC][12])\b/i.exec(text.trim())
+  return match ? match[1]!.toUpperCase() : ''
 }
 
 function normalize(name: string): string {
@@ -189,7 +196,7 @@ export type NotionPage = {
 
 // Text limits, matching the check constraints on the words and rules tables.
 const LIMITS: Record<Kind, Partial<Record<Field, number>>> = {
-  words: { word: 200, translation: 1000, pronunciation: 200, examples: 4000, explanation: 4000, category: 100 },
+  words: { word: 200, translation: 1000, pronunciation: 200, examples: 4000, explanation: 4000, category: 100, level: 2 },
   rules: { rule: 300, topic: 100, explanation: 8000, examples: 4000 },
 }
 
@@ -202,6 +209,7 @@ const COLUMN: Record<Field, string> = {
   examples: 'examples',
   explanation: 'explanation',
   category: 'category',
+  level: 'level',
   topic: 'topic',
   added: 'added_on',
 }
@@ -219,6 +227,11 @@ export function pageToRow(kind: Kind, page: NotionPage, mapping: Mapping): Recor
     const text = property ? propertyToText(page.properties?.[property]).trim() : ''
     if (field === 'added') {
       row[COLUMN.added] = /^\d{4}-\d{2}-\d{2}$/.test(text.slice(0, 10)) ? text.slice(0, 10) : null
+    } else if (field === 'level') {
+      // A table without a level column leaves the app's own levels (from Gemini) alone.
+      if (!property) continue
+      // Only a CEFR level ("b2", "B2 – upper" → B2); anything else is left unknown.
+      row[COLUMN.level] = cefrOf(text)
     } else {
       row[COLUMN[field]] = text.slice(0, LIMITS[kind][field] ?? 1000)
     }

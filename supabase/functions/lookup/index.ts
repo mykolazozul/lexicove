@@ -15,6 +15,9 @@
 // one to answer in one's own words; "grade": Gemini checks that answer against the passage.
 // Same keys and daily share as "smart"; quizzes are cached for everyone.
 //
+// "levels": Gemini gives the CEFR level (A1–C2) of up to 60 words or phrases at once, for words saved
+// without one. Cached for everyone per word; one call takes one look-up from the day's share.
+//
 // "book": Gemini looks at a photographed page and says which book it is from (title, author),
 // with how sure it is. Same keys and daily share.
 
@@ -81,7 +84,7 @@ Deno.serve(async (req) => {
     const text = await req.text()
     // A photo of a page (action "book") may be up to about 1 MB; everything else is small.
     if (text.length > 1_400_000) throw new HttpError(413, 'too_large')
-    const body = JSON.parse(text || '{}') as { action?: unknown; word?: unknown; sentence?: unknown; target?: unknown; from?: unknown; key?: unknown; passage?: unknown; question?: unknown; answer?: unknown; sample?: unknown; image?: unknown; mime?: unknown }
+    const body = JSON.parse(text || '{}') as { words?: unknown; action?: unknown; word?: unknown; sentence?: unknown; target?: unknown; from?: unknown; key?: unknown; passage?: unknown; question?: unknown; answer?: unknown; sample?: unknown; image?: unknown; mime?: unknown }
     if (body.action !== 'book' && text.length > 12000) throw new HttpError(413, 'too_large')
 
     if (body.action === 'book') {
@@ -94,6 +97,34 @@ Deno.serve(async (req) => {
       if (!(await take(who.user.id, key.own))) return reply(200, { available: true, limited: true })
       const result = await findBook(key.key, image, mime, LANGUAGES[bookTarget]!.name)
       return reply(200, result ? { available: true, result } : { available: true, failed: true })
+    }
+
+    if (body.action === 'levels') {
+      const from = typeof body.from === 'string' && body.from in SOURCES ? body.from : 'en'
+      const words = [...new Set((Array.isArray(body.words) ? body.words : []).filter((w): w is string => typeof w === 'string').map((w) => w.trim().replace(/\s+/g, ' ')).filter((w) => w && w.length <= 80))].slice(0, 60)
+      if (!words.length) throw new HttpError(400, 'bad_word')
+      const keys = await Promise.all(words.map((w) => sha256(`level1|${from}|${w.toLowerCase()}`)))
+      const { data: cached } = await admin.from('lookup_cache').select('key, result').in('key', keys)
+      const levels: Record<string, string> = {}
+      for (const row of cached ?? []) {
+        const i = keys.indexOf(row.key)
+        if (i >= 0 && typeof (row.result as { level?: unknown })?.level === 'string') levels[words[i]!] = (row.result as { level: string }).level
+      }
+      const missing = words.filter((w) => !levels[w])
+      if (!missing.length) return reply(200, { available: true, levels })
+      const key = await keyFor(who.user.id)
+      if (!key.key) return reply(200, { available: false, levels })
+      if (!(await take(who.user.id, key.own))) return reply(200, { available: true, limited: true, levels })
+      const found = await cefr(key.key, missing, SOURCES[from]!.name)
+      const rows = []
+      for (const w of missing) {
+        const level = found[w.toLowerCase()]
+        if (!level) continue
+        levels[w] = level
+        rows.push({ key: keys[words.indexOf(w)]!, result: { level } })
+      }
+      if (rows.length) await admin.from('lookup_cache').upsert(rows)
+      return reply(200, { available: true, levels })
     }
 
     if (body.action === 'key') {
@@ -320,6 +351,30 @@ async function grade(key: string, passage: string, question: string, answer: str
   if (!raw) return null
   const score = Math.max(0, Math.min(2, Math.round(Number(raw.score) || 0)))
   return { score, feedback: clip(raw.feedback, 600), better: clip(raw.better, 400) }
+}
+
+/** The CEFR level of each word or phrase, as a learner would usually meet it (lower-cased keys). */
+async function cefr(key: string, words: string[], source: string): Promise<Record<string, string>> {
+  const prompt = [
+    `For each ${source} word or phrase below, give the CEFR level (A1, A2, B1, B2, C1 or C2) at which a learner usually meets it,`,
+    'judging by its most common sense (as in the English Vocabulary Profile and similar lists). Keep each item exactly as written.',
+    'Items:',
+    ...words.map((w) => `- ${w}`),
+  ].join('\n')
+  const schema = {
+    type: 'ARRAY',
+    items: {
+      type: 'OBJECT',
+      properties: { word: { type: 'STRING' }, level: { type: 'STRING', enum: ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'] } },
+      required: ['word', 'level'],
+    },
+  }
+  const raw = (await askJson(key, prompt, schema)) as Array<{ word?: unknown; level?: unknown }> | null
+  const out: Record<string, string> = {}
+  for (const item of raw ?? []) {
+    if (typeof item?.word === 'string' && typeof item.level === 'string' && /^[ABC][12]$/.test(item.level)) out[item.word.trim().toLowerCase()] = item.level
+  }
+  return out
 }
 
 async function sha256(text: string): Promise<string> {

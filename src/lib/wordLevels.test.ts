@@ -1,0 +1,38 @@
+import { describe, expect, it } from 'vitest'
+import { cefrOf } from './cefr'
+import { gameVariant, mineOfLevel, variantLabel, type GameMeta } from './games'
+import { FIELDS, rowToProperties, suggestMapping } from '../../supabase/functions/notion/mapping'
+
+describe('word levels', () => {
+  it('reads levels as written anywhere', () => {
+    expect(cefrOf('b2')).toBe('B2')
+    expect(cefrOf(' C1 advanced')).toBe('C1')
+    expect(cefrOf('A3')).toBe('')
+    expect(cefrOf(undefined)).toBe('')
+  })
+
+  it('picks my words of one level, all of them for "all"', () => {
+    const words = [{ level: 'A1' }, { level: 'B1' }, { level: '' }, {}]
+    expect(mineOfLevel(words, 'all')).toHaveLength(4)
+    expect(mineOfLevel(words, 'B1')).toEqual([{ level: 'B1' }])
+  })
+
+  it('keeps records per word level, for the decks and for my own words', () => {
+    const meta = { id: 'match', needs: 6 } as unknown as GameMeta
+    expect(gameVariant(meta, {}, 'c2')).toBe('wc2')
+    expect(gameVariant(meta, {}, 'myb1')).toBe('wmyb1')
+    expect(gameVariant(meta, {})).toBe('')
+    const t = (key: string, o?: Record<string, unknown>) => `${key}:${String(o?.level ?? '')}`
+    expect(variantLabel('wc2', t)).toBe('games.setup.wordsLevel:C2')
+    expect(variantLabel('wmyb1', t)).toBe('games.setup.mineLevelRecord:B1')
+  })
+
+  it('finds and writes a Notion level column', () => {
+    expect(FIELDS.words).toContain('level')
+    expect(suggestMapping('words', { Word: 'title', Рівень: 'select' }).level).toBe('Рівень')
+    const props = rowToProperties('words', { word: 'maze', level: 'B1' }, { word: 'Word', level: 'Level' }, { Word: 'title', Level: 'select' })
+    expect(props.Level).toEqual({ select: { name: 'B1' } })
+    const none = rowToProperties('words', { word: 'maze', level: '' }, { word: 'Word', level: 'Level' }, { Word: 'title', Level: 'select' })
+    expect(none.Level).toEqual({ select: null })
+  })
+})
