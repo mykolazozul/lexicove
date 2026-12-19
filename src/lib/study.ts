@@ -120,7 +120,13 @@ export function pickDistractors(
 export function sentencesOf(examples: string): string[] {
   return examples
     .split(/\n+|(?<=[.!?])\s+/)
-    .map((sentence) => sentence.replace(/^[-•*\d.)\s]+/, '').trim())
+    .map((sentence) =>
+      sentence
+        .replace(/^[-•*\d.)\s]+/, '')
+        // A source in brackets (a book's title after the example) is not part of the sentence.
+        .replace(/\s*\([^()]*\)\s*$/, '')
+        .trim(),
+    )
     .filter((sentence) => sentence.split(/\s+/).length >= 3)
 }
 
@@ -190,9 +196,10 @@ export type Builder = { sentence: string; tokens: string[]; shuffled: string[] }
 
 /** A short example split into words and shuffled, for putting back in order. */
 export function makeBuilder(word: StudyWord, random = Math.random): Builder | null {
+  // A sentence with the word itself in it (the task says so), short enough to put together.
   const sentence = sentencesOf(word.examples).find((s) => {
     const n = s.split(/\s+/).length
-    return n >= 3 && n <= 12
+    return n >= 3 && n <= 12 && makeCloze({ ...word, examples: s }) !== null
   })
   if (!sentence) return null
   const tokens = sentence.split(/\s+/)

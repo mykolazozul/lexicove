@@ -850,11 +850,12 @@ function Square({ i, cell, state, name, square, onOpen }: { i: number; cell: Cel
         {group && state.level[i]! > 0 ? (
           <Buildings level={state.level[i]!} color={group.color} />
         ) : (
-          <TownArt id={cell.id} className={cx(corner ? 'size-[62%] max-h-14 max-w-14' : 'size-[80%] max-h-9 max-w-9 sm:size-[62%]', 'drop-shadow-[0_1px_1px_rgb(0_0_0/0.18)]')} />
+          <TownArt id={cell.id} className={cx('min-h-0 shrink', corner ? 'size-[62%] max-h-14 max-w-14' : 'size-[80%] max-h-9 max-w-9 sm:size-[62%]', 'drop-shadow-[0_1px_1px_rgb(0_0_0/0.18)]')} />
         )}
-        <span className={cx('leading-[1.05] font-semibold', corner ? 'text-[0.5rem] sm:text-[0.62rem]' : 'hidden line-clamp-2 text-[0.5rem] sm:block md:text-[0.58rem]')}>{name}</span>
+        {/* Line height with room for the letters' tails (р, у, д): a tighter one clipped them in the two-line cut. */}
+        <span className={cx('max-w-full shrink-0 leading-[1.2] font-semibold break-words hyphens-auto', corner ? 'text-[0.5rem] sm:text-[0.62rem]' : 'hidden line-clamp-2 text-[0.5rem] sm:block md:text-[0.58rem]')}>{name}</span>
         {cell.price && owner < 0 && (
-          <span className="flex items-center gap-[1px] text-[0.45rem] font-bold text-[#6b5b3a] tabular-nums sm:text-[0.55rem]">
+          <span className="flex shrink-0 items-center gap-[1px] text-[0.45rem] leading-[1.2] font-bold text-[#6b5b3a] tabular-nums sm:text-[0.55rem]">
             {cell.price}
           </span>
         )}

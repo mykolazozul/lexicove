@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { formatInterval, previewDue, Rating, review, State } from './srs'
 import {
   buildQueue,
+  sentencesOf,
   checkTyped,
   gradeFor,
   inflectLike,
@@ -188,5 +189,17 @@ describe('streak', () => {
     expect(streakFrom(['2026-10-25', '2026-10-24', '2026-10-22'], '2026-10-25')).toBe(2)
     expect(streakFrom(['2026-10-24', '2026-10-23'], '2026-10-25')).toBe(2)
     expect(streakFrom(['2026-10-20'], '2026-10-25')).toBe(0)
+  })
+})
+
+describe('examples with a source in brackets', () => {
+  it('never offers the book title as a sentence to build', () => {
+    const word = { id: 'w', word: 'maze', translation: 'лабіринт', examples: 'The "Maze" in the story represents where you spend time looking for what you want. (Who Moved My Cheese?)\nThey ran through the maze again.' } as Parameters<typeof makeBuilder>[0]
+    expect(sentencesOf(word.examples)).not.toContain('(Who Moved My Cheese?)')
+    expect(makeBuilder(word)?.sentence).toBe('They ran through the maze again.')
+  })
+  it('builds only from a sentence that has the word in it', () => {
+    const word = { id: 'w', word: 'maze', translation: 'лабіринт', examples: 'Who moved my cheese today?' } as Parameters<typeof makeBuilder>[0]
+    expect(makeBuilder(word)).toBeNull()
   })
 })
